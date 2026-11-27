@@ -26,3 +26,9 @@ The sandbox cannot build the APK (Android SDK hosts are blocked); the GitHub Act
 
 ## Planned structure (not done yet)
 Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `systems/` (combat, quests, ai, save), `render/`, `ui/`. Do it incrementally, one system at a time, with the smoke test green after each step.
+
+## Art pipeline
+- Pixel art is authored at 1x and drawn at an exact 2x (tiles 16px -> 32, characters 24px -> 48). Keep that ratio.
+- `python3 scripts/art/gen_gatewall.py` regenerates Gatewall art into public/assets (tiles/sprites/npcs/props). Drop-in PNGs override via Bag > Assets.
+- Tile PNGs may be variant strips (64x16 = 4 variants); sprites are 2-frame sheets (48x24). Buildings/props use `drawProp()`.
+- World style rule: tech tier by zone. Small towns = timber/slate/brass/hand-lit; big cities = more futuristic. Gatewall is tier 1.

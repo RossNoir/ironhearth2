@@ -23,9 +23,9 @@ resizeCanvas();
 const CUSTOM_ASSETS_KEY = 'project_ironhearth_custom_assets_v04';
 
 const ASSET_MANIFEST = [
-  { key: 'tile_grass',         category: 'tiles',   label: 'Woods Grass',    path: './assets/tiles/grass.png',         sizeHint: '32×32' },
-  { key: 'tile_stone',         category: 'tiles',   label: 'Hub Stone',      path: './assets/tiles/stone.png',         sizeHint: '32×32' },
-  { key: 'tile_path',          category: 'tiles',   label: 'Lamplight Road', path: './assets/tiles/path.png',          sizeHint: '32×32' },
+  { key: 'tile_grass',         category: 'tiles',   label: 'Woods Grass',    path: './assets/tiles/grass.png',         sizeHint: '16×16 (or 64×16 = 4 variants)' },
+  { key: 'tile_stone',         category: 'tiles',   label: 'Hub Stone',      path: './assets/tiles/stone.png',         sizeHint: '16×16 (or 64×16 = 4 variants)' },
+  { key: 'tile_path',          category: 'tiles',   label: 'Lamplight Road', path: './assets/tiles/path.png',          sizeHint: '16×16 (or 64×16 = 4 variants)' },
   { key: 'tile_dungeon_floor', category: 'tiles',   label: 'Shaft Floor',    path: './assets/tiles/dungeon_floor.png', sizeHint: '32×32' },
   { key: 'tile_wall',          category: 'tiles',   label: 'Shaft Wall',     path: './assets/tiles/wall.png',          sizeHint: '32×32' },
   { key: 'tile_portal',        category: 'tiles',   label: 'Portal Tile',    path: './assets/tiles/portal.png',        sizeHint: '32×32' },
@@ -44,6 +44,16 @@ const ASSET_MANIFEST = [
   { key: 'npc_mira',   category: 'npcs', label: 'Apothecary Mira',         path: './assets/npcs/mira.png',         sizeHint: '32×32 or 64×64' },
   { key: 'npc_tessa',  category: 'npcs', label: 'Lamplighter Tessa',       path: './assets/npcs/tessa.png',        sizeHint: '32×32 or 64×64' },
   { key: 'npc_board',  category: 'npcs', label: 'Ironhearth Bounty Board', path: './assets/npcs/bounty_board.png', sizeHint: '32×32 or 64×64' },
+
+  { key: 'prop_tavern',   category: 'props', label: 'Tavern: The Banked Ember', path: './assets/props/tavern.png',         sizeHint: '90×52' },
+  { key: 'prop_forge',    category: 'props', label: 'Forge Row',               path: './assets/props/forge.png',          sizeHint: '75×48' },
+  { key: 'prop_charter',  category: 'props', label: 'Charter Stone',           path: './assets/props/charter.png',        sizeHint: '14×16' },
+  { key: 'prop_wayshrine',category: 'props', label: 'Wayshrine',               path: './assets/props/wayshrine.png',      sizeHint: '12×20' },
+  { key: 'prop_healshrine',category:'props', label: 'Healing Shrine',          path: './assets/props/healing_shrine.png', sizeHint: '22×20' },
+  { key: 'prop_lamp',     category: 'props', label: 'Lamp Post',               path: './assets/props/lamp_post.png',      sizeHint: '8×20' },
+  { key: 'prop_waystone', category: 'props', label: 'Waystone',                path: './assets/props/waystone.png',       sizeHint: '10×18' },
+  { key: 'prop_tree_s',   category: 'props', label: 'Tree (small)',            path: './assets/props/tree_small.png',     sizeHint: '22×26' },
+  { key: 'prop_tree_l',   category: 'props', label: 'Tree (large)',            path: './assets/props/tree_large.png',     sizeHint: '28×32' },
 
   { key: 'icon_slot_1', category: 'icons', label: 'Hotbar Slot 1',             path: './assets/icons/slot_1.png', sizeHint: '32×32' },
   { key: 'icon_slot_2', category: 'icons', label: 'Hotbar Slot 2',             path: './assets/icons/slot_2.png', sizeHint: '32×32' },
@@ -111,7 +121,7 @@ document.getElementById('assetFileInput').addEventListener('change', e => {
 function triggerAssetUpload(key) { AssetManager.pendingUploadKey = key; document.getElementById('assetFileInput').click(); }
 function setAssetTab(tab) {
   AssetManager.activeTab = tab;
-  ['tiles', 'sprites', 'npcs', 'icons'].forEach(t => {
+  ['tiles', 'sprites', 'npcs', 'props', 'icons'].forEach(t => {
     document.getElementById(`tab_${t}`).className = t === tab ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700';
   });
   renderAssetGrid();
@@ -213,6 +223,7 @@ const WW_TREES = [];
 const IH_SHRINE     = { x: 26 * TILE, y: 24 * TILE, r: 54 };
 const IH_WAYSHRINE  = { x: 21 * TILE, y: 24 * TILE, r: 30, map: 'ironhearth', name: 'Ironhearth Wayshrine' };
 const IH_CHARTER    = { x: 26 * TILE, y: 19 * TILE, r: 28 };
+const IH_LAMPS      = [[6,16],[12,16],[18,16],[24,16],[6,21],[12,21],[18,21],[24,21],[23,11],[29,11],[23,26],[29,26]].map(([tx, ty]) => ({ x: tx * TILE + 16, y: ty * TILE + 16 }));
 const IH_TAVERN     = { x: 18 * TILE, y: 6 * TILE, w: 180, h: 105 };
 const IH_FORGE      = { x: 34 * TILE, y: 6 * TILE, w: 150, h: 96 };
 
@@ -1668,7 +1679,12 @@ function drawTiledArea(assetKey, x, y, w, h, fallbackColor, tileSize = 32) {
   const endX = Math.min(x + w, state.camera.x + canvas.width + tileSize);
   const endY = Math.min(y + h, state.camera.y + canvas.height + tileSize);
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) ctx.drawImage(img, tx, ty, tileSize, tileSize);
+  const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv, fh = img.naturalHeight;
+  if (nv === 1) { for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) ctx.drawImage(img, tx, ty, tileSize, tileSize); }
+  else for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) {
+    const v = (((tx / tileSize) * 73856093) ^ ((ty / tileSize) * 19349663)) >>> 0;
+    ctx.drawImage(img, (v % nv) * fw, 0, fw, fh, tx, ty, tileSize, tileSize);
+  }
   ctx.restore(); return true;
 }
 
@@ -1682,6 +1698,12 @@ function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, f
   if (facing < 0) ctx.scale(-1, 1);
   ctx.drawImage(img, frameIdx * frameW, 0, frameW, img.naturalHeight, -drawW / 2, -drawH / 2, drawW, drawH);
   ctx.restore();
+}
+
+function drawProp(key, cx, bottomY, scale = 2) {
+  const img = AssetManager.get(key); if (!img) return false;
+  const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+  ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true;
 }
 
 function renderMapTerrain() {
@@ -1700,25 +1722,42 @@ function renderMapTerrain() {
     drawTiledArea('tile_path', 24 * TILE, 10 * TILE, 4 * TILE, 16 * TILE, '#334155', 32);
 
     // Buildings
-    ctx.fillStyle = '#451a03'; ctx.fillRect(IH_TAVERN.x, IH_TAVERN.y, IH_TAVERN.w, IH_TAVERN.h);
-    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3; ctx.strokeRect(IH_TAVERN.x, IH_TAVERN.y, IH_TAVERN.w, IH_TAVERN.h);
-    ctx.fillStyle = '#fde68a'; ctx.font = '700 12px Inter'; ctx.textAlign = 'center';
-    ctx.fillText('🍺 THE BANKED EMBER', IH_TAVERN.x + IH_TAVERN.w / 2, IH_TAVERN.y + 56);
-
-    ctx.fillStyle = '#27272a'; ctx.fillRect(IH_FORGE.x, IH_FORGE.y, IH_FORGE.w, IH_FORGE.h);
-    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5; ctx.strokeRect(IH_FORGE.x, IH_FORGE.y, IH_FORGE.w, IH_FORGE.h);
-    ctx.fillStyle = '#fdba74'; ctx.fillText('⚒️ FORGE ROW', IH_FORGE.x + IH_FORGE.w / 2, IH_FORGE.y + 52);
+    ctx.textAlign = 'center';
+    const tImg = AssetManager.get('prop_tavern');
+    if (tImg) { ctx.drawImage(tImg, IH_TAVERN.x, IH_TAVERN.y, IH_TAVERN.w, IH_TAVERN.h); ctx.fillStyle = '#fde68a'; ctx.font = '700 11px Inter'; ctx.fillText('THE BANKED EMBER', IH_TAVERN.x + IH_TAVERN.w / 2, IH_TAVERN.y - 6); }
+    else {
+      ctx.fillStyle = '#451a03'; ctx.fillRect(IH_TAVERN.x, IH_TAVERN.y, IH_TAVERN.w, IH_TAVERN.h);
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3; ctx.strokeRect(IH_TAVERN.x, IH_TAVERN.y, IH_TAVERN.w, IH_TAVERN.h);
+      ctx.fillStyle = '#fde68a'; ctx.font = '700 12px Inter'; ctx.fillText('🍺 THE BANKED EMBER', IH_TAVERN.x + IH_TAVERN.w / 2, IH_TAVERN.y + 56);
+    }
+    const fImg = AssetManager.get('prop_forge');
+    if (fImg) { ctx.drawImage(fImg, IH_FORGE.x, IH_FORGE.y, IH_FORGE.w, IH_FORGE.h); ctx.fillStyle = '#fdba74'; ctx.font = '700 11px Inter'; ctx.fillText('FORGE ROW', IH_FORGE.x + IH_FORGE.w / 2, IH_FORGE.y - 6); }
+    else {
+      ctx.fillStyle = '#27272a'; ctx.fillRect(IH_FORGE.x, IH_FORGE.y, IH_FORGE.w, IH_FORGE.h);
+      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5; ctx.strokeRect(IH_FORGE.x, IH_FORGE.y, IH_FORGE.w, IH_FORGE.h);
+      ctx.fillStyle = '#fdba74'; ctx.font = '700 11px Inter'; ctx.fillText('⚒️ FORGE ROW', IH_FORGE.x + IH_FORGE.w / 2, IH_FORGE.y + 52);
+    }
 
     // Healing Shrine
     const pulse = 0.7 + Math.sin(state.time * 3) * 0.25;
     ctx.fillStyle = `rgba(52, 211, 153, ${0.18 * pulse})`; ctx.beginPath(); ctx.arc(IH_SHRINE.x, IH_SHRINE.y, IH_SHRINE.r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#6ee7b7'; ctx.font = '700 11px Inter'; ctx.fillText('💚 HEALING SHRINE', IH_SHRINE.x, IH_SHRINE.y + 4);
+    ctx.fillStyle = '#6ee7b7'; ctx.font = '700 11px Inter';
+    if (drawProp('prop_healshrine', IH_SHRINE.x, IH_SHRINE.y + 22)) ctx.fillText('HEALING SHRINE', IH_SHRINE.x, IH_SHRINE.y + 40);
+    else ctx.fillText('💚 HEALING SHRINE', IH_SHRINE.x, IH_SHRINE.y + 4);
 
     // Charter Stone
-    ctx.fillStyle = '#475569'; ctx.fillRect(IH_CHARTER.x - 14, IH_CHARTER.y - 18, 28, 32);
-    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.strokeRect(IH_CHARTER.x - 14, IH_CHARTER.y - 18, 28, 32);
-    ctx.fillStyle = '#fef08a'; ctx.font = '700 10px Inter'; ctx.fillText('🪨 CHARTER STONE', IH_CHARTER.x, IH_CHARTER.y - 24);
+    if (drawProp('prop_charter', IH_CHARTER.x, IH_CHARTER.y + 16)) { ctx.fillStyle = '#fef08a'; ctx.font = '700 10px Inter'; ctx.fillText('CHARTER STONE', IH_CHARTER.x, IH_CHARTER.y - 20); }
+    else {
+      ctx.fillStyle = '#475569'; ctx.fillRect(IH_CHARTER.x - 14, IH_CHARTER.y - 18, 28, 32);
+      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.strokeRect(IH_CHARTER.x - 14, IH_CHARTER.y - 18, 28, 32);
+      ctx.fillStyle = '#fef08a'; ctx.font = '700 10px Inter'; ctx.fillText('🪨 CHARTER STONE', IH_CHARTER.x, IH_CHARTER.y - 24);
+    }
+    // Lamp posts along the main road
+    IH_LAMPS.forEach(l => {
+      if (l.x < state.camera.x - 40 || l.x > state.camera.x + canvas.width + 40 || l.y < state.camera.y - 60 || l.y > state.camera.y + canvas.height + 40) return;
+      if (drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = `rgba(255, 190, 90, ${0.10 + Math.sin(state.time * 2 + l.x) * 0.02})`; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); }
+    });
 
     // Ironhearth Wayshrine
     drawWayshrineObj(IH_WAYSHRINE.x, IH_WAYSHRINE.y, true);
@@ -1754,13 +1793,16 @@ function renderMapTerrain() {
     WW_WAYSTONES.forEach(ws => {
       if (ws.x < state.camera.x - 40 || ws.x > state.camera.x + canvas.width + 40 || ws.y < state.camera.y - 40 || ws.y > state.camera.y + canvas.height + 40) return;
       ctx.fillStyle = 'rgba(251, 191, 36, 0.18)'; ctx.beginPath(); ctx.arc(ws.x, ws.y, 22, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#64748b'; ctx.fillRect(ws.x - 5, ws.y - 12, 10, 16);
-      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ws.x, ws.y - 12, 4, 0, Math.PI * 2); ctx.fill();
+      if (!drawProp('prop_waystone', ws.x, ws.y + 8)) {
+        ctx.fillStyle = '#64748b'; ctx.fillRect(ws.x - 5, ws.y - 12, 10, 16);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ws.x, ws.y - 12, 4, 0, Math.PI * 2); ctx.fill();
+      }
     });
 
     // Trees (frustum culled)
     WW_TREES.forEach(t => {
       if (t.x < state.camera.x - 40 || t.x > state.camera.x + canvas.width + 40 || t.y < state.camera.y - 40 || t.y > state.camera.y + canvas.height + 40) return;
+      if (drawProp(t.r >= 27 ? 'prop_tree_l' : 'prop_tree_s', t.x, t.y + 24)) return;
       ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 5, t.y + 6, 10, 16);
       ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(t.x - 5, t.y - 5, t.r * 0.6, 0, Math.PI * 2); ctx.fill();
@@ -1790,7 +1832,8 @@ function drawWayshrineObj(x, y, unlocked) {
   ctx.fillStyle = unlocked ? 'rgba(56, 189, 248, 0.22)' : 'rgba(100, 116, 139, 0.18)';
   ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = unlocked ? '#38bdf8' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.font = '18px Inter'; ctx.textAlign = 'center'; ctx.fillText('🏮', x, y + 6);
+  ctx.textAlign = 'center';
+  if (!drawProp('prop_wayshrine', x, y + 18)) { ctx.font = '18px Inter'; ctx.fillText('🏮', x, y + 6); }
   ctx.fillStyle = unlocked ? '#7dd3fc' : '#94a3b8'; ctx.font = '700 9px Inter';
   ctx.fillText(unlocked ? 'WAYSHRINE' : 'LOCKED WAYSHRINE', x, y - 20);
 }
@@ -1799,7 +1842,7 @@ function drawQuestGiver(npc) {
   const bob = Math.sin(state.time * 3.2 + npc.x) * 2.5;
   ctx.strokeStyle = npc.color; ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.ellipse(npc.x, npc.y + 15, 17, 8, 0, 0, Math.PI * 2); ctx.stroke();
-  drawSpriteOrFallback(npc.assetKey, npc.x, npc.y - 4, 42, 42, 1, state.time * 2, () => {
+  drawSpriteOrFallback(npc.assetKey, npc.x, npc.y - 4, 48, 48, 1, state.time * 2, () => {
     if (npc.kind === 'board') {
       ctx.fillStyle = '#78350f'; ctx.fillRect(npc.x - 16, npc.y - 18, 32, 24);
       ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2; ctx.strokeRect(npc.x - 16, npc.y - 18, 32, 24);
@@ -1829,7 +1872,7 @@ function drawPartyMember(m) {
   if (m.buffs.aegis > 0 || m.buffs.shield > 0) {
     ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, 24, 0, Math.PI * 2); ctx.stroke();
   }
-  drawSpriteOrFallback(`sprite_${m.id}`, m.x, m.y - 4 + bob, 40, 40, m.facing, m.animPhase, () => {
+  drawSpriteOrFallback(`sprite_${m.id}`, m.x, m.y - 4 + bob, 48, 48, m.facing, m.animPhase, () => {
     ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10, m.y - 12 + bob, 20, 20);
     ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7, m.y - 22 + bob, 14, 11);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + (m.facing > 0 ? 1 : -5), m.y - 18 + bob, 3, 3);
