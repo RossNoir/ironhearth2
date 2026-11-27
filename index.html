@@ -44,10 +44,10 @@
   </div>
 
   <!-- SUBZONE DISCOVERY BANNER -->
-  <div id="subzoneBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 -translate-y-2 text-center">
-    <div class="px-6 py-2 rounded-2xl bg-slate-950/75 border border-amber-400/40 shadow-2xl">
-      <div id="subzoneTitle" class="text-lg sm:text-2xl font-black tracking-wide text-amber-200 drop-shadow">Whispering Woods</div>
-      <div id="subzoneSub" class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-slate-300">Open Hearth Territory</div>
+  <div id="subzoneBanner" class="fixed top-1 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 -translate-y-2 text-center">
+    <div class="px-4 py-1 rounded-xl bg-slate-950/80 border border-amber-400/40 shadow-xl flex items-baseline gap-2 whitespace-nowrap">
+      <div id="subzoneTitle" class="text-sm sm:text-base font-black tracking-wide text-amber-200">Whispering Woods</div>
+      <div id="subzoneSub" class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest text-slate-300">Open Hearth Territory</div>
     </div>
   </div>
 
@@ -258,6 +258,7 @@
         <button onclick="setAssetTab('sprites')" id="tab_sprites" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">🧙 Heroes &amp; Mobs (9)</button>
         <button onclick="setAssetTab('npcs')" id="tab_npcs" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">💬 NPCs (4)</button>
         <button onclick="setAssetTab('props')" id="tab_props" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">🏠 Buildings &amp; Props (9)</button>
+        <button onclick="setAssetTab('title')" id="tab_title" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">🖼️ Title (2)</button>
         <button onclick="setAssetTab('icons')" id="tab_icons" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">⚡ Hotbar Icons (6)</button>
       </div>
       <div id="assetGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
@@ -357,10 +358,14 @@
         <button class="menu-tile" onclick="saveGame(true); closeModals()"><b>💾</b>Save</button>
         <button class="menu-tile" onclick="toggleTouchControls(); closeModals()"><b>🕹️</b>Stick</button>
         <button class="menu-tile" onclick="cycleHudMode()"><b>🖥️</b><span id="hudModeLabel">HUD: Auto</span></button>
+        <button class="menu-tile" onclick="returnToTitle()"><b>🏠</b>Title</button>
       </div>
       <div id="uaInfo" class="px-3 pb-2 text-[10px] text-slate-500 text-center"></div>
     </div>
   </div>
+
+  <!-- TITLE SCREEN (built by src/title.js) -->
+  <div id="titleScreen" class="hidden"></div>
 
   <!-- ERROR BANNER (shows the first runtime error instead of failing silently) -->
   <div id="errBanner" class="hidden fixed bottom-16 left-2 z-50 max-w-[70vw] bg-rose-950/95 border border-rose-500 text-rose-100 text-[10px] font-mono p-2 rounded-lg"></div>

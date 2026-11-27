@@ -10,7 +10,7 @@ const page = await browser.newPage({ viewport: { width: 1334, height: 750 } });
 const errors = [];
 page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('console', m => { if (m.type() === 'error' && !/ERR_|404/.test(m.text())) errors.push(m.text()); });
-await page.goto('http://localhost:4173/');
+await page.goto('http://localhost:4173/?notitle');
 await page.waitForTimeout(800);
 const r = await page.evaluate(() => {
   const out = {};
@@ -30,6 +30,14 @@ const bagOpen = await page.evaluate(() => !document.getElementById('bagModal').c
 await page.keyboard.press('Escape');
 await page.click('#stanceBtn');
 r.bagOpen = bagOpen; r.stance = await page.evaluate(() => state.stance);
+// Title flow: fresh profile -> New Character -> creator -> Begin Adventure -> in game
+const p2 = await browser.newPage({ viewport: { width: 1334, height: 750 } });
+p2.on('pageerror', e => errors.push('pageerror(title): ' + e.message));
+await p2.goto('http://localhost:4173/'); await p2.evaluate(() => localStorage.clear()); await p2.reload(); await p2.waitForTimeout(500);
+await p2.click('[data-act=new]'); await p2.click('[data-act=class][data-v=arcanist]'); await p2.fill('#tName', 'Smoke'); await p2.click('[data-act=create]');
+await p2.waitForTimeout(400);
+r.title = await p2.evaluate(() => ({ open: !document.getElementById('titleScreen').classList.contains('hidden'), name: state.character && state.character.name, ctrl: state.controlledId, saved: !!Profile.readSave(state.character.id) }));
 await browser.close(); await server.close();
+if (r.title.open || r.title.name !== 'Smoke' || r.title.ctrl !== 'arcanist' || !r.title.saved) { console.error('TITLE FAIL', r.title); process.exit(1); }
 if (errors.length || r.hotbar !== 6 || r.party !== 3 || !r.bagOpen || r.stance !== 'REGROUP') { console.error('SMOKE FAIL', r, errors); process.exit(1); }
 console.log('SMOKE OK', r);

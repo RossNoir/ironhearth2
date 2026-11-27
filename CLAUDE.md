@@ -32,3 +32,15 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - `python3 scripts/art/gen_gatewall.py` regenerates Gatewall art into public/assets (tiles/sprites/npcs/props). Drop-in PNGs override via Bag > Assets.
 - Tile PNGs may be variant strips (64x16 = 4 variants); sprites are 2-frame sheets (48x24). Buildings/props use `drawProp()`.
 - World style rule: tech tier by zone. Small towns = timber/slate/brass/hand-lit; big cities = more futuristic. Gatewall is tier 1.
+- Enemy art: `python3 scripts/art/gen_enemies.py`. Normal 24px, rare 28px, boss 36px (drawn 48/56/72). Bodies take a palette dict so creatures re-theme per zone; extra palette variants are written to public/assets/sprites/variants/ (not yet wired to zones).
+
+## Backlog (art/map)
+- TOWN LAYOUT (next map build): rework Gatewall so buildings, road, plazas and lamps form a believable town (not a cross road with buildings floating). Include tavern + forge entrances facing the road, a plaza around the charter stone/shrine, and room for future shops.
+
+## Title / characters / accounts (v0.6.0)
+- `src/profile.js`: accounts -> characters -> per-character saves (`ironhearth_save_<acct>_<char>`). All storage goes through it so an online login provider can replace it later. Legacy single save is migrated once into "Player 1".
+- `src/title.js`: title screen, creator, roster, account switcher. Gamepad: D-pad/stick move focus, A select, B back. Every focusable control needs `data-nav`.
+- `src/recolor.js`: runtime skin/hair/outfit palette-swap for the main character (uses the exact base colours in gen_gatewall.py; change those together).
+- Title art: drop `public/assets/title/title_bg.png` and `title_logo.png` (logo on solid magenta #FF00FF, keyed out at runtime). `scripts/art/gen_title.py` makes placeholders.
+- `?notitle` URL flag skips the title (used by npm test).
+- The main character is `state.character`; starting companions are still the two other classes until tavern recruiting is built.

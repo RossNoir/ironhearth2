@@ -1,4 +1,7 @@
 import './style.css';
+import * as Profile from './profile.js';
+import { initTitle, showTitle, isTitleOpen } from './title.js';
+import { lookSprite } from './recolor.js';
 
 /* ============================================================================
    PROJECT IRONHEARTH — v0.4 KALDERA CANON & FULL WHISPERING WOODS
@@ -45,6 +48,9 @@ const ASSET_MANIFEST = [
   { key: 'npc_tessa',  category: 'npcs', label: 'Lamplighter Tessa',       path: './assets/npcs/tessa.png',        sizeHint: '32×32 or 64×64' },
   { key: 'npc_board',  category: 'npcs', label: 'Ironhearth Bounty Board', path: './assets/npcs/bounty_board.png', sizeHint: '32×32 or 64×64' },
 
+  { key: 'title_bg',   category: 'title', label: 'Title Background',          path: './assets/title/title_bg.png',   sizeHint: '320×180 or any 16:9' },
+  { key: 'title_logo', category: 'title', label: 'Title Logo (magenta #FF00FF = transparent)', path: './assets/title/title_logo.png', sizeHint: 'any width, magenta background' },
+
   { key: 'prop_tavern',   category: 'props', label: 'Tavern: The Banked Ember', path: './assets/props/tavern.png',         sizeHint: '90×52' },
   { key: 'prop_forge',    category: 'props', label: 'Forge Row',               path: './assets/props/forge.png',          sizeHint: '75×48' },
   { key: 'prop_charter',  category: 'props', label: 'Charter Stone',           path: './assets/props/charter.png',        sizeHint: '14×16' },
@@ -76,6 +82,7 @@ const AssetManager = {
       img.onload = () => {
         this.images[key] = img; this.status[key] = 'custom';
         if (item.category === 'icons') buildHotbar();
+        if (this.onLoad) this.onLoad(item.category);
         if (!document.getElementById('assetsModal').classList.contains('hidden')) renderAssetGrid();
       };
       img.onerror = () => { delete this.images[key]; this.status[key] = 'fallback'; };
@@ -84,7 +91,7 @@ const AssetManager = {
     }
     this.status[key] = 'fallback';
     const img = new Image();
-    img.onload = () => { if (img.naturalWidth > 0) { this.images[key] = img; this.status[key] = 'file'; if (item.category === 'icons') buildHotbar(); } };
+    img.onload = () => { if (img.naturalWidth > 0) { this.images[key] = img; this.status[key] = 'file'; if (item.category === 'icons') buildHotbar(); if (this.onLoad) this.onLoad(item.category); } };
     img.onerror = () => { delete this.images[key]; this.status[key] = 'fallback'; };
     img.src = item.path;
   },
@@ -121,7 +128,7 @@ document.getElementById('assetFileInput').addEventListener('change', e => {
 function triggerAssetUpload(key) { AssetManager.pendingUploadKey = key; document.getElementById('assetFileInput').click(); }
 function setAssetTab(tab) {
   AssetManager.activeTab = tab;
-  ['tiles', 'sprites', 'npcs', 'props', 'icons'].forEach(t => {
+  ['tiles', 'sprites', 'npcs', 'props', 'title', 'icons'].forEach(t => {
     document.getElementById(`tab_${t}`).className = t === tab ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700';
   });
   renderAssetGrid();
@@ -597,7 +604,6 @@ function initNewGame() {
   spawnWorldEntities();
 }
 
-const SAVE_KEY = 'project_ironhearth_v04_save';
 
 function saveGame(showMsg = false) {
   try {
@@ -610,17 +616,15 @@ function saveGame(showMsg = false) {
       bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed,
       party: state.party.map(m => ({ id: m.id, x: m.x, y: m.y, equipment: m.equipment }))
     };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    if (state.character) { Profile.writeSave(state.character.id, payload); Profile.touchChar(state.character.id, { level: state.level, mapId: state.mapId, played: Date.now() }); }
     if (showMsg) showToast('💾 Game Saved Offline!');
   } catch (e) {}
 }
 
-function loadGame() {
+function loadGame(data) {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) { initNewGame(); return; }
-    const data = JSON.parse(raw);
     initNewGame();
+    if (!data) return;
     state.mapId = MAPS[data.mapId] ? data.mapId : 'ironhearth';
     state.level = data.level || 1; state.xp = data.xp || 0; state.xpToNext = getXpForLevel(state.level);
     state.gold = data.gold ?? 25; state.dust = data.dust || 0; state.tokens = data.tokens || 0;
@@ -645,6 +649,28 @@ function loadGame() {
     recalcPartyMaxStats(true);
   } catch (e) { initNewGame(); }
 }
+
+// ---- characters: the chosen main (name/class/look) layered over the save ----
+function applyIdentity(meta) {
+  const m = state.party.find(p => p.id === meta.classId);
+  if (m) { m.name = meta.name; m.look = meta.look; }
+}
+function beginCharacter(meta, freshSave = false) {
+  state.character = meta;
+  Profile.setLastChar(meta.id);
+  const data = freshSave ? null : Profile.readSave(meta.id);
+  loadGame(data);
+  if (!data) state.controlledId = meta.classId;
+  applyIdentity(meta);
+  recalcPartyMaxStats(true);
+  state.targetEnemyId = null; state.playerCast = null;
+  buildHotbar(); renderQuestTracker(); applyHudMode(); closeModals();
+  const p = getPlayer(), map = MAPS[state.mapId];
+  state.camera.x = Math.max(0, Math.min(map.w - canvas.width, p.x - canvas.width / 2));
+  state.camera.y = Math.max(0, Math.min(map.h - canvas.height, p.y - canvas.height / 2));
+  if (!data) saveGame(false);
+}
+function returnToTitle() { saveGame(false); closeModals(); showTitle('main'); }
 
 // ==================== MAP TRANSITIONS, WAYSHRINES & SUBZONES ====================
 function transitionToMap(mapId, x, y, toastMsg = null) {
@@ -1689,14 +1715,15 @@ function drawTiledArea(assetKey, x, y, w, h, fallbackColor, tileSize = 32) {
 }
 
 function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, fallbackFn) {
-  const img = AssetManager.get(assetKey);
+  const img = typeof assetKey === 'string' ? AssetManager.get(assetKey) : assetKey;
   if (!img) { fallbackFn(); return; }
-  const isTwoFrame = img.naturalWidth >= img.naturalHeight * 1.8;
-  const frameW = isTwoFrame ? Math.floor(img.naturalWidth / 2) : img.naturalWidth;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const isTwoFrame = iw >= ih * 1.8;
+  const frameW = isTwoFrame ? Math.floor(iw / 2) : iw;
   const frameIdx = isTwoFrame ? (Math.floor(animPhase) % 2) : 0;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   if (facing < 0) ctx.scale(-1, 1);
-  ctx.drawImage(img, frameIdx * frameW, 0, frameW, img.naturalHeight, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.drawImage(img, frameIdx * frameW, 0, frameW, ih, -drawW / 2, -drawH / 2, drawW, drawH);
   ctx.restore();
 }
 
@@ -1872,7 +1899,7 @@ function drawPartyMember(m) {
   if (m.buffs.aegis > 0 || m.buffs.shield > 0) {
     ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, 24, 0, Math.PI * 2); ctx.stroke();
   }
-  drawSpriteOrFallback(`sprite_${m.id}`, m.x, m.y - 4 + bob, 48, 48, m.facing, m.animPhase, () => {
+  drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(`sprite_${m.id}`), m.id, m.look) : `sprite_${m.id}`, m.x, m.y - 4 + bob, 48, 48, m.facing, m.animPhase, () => {
     ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10, m.y - 12 + bob, 20, 20);
     ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7, m.y - 22 + bob, 14, 11);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + (m.facing > 0 ? 1 : -5), m.y - 18 + bob, 3, 3);
@@ -1884,7 +1911,7 @@ function drawPartyMember(m) {
 function drawEnemy(e) {
   const isTarget = e.id === state.targetEnemyId;
   const radius = e.tier === 'boss' ? 28 : e.tier === 'rare' ? 21 : 15;
-  const drawSize = e.tier === 'boss' ? 72 : e.tier === 'rare' ? 52 : 38;
+  const drawSize = e.tier === 'boss' ? 72 : e.tier === 'rare' ? 56 : 48;
   const dispColor = e.disposition === 'neutral' && !e.inCombat ? '#facc15' : '#ef4444';
 
   if (isTarget) {
@@ -2084,7 +2111,7 @@ function setHidden(id, hide) { const el = $id(id); if (el._hd !== hide) { el._hd
 
 let hudAcc = 1, partyFramesKey = '';
 function ensurePartyFrames() {
-  const key = state.party.map(m => m.id).join() + '|' + state.controlledId + '|' + state.selectedAllyId + '|' + state.level;
+  const key = state.party.map(m => m.id + m.name).join() + '|' + state.controlledId + '|' + state.selectedAllyId + '|' + state.level;
   if (key === partyFramesKey) return;
   partyFramesKey = key;
   document.getElementById('partyFrames').innerHTML = state.party.map(m => {
@@ -2224,7 +2251,7 @@ function updateAiOptions() {
 function handleResetSave() {
   const btn = document.getElementById('resetSaveBtn');
   if (!state.resetArmed) { state.resetArmed = true; btn.textContent = 'Click Again to Confirm Reset'; return; }
-  localStorage.removeItem(SAVE_KEY); initNewGame(); buildHotbar(); renderQuestTracker(); closeModals();
+  if (state.character) beginCharacter(state.character, true); else { initNewGame(); buildHotbar(); renderQuestTracker(); closeModals(); }
   showToast('🔄 Save Reset! Starting fresh in Ironhearth.');
 }
 
@@ -2249,16 +2276,17 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.4.3'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.6.0'; }
 AssetManager.init();
-loadGame();
-buildHotbar();
-renderQuestTracker();
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.6.0', onStart: meta => beginCharacter(meta) });
+if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
+else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
 let lastTime = performance.now();
 const MIN_FRAME_MS = 10; // caps ~100fps; a 120Hz screen runs at 60, a 60/90Hz screen runs flat out
 function loop(now) {
   requestAnimationFrame(loop);
+  if (isTitleOpen()) { lastTime = now; return; }
   const elapsed = now - lastTime;
   if (elapsed < MIN_FRAME_MS) return;
   lastTime = now;
@@ -2279,4 +2307,4 @@ requestAnimationFrame(loop);
 
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
-Object.assign(window, { MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, switchClass, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { Profile, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, switchClass, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
