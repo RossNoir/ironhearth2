@@ -208,3 +208,28 @@ if __name__ == '__main__':
     gen_all()
     if '--preview' in sys.argv: preview()
     print('town art written')
+
+
+def kova(frame):
+    """Drillmaster Kova: stout dwarf trainer, leather apron, braided beard, training hammer."""
+    c = C(24, 24)
+    by = humanoid(c, frame, SKIN[1], hx('#8a4a22'), hx('#6b7389'), hx('#4a3a2a'), hx('#2b2018'), hair_style='bald', belt=hx('#3b2418'), tabard=hx('#7a4f2c'))
+    c.r(8, 8 + by, 8, 5, hx('#b8642e')); c.r(10, 13 + by, 4, 2, hx('#b8642e')); c.p(11, 15 + by, hx('#c9a24a')); c.p(12, 15 + by, hx('#c9a24a'))  # braided beard
+    c.r(8, 2 + by, 8, 2, hx('#8d95a8')); c.r(8, 2 + by, 8, 1, hx('#c4cadb'))                                    # steel cap
+    c.r(19, 7 + by, 1, 12, hx('#7d5232')); c.box(17, 4 + by, 5, 4, hx('#8d95a8')); c.r(18, 5 + by, 3, 1, hx('#c4cadb'))  # hammer
+    return c.outline()
+
+
+def ilse(frame):
+    """Warden Ilse: ranger trainer, green hood, longbow, lantern at the hip."""
+    c = C(24, 24)
+    by = humanoid(c, frame, SKIN[2], hx('#2a1f1a'), hx('#3f5f3a'), hx('#3a2d2a'), hx('#2b2018'), hair_style='long', belt=hx('#c9a24a'), cape=hx('#2f4a2a'))
+    c.r(7, 2 + by, 10, 3, hx('#2f5f3a')); c.r(7, 4 + by, 2, 5, hx('#2f5f3a')); c.r(15, 4 + by, 2, 4, hx('#264a2e')); c.r(8, 2 + by, 8, 1, hx('#4a8a50'))
+    for y in range(3, 21): c.p(19 + (1 if 7 < y < 16 else 0), y + by, hx('#8d6a45'))   # bow
+    c.r(19, 3 + by, 1, 18, hx('#e6d6a0'))
+    c.box(5, 16 + by, 3, 3, hx('#c9a24a')); c.p(6, 17 + by, GLOW)
+    return c.outline()
+
+
+strip([kova(0), kova(1)]).save('npcs', 'kova.png')
+strip([ilse(0), ilse(1)]).save('npcs', 'ilse.png')

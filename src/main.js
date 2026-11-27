@@ -2,6 +2,7 @@ import './style.css';
 import * as Profile from './profile.js';
 import { initTitle, showTitle, isTitleOpen } from './title.js';
 import * as Music from './music.js';
+import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 
 /* ============================================================================
@@ -51,6 +52,8 @@ const ASSET_MANIFEST = [
   { key: 'npc_mira',   category: 'npcs', label: 'Apothecary Mira',         path: './assets/npcs/mira.png',         sizeHint: '32×32 or 64×64' },
   { key: 'npc_tessa',  category: 'npcs', label: 'Lamplighter Tessa',       path: './assets/npcs/tessa.png',        sizeHint: '32×32 or 64×64' },
   { key: 'npc_hollis', category: 'npcs', label: 'Old Hollis (Hermit)',     path: './assets/npcs/hollis.png',       sizeHint: '48×24' },
+  { key: 'npc_kova',   category: 'npcs', label: 'Drillmaster Kova (Trainer)', path: './assets/npcs/kova.png',     sizeHint: '48×24' },
+  { key: 'npc_ilse',   category: 'npcs', label: 'Warden Ilse (Trainer)',      path: './assets/npcs/ilse.png',     sizeHint: '48×24' },
   { key: 'npc_board',  category: 'npcs', label: 'Ironhearth Bounty Board', path: './assets/npcs/bounty_board.png', sizeHint: '32×32 or 64×64' },
 
   { key: 'title_bg',   category: 'title', label: 'Title Background',          path: './assets/title/title_bg.png',   sizeHint: '320×180 or any 16:9' },
@@ -334,6 +337,18 @@ const QUEST_GIVERS = [
     idleLine: 'Every waystone along Lamplight Road is lit by hand. Stick to the cobbles when you just want to travel.'
   },
   {
+    id: 'kova', map: 'ironhearth', name: 'Drillmaster Kova', title: 'Hearthcraft Trainer · All Disciplines',
+    assetKey: 'npc_kova', icon: '🔨', color: '#fbbf24', accent: '#78350f',
+    x: 33.6 * TILE, y: 17.7 * TILE, kind: 'trainer',
+    idleLine: 'Hearthcraft is learned, not rented. Show me what the road taught you.'
+  },
+  {
+    id: 'ilse', map: 'whispering_woods', name: 'Warden Ilse', title: "Ranger's Rest Trainer",
+    assetKey: 'npc_ilse', icon: '🏹', color: '#86efac', accent: '#14532d',
+    x: 61.4 * TILE, y: 42.4 * TILE, kind: 'trainer',
+    idleLine: 'Kova taught me in the old drill yard. I teach out here, where the lessons bite back.'
+  },
+  {
     id: 'hollis', map: 'whispering_woods', name: 'Old Hollis', title: 'Hedge-Hermit of the Hollow',
     assetKey: 'npc_hollis', icon: '🍯', color: '#a3e635', accent: '#3f6212',
     x: 98.2 * TILE, y: 61 * TILE, kind: 'npc',
@@ -460,14 +475,147 @@ QUEST_DEFS.q8_hollis = {
   },
   rewards: { xp: 300, gold: 45, tokens: 0, potions: 2, mats: null, gear: () => questItem('ring', 'uncommon', Math.max(3, state.level), 8, 26, 'Hollis’s Honeyed Charm') }
 };
-const QUEST_ORDER = ['q1_lamplight', 'q2_hearthbloom', 'q3_surveyors', 'q8_hollis', 'q4_cinder', 'q5_grimfang', 'q6_varek', 'q7_ledger'];
+// ---------------- v0.8 quests: fill Lv 1–7 so quests carry ~60% of the XP ----------------
+Object.assign(QUEST_DEFS, {
+  q0_trainer: {
+    id: 'q0_trainer', title: 'Hearthcraft Drills', giverId: 'thorne', turnInId: 'kova', type: 'story', repeatable: false, prereq: null,
+    objectives: [{ id: 'talk_kova', type: 'talk', target: 'kova', label: 'Speak with Drillmaster Kova (Forge Row)', required: 1 }],
+    dialogue: {
+      offer: 'Before you set foot past the Gatewall, see Drillmaster Kova outside Forge Row. Every Hearthcraft discipline in Ironhearth passes through her drills. Come back stronger each time the road teaches you something.',
+      progress: 'Kova drills recruits outside Forge Row, east along Ember Street.',
+      turnIn: 'Thorne sent you? Good. Hearthcraft isn’t rented from a cell; it’s earned. Each time you grow, come find me or Warden Ilse at Ranger’s Rest and I’ll teach you the next form.'
+    },
+    rewards: { gold: 10, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  q_waystones: {
+    id: 'q_waystones', title: 'Relight the Waystones', giverId: 'tessa', type: 'story', repeatable: false, prereq: 'q1_lamplight',
+    objectives: [{ id: 'relight', type: 'inspect', target: 'waystone', label: 'Dark waystones relit', required: 4 }],
+    dialogue: {
+      offer: 'Four waystones along Lamplight Road went dark last night. Meridian says it’s "line maintenance." I say someone pinched the wicks. Relight them by hand, the old way. Look for the stones with no glow.',
+      progress: 'The dark waystones are on the main road between the Gatewall and the west junction.',
+      turnIn: 'Every one of them burning again. That’s how the Open Hearth keeps a road: by hand, every night.'
+    },
+    rewards: { gold: 20, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  q_boars: {
+    id: 'q_boars', title: 'Warrant: Mossgrave Boars', giverId: 'board', type: 'bounty', repeatable: false, prereq: null,
+    objectives: [{ id: 'kill_boar', type: 'kill', target: 'boar', label: 'Forest Boars culled near the mill', required: 6 }],
+    dialogue: {
+      offer: 'WARRANT: Forest Boars have overrun the clearings around Mossgrave Mill and gored two timber haulers. Cull six. Payment on return.',
+      progress: 'The boars root around the clearings north of Lamplight Road, near Mossgrave Mill.',
+      turnIn: 'Warrant stamped. The haulers send their thanks, and a few coins.'
+    },
+    rewards: { gold: 25, tokens: 0, potions: 0, mats: null, gear: () => questItem('boots', 'uncommon', Math.max(3, state.level), 4, 30, { vanguard: 'Hauler’s Sabatons', arcanist: 'Hauler’s Wraps', mender: 'Hauler’s Boots' }) }
+  },
+  q_stakes: {
+    id: 'q_stakes', title: 'Pull the Stakes', giverId: 'tessa', type: 'story', repeatable: false, prereq: 'q_waystones',
+    objectives: [{ id: 'stakes', type: 'inspect', target: 'stake', label: 'Meridian survey stakes pulled', required: 5 }],
+    dialogue: {
+      offer: 'Meridian’s surveyors are staking pylon lines around Mossgrave Mill: glowing cyan stakes, you can’t miss them. Every stake is a claim on Open Hearth timber. Pull five.',
+      progress: 'The survey stakes glow cyan in the clearings around Mossgrave Mill.',
+      turnIn: 'No stakes, no claim, at least until they send more surveyors. Here, take this for the trouble.'
+    },
+    rewards: { gold: 30, tokens: 0, potions: 0, mats: null, gear: () => questItem('armor', 'uncommon', Math.max(3, state.level), 5, 48, { vanguard: 'Timberline Hauberk', arcanist: 'Timberline Robe', mender: 'Timberline Jerkin' }) }
+  },
+  q_crates: {
+    id: 'q_crates', title: 'Raided Crates', giverId: 'tessa', type: 'story', repeatable: false, prereq: 'q4_cinder',
+    objectives: [{ id: 'crates', type: 'inspect', target: 'crate', label: 'Raided cartel crates searched', required: 4 }],
+    dialogue: {
+      offer: 'The Slagborn have been raiding cartel wagons and stacking the crates down in Cinder Run. I need to know what Deepvein is hauling through our woods. Search four of them.',
+      progress: 'The raided crates are stacked around the Slagborn camps in Cinder Run, south of Ranger’s Rest.',
+      turnIn: 'Spent cells. Crates of them, cracked and leaking. They’re not hauling supplies through the woods, they’re dumping Fallow in it. Thorne needs to hear this.'
+    },
+    rewards: { gold: 40, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  q_trail: {
+    id: 'q_trail', title: 'Grimfang’s Trail', giverId: 'hollis', type: 'story', repeatable: false, prereq: 'q8_hollis',
+    objectives: [
+      { id: 'visit_den', type: 'visit', target: 'ww_grimfang', label: 'Find the den in the northwest', required: 1 },
+      { id: 'spring', type: 'inspect', target: 'spring', label: 'Tainted spring examined', required: 1 }
+    ],
+    dialogue: {
+      offer: 'Those boars didn’t turn thorny on their own. Something up in the northwest hollow is drinking from a spring that glows the wrong colour. Find it, look at the water, and tell me what you see. Don’t drink it.',
+      progress: 'Follow the northwest branch of Lamplight Road to the hollow. The spring glows sickly green.',
+      turnIn: 'Fallow in the water. That’s where the big wolf comes from, the one on the bounty board. If you mean to hunt it, bring friends.'
+    },
+    rewards: { gold: 35, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  q_guards: {
+    id: 'q_guards', title: 'Clear the Shaft', giverId: 'thorne', type: 'story', repeatable: false, prereq: 'q4_cinder', dungeon: true,
+    objectives: [{ id: 'kill_guard', type: 'kill', target: 'shaftguard', label: 'Slagborn Shaft-Guards defeated', required: 5 }],
+    dialogue: {
+      offer: 'Varek’s shaft-guards hold the entrance to Slagborn Hollow at the west end of Cinder Run. Before anyone can talk to their foreman, those guards have to fall. Take a full party.',
+      progress: 'Enter Slagborn Hollow from the west end of Cinder Run and defeat five Shaft-Guards.',
+      turnIn: 'The way to Varek is open. Rest, resupply, and finish it.'
+    },
+    rewards: { gold: 60, tokens: 1, potions: 0, mats: null, gear: () => questItem('ring', 'rare', Math.max(6, state.level), 11, 34, 'Shaft-Guard Signet') }
+  },
+  q_scrip: {
+    id: 'q_scrip', title: 'Paid in Scrip', giverId: 'mira', type: 'story', repeatable: false, prereq: 'q2_hearthbloom', dungeon: true,
+    objectives: [{ id: 'scrip', type: 'inspect', target: 'scrip', label: 'Deepvein scrip strongboxes found', required: 3 }],
+    dialogue: {
+      offer: 'Deepvein pays its miners in scrip that’s only good at company stores. The Charter council won’t believe how bad it is without proof. Slagborn Hollow was a company shaft: find the scrip strongboxes and bring me what’s inside.',
+      progress: 'The strongboxes are inside Slagborn Hollow, along the walls of the collapsed shaft.',
+      turnIn: 'Worthless outside a company store, and every miner was in debt to the store. The council will read every page. Thank you.'
+    },
+    rewards: { gold: 55, tokens: 0, potions: 2, mats: null, gear: null }
+  },
+  q_thornmere: {
+    id: 'q_thornmere', title: 'The Road to Thornmere', giverId: 'thorne', turnInId: 'tessa', type: 'story', repeatable: false, prereq: 'q6_varek',
+    objectives: [{ id: 'talk_tessa', type: 'talk', target: 'tessa', label: 'Ask Lamplighter Tessa about the vale road', required: 1 }],
+    dialogue: {
+      offer: 'With Varek gone, the cartels will move on Thornmere Vale next: Millward Depot is the last rail yard the Open Hearth still runs. Tessa knows the vale road. Go see her.',
+      progress: 'Lamplighter Tessa is at Ranger’s Rest.',
+      turnIn: 'Thornmere? The road runs south past the old mill-race. A rockslide has it shut for now. When the rail crews clear it, you’ll be first through. (Thornmere Vale arrives in the next update.)'
+    },
+    rewards: { gold: 40, tokens: 1, potions: 0, mats: null, gear: null }
+  }
+});
+// Quest level drives its XP: 18% of that level's XP bar (29% for dungeon/boss quests), less if you outlevel it.
+const QUEST_LEVELS = { q0_trainer: 1, q1_lamplight: 1, q2_hearthbloom: 2, q_waystones: 2, q_boars: 3, q3_surveyors: 3, q_stakes: 3,
+  q8_hollis: 4, q4_cinder: 4, q_crates: 5, q_trail: 5, q5_grimfang: 5, q_guards: 6, q_scrip: 6, q6_varek: 7, q7_ledger: 7, q_thornmere: 7 };
+['q6_varek', 'q7_ledger', 'q5_grimfang'].forEach(id => { QUEST_DEFS[id].dungeon = true; });
+for (const id in QUEST_LEVELS) QUEST_DEFS[id].level = QUEST_LEVELS[id];
+function questXp(q) {
+  const lv = q.level || 1, base = getXpForLevel(lv) * (q.dungeon ? 0.29 : 0.18) * (q.id === 'q0_trainer' ? 0.5 : 1);
+  const over = state.level - lv;
+  return Math.round(base * (over >= 5 ? 0.2 : over >= 3 ? 0.5 : 1) * (q.repeatable && state.quests.completed[q.id] ? 0.5 : 1));
+}
+const QUEST_ORDER = ['q0_trainer', 'q1_lamplight', 'q2_hearthbloom', 'q_waystones', 'q_boars', 'q3_surveyors', 'q_stakes', 'q8_hollis', 'q4_cinder',
+  'q_crates', 'q_trail', 'q5_grimfang', 'q_guards', 'q_scrip', 'q6_varek', 'q7_ledger', 'q_thornmere'];
+
+// ---------------- interactable world objects for quests ----------------
+const DARK_WAYSTONES = [2, 3, 5, 6];   // indexes into WW_WAYSTONES
+const WORLD_OBJECTS = [
+  ...DARK_WAYSTONES.map(i => ({ id: 'ws_' + i, map: 'whispering_woods', kind: 'waystone', quest: 'q_waystones', verb: 'Relight Waystone', icon: '🕯️', ref: i })),
+  ...[[73, 19], [86, 20], [91, 27], [70, 25], [84, 14], [76, 29]].map(([x, y], i) => ({ id: 'stake_' + i, map: 'whispering_woods', kind: 'stake', quest: 'q_stakes', verb: 'Pull Survey Stake', icon: '📍', x: x * TILE, y: y * TILE })),
+  ...[[34, 64], [46, 60], [58, 66], [28, 77], [50, 79]].map(([x, y], i) => ({ id: 'crate_' + i, map: 'whispering_woods', kind: 'crate', quest: 'q_crates', verb: 'Search Crate', icon: '📦', x: x * TILE, y: y * TILE })),
+  { id: 'spring', map: 'whispering_woods', kind: 'spring', quest: 'q_trail', verb: 'Examine the Spring', icon: '💧', x: 25 * TILE, y: 21 * TILE },
+  ...[[12, 11], [12, 25], [20, 9], [20, 27]].map(([x, y], i) => ({ id: 'scrip_' + i, map: 'slagborn_hollow', kind: 'scrip', quest: 'q_scrip', verb: 'Open Strongbox', icon: '🧰', x: x * TILE, y: y * TILE }))
+];
+WORLD_OBJECTS.forEach(o => { if (o.kind === 'waystone') { o.x = WW_WAYSTONES[o.ref].x; o.y = WW_WAYSTONES[o.ref].y; } });
+const waystoneDark = i => DARK_WAYSTONES.includes(i) && !state.objectsUsed['ws_' + i];
+function objectUsable(o) {
+  if (state.objectsUsed[o.id]) return false;
+  const act = state.quests.active[o.quest]; if (!act) return false;
+  const obj = QUEST_DEFS[o.quest].objectives.find(x => x.type === 'inspect' && x.target === o.kind);
+  return obj && (act.progress[obj.id] || 0) < obj.required;
+}
+function useWorldObject(o) {
+  if (!objectUsable(o)) return;
+  state.objectsUsed[o.id] = true;
+  spawnParticles(o.x, o.y, o.kind === 'waystone' ? '#fde047' : o.kind === 'stake' ? '#59e6ff' : '#fbbf24', 16);
+  const msg = { waystone: 'Waystone relit', stake: 'Stake pulled', crate: 'Crate searched: spent cells', spring: 'The water glows Fallow-green', scrip: 'Strongbox opened: Deepvein scrip' }[o.kind];
+  spawnText(o.x, o.y - 30, msg, '#fef3c7', 12);
+  if (o.kind === 'crate' || o.kind === 'scrip') { const g = earnGold(o.kind === 'scrip' ? 6 : 3); spawnText(o.x, o.y - 46, `+${g.got}g`, '#fbbf24', 11); }
+  updateQuestProgress('inspect', o.kind);
+}
 
 // ==================== XP CURVE (Slower Authentic Lv 1-6) ====================
-function getXpForLevel(lv) {
-  const table = [0, 250, 600, 1100, 1800, 2700, 3800, 5100, 6600, 8300];
-  if (lv < table.length) return table[lv];
-  return Math.round(8300 + (lv - 9) * 2000);
-}
+// XP to go from level lv to lv+1. Tuned so 1→10 takes ~1–1.5 h at 1× with quests giving ~60% of it.
+const XP_TABLE = [0, 500, 780, 1120, 1530, 2000, 2530, 3120, 3780, 4500, 5700, 6500, 7300, 8200, 9100, 10100, 11100, 12200, 13300, 14500];
+function getXpForLevel(lv) { return XP_TABLE[Math.max(1, Math.min(19, lv))]; }
+const mobXp = lv => lv <= 10 ? 20 + 5 * (lv - 1) : 65 + 4 * (lv - 10);
 
 // ==================== CLASS DEFINITIONS ====================
 const CLASS_DEFS = {
@@ -525,6 +673,7 @@ const state = {
   controlledId: 'main',
   stance: 'ENGAGE',
   inns: {}, hearth: { bind: 'ironhearth', cd: 0 }, playTime: 0, oocTimer: 0, rezTimer: 0, bagFilter: 'all',
+  known: {}, talents: {}, respecs: 0, rested: 0, objectsUsed: {},
   targetEnemyId: null,
   selectedAllyId: null,
   playerCast: null,
@@ -564,13 +713,54 @@ function createMember(cls, x, y, extra = {}) {
     x, y, hp: def.baseHp, maxHp: def.baseHp,
     res: def.resName === 'Rage' ? 0 : def.maxRes, maxRes: def.maxRes,
     cooldowns: [0, 0, 0, 0, 0, 0], autoTimer: 0,
-    buffs: { shout: 0, aegis: 0, renew: 0, shield: 0 },
+    buffs: { shout: 0, aegis: 0, renew: 0, shield: 0, rampage: 0 }, spec: null,
     equipment: { weapon: null, armor: null, boots: null, ring: null },
     facing: 1, animPhase: Math.random() * 4,
     tier: null, level: 1, xp: 0, hpMul: 1, powMul: 1, share: 0, earned: 0, isAlt: false, altId: null, look: null,
     ...extra
   };
 }
+// ==================== ABILITIES (trainer) & TALENTS ====================
+// Hotbar slot -> level it becomes trainable. Two abilities at Lv 1 so every class can solo; interrupts at Lv 4.
+const SKILL_UNLOCK = { vanguard: [1, 2, 6, 1, 4, 8], arcanist: [1, 2, 1, 6, 4, 8], mender: [1, 2, 1, 6, 4, 8] };
+const RANK_LEVELS = [12, 16, 20];                        // Rank 2/3/4 (each +20% effect)
+const maxRankAt = lv => 1 + RANK_LEVELS.filter(r => r <= lv).length;
+const trainCost = lv => Math.max(1, Math.round(1.5 * lv * lv));
+function skillRank(m, i) {
+  if (m.id === 'main') return state.known[i] || 0;
+  return SKILL_UNLOCK[m.cls][i] <= memberLevel(m) ? maxRankAt(memberLevel(m)) : 0;
+}
+// What the trainer can teach the main right now: [{ slot, rank, cost }]
+function trainable() {
+  const p = getPlayer(), out = []; if (!p) return out;
+  CLASS_DEFS[p.cls].skills.forEach((sk, i) => {
+    const have = state.known[i] || 0, unlock = SKILL_UNLOCK[p.cls][i];
+    if (!have && unlock <= state.level) out.push({ slot: i, rank: 1, cost: trainCost(unlock) });
+    else if (have && have < maxRankAt(state.level)) out.push({ slot: i, rank: have + 1, cost: trainCost(RANK_LEVELS[have - 1]) });
+  });
+  return out;
+}
+function levelUpNews(lv) {
+  const p = getPlayer(), bits = [];
+  CLASS_DEFS[p.cls].skills.forEach((sk, i) => { if (SKILL_UNLOCK[p.cls][i] === lv) bits.push(sk.name); });
+  if (RANK_LEVELS.includes(lv)) bits.push('new ranks');
+  let msg = bits.length ? `📘 Visit a trainer: ${bits.join(', ')}.` : '';
+  if (lv >= 5) msg += ` ✨ Talent point ready (N).`;
+  return msg.trim();
+}
+function talentPointsFree() { return talentPointsAt(state.level) - spentPoints(state.talents); }
+let talentVer = 0;
+function getFx(m) {
+  const key = memberLevel(m) + '|' + (m.id === 'main' ? 't' + talentVer : m.spec);
+  if (m._fxk !== key) {
+    m._fxk = key;
+    m._fx = computeFx(m.cls, m.id === 'main' ? state.talents : autoPicks(m.cls, m.spec || TREES[m.cls][0].id, talentPointsAt(memberLevel(m))));
+  }
+  return m._fx;
+}
+const fx = (m, k) => (m && getFx(m)[k]) || 0;
+const partyAura = k => state.party.reduce((a, p) => a + fx(p, k), 0);
+const specName = m => { const t = treeOf(m.cls, m.spec); return t ? t.name : ''; };
 const hirelings = () => state.party.filter(m => m.id !== 'main');
 const memberLevel = m => m.id === 'main' ? state.level : m.level;
 const partyShare = () => hirelings().reduce((a, m) => a + (m.share || 0), 0);
@@ -587,9 +777,10 @@ function getMemberStats(m) {
     bonusPow = (9 + 5 * lv) * t.mult * (m.powMul || 1);
     bonusHp = (30 + 20 * lv) * t.mult * (m.hpMul || 1);
   }
-  let power = def.basePower + (lv - 1) * def.powerPerLv + bonusPow;
-  if (m.buffs.shout > 0) power *= 1.25;
-  return { maxHp: Math.round(def.baseHp + (lv - 1) * def.hpPerLv + bonusHp), power };
+  let power = (def.basePower + (lv - 1) * def.powerPerLv + bonusPow) * (1 + fx(m, 'powerPct') + partyAura('partyPowPct'));
+  if (m.buffs.shout > 0) power *= 1.25 + (m.shoutBonus || 0);
+  if (m.buffs.rampage > 0) power *= 1.2;
+  return { maxHp: Math.round((def.baseHp + (lv - 1) * def.hpPerLv + bonusHp) * (1 + fx(m, 'hpPct') + partyAura('partyHpPct'))), power };
 }
 
 function recalcPartyMaxStats(fullHeal = false) {
@@ -660,7 +851,7 @@ function spawnWorldEntities() {
 
   // ---- SLAGBORN HOLLOW (Lv 6-8 Dungeon) ----
   [[15,14],[15,22],[22,18],[24,13],[24,23]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`sh_guard_${i}`, 'slagborn_hollow', 'Slagborn Shaft-Guard', 'slagborn', 'sprite_slagborn', 6, tx, ty, 'normal', 'hostile'));
+    state.enemies.push(makeEnemy(`sh_guard_${i}`, 'slagborn_hollow', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 6, tx, ty, 'normal', 'hostile'));
   });
   state.enemies.push(makeEnemy('boss_varek', 'slagborn_hollow', 'Foreman Varek', 'varek', 'sprite_varek', 7, 34, 18, 'boss', 'hostile'));
 
@@ -697,6 +888,8 @@ function initNewGame(cls) {
   state.bag = []; state.playerCast = null; state.selectedAllyId = null;
   state.quests = { active: {}, completed: {} };
   state.inns = {}; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
+  state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; talentVer++;
+  state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= 1) state.known[i] = 1; });
   state.party = [createMember(cls, 5.5 * TILE, 18.5 * TILE)];
   // WoW-style starter kit: a worn weapon and chest for your class
   state.party[0].equipment.weapon = makeItem(cls, 'weapon', 'common', 1);
@@ -716,9 +909,10 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
+      known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, savedAt: Date.now(), restingAtInn: inTown(),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
-        share: m.share, earned: m.earned, isAlt: m.isAlt, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y }))
+        share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y }))
     };
     if (state.character) { Profile.writeSave(state.character.id, payload); Profile.touchChar(state.character.id, { level: state.level, mapId: state.mapId, played: Date.now() }); }
     if (showMsg) showToast('💾 Game Saved Offline!');
@@ -743,13 +937,25 @@ function loadGame(data, cls) {
     if (data.inns) state.inns = data.inns;
     if (data.hearth) state.hearth = { bind: INNS[data.hearth.bind] ? data.hearth.bind : 'ironhearth', cd: data.hearth.cd || 0 };
     state.playTime = data.playTime || 0;
+    // abilities: pre-0.8 characters keep everything they had reached, free
+    if (data.known) state.known = data.known;
+    else { state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= state.level) state.known[i] = maxRankAt(state.level); }); }
+    state.talents = data.talents || {}; state.respecs = data.respecs || 0; state.objectsUsed = data.objectsUsed || {}; talentVer++;
+    if (state.xp >= state.xpToNext) state.xp = state.xpToNext - 1;   // XP curve changed in v0.8
+    // Rested XP: 10% of a level per real hour logged out in a town/inn (a quarter of that in the wild), up to 1.5 levels
+    state.rested = data.rested || 0; restedGain = 0;
+    if (data.savedAt && state.level < 20) {
+      const hrs = Math.max(0, (Date.now() - data.savedAt) / 3.6e6), cap = state.xpToNext * 1.5;
+      const add = Math.min(cap - state.rested, hrs * 0.10 * state.xpToNext * (data.restingAtInn ? 1 : 0.25));
+      if (add > 0) { state.rested += add; restedGain = Math.round(add); }
+    }
     const main = state.party[0];
     const fill = eq => ({ weapon: null, armor: null, boots: null, ring: null, ...(eq || {}) });
     if (data.v === 2) {
       if (data.main) { main.x = data.main.x ?? main.x; main.y = data.main.y ?? main.y; main.equipment = fill(data.main.equipment); }
       (data.hirelings || []).forEach(h => {
         if (!CLASS_DEFS[h.cls]) return;
-        const m = createMember(h.cls, h.x ?? main.x, h.y ?? main.y, { id: h.id, name: h.name, look: h.look, tier: h.tier, level: h.level || 1, xp: h.xp || 0,
+        const m = createMember(h.cls, h.x ?? main.x, h.y ?? main.y, { id: h.id, spec: h.spec || defaultSpec(h.cls), name: h.name, look: h.look, tier: h.tier, level: h.level || 1, xp: h.xp || 0,
           hpMul: h.hpMul || 1, powMul: h.powMul || 1, share: h.share || 0, earned: h.earned || 0, isAlt: !!h.isAlt, altId: h.altId || null, equipment: fill(h.equipment) });
         state.party.push(m);
       });
@@ -758,7 +964,7 @@ function loadGame(data, cls) {
       data.party.forEach(saved => {
         if (saved.id === main.cls) { main.x = saved.x ?? main.x; main.y = saved.y ?? main.y; main.equipment = fill(saved.equipment); return; }
         if (!CLASS_DEFS[saved.id]) return;
-        state.party.push(createMember(saved.id, saved.x ?? main.x, saved.y ?? main.y, { id: 'h_' + saved.id, name: rnd(HIRE_NAMES), tier: 'loyal', level: state.level,
+        state.party.push(createMember(saved.id, saved.x ?? main.x, saved.y ?? main.y, { id: 'h_' + saved.id, spec: defaultSpec(saved.id), name: rnd(HIRE_NAMES), tier: 'loyal', level: state.level,
           look: randomLook(), equipment: fill(saved.equipment) }));
       });
     }
@@ -770,6 +976,8 @@ function loadGame(data, cls) {
 }
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
+let restedGain = 0;
+const defaultSpec = cls => cls === 'vanguard' ? 'bulwark' : cls === 'mender' ? 'dawn' : 'ember';
 function applyIdentity(meta) {
   const m = state.party[0];
   if (m) { m.name = meta.name; m.look = meta.look; }
@@ -788,6 +996,8 @@ function beginCharacter(meta, freshSave = false) {
   state.camera.x = Math.max(0, Math.min(map.w - canvas.width, p.x - canvas.width / 2));
   state.camera.y = Math.max(0, Math.min(map.h - canvas.height, p.y - canvas.height / 2));
   if (!data) saveGame(false);
+  if (restedGain > 0) setTimeout(() => showToast(`💤 You feel well rested: +${restedGain} bonus XP from kills.`), 900);
+  refreshTalentBadge();
 }
 function returnToTitle() { saveGame(false); closeModals(); showTitle('main'); }
 
@@ -824,6 +1034,7 @@ function checkSubzoneBanner() {
   const sz = map.subzones.find(s => p.x >= s.x1 && p.x <= s.x2 && p.y >= s.y1 && p.y <= s.y2) || map.subzones[0];
   if (sz && sz.id !== state.lastSubzoneId) {
     state.lastSubzoneId = sz.id;
+    if (sz.id !== 'ww_rangers') updateQuestProgress('visit', sz.id);
     document.getElementById('subzoneTitle').textContent = sz.name;
     document.getElementById('subzoneSub').textContent = sz.sub;
     const b = document.getElementById('subzoneBanner');
@@ -869,11 +1080,14 @@ function getNpcQuestStatus(npcId) {
   const s = _computeNpcQuestStatus(npcId); _qsCache[npcId] = { v: questVersion, s }; return s;
 }
 function _computeNpcQuestStatus(npcId) {
-  const npcQuests = QUEST_ORDER.map(id => QUEST_DEFS[id]).filter(q => q.giverId === npcId);
-  for (const q of npcQuests) if (state.quests.active[q.id] && isQuestObjectivesDone(q.id)) return { marker: '?', color: '#facc15', questId: q.id, mode: 'turnIn' };
+  const all = QUEST_ORDER.map(id => QUEST_DEFS[id]);
+  for (const q of all) if ((q.turnInId || q.giverId) === npcId && state.quests.active[q.id] && isQuestObjectivesDone(q.id)) return { marker: '?', color: '#facc15', questId: q.id, mode: 'turnIn' };
+  const npcQuests = all.filter(q => q.giverId === npcId);
   for (const q of npcQuests) if (isQuestAvailable(q.id) && !q.repeatable) return { marker: '!', color: '#facc15', questId: q.id, mode: 'offer' };
   for (const q of npcQuests) if (isQuestAvailable(q.id) && q.repeatable) return { marker: '!', color: '#38bdf8', questId: q.id, mode: 'offer' };
   for (const q of npcQuests) if (state.quests.active[q.id]) return { marker: '?', color: '#cbd5e1', questId: q.id, mode: 'progress' };
+  const npc = QUEST_GIVERS.find(n => n.id === npcId);
+  if (npc && npc.kind === 'trainer' && (trainable().length || talentPointsFree() > 0)) return { marker: '✚', color: '#4ade80', questId: null, mode: 'idle' };
   return { marker: null, color: null, questId: null, mode: 'idle' };
 }
 
@@ -911,6 +1125,7 @@ function acceptQuest(qId) {
     else progress[o.id] = 0;
   });
   state.quests.active[qId] = { progress };
+  WORLD_OBJECTS.forEach(o => { if (o.quest === qId && o.kind !== 'waystone') delete state.objectsUsed[o.id]; });
   showToast(`📜 Accepted: ${def.title}`);
   renderQuestTracker(); saveGame(false); closeModals();
 }
@@ -927,7 +1142,7 @@ function turnInQuest(qId) {
   if (r.mats) { state.materials.herb += (r.mats.herb || 0); state.materials.ore += (r.mats.ore || 0); }
   let gearName = null;
   if (typeof r.gear === 'function') { const item = r.gear(); state.bag.push(item); gearName = item.name; refreshBagBadge(); }
-  const xpGot = r.xp ? gainXp(r.xp) : 0;
+  const xpGot = gainXp(questXp(def));
   const p = getPlayer();
   spawnParticles(p.x, p.y, '#facc15', 22);
   spawnText(p.x, p.y - 42, `TURNED IN: ${def.title}`, '#facc15', 15);
@@ -935,6 +1150,12 @@ function turnInQuest(qId) {
   renderQuestTracker(); saveGame(false); closeModals();
 }
 
+function openNpc(npcId) {
+  updateQuestProgress('talk', npcId);
+  const npc = QUEST_GIVERS.find(n => n.id === npcId);
+  if (npc && npc.kind === 'trainer' && getNpcQuestStatus(npcId).mode !== 'turnIn') { openTrainer(npcId); return; }
+  openNpcQuestModal(npcId);
+}
 function openNpcQuestModal(npcId) {
   const npc = QUEST_GIVERS.find(n => n.id === npcId); if (!npc) return;
   const st = getNpcQuestStatus(npcId);
@@ -957,7 +1178,7 @@ function openNpcQuestModal(npcId) {
       return `<div class="flex items-center justify-between py-1 px-2 rounded-lg bg-slate-950/70 border ${done ? 'border-emerald-500/50 text-emerald-300' : 'border-slate-800 text-slate-200'}"><span>${done ? '✅' : '▫️'} ${o.label}</span><span class="font-mono font-bold">${st.mode === 'offer' ? `0 / ${o.required}` : `${cur} / ${o.required}`}</span></div>`;
     }).join('');
     const r = q.rewards, rewardCards = [];
-    if (r.xp) rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-violet-950/70 border border-violet-500/40 text-violet-200 font-mono font-bold">+${r.xp} XP</div>`);
+    rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-violet-950/70 border border-violet-500/40 text-violet-200 font-mono font-bold">+${Math.round(questXp(q) * settings.xpRate)} XP</div>`);
     if (r.gold) rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-300 font-mono font-bold">🪙 ${r.gold}g</div>`);
     if (r.tokens) rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-sky-950/70 border border-sky-500/40 text-sky-300 font-mono font-bold">💠 ${r.tokens} Token${r.tokens > 1 ? 's' : ''}</div>`);
     if (r.potions) rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-200 font-bold">🧪 ${r.potions}× Health Potion</div>`);
@@ -1003,7 +1224,7 @@ function renderQuestTracker() {
   }
   body.innerHTML = activeIds.map(qId => {
     const def = QUEST_DEFS[qId], act = state.quests.active[qId]; if (!def || !act) return '';
-    const ready = isQuestObjectivesDone(qId), giver = QUEST_GIVERS.find(g => g.id === def.giverId);
+    const ready = isQuestObjectivesDone(qId), giver = QUEST_GIVERS.find(g => g.id === (def.turnInId || def.giverId));
     const objs = def.objectives.map(o => {
       const cur = act.progress[o.id] || 0, done = cur >= o.required;
       return `<div class="flex justify-between text-[10px] ${done ? 'text-emerald-300 line-through opacity-80' : 'text-slate-300'}"><span class="truncate pr-1">• ${o.label}</span><span class="font-mono font-bold shrink-0">${cur}/${o.required}</span></div>`;
@@ -1019,7 +1240,7 @@ function renderQuestLogModal() {
   const activeIds = Object.keys(state.quests.active), completedIds = Object.keys(state.quests.completed);
   const activeHtml = activeIds.length === 0 ? `<div class="text-slate-400 py-3 text-center">No active quests.</div>`
     : activeIds.map(qId => {
-      const q = QUEST_DEFS[qId], act = state.quests.active[qId], ready = isQuestObjectivesDone(qId), giver = QUEST_GIVERS.find(g => g.id === q.giverId);
+      const q = QUEST_DEFS[qId], act = state.quests.active[qId], ready = isQuestObjectivesDone(qId), giver = QUEST_GIVERS.find(g => g.id === (q.turnInId || q.giverId));
       return `<div class="bg-slate-900/80 border ${ready ? 'border-amber-400' : 'border-slate-700'} rounded-xl p-3 space-y-1.5">
         <div class="flex items-center justify-between"><span class="font-extrabold text-sm ${q.repeatable ? 'text-sky-300' : 'text-amber-300'}">${q.title}</span><span class="text-[10px] text-slate-400">${giver ? giver.name : ''}</span></div>
         <div class="space-y-1">${q.objectives.map(o => { const c = act.progress[o.id] || 0; return `<div class="flex justify-between text-xs ${c >= o.required ? 'text-emerald-300' : 'text-slate-200'}"><span>${c >= o.required ? '✅' : '▫️'} ${o.label}</span><span class="font-mono font-bold">${c}/${o.required}</span></div>`; }).join('')}</div>
@@ -1047,7 +1268,7 @@ const RARITY_ORDER = { poor: 0, common: 1, uncommon: 2, rare: 3, epic: 4 };
 const RARITY_COLOR = { poor: '#9ca3af', common: '#f8fafc', uncommon: '#4ade80', rare: '#38bdf8', epic: '#c084fc' };
 const SUFFIXES = [{ n: ' of the Bear', hp: 1.25, pw: 0.85 }, { n: ' of the Eagle', hp: 0.8, pw: 1.2 }, { n: ' of the Wolf', hp: 1.05, pw: 1.05 }];
 const JUNK = { wolf: ['Matted Wolf Pelt', 'Chipped Wolf Fang'], grimfang: ['Fallow-Stained Pelt'], boar: ['Coarse Boar Bristle', 'Cracked Tusk'], bramble: ['Thorny Hide', 'Briar-Snagged Tusk'],
-  surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'] };
+  surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'], shaftguard: ['Foreman’s Guard Badge', 'Cooled Slag Chunk'] };
 
 const itemClasses = it => it.slot === 'junk' ? [] : (it.classes || null);   // null = anyone (rings & pre-0.7 items)
 const canEquip = (it, cls) => { if (it.slot === 'junk') return false; const c = itemClasses(it); return !c || c.includes(cls); };
@@ -1141,7 +1362,7 @@ const NODE_ICON = { ore: '⛏️', herb: '🌿', honey: '🍯' };
 const getMapEnemies = () => enemiesByMap[state.mapId] || EMPTY_ARR;
 const getTargetEnemy = () => { const e = enemyById[state.targetEnemyId]; return e && e.map === state.mapId && e.alive ? e : null; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const MODAL_IDS = ['zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal'];
+const MODAL_IDS = ['zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal'];
 let MODAL_ELS = null;
 const isAnyModalOpen = () => { if (!MODAL_ELS) MODAL_ELS = MODAL_IDS.map(id => document.getElementById(id)); for (let i = 0; i < MODAL_ELS.length; i++) if (!MODAL_ELS[i].classList.contains('hidden')) return true; return false; };
 
@@ -1162,19 +1383,26 @@ function tabTarget() {
 // ==================== COMBAT & SKILLS ====================
 function dealDamage(attacker, enemy, amount, threatMult = 1.0, isCrit = false, color = '#ffffff') {
   if (!enemy || !enemy.alive || enemy.evading) return;
-  const finalDmg = Math.max(1, Math.round(amount * (isCrit ? 1.6 : 1.0)));
+  let amt = amount;
+  if (enemy.hp / enemy.maxHp < 0.3) amt *= 1 + fx(attacker, 'executePct');
+  if (enemy.slowTimer > 0) amt *= 1 + fx(attacker, 'slowedDmgPct');
+  const finalDmg = Math.max(1, Math.round(amt * (isCrit ? 1.6 : 1.0)));
   enemy.hp -= finalDmg;
   enemy.inCombat = true;
-  enemy.threat[attacker.id] = (enemy.threat[attacker.id] || 0) + finalDmg * threatMult;
+  enemy.threat[attacker.id] = (enemy.threat[attacker.id] || 0) + finalDmg * threatMult * (1 + fx(attacker, 'threatPct'));
   spawnText(enemy.x + (Math.random() * 18 - 9), enemy.y - 24, isCrit ? `${finalDmg}!` : `${finalDmg}`, isCrit ? '#facc15' : color, isCrit ? 18 : 13);
   spawnParticles(enemy.x, enemy.y, color, isCrit ? 10 : 5);
-  if (attacker.cls === 'vanguard') attacker.res = Math.min(attacker.maxRes, attacker.res + 6);
-  if (enemy.hp <= 0) handleEnemyDeath(enemy);
+  if (attacker.cls === 'vanguard') attacker.res = Math.min(attacker.maxRes, attacker.res + 6 * (1 + fx(attacker, 'rageGenPct')));
+  const ls = fx(attacker, 'lifestealPct'); if (ls && attacker.hp > 0) attacker.hp = Math.min(attacker.maxHp, attacker.hp + finalDmg * ls);
+  if (enemy.hp <= 0) {
+    handleEnemyDeath(enemy);
+    if (fx(attacker, 'rampage')) { attacker.cooldowns[0] = 0; attacker.buffs.rampage = 6; spawnText(attacker.x, attacker.y - 34, 'RAMPAGE!', '#f87171', 13); }
+  }
 }
 
 function healAlly(caster, ally, amount) {
   if (!ally || ally.hp <= 0) return;
-  const actual = Math.min(ally.maxHp - ally.hp, Math.round(amount));
+  const actual = Math.min(ally.maxHp - ally.hp, Math.round(amount * (1 + fx(caster, 'healPct'))));
   ally.hp += actual;
   if (actual > 0) {
     spawnText(ally.x, ally.y - 22, `+${actual}`, '#4ade80', 14);
@@ -1189,12 +1417,12 @@ function handleEnemyDeath(enemy) {
   if (state.targetEnemyId === enemy.id) state.targetEnemyId = null;
 
   // Level-difference XP scaling (grey mobs give little), then the Options XP rate
-  let baseXp = enemy.tier === 'boss' ? 180 : enemy.tier === 'rare' ? 95 : Math.min(45, 20 + (enemy.level - 1) * 5);
+  let baseXp = mobXp(enemy.level) * (enemy.tier === 'boss' ? 6 : enemy.tier === 'rare' ? 3 : 1);
   const lvDiff = enemy.level - state.level;
   const scale = lvDiff < 0 ? Math.max(0.2, 1 + lvDiff * 0.2) : Math.min(1.3, 1 + lvDiff * 0.1);
-  const xpGot = gainXp(Math.max(5, Math.round(baseXp * scale)));
+  const xpGot = gainXp(Math.max(5, Math.round(baseXp * scale)), true);
   const g = earnGold(enemy.tier === 'boss' ? 50 : enemy.tier === 'rare' ? 22 : 4 + enemy.level * 2);
-  spawnText(enemy.x, enemy.y - 38, `+${xpGot} XP  +${g.got}g${g.cut ? ` (−${g.cut} cut)` : ''}`, '#c084fc', 13);
+  spawnText(enemy.x, enemy.y - 38, `+${xpGot} XP${lastRestedBonus ? ` (+${lastRestedBonus} rested)` : ''}  +${g.got}g${g.cut ? ` (−${g.cut} cut)` : ''}`, '#c084fc', 13);
 
   updateQuestProgress('kill', enemy.kind);
 
@@ -1216,12 +1444,16 @@ function handleEnemyDeath(enemy) {
 
 // XP rate (Options slider) is a device-wide setting
 const SETTINGS_KEY = 'ironhearth_settings';
-const settings = { xpRate: 0.5, musicVol: 0.7, musicMuted: false };
+const settings = { xpRate: 1, musicVol: 0.7, musicMuted: false, v: 2 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}); } catch (_) {}
+if ((settings.v || 1) < 2) { settings.xpRate = 1; settings.v = 2; } // v0.8: 1× is now the designed pace
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
 
-function gainXp(amount) {
-  const got = Math.max(1, Math.round(amount * settings.xpRate));
+let lastRestedBonus = 0;
+function gainXp(amount, fromKill = false) {
+  let got = Math.max(1, Math.round(amount * settings.xpRate));
+  lastRestedBonus = 0;
+  if (fromKill && state.rested > 0 && state.level < 20) { lastRestedBonus = Math.min(state.rested, got); state.rested -= lastRestedBonus; got += lastRestedBonus; }
   // hired adventurers learn alongside you (capped a few levels above you)
   hirelings().forEach(m => {
     if (m.level >= Math.min(20, state.level + 3)) return;
@@ -1243,8 +1475,9 @@ function gainXp(amount) {
     const p = getPlayer();
     spawnText(p.x, p.y - 45, `DING! Level ${state.level}`, '#facc15', 20);
     spawnParticles(p.x, p.y, '#facc15', 26);
-    showToast(`🎉 Level ${state.level} reached! Party restored.`);
-    partyFramesKey = '';
+    const news = levelUpNews(state.level);
+    showToast(`🎉 Level ${state.level}! ${news || 'Party restored.'}`);
+    partyFramesKey = ''; buildHotbar(); questVersion++; refreshTalentBadge();
     saveGame(false);
   }
   return got;
@@ -1299,8 +1532,11 @@ function fireProjectile(caster, target, color, dmg, isCrit, effect = null) {
 function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
   const def = CLASS_DEFS[caster.cls], skill = def.skills[slotIdx];
   if (!skill || caster.cooldowns[slotIdx] > 0 || caster.hp <= 0) return false;
+  const rank = skillRank(caster, slotIdx);
+  if (!rank) { if (caster.id === state.controlledId) spawnText(caster.x, caster.y - 26, `Learn at a trainer (Lv ${SKILL_UNLOCK[caster.cls][slotIdx]})`, '#94a3b8', 11); return false; }
   if (caster.id === state.controlledId && state.playerCast && !bypassCast) return false;
-  if (caster.res < skill.cost) {
+  const cost = Math.round(skill.cost * (1 + fx(caster, 'costPct:' + skill.id)));
+  if (caster.res < cost) {
     if (caster.id === state.controlledId) spawnText(caster.x, caster.y - 26, `Low ${def.resName}`, '#94a3b8', 11);
     return false;
   }
@@ -1317,21 +1553,28 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
   }
 
   if (caster.id === state.controlledId && skill.castTime && !bypassCast) {
-    state.playerCast = { skillIdx: slotIdx, target, timer: 0, duration: skill.castTime, name: skill.name };
+    state.playerCast = { skillIdx: slotIdx, target, timer: 0, duration: Math.max(0.3, skill.castTime - fx(caster, 'castFaster')), name: skill.name };
     return true;
   }
 
-  caster.res -= skill.cost;
-  if (skill.rageGain) caster.res = Math.min(caster.maxRes, caster.res + skill.rageGain);
-  caster.cooldowns[slotIdx] = skill.cd;
-  const stats = getMemberStats(caster), isCrit = Math.random() < 0.18;
+  caster.res -= cost;
+  if (skill.rageGain) caster.res = Math.min(caster.maxRes, caster.res + skill.rageGain * (1 + fx(caster, 'rageGenPct')));
+  const cd = skill.cd * Math.max(0.4, 1 + fx(caster, 'cdPct:' + skill.id));
+  caster.cooldowns[slotIdx] = cd; (caster.cdMax || (caster.cdMax = []))[slotIdx] = cd;
+  const stats = { ...getMemberStats(caster) }, isCrit = Math.random() < 0.18 + fx(caster, 'critPct');
+  stats.power *= (1 + 0.2 * (rank - 1)) * (1 + fx(caster, 'dmgPct:' + skill.id));
+  const stun = 2.2 + fx(caster, 'stunDur');
 
   switch (skill.id) {
     case 'shieldSlam': dealDamage(caster, target, stats.power * 1.45, 3.0, isCrit, '#f59e0b'); break;
     case 'cleave':
       getMapEnemies().forEach(e => { if (e.alive && !e.evading && dist(caster, e) <= skill.range + 15) dealDamage(caster, e, stats.power * 1.15, 2.4, isCrit, '#f97316'); });
       spawnParticles(caster.x, caster.y, '#f97316', 12); break;
-    case 'battleShout': state.party.forEach(m => { m.buffs.shout = 12; }); spawnText(caster.x, caster.y - 30, 'BATTLE SHOUT! +25% PWR', '#fbbf24', 13); break;
+    case 'battleShout': {
+      const dur = 12 + fx(caster, 'shoutDur'), bonus = fx(caster, 'shoutPct');
+      state.party.forEach(m => { m.buffs.shout = dur; m.shoutBonus = bonus; if (fx(caster, 'banner') && m.hp > 0) healAlly(caster, m, m.maxHp * 0.15); });
+      spawnText(caster.x, caster.y - 30, `BATTLE SHOUT! +${Math.round((0.25 + bonus) * 100)}% PWR`, '#fbbf24', 13); break;
+    }
     case 'taunt': {
       const maxT = Math.max(0, ...Object.values(target.threat));
       target.threat[caster.id] = maxT + 100; target.inCombat = true;
@@ -1339,32 +1582,47 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
     }
     case 'shieldBash':
       dealDamage(caster, target, stats.power * 0.75, 2.0, false, '#f59e0b');
-      if (target.cast) { target.cast = null; target.stunTimer = 2.2; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); } break;
+      if (target.cast) { target.cast = null; target.stunTimer = stun; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); } break;
     case 'aegisWall': caster.buffs.aegis = 8; spawnText(caster.x, caster.y - 30, 'AEGIS WALL (-50% DMG)', '#60a5fa', 13); break;
     case 'fireball': fireProjectile(caster, target, '#f97316', stats.power * 1.65, isCrit, 'burn'); break;
     case 'frostNova':
-      getMapEnemies().forEach(e => { if (e.alive && !e.evading && dist(caster, e) <= skill.range + 15) { dealDamage(caster, e, stats.power * 0.95, 1.0, isCrit, '#38bdf8'); e.slowTimer = 4.0; } });
+      getMapEnemies().forEach(e => {
+        if (!e.alive || e.evading || dist(caster, e) > skill.range + 15) return;
+        dealDamage(caster, e, stats.power * 0.95, 1.0, isCrit, '#38bdf8'); e.slowTimer = 4.0 + fx(caster, 'slowDur');
+        if (fx(caster, 'deepFreeze') && e.tier !== 'boss' && e.alive) { e.stunTimer = Math.max(e.stunTimer, 2); spawnText(e.x, e.y - 40, 'FROZEN', '#bae6fd', 12); }
+      });
       spawnParticles(caster.x, caster.y, '#7dd3fc', 16); break;
     case 'arcaneMissiles':
-      fireProjectile(caster, target, '#c084fc', stats.power * 0.65, isCrit);
-      state.delayed.push({ t: 0.16, fn: () => { if (target.alive && target.map === state.mapId) fireProjectile(caster, target, '#a855f7', stats.power * 0.65, false); } });
-      state.delayed.push({ t: 0.32, fn: () => { if (target.alive && target.map === state.mapId) fireProjectile(caster, target, '#38bdf8', stats.power * 0.65, false); } }); break;
-    case 'blinkBarrier': caster.buffs.shield = 8; spawnText(caster.x, caster.y - 30, 'ARCANE BARRIER', '#38bdf8', 13); break;
+{ fireProjectile(caster, target, '#c084fc', stats.power * 0.65, isCrit);
+      const n = fx(caster, 'surge') ? 5 : 3;
+      for (let k = 1; k < n; k++) state.delayed.push({ t: 0.16 * k, fn: () => { if (target.alive && target.map === state.mapId) fireProjectile(caster, target, k % 2 ? '#a855f7' : '#38bdf8', stats.power * 0.65, false); } });
+      if (fx(caster, 'surge') && Math.random() < 0.3) { caster.cooldowns[slotIdx] = 0; spawnText(caster.x, caster.y - 34, 'ARCANE SURGE!', '#e9d5ff', 13); }
+      break; }
+    case 'blinkBarrier': caster.buffs.shield = 8; caster.barrierBonus = fx(caster, 'barrierPct'); spawnText(caster.x, caster.y - 30, 'ARCANE BARRIER', '#38bdf8', 13); break;
     case 'counterspell':
-      if (target.cast) { target.cast = null; target.stunTimer = 2.2; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); }
+      if (target.cast) { target.cast = null; target.stunTimer = stun; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); }
       else dealDamage(caster, target, stats.power * 0.4, 0.8, false, '#c084fc'); break;
     case 'meteor':
       getMapEnemies().forEach(e => { if (e.alive && !e.evading && dist(target, e) <= 125) dealDamage(caster, e, stats.power * 2.35, 1.2, isCrit, '#fb923c'); });
       spawnText(target.x, target.y - 44, 'METEOR!', '#fb923c', 16); spawnParticles(target.x, target.y, '#f97316', 24); break;
-    case 'flashHeal': healAlly(caster, getHealTarget(caster), stats.power * 2.9); break;
-    case 'renew': { const ally = getHealTarget(caster); ally.buffs.renew = 8; spawnText(ally.x, ally.y - 28, 'Renew', '#86efac', 12); break; }
-    case 'smite': fireProjectile(caster, target, '#fef08a', stats.power * 0.95, isCrit); break;
+    case 'flashHeal': {
+      const ally = getHealTarget(caster); let amt = stats.power * 2.9;
+      if (fx(caster, 'guardian') && ally.hp / ally.maxHp < 0.35) { amt *= 1.5; ally.buffs.shield = Math.max(ally.buffs.shield, 6); ally.barrierBonus = 0; spawnText(ally.x, ally.y - 36, 'GUARDIAN LIGHT', '#fde68a', 12); }
+      healAlly(caster, ally, amt); break;
+    }
+    case 'renew': {
+      const ally = getHealTarget(caster), dur = 8 + fx(caster, 'renewDur'), mult = (1 + fx(caster, 'renewPct')) * (1 + 0.2 * (rank - 1));
+      ally.buffs.renew = dur; ally.renewMult = mult;
+      if (fx(caster, 'evergrowth')) state.party.forEach(m => { if (m !== ally && m.hp > 0 && m.buffs.renew <= 0) { m.buffs.renew = dur; m.renewMult = mult * 0.5; } });
+      spawnText(ally.x, ally.y - 28, 'Renew', '#86efac', 12); break;
+    }
+    case 'smite': fireProjectile(caster, target, '#fef08a', stats.power * 0.95, isCrit, 'smite'); break;
     case 'prayerOfHealing': state.party.forEach(m => { if (m.hp > 0) healAlly(caster, m, stats.power * 1.9); }); spawnParticles(caster.x, caster.y, '#fef08a', 16); break;
     case 'silenceDispel':
-      if (target.cast) { target.cast = null; target.stunTimer = 2.0; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); }
+      if (target.cast) { target.cast = null; target.stunTimer = stun - 0.2; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); }
       else dealDamage(caster, target, stats.power * 0.35, 0.5, false, '#fef08a'); break;
     case 'divineHalo':
-      state.party.forEach(m => { if (m.hp > 0) { healAlly(caster, m, stats.power * 3.1); m.buffs.shield = 8; } });
+      state.party.forEach(m => { if (m.hp > 0) { healAlly(caster, m, stats.power * 3.1); m.buffs.shield = 8; m.barrierBonus = 0; } });
       spawnText(caster.x, caster.y - 34, 'DIVINE HALO!', '#fef08a', 15); spawnParticles(caster.x, caster.y, '#fef08a', 20); break;
   }
   return true;
@@ -1407,6 +1665,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Digit6') useSkill(getPlayer(), 5);
   if (e.code === 'KeyQ') useHealthPotion();
   if (e.code === 'KeyH') useHearthstone();
+  if (e.code === 'KeyN') openModal('talentModal');
   if (e.code === 'KeyB') openModal('bagModal');
   if (e.code === 'KeyP') openModal('partyModal');
   if (e.code === 'KeyR') toggleStance();
@@ -1421,7 +1680,7 @@ canvas.addEventListener('pointerdown', e => {
   const player = getPlayer();
   for (const npc of QUEST_GIVERS.filter(n => n.map === state.mapId)) {
     if (Math.hypot(npc.x - wx, npc.y - wy) < 38) {
-      if (dist(player, npc) < 135) openNpcQuestModal(npc.id);
+      if (dist(player, npc) < 135) openNpc(npc.id);
       else showToast(`Walk closer to ${npc.name} to talk!`);
       return;
     }
@@ -1538,7 +1797,7 @@ let activeInteract = null;
 function gatherNode(n) {
   n.respawn = 28; state.dust += 1; state.gold += 4;
   state.materials[n.type] = (state.materials[n.type] || 0) + 1;
-  const got = gainXp(15), col = n.type === 'ore' ? '#fbbf24' : n.type === 'honey' ? '#facc15' : '#4ade80';
+  const got = gainXp(Math.round(mobXp(state.level) * 0.5)), col = n.type === 'ore' ? '#fbbf24' : n.type === 'honey' ? '#facc15' : '#4ade80';
   spawnText(n.x, n.y - 22, `+1 ${n.name}  +${got} XP`, col, 13);
   spawnParticles(n.x, n.y, col, 10);
   updateQuestProgress('gather', n.type);
@@ -1552,7 +1811,7 @@ function checkInteractables() {
   for (const npc of QUEST_GIVERS.filter(n => n.map === state.mapId)) {
     if (dist(p, npc) < 72) {
       const st = getNpcQuestStatus(npc.id);
-      const verb = npc.kind === 'board' ? 'Inspect' : (st.mode === 'turnIn' ? 'Turn In' : 'Talk');
+      const verb = st.mode === 'turnIn' ? 'Turn In' : npc.kind === 'board' ? 'Inspect' : npc.kind === 'trainer' ? 'Train' : 'Talk';
       activeInteract = { type: 'npc', npc, x: npc.x, y: npc.y, text: `[E / A] ${verb}: ${npc.name}`, pill: `[E / A] ${verb}`, icon: st.marker === '?' ? '🏆' : '💬' };
       break;
     }
@@ -1583,6 +1842,11 @@ function checkInteractables() {
         break;
       }
     }
+  }
+
+  // 5b. Quest objects (waystones, stakes, crates, strongboxes, spring)
+  if (!activeInteract) for (const o of WORLD_OBJECTS) {
+    if (o.map === state.mapId && objectUsable(o) && dist(p, o) < 58) { activeInteract = { type: 'object', obj: o, x: o.x, y: o.y, text: `[E / A] ${o.verb}`, pill: `[E / A] ${o.verb.split(' ')[0]}`, icon: o.icon }; break; }
   }
 
   // 6. Gathering Nodes
@@ -1616,7 +1880,8 @@ function checkInteractables() {
 
 function triggerInteract() {
   if (!activeInteract) return;
-  if (activeInteract.type === 'npc') openNpcQuestModal(activeInteract.npc.id);
+  if (activeInteract.type === 'npc') openNpc(activeInteract.npc.id);
+  else if (activeInteract.type === 'object') useWorldObject(activeInteract.obj);
   else if (activeInteract.type === 'portal') {
     const pt = activeInteract.portal;
     transitionToMap(pt.toMap, pt.toX, pt.toY, `Entered ${MAPS[pt.toMap].name}`);
@@ -1681,14 +1946,17 @@ function getTopThreatMember(enemy) {
 
 function damagePartyMember(m, rawDmg) {
   if (m.hp <= 0) return;
-  let dmg = rawDmg;
+  let dmg = rawDmg * Math.max(0.5, 1 + fx(m, 'dmgTakenPct'));
   if (m.cls === 'vanguard') dmg *= 0.78;
   if (m.buffs.aegis > 0) dmg *= 0.5;
-  if (m.buffs.shield > 0) dmg *= 0.65;
+  if (m.buffs.shield > 0) dmg *= Math.max(0.3, 0.65 - (m.barrierBonus || 0));
   const final = Math.max(1, Math.round(dmg));
   m.hp = Math.max(0, m.hp - final);
-  if (m.cls === 'vanguard') m.res = Math.min(m.maxRes, m.res + 10);
+  if (m.cls === 'vanguard') m.res = Math.min(m.maxRes, m.res + 10 * (1 + fx(m, 'rageGenPct')));
   spawnText(m.x, m.y - 24, `-${final}`, '#f87171', 13);
+  if (m.hp > 0 && m.hp / m.maxHp < 0.3 && fx(m, 'lastStand') && state.time - (m.lastStandAt || -999) > 60) {
+    m.lastStandAt = state.time; m.buffs.aegis = 8; spawnText(m.x, m.y - 40, 'LAST STAND!', '#60a5fa', 14);
+  }
 }
 
 function update(dt) {
@@ -1729,23 +1997,24 @@ function update(dt) {
     for (let i = 0; i < 6; i++) if (m.cooldowns[i] > 0) m.cooldowns[i] = Math.max(0, m.cooldowns[i] - dt);
     if (m.buffs.shout > 0) m.buffs.shout -= dt;
     if (m.buffs.aegis > 0) m.buffs.aegis -= dt;
+    if (m.buffs.rampage > 0) m.buffs.rampage -= dt;
     if (m.buffs.shield > 0) m.buffs.shield -= dt;
     if (m.buffs.renew > 0) {
       m.buffs.renew -= dt;
-      if (Math.floor(m.buffs.renew + dt) !== Math.floor(m.buffs.renew)) healAlly(m, m, getMemberStats(m).maxHp * 0.07);
+      if (Math.floor(m.buffs.renew + dt) !== Math.floor(m.buffs.renew)) healAlly(m, m, getMemberStats(m).maxHp * 0.07 * (m.renewMult || 1));
     }
 
     const nearShrine = state.mapId === 'ironhearth' && dist(m, IH_SHRINE) < IH_SHRINE.r + 22;
     const nearCamp = state.mapId === 'whispering_woods' && !inCombat && dist(m, WW_CAMPFIRE) < WW_CAMPFIRE.r + 24;
     if (nearShrine || nearCamp) {
       m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.55 * dt);
-      if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 45 * dt);
+      if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 45 * dt * (1 + fx(m, 'manaRegenPct')));
     } else if (!inCombat && m.hp > 0) {
       m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.08 * dt);
-      if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 14 * dt);
+      if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 14 * dt * (1 + fx(m, 'manaRegenPct')));
       else m.res = Math.max(0, m.res - 6 * dt);
     } else if (CLASS_DEFS[m.cls].resName === 'Mana') {
-      m.res = Math.min(m.maxRes, m.res + 4.5 * dt);
+      m.res = Math.min(m.maxRes, m.res + 4.5 * dt * (1 + fx(m, 'manaRegenPct')));
     }
 
     if (m.id === state.controlledId && m.hp > 0) {
@@ -1753,7 +2022,7 @@ function update(dt) {
       const t = getTargetEnemy();
       if (t && !t.evading && !state.playerCast && m.autoTimer <= 0 && dist(m, t) <= CLASS_DEFS[m.cls].range + 16) {
         m.autoTimer = 1.25;
-        const pow = getMemberStats(m).power;
+        const pow = getMemberStats(m).power * (1 + fx(m, 'autoPct'));
         if (CLASS_DEFS[m.cls].range > 100) fireProjectile(m, t, CLASS_DEFS[m.cls].color, pow * 0.72, false);
         else dealDamage(m, t, pow * 0.78, m.cls === 'vanguard' ? 1.5 : 1.0, false, '#e2e8f0');
       }
@@ -1791,7 +2060,16 @@ function update(dt) {
     const dx = pr.target.x - pr.x, dy = pr.target.y - pr.y, d = Math.hypot(dx, dy);
     if (d < 16) {
       dealDamage(pr.caster, pr.target, pr.dmg, 1.0, pr.isCrit, pr.color);
-      if (pr.effect === 'burn') { pr.target.burnTimer = 4.0; pr.target.burnDmg = pr.dmg * 0.18; pr.target.burnSrc = pr.caster; }
+      if (pr.effect === 'burn') {
+        const bd = pr.dmg * 0.18 * (1 + fx(pr.caster, 'burnPct'));
+        pr.target.burnTimer = 4.0; pr.target.burnDmg = bd; pr.target.burnSrc = pr.caster;
+        if (pr.isCrit && fx(pr.caster, 'pyroclasm')) getMapEnemies().forEach(e => { if (e !== pr.target && e.alive && !e.evading && dist(e, pr.target) < 110) { e.burnTimer = 4; e.burnDmg = bd; e.burnSrc = pr.caster; e.inCombat = true; } });
+      }
+      if (pr.effect === 'smite') {
+        const hp = fx(pr.caster, 'smiteHealPct') + (fx(pr.caster, 'wrath') ? 0.5 : 0);
+        if (hp > 0) { const w = getHealTarget(pr.caster); if (w && w.hp < w.maxHp) healAlly(pr.caster, w, pr.dmg * hp); }
+        if (fx(pr.caster, 'wrath') && Math.random() < 0.25 && pr.target.alive && pr.target.tier !== 'boss') { pr.target.stunTimer = Math.max(pr.target.stunTimer, 1.5); pr.target.cast = null; spawnText(pr.target.x, pr.target.y - 40, 'WRATH!', '#facc15', 13); }
+      }
       state.projectiles.splice(i, 1);
     } else { pr.x += (dx / d) * pr.speed * dt; pr.y += (dy / d) * pr.speed * dt; }
   }
@@ -1879,7 +2157,7 @@ function updateCompanionAI(m, idx, dt) {
     m.autoTimer -= dt;
     if (m.autoTimer <= 0 && d <= def.range + 14) {
       m.autoTimer = 1.35;
-      const pow = getMemberStats(m).power;
+      const pow = getMemberStats(m).power * (1 + fx(m, 'autoPct'));
       if (def.range > 100) fireProjectile(m, target, def.color, pow * 0.65, false);
       else dealDamage(m, target, pow * 0.72, m.cls === 'vanguard' ? 1.8 : 1.0, false, '#cbd5e1');
     }
@@ -2131,8 +2409,13 @@ function renderMapTerrain() {
     ctx.fillStyle = `rgba(132, 204, 22, ${0.28 * gp})`; ctx.beginPath(); ctx.arc(22 * TILE, 19 * TILE, 88, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#84cc16'; ctx.lineWidth = 2; ctx.stroke();
 
-    WW_WAYSTONES.forEach(ws => {
+    WW_WAYSTONES.forEach((ws, wi) => {
       if (!onCam(ws.x, ws.y, 40)) return;
+      if (waystoneDark(wi)) {
+        ctx.fillStyle = '#4b5563'; ctx.fillRect(ws.x - 7, ws.y - 18, 14, 24); ctx.fillStyle = '#1f2937'; ctx.fillRect(ws.x - 5, ws.y - 24, 10, 7);
+        if (state.quests.active.q_waystones) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', ws.x, ws.y - 32 + Math.sin(state.time * 4 + ws.x) * 3); }
+        return;
+      }
       ctx.fillStyle = 'rgba(251, 191, 36, 0.18)'; ctx.beginPath(); ctx.arc(ws.x, ws.y, 22, 0, Math.PI * 2); ctx.fill();
       if (!drawProp('prop_waystone', ws.x, ws.y + 8)) {
         ctx.fillStyle = '#64748b'; ctx.fillRect(ws.x - 5, ws.y - 12, 10, 16);
@@ -2273,6 +2556,17 @@ function render() {
     ctx.font = '14px Inter'; ctx.textAlign = 'center'; ctx.fillText(NODE_ICON[n.type] || '🌿', n.x, n.y + 5);
   });
 
+  // Quest objects
+  for (const o of WORLD_OBJECTS) {
+    if (o.map !== state.mapId || o.kind === 'waystone' || !onCam(o.x, o.y)) continue;
+    const usable = objectUsable(o), used = state.objectsUsed[o.id];
+    if (o.kind === 'stake') { if (used) continue; ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x - 2, o.y - 22, 4, 26); ctx.fillStyle = '#59e6ff'; ctx.fillRect(o.x - 4, o.y - 28, 8, 7); ctx.fillStyle = '#1fa6d4'; ctx.fillRect(o.x + 2, o.y - 20, 8, 5); }
+    else if (o.kind === 'crate') { ctx.fillStyle = used ? '#3b2a1a' : '#7d5232'; ctx.fillRect(o.x - 13, o.y - 16, 26, 20); ctx.fillStyle = '#4a3020'; ctx.fillRect(o.x - 13, o.y - 8, 26, 3); ctx.fillStyle = '#a3e635'; if (!used) ctx.fillRect(o.x - 3, o.y - 14, 6, 4); }
+    else if (o.kind === 'scrip') { ctx.fillStyle = used ? '#27272a' : '#52525b'; ctx.fillRect(o.x - 12, o.y - 14, 24, 17); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 12, o.y - 9, 24, 3); ctx.fillRect(o.x - 2, o.y - 12, 4, 6); }
+    else if (o.kind === 'spring') { ctx.fillStyle = 'rgba(163, 230, 53, 0.55)'; ctx.beginPath(); ctx.ellipse(o.x, o.y, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); }
+    if (usable) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', o.x, o.y - 34 + Math.sin(state.time * 4 + o.x) * 3); }
+  }
+
   // Portals
   PORTALS.filter(pt => pt.map === state.mapId).forEach(pt => {
     const pImg = AssetManager.get('tile_portal');
@@ -2410,12 +2704,14 @@ function buildHotbar() {
   for (let i = 0; i < 6; i++) { delete _el['cdOv_' + i]; delete _el['cdTxt_' + i]; }
   const player = getPlayer(), def = CLASS_DEFS[player.cls], gpLabels = ['1/A', '2/B', '3/X', '4/Y', '5/L1', '6/L2'];
   document.getElementById('hotbar').innerHTML = def.skills.map((sk, i) => {
+    const rank = skillRank(player, i), unlock = SKILL_UNLOCK[player.cls][i], ready = !rank && unlock <= state.level;
     const iconImg = AssetManager.get(`icon_slot_${i + 1}`);
     const iconHtml = iconImg ? `<img src="${iconImg.src}" class="w-6 h-6 sm:w-8 sm:h-8 object-contain pixel-art" />` : `<span class="text-base sm:text-xl leading-none">${sk.icon}</span>`;
-    return `<button onclick="useSkill(getPlayer(), ${i})" id="skillBtn_${i}" class="skill-btn w-11 h-11 sm:w-13 sm:h-13 rounded-xl bg-slate-900 border border-slate-600/80 hover:border-amber-400 flex flex-col items-center justify-center relative" title="${sk.name}: ${sk.desc}">
-      ${iconHtml}<span class="text-[8px] sm:text-[9px] font-mono text-slate-300 mt-0.5">${gpLabels[i]}</span>
+    const lockHtml = rank ? '' : `<span class="absolute inset-0 rounded-xl flex flex-col items-center justify-center ${ready ? 'bg-amber-950/70' : 'bg-slate-950/80'} text-[9px] font-extrabold ${ready ? 'text-amber-300' : 'text-slate-400'}">${ready ? '📘<span>TRAIN</span>' : `🔒<span>Lv ${unlock}</span>`}</span>`;
+    return `<button onclick="useSkill(getPlayer(), ${i})" id="skillBtn_${i}" class="skill-btn w-11 h-11 sm:w-13 sm:h-13 rounded-xl bg-slate-900 border ${rank ? 'border-slate-600/80 hover:border-amber-400' : 'border-slate-800'} flex flex-col items-center justify-center relative" title="${sk.name}: ${sk.desc}${rank ? (rank > 1 ? ` (Rank ${rank})` : '') : ` · learn at a trainer from Lv ${unlock}`}">
+      ${iconHtml}<span class="text-[8px] sm:text-[9px] font-mono text-slate-300 mt-0.5">${gpLabels[i]}</span>${rank > 1 ? `<span class="absolute top-0 right-0.5 text-[8px] font-extrabold text-amber-300">${['', '', 'II', 'III', 'IV'][rank]}</span>` : ''}
       <div id="cdOv_${i}" class="cd-overlay" style="height: 0%"></div>
-      <span id="cdTxt_${i}" class="absolute inset-0 flex items-center justify-center text-xs font-mono font-extrabold text-amber-300 drop-shadow hidden"></span></button>`;
+      <span id="cdTxt_${i}" class="absolute inset-0 flex items-center justify-center text-xs font-mono font-extrabold text-amber-300 drop-shadow hidden"></span>${lockHtml}</button>`;
   }).join('');
 }
 
@@ -2487,13 +2783,15 @@ function updateHUD() {
   CLASS_DEFS[player.cls].skills.forEach((sk, i) => {
     const cd = player.cooldowns[i];
     if (!document.getElementById('cdOv_' + i)) return;
-    if (cd > 0) { setH('cdOv_' + i, (cd / sk.cd) * 100); setTxt('cdTxt_' + i, cd.toFixed(1)); setHidden('cdTxt_' + i, false); }
+    if (cd > 0) { setH('cdOv_' + i, Math.min(100, (cd / ((player.cdMax && player.cdMax[i]) || sk.cd)) * 100)); setTxt('cdTxt_' + i, cd.toFixed(1)); setHidden('cdTxt_' + i, false); }
     else { setH('cdOv_' + i, 0); setHidden('cdTxt_' + i, true); }
   });
 
   const xpPct = state.level >= 20 ? 100 : Math.min(100, (state.xp / state.xpToNext) * 100);
   setW('xpBar', xpPct);
-  setTxt('xpText', state.level >= 20 ? 'Level 20 (MAX)' : `Level ${state.level} — ${state.xp} / ${state.xpToNext} XP`);
+  const rb = $id('restedBar'), rp = state.level >= 20 ? 0 : Math.min(100 - xpPct, (state.rested / state.xpToNext) * 100), rk = xpPct.toFixed(1) + '|' + rp.toFixed(1);
+  if (rb._k !== rk) { rb._k = rk; rb.style.left = xpPct + '%'; rb.style.width = rp + '%'; }
+  setTxt('xpText', state.level >= 20 ? 'Level 20 (MAX)' : `Level ${state.level} — ${state.xp} / ${state.xpToNext} XP${state.rested > 0 ? ' · 💤 Rested' : ''}`);
 }
 
 function openModal(id) {
@@ -2504,6 +2802,8 @@ function openModal(id) {
   if (id === 'partyModal') renderPartyModal();
   if (id === 'innModal') renderInnModal();
   if (id === 'optionsModal') renderOptionsModal();
+  if (id === 'trainerModal') { state.respecArmed = false; renderTrainerModal(); }
+  if (id === 'talentModal') renderTalentModal();
   if (id === 'assetsModal') renderAssetGrid();
   if (id === 'questLogModal') renderQuestLogModal();
   if (id === 'zoneMapModal') renderZoneMapModal();
@@ -2623,7 +2923,7 @@ function renderPartyModal() {
       ${portraitHtml(m.cls, m.look, 48)}
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5"><span class="font-extrabold text-sm truncate" style="color:${def.color}">${m.name}</span>${isMain ? '<span class="text-[10px] text-amber-300 font-bold">YOU</span>' : `<span class="text-[10px] font-bold" style="color:${t ? t.color : '#94a3b8'}">${t ? t.name : ''}</span>`}</div>
-        <div class="text-[11px] text-slate-400">Lv ${memberLevel(m)} ${def.name} · ${def.role} · ${st.maxHp} HP · ${Math.round(st.power)} Pwr</div>
+        <div class="text-[11px] text-slate-400">Lv ${memberLevel(m)} ${isMain ? '' : specName(m) + ' '}${def.name} · ${def.role} · ${st.maxHp} HP · ${Math.round(st.power)} Pwr</div>
         ${isMain ? '' : `<div class="text-[10px] text-slate-400">${m.share ? `Takes <b class="text-amber-300">${Math.round(m.share * 100)}%</b> of gold &amp; loot · earned ${m.earned || 0}g` : m.isAlt ? 'Your own character · no cut' : 'Loyal companion · no cut'}</div>`}
       </div>
       ${isMain ? '' : `<button onclick="dismissMember('${m.id}')" class="text-[11px] px-2.5 py-1.5 rounded-lg font-bold ${armed ? 'bg-rose-600 text-white' : 'bg-slate-800 text-rose-300 border border-rose-700/50'}">${armed ? 'Confirm' : 'Dismiss'}</button>`}
@@ -2648,7 +2948,7 @@ function dismissMember(id) {
 function rollTier() { let r = Math.random() * 100; for (const k of ['green', 'seasoned', 'veteran', 'elite']) { r -= TIERS[k].weight; if (r <= 0) return k; } return 'green'; }
 function makeCandidate() {
   const tier = rollTier(), cls = rnd(['vanguard', 'arcanist', 'mender']);
-  return { id: 'h_' + Math.random().toString(36).slice(2, 8), cls, tier, name: rnd(HIRE_NAMES) + (tier === 'elite' || Math.random() < 0.25 ? ' ' + rnd(HIRE_EPITHETS) : ''),
+  return { id: 'h_' + Math.random().toString(36).slice(2, 8), cls, tier, spec: rnd(TREES[cls]).id, name: rnd(HIRE_NAMES) + (tier === 'elite' || Math.random() < 0.25 ? ' ' + rnd(HIRE_EPITHETS) : ''),
     look: randomLook(), level: Math.max(1, Math.min(20, state.level + TIERS[tier].lvOff)),
     hpMul: +(0.88 + Math.random() * 0.27).toFixed(2), powMul: +(0.88 + Math.random() * 0.27).toFixed(2) };
 }
@@ -2671,13 +2971,13 @@ function renderInnModal() {
   const inn = INNS[state.currentInn] || INNS.ironhearth, pool = innPool(inn.id), full = state.party.length >= MAX_PARTY;
   document.getElementById('innTitle').textContent = `🍺 ${inn.name}`;
   const cards = pool.list.map(c => {
-    const def = CLASS_DEFS[c.cls], t = TIERS[c.tier], st = getMemberStats(createMember(c.cls, 0, 0, { id: 'x', tier: c.tier, level: c.level, hpMul: c.hpMul, powMul: c.powMul }));
+    const def = CLASS_DEFS[c.cls], t = TIERS[c.tier], st = getMemberStats(createMember(c.cls, 0, 0, { id: 'x', spec: c.spec, tier: c.tier, level: c.level, hpMul: c.hpMul, powMul: c.powMul }));
     const poor = state.gold < t.fee, why = full ? 'Party full' : poor ? `Need ${t.fee}g` : '';
     return `<div class="bg-slate-900/80 border rounded-xl p-2.5 flex gap-2.5" style="border-color:${t.color}55">
       ${portraitHtml(c.cls, c.look, 52)}
       <div class="min-w-0 flex-1 space-y-0.5">
         <div class="flex items-center justify-between gap-1"><span class="font-extrabold text-sm truncate" style="color:${def.color}">${c.name}</span><span class="text-[10px] font-extrabold shrink-0" style="color:${t.color}">${t.name}</span></div>
-        <div class="text-[11px] text-slate-300">Lv ${c.level} ${def.name} · ${def.role} · <i class="text-slate-400">${knackLabel(c)}</i></div>
+        <div class="text-[11px] text-slate-300">Lv ${c.level} ${c.spec ? treeOf(c.cls, c.spec).name + ' ' : ''}${def.name} · ${def.role} · <i class="text-slate-400">${knackLabel(c)}</i></div>
         <div class="text-[11px] text-slate-400 font-mono">${st.maxHp} HP · ${Math.round(st.power)} Pwr</div>
         <div class="flex items-center justify-between gap-1 pt-1">
           <span class="text-[10px] text-slate-300">Fee <b class="text-amber-300">${t.fee}g</b> · cut <b class="text-amber-300">${Math.round(t.share * 100)}%</b></span>
@@ -2711,7 +3011,7 @@ function hireCandidate(cid) {
   if (state.gold < t.fee) { showToast(`Not enough gold: ${c.name} wants ${t.fee}g up front.`); return; }
   state.gold -= t.fee; pool.list = pool.list.filter(x => x !== c);
   const inn = INNS[state.currentInn], p = getPlayer();
-  const m = createMember(c.cls, p.x + 30, p.y + 20, { id: c.id, name: c.name, look: c.look, tier: c.tier, level: c.level, hpMul: c.hpMul, powMul: c.powMul, share: t.share });
+  const m = createMember(c.cls, p.x + 30, p.y + 20, { id: c.id, spec: c.spec || defaultSpec(c.cls), name: c.name, look: c.look, tier: c.tier, level: c.level, hpMul: c.hpMul, powMul: c.powMul, share: t.share });
   m.maxHp = getMemberStats(m).maxHp; m.hp = m.maxHp; state.party.push(m); partyFramesKey = '';
   showToast(`🤝 ${c.name} (${t.name} ${CLASS_DEFS[c.cls].name}) joins your party!`);
   saveGame(false); renderInnModal();
@@ -2722,7 +3022,7 @@ function inviteAlt(altId) {
   const data = Profile.readSave(altId);
   const eq = data ? (data.v === 2 ? data.main && data.main.equipment : ((data.party || []).find(x => x.id === a.classId) || {}).equipment) : null;
   const p = getPlayer();
-  const m = createMember(a.classId, p.x - 30, p.y + 20, { id: 'alt_' + altId, name: a.name, look: a.look, tier: 'alt', level: a.level || 1, isAlt: true, altId,
+  const m = createMember(a.classId, p.x - 30, p.y + 20, { id: 'alt_' + altId, spec: defaultSpec(a.classId), name: a.name, look: a.look, tier: 'alt', level: a.level || 1, isAlt: true, altId,
     equipment: { weapon: null, armor: null, boots: null, ring: null, ...(eq || {}) } });
   m.maxHp = getMemberStats(m).maxHp; m.hp = m.maxHp; state.party.push(m); partyFramesKey = '';
   showToast(`🤝 ${a.name} joins you from the common room.`); saveGame(false); renderInnModal();
@@ -2732,8 +3032,94 @@ function buyRound() {
   state.gold -= 5; innPool(state.currentInn, true); showToast('🍺 You buy a round. Word spreads, and new faces wander in.'); renderInnModal();
 }
 
+// ==================== TRAINER ====================
+function openTrainer(npcId) { state.currentTrainer = npcId; openModal('trainerModal'); }
+const respecCost = () => Math.min(200, 10 * Math.pow(2, state.respecs || 0));
+function renderTrainerModal() {
+  const p = getPlayer(), def = CLASS_DEFS[p.cls], npc = QUEST_GIVERS.find(n => n.id === state.currentTrainer) || QUEST_GIVERS.find(n => n.id === 'kova');
+  document.getElementById('trainerTitle').textContent = `📘 ${npc.name}`;
+  const rows = def.skills.map((sk, i) => {
+    const have = state.known[i] || 0, unlock = SKILL_UNLOCK[p.cls][i], next = trainable().find(t => t.slot === i);
+    const nextRankLv = have ? RANK_LEVELS[have - 1] : unlock;
+    const status = next
+      ? `<button onclick="learnSkill(${i})" ${state.gold < next.cost ? 'disabled' : ''} class="text-[11px] px-3 py-1.5 rounded-lg font-extrabold shrink-0 ${state.gold < next.cost ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${next.rank === 1 ? 'Learn' : 'Rank ' + ['', '', 'II', 'III', 'IV'][next.rank]} · ${next.cost}g</button>`
+      : have ? `<span class="text-[11px] font-bold text-emerald-300 shrink-0">✓ ${have > 1 ? 'Rank ' + ['', '', 'II', 'III', 'IV'][have] : 'Known'}${nextRankLv ? `<span class="block text-[10px] text-slate-500 font-normal">next rank Lv ${nextRankLv}</span>` : ''}</span>`
+      : `<span class="text-[11px] font-bold text-slate-500 shrink-0">🔒 Lv ${unlock}</span>`;
+    return `<div class="flex items-center gap-2.5 bg-slate-900/80 border ${next ? 'border-amber-500/50' : 'border-slate-700/70'} rounded-xl px-2.5 py-2">
+      <span class="text-xl w-8 text-center">${sk.icon}</span>
+      <div class="flex-1 min-w-0"><div class="font-bold text-sm text-slate-100">${sk.name} <span class="text-[10px] font-mono text-slate-400">[${['1/A', '2/B', '3/X', '4/Y', '5/L1', '6/L2'][i]}]</span></div><div class="text-[11px] text-slate-400">${sk.desc}</div></div>${status}</div>`;
+  }).join('');
+  const free = talentPointsFree(), spent = spentPoints(state.talents);
+  document.getElementById('trainerBody').innerHTML = `
+    <div class="text-[11px] text-slate-400 italic">“${npc.idleLine}”</div>
+    <div class="flex items-center justify-between text-xs bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2"><span>🪙 <b class="text-amber-300">${state.gold}g</b> · ${def.name} Lv ${state.level}</span><span class="text-slate-400">Ranks II/III/IV at Lv 12/16/20</span></div>
+    <div class="space-y-1.5">${rows}</div>
+    <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 border border-violet-500/30 rounded-xl px-3 py-2 text-xs">
+      <span>✨ Talents: <b class="text-violet-300">${free}</b> unspent · ${spent} spent</span>
+      <span class="flex gap-1.5"><button onclick="openModal('talentModal')" class="px-2.5 py-1 rounded-lg bg-violet-700 hover:bg-violet-600 text-white font-bold">Open Talents</button>
+      <button onclick="resetTalents()" ${!spent || state.gold < respecCost() ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg font-bold ${!spent || state.gold < respecCost() ? 'bg-slate-800 text-slate-500' : 'bg-rose-900/80 text-rose-200 border border-rose-600/50'}">${state.respecArmed ? 'Confirm reset' : `Reset Talents · ${respecCost()}g`}</button></span>
+    </div>`;
+}
+function learnSkill(i) {
+  const t = trainable().find(x => x.slot === i); if (!t) return;
+  if (state.gold < t.cost) { showToast(`Not enough gold (${t.cost}g).`); return; }
+  state.gold -= t.cost; state.known[i] = t.rank;
+  const sk = CLASS_DEFS[getPlayer().cls].skills[i];
+  showToast(t.rank === 1 ? `📘 Learned ${sk.name}!` : `📘 ${sk.name} is now Rank ${['', '', 'II', 'III', 'IV'][t.rank]}.`);
+  spawnParticles(getPlayer().x, getPlayer().y, '#fbbf24', 16);
+  buildHotbar(); questVersion++; saveGame(false); renderTrainerModal();
+}
+function resetTalents() {
+  const cost = respecCost(); if (!spentPoints(state.talents) || state.gold < cost) return;
+  if (!state.respecArmed) { state.respecArmed = true; renderTrainerModal(); return; }
+  state.respecArmed = false; state.gold -= cost; state.respecs = (state.respecs || 0) + 1; state.talents = {}; talentVer++;
+  recalcPartyMaxStats(false); refreshTalentBadge(); questVersion++; saveGame(false);
+  showToast(`✨ Talents reset (${cost}g). Your points are ready to spend again.`); renderTrainerModal();
+}
+
+// ==================== TALENTS ====================
+function refreshTalentBadge() {
+  const n = state.party.length ? talentPointsFree() : 0;
+  ['talentBadge', 'menuTalentBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = n; el.classList.toggle('hidden', n <= 0); } });
+}
+function selectTalent(id) { state.talentSel = id; renderTalentModal(); }
+function learnTalent(id) {
+  const p = getPlayer(), why = canLearn(p.cls, state.talents, id, talentPointsAt(state.level));
+  if (why) { showToast(why); return; }
+  state.talents[id] = (state.talents[id] || 0) + 1; talentVer++;
+  recalcPartyMaxStats(false); refreshTalentBadge(); questVersion++; saveGame(false);
+  const f = findTalent(p.cls, id); spawnText(p.x, p.y - 40, `✨ ${f.t.name} ${state.talents[id]}/${f.t.ranks}`, '#c4b5fd', 13);
+  renderTalentModal();
+}
+function renderTalentModal() {
+  const p = getPlayer(), trees = TREES[p.cls], total = talentPointsAt(state.level), free = talentPointsFree();
+  document.getElementById('talentHeader').innerHTML = `<b class="text-violet-300">${free}</b> point${free === 1 ? '' : 's'} to spend · ${spentPoints(state.talents)} spent · ${state.level < 5 ? 'first point at Lv 5' : '1 point per level'} · reset at a trainer`;
+  document.getElementById('talentTrees').innerHTML = trees.map(tr => {
+    const inTree = pointsInTree(p.cls, state.talents, tr.id);
+    const tiers = [0, 1, 2, 3].map(tier => {
+      const nodes = tr.talents.filter(t => t.tier === tier).map(t => {
+        const r = state.talents[t.id] || 0, locked = inTree < TIER_REQ[t.tier], sel = state.talentSel === t.id, maxed = r >= t.ranks;
+        const can = !canLearn(p.cls, state.talents, t.id, total);
+        return `<button onclick="selectTalent('${t.id}')" class="talent-node ${sel ? 'sel' : ''} ${locked ? 'locked' : ''} ${maxed ? 'maxed' : r ? 'partial' : ''} ${can ? 'can' : ''}" style="--tc:${tr.color}" title="${t.name}">
+          <span class="text-lg leading-none">${t.icon}</span><span class="text-[9px] font-mono font-bold">${r}/${t.ranks}</span></button>`;
+      }).join('');
+      return `<div class="flex justify-center gap-2">${nodes}</div>${tier < 3 ? `<div class="text-center text-[9px] text-slate-500 leading-none">${TIER_REQ[tier + 1]} pts</div>` : ''}`;
+    }).join('');
+    return `<div class="bg-slate-900/80 border rounded-xl p-2 space-y-1.5" style="border-color:${tr.color}55">
+      <div class="flex items-center justify-between"><b class="text-sm" style="color:${tr.color}">${tr.name}</b><span class="text-[10px] text-slate-400">${tr.role} · ${inTree} pts</span></div>${tiers}</div>`;
+  }).join('');
+  const sel = state.talentSel && findTalent(p.cls, state.talentSel);
+  const det = document.getElementById('talentDetail');
+  if (!sel) { det.innerHTML = `<div class="text-xs text-slate-400">Select a talent to see what it does. Deeper rows unlock as you put points into that tree; each tree ends in a capstone.</div>`; return; }
+  const r = state.talents[sel.t.id] || 0, why = canLearn(p.cls, state.talents, sel.t.id, total);
+  det.innerHTML = `<div class="flex items-start gap-3"><span class="text-2xl">${sel.t.icon}</span>
+    <div class="flex-1 min-w-0"><div class="font-extrabold text-sm" style="color:${sel.tree.color}">${sel.t.name} <span class="text-slate-400 font-mono text-xs">${r}/${sel.t.ranks}</span></div>
+    <div class="text-xs text-slate-200">${sel.t.desc}</div><div class="text-[10px] text-slate-500">${sel.tree.name} · row ${sel.t.tier + 1}${TIER_REQ[sel.t.tier] ? ` · needs ${TIER_REQ[sel.t.tier]} points in ${sel.tree.name}` : ''}</div></div>
+    <button onclick="learnTalent('${sel.t.id}')" ${why ? 'disabled' : ''} class="px-3 py-2 rounded-lg text-xs font-extrabold shrink-0 ${why ? 'bg-slate-800 text-slate-500' : 'bg-violet-600 hover:bg-violet-500 text-white'}">${why || 'Learn (1 pt)'}</button></div>`;
+}
+
 // ==================== OPTIONS ====================
-function xpRateHint(r) { const mins = Math.round(15 / r); return `${r.toFixed(2)}× · about ${mins} min to Lv 5 with a full party${r === 1 ? ' (original pace)' : ''}`; }
+function xpRateHint(r) { const mins = Math.round(75 / r); return `${r.toFixed(2)}× · about ${mins >= 90 ? (mins / 60).toFixed(1) + ' h' : mins + ' min'} to Lv 10${r === 1 ? ' (designed pace)' : ''}`; }
 function setMusicVol(v) {
   settings.musicVol = Math.max(0, Math.min(1, Number(v))); settings.musicMuted = settings.musicVol === 0; saveSettings();
   Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted);
@@ -2787,9 +3173,9 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.7.1'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.8.0'; }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.7.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.8.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -2818,4 +3204,4 @@ requestAnimationFrame(loop);
 
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
-Object.assign(window, { Profile, settings, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { Profile, settings, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

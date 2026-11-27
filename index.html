@@ -78,6 +78,9 @@
       <button onclick="openModal('bagModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1 relative" title="Bag & Equipment [B]">
         🎒 <span class="hidden sm:inline">Bag</span><span id="bagBadge" class="hidden up-badge">▲0</span>
       </button>
+      <button onclick="openModal('talentModal')" class="btn-extra hud-panel hover:bg-violet-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-violet-300 border-violet-500/40 flex items-center gap-1 relative" title="Talents [N]">
+        ✨ <span class="hidden sm:inline">Talents</span><span id="talentBadge" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span>
+      </button>
       <button onclick="openModal('partyModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Party & AI Gambits">
         🛡️ <span class="hidden sm:inline">Party</span>
       </button>
@@ -181,6 +184,7 @@
     <!-- Bottom Edge XP Bar -->
     <div class="w-full max-w-2xl h-3.5 bg-slate-950/90 rounded-full border border-slate-700/80 overflow-hidden relative pointer-events-auto">
       <div id="xpBar" class="h-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-purple-400 transition-all duration-200" style="width: 0%"></div>
+      <div id="restedBar" class="absolute top-0 h-full bg-sky-400/40" style="left: 0; width: 0"></div>
       <span id="xpText" class="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-bold text-white drop-shadow">Level 1 — 0 / 250 XP</span>
     </div>
   </div>
@@ -355,6 +359,32 @@
     </div>
   </div>
 
+  <!-- TRAINER MODAL -->
+  <div id="trainerModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/70">
+        <h2 id="trainerTitle" class="text-base font-extrabold text-amber-300">📘 Trainer</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="trainerBody" class="p-3 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- TALENT MODAL -->
+  <div id="talentModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-violet-300">✨ Talents</h2>
+        <span id="talentHeader" class="text-[11px] text-slate-300 truncate mx-2"></span>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-2.5 overflow-y-auto space-y-2">
+        <div id="talentTrees" class="grid grid-cols-3 gap-2"></div>
+        <div id="talentDetail" class="bg-slate-900/80 border border-slate-700/70 rounded-xl p-2.5 min-h-[58px]"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- OPTIONS MODAL -->
   <div id="optionsModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
     <div class="hud-panel rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
@@ -399,6 +429,7 @@
         <button class="menu-tile" onclick="openModal('questLogModal')"><b>📜</b>Quests</button>
         <button class="menu-tile" onclick="openModal('partyModal')"><b>🛡️</b>Party</button>
         <button class="menu-tile" onclick="openModal('zoneMapModal')"><b>🗺️</b>Map</button>
+        <button class="menu-tile relative" onclick="openModal('talentModal')"><b>✨</b>Talents<span id="menuTalentBadge" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span></button>
         <button class="menu-tile" onclick="openModal('optionsModal')"><b>⚙️</b>Options</button>
         <button class="menu-tile" onclick="openModal('controlsModal')"><b>❓</b>Help</button>
         <button class="menu-tile" onclick="saveGame(true); closeModals()"><b>💾</b>Save</button>
@@ -433,7 +464,7 @@
               <li><b>E / Space:</b> Talk / Gather / Portal</li>
               <li><b>M:</b> Toggle Zone Map</li>
               <li><b>Q / R:</b> Potion / Regroup</li>
-              <li><b>H:</b> Hearthstone · <b>B / P:</b> Bag / Party</li>
+              <li><b>H:</b> Hearthstone · <b>B / P / N:</b> Bag / Party / Talents</li>
             </ul>
           </div>
           <div class="bg-slate-900/75 p-3 rounded-xl border border-slate-700/60">
@@ -451,6 +482,7 @@
         </div>
         <div class="bg-slate-900/75 p-3 rounded-xl border border-slate-700/60 space-y-1">
           <h3 class="font-bold text-amber-300">🧭 World, Party &amp; Aggro Rules</h3>
+          <p><b class="text-amber-300">Abilities</b> are learned from trainers (Drillmaster Kova in Ironhearth, Warden Ilse at Ranger's Rest) as you level, with stronger ranks at Lv 12/16/20. <b class="text-violet-300">Talents</b>: one point per level from Lv 5. <b class="text-sky-300">Rested XP</b>: log out in a town or inn for bonus XP from kills.</p>
           <p><b class="text-amber-300">Hire adventurers</b> at The Banked Ember (Ironhearth) or Ranger's Rest Lodge. Each takes a cut of gold &amp; loot by experience tier. Dismiss anyone anytime from the Party menu. Visiting an inn binds your <b>Hearthstone</b>.</p>
           <p>Enemy names on the target frame are coloured by difficulty: <b class="text-slate-400">grey</b> trivial, <b class="text-green-400">green</b> easy, <b class="text-yellow-300">yellow</b> even, <b class="text-orange-400">orange</b> tough, <b class="text-red-500">red</b> deadly.</p>
           <p><b class="text-yellow-300">Yellow Mobs</b> (Wolves, Boars, Slagborn Scouts) are Neutral—they leave you alone on Lamplight Road unless provoked. <b class="text-rose-400">Red Mobs</b> (Meridian Surveyors, Enforcers, Grimfang) aggro at close range, and all mobs <b>EVADE</b> &amp; reset if pulled 14+ tiles from home.</p>

@@ -60,3 +60,11 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Background: `public/assets/title/title_bg.mp4` (looping, muted, H.264) with `title_bg.png` as poster/fallback. Made from the user's 15.8 MB GIF: `ffmpeg -i bg.gif -an -c:v libx264 -preset veryfast -crf 23 -tune animation -pix_fmt yuv420p -movflags +faststart title_bg.mp4`.
 - Logo: `title_logo.png` was pre-keyed from a magenta JPG (alpha + despill, cropped, 1200px wide). The runtime keyer in title.js still handles a raw magenta image if one is dropped in.
 - Music: `src/music.js` (crossfading single track, `TRACKS` map, pauses when the app is backgrounded). Title theme at `public/assets/audio/title.mp3`; zone tracks get added to `TRACKS`. Options has a music volume slider; the title has a mute button. Android autoplay is enabled in MainActivity (`setMediaPlaybackRequiresUserGesture(false)`); browsers start music on the first tap/key.
+
+## v0.8.0 progression
+- XP: `XP_TABLE` (to Lv 20) + `mobXp(lv)`; quests get XP from `questXp(q)` = 18% of their level's bar (29% for `dungeon: true`), reduced when outlevelled. Every quest needs a `level` in `QUEST_LEVELS`. Target: 1→10 in ~1–1.5 h at 1×, quests ≈ 60% of XP.
+- Quests can be turned in to a different NPC (`turnInId`). Objective types: kill, gather, visit (any subzone id), inspect (WORLD_OBJECTS kind), talk (NPC id, fired by `openNpc`).
+- `WORLD_OBJECTS`: quest-only interactables (dark waystones, survey stakes, crates, spring, scrip strongboxes). Usable while their quest objective is open; used state in `state.objectsUsed`.
+- Abilities: `SKILL_UNLOCK[cls][slot]` levels, learned at trainers (`kind: 'trainer'` NPCs Kova/Ilse) into `state.known[slot] = rank`; ranks at `RANK_LEVELS` (+20% each). Hirelings know everything for their level.
+- Talents: `src/talents.js` (3 trees × 7 per class, tiers need 0/4/8/12 points, 1 point per level from Lv 5). Effects are flat keys read with `fx(member, key)`; hirelings auto-fill their `spec` tree. Bump `talentVer` after changing `state.talents`.
+- Rested XP: accrues from real time logged out (`savedAt`, `restingAtInn`), doubles kill XP until used.
