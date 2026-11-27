@@ -6,6 +6,7 @@ Read `docs/HANDOFF.md` first. It is the design source of truth (lore, specs, roa
 - Offline-first. No CDNs, no web fonts, no network calls at runtime. Everything ships in the bundle.
 - Controls parity for every feature: keyboard, touch (thumbstick + hotbar + interact button), gamepad (Retroid Pocket 3, see HANDOFF section 1).
 - Target hardware is a low-power handheld GPU. No `backdrop-filter`, no per-frame DOM rebuilds, no per-frame allocations in hot paths.
+- The Retroid's Android WebView can be OLD. Don't use newer Canvas/JS APIs (e.g. `ctx.roundRect` needs Chrome 99+ and crashed the renderer on the RP3). Feature-check or use a manual path. `render()` resets its transform each frame; keep it that way.
 - Android: landscape, immersive. Test layout at 1334x750 (RP3) and 844x390 (phone landscape).
 
 ## Rules for changes

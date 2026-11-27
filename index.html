@@ -75,23 +75,26 @@
       <button onclick="openModal('questLogModal')" class="hud-panel hover:bg-amber-900/50 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 border-amber-500/40 flex items-center gap-1" title="Quest Log">
         📜 <span class="hidden sm:inline">Quests</span>
       </button>
-      <button onclick="openModal('bagModal')" class="hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Bag & Equipment">
+      <button onclick="openModal('bagModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Bag & Equipment">
         🎒 <span class="hidden sm:inline">Bag</span>
       </button>
-      <button onclick="openModal('partyModal')" class="hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Party & AI Gambits">
+      <button onclick="openModal('partyModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Party & AI Gambits">
         🛡️ <span class="hidden sm:inline">Party</span>
       </button>
-      <button onclick="openModal('assetsModal')" class="hud-panel hover:bg-indigo-900/70 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-300 border-indigo-500/40 flex items-center gap-1" title="Sprite & Icon Asset Manager">
+      <button onclick="openModal('assetsModal')" class="btn-extra hud-panel hover:bg-indigo-900/70 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-300 border-indigo-500/40 flex items-center gap-1" title="Sprite & Icon Asset Manager">
         🎨
       </button>
-      <button onclick="toggleTouchControls()" class="hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Toggle Touch Joystick">
+      <button onclick="toggleTouchControls()" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Toggle Touch Joystick">
         🕹️
       </button>
-      <button onclick="openModal('controlsModal')" class="hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Controls & Help">
+      <button onclick="openModal('controlsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Controls & Help">
         ❓
       </button>
-      <button onclick="saveGame(true)" class="hud-panel hover:bg-emerald-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300" title="Save Offline">
+      <button onclick="saveGame(true)" class="btn-extra hud-panel hover:bg-emerald-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300" title="Save Offline">
         💾
+      </button>
+      <button onclick="openModal('menuModal')" class="compact-only hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold items-center" title="Menu">
+        ☰
       </button>
     </div>
 
@@ -101,7 +104,7 @@
     </div>
 
     <!-- CORNER MINIMAP (Tap or press [M] for full Zone Map) -->
-    <div onclick="openModal('zoneMapModal')" class="hud-panel rounded-xl p-1 cursor-pointer hover:border-amber-400/70 transition relative group" title="Click or press [M] for Full Zone Map">
+    <div id="minimapWrap" onclick="openModal('zoneMapModal')" class="hud-panel rounded-xl p-1 cursor-pointer hover:border-amber-400/70 transition relative group" title="Click or press [M] for Full Zone Map">
       <canvas id="minimapCanvas" width="144" height="96" class="rounded-lg block bg-slate-950"></canvas>
       <div class="absolute bottom-1.5 right-2 text-[9px] font-mono font-bold bg-slate-950/80 px-1 rounded text-amber-300">[M]</div>
     </div>
@@ -335,6 +338,30 @@
       </div>
     </div>
   </div>
+
+  <!-- MENU MODAL (compact HUD) -->
+  <div id="menuModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-sm flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-slate-100">☰ Menu</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-3 grid grid-cols-3 gap-2">
+        <button class="menu-tile" onclick="openModal('bagModal')"><b>🎒</b>Bag</button>
+        <button class="menu-tile" onclick="openModal('questLogModal')"><b>📜</b>Quests</button>
+        <button class="menu-tile" onclick="openModal('partyModal')"><b>🛡️</b>Party</button>
+        <button class="menu-tile" onclick="openModal('zoneMapModal')"><b>🗺️</b>Map</button>
+        <button class="menu-tile" onclick="openModal('assetsModal')"><b>🎨</b>Art</button>
+        <button class="menu-tile" onclick="openModal('controlsModal')"><b>❓</b>Help</button>
+        <button class="menu-tile" onclick="saveGame(true); closeModals()"><b>💾</b>Save</button>
+        <button class="menu-tile" onclick="toggleTouchControls(); closeModals()"><b>🕹️</b>Stick</button>
+        <button class="menu-tile" onclick="cycleHudMode()"><b>🖥️</b><span id="hudModeLabel">HUD: Auto</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ERROR BANNER (shows the first runtime error instead of failing silently) -->
+  <div id="errBanner" class="hidden fixed bottom-16 left-2 z-50 max-w-[70vw] bg-rose-950/95 border border-rose-500 text-rose-100 text-[10px] font-mono p-2 rounded-lg"></div>
 
   <!-- CONTROLS & GUIDE MODAL -->
   <div id="controlsModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">

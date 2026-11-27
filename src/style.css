@@ -118,3 +118,21 @@
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.6); border-radius: 4px; }
   
+
+/* ---- Compact HUD: auto on gamepad / short screens, or forced from the Menu ---- */
+.compact-only { display: none; }
+html.hud-compact .compact-only { display: flex; }
+html.hud-compact .btn-extra { display: none; }
+html.hud-compact #partyFrames { width: 8.25rem; gap: 3px; }
+html.hud-compact #partyFrames > div { padding: 3px 6px; }
+html.hud-compact #partyFrames .pf-lv { display: none; }
+html.hud-compact #minimapWrap { padding: 2px; }
+html.hud-compact #minimapWrap canvas { width: 104px; height: 69px; }
+html.hud-compact #questTrackerWrap { width: 11.5rem; }
+html.hud-compact #questTrackerWrap[data-empty="1"] { display: none; }
+html.hud-compact #questTrackerBody { max-height: 6.5rem; }
+.menu-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px;
+  border-radius: 12px; background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+  font-size: 11px; font-weight: 700; color: #e2e8f0; text-align: center; }
+.menu-tile b { font-size: 20px; line-height: 1; }
+.menu-tile:active { transform: scale(0.95); }

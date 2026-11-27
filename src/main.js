@@ -7,7 +7,7 @@ import './style.css';
 
 const TILE = 32;
 const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d', { alpha: false });
+const ctx = canvas.getContext('2d');
 const miniCanvas = document.getElementById('minimapCanvas');
 const miniCtx = miniCanvas.getContext('2d');
 
@@ -835,6 +835,7 @@ function renderQuestTracker() {
   questVersion++;
   const activeIds = Object.keys(state.quests.active);
   document.getElementById('trackerCount').textContent = activeIds.length;
+  document.getElementById('questTrackerWrap').dataset.empty = activeIds.length ? '0' : '1';
   const body = document.getElementById('questTrackerBody'), chev = document.getElementById('trackerChevron');
   if (state.trackerCollapsed) { body.classList.add('hidden'); chev.textContent = '◀'; return; }
   body.classList.remove('hidden'); chev.textContent = '▼';
@@ -926,7 +927,7 @@ function indexEnemies() { enemiesByMap = {}; enemyById = {}; state.enemies.forEa
 const getMapEnemies = () => enemiesByMap[state.mapId] || EMPTY_ARR;
 const getTargetEnemy = () => { const e = enemyById[state.targetEnemyId]; return e && e.map === state.mapId && e.alive ? e : null; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const MODAL_IDS = ['zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal'];
+const MODAL_IDS = ['zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal'];
 let MODAL_ELS = null;
 const isAnyModalOpen = () => { if (!MODAL_ELS) MODAL_ELS = MODAL_IDS.map(id => document.getElementById(id)); for (let i = 0; i < MODAL_ELS.length; i++) if (!MODAL_ELS[i].classList.contains('hidden')) return true; return false; };
 
@@ -1177,7 +1178,8 @@ canvas.addEventListener('pointerdown', e => {
 const joyZone = document.getElementById('joystickZone'), joyKnob = document.getElementById('joystickKnob');
 const joyInput = { x: 0, y: 0, active: false, id: null };
 if ('ontouchstart' in window || navigator.maxTouchPoints > 0) joyZone.classList.remove('hidden');
-function toggleTouchControls() { joyZone.classList.toggle('hidden'); }
+let joyUserChoice = false;
+function toggleTouchControls() { joyUserChoice = true; joyZone.classList.toggle('hidden'); }
 joyZone.addEventListener('pointerdown', e => { joyZone.setPointerCapture(e.pointerId); joyInput.active = true; joyInput.id = e.pointerId; updateJoystick(e); });
 joyZone.addEventListener('pointermove', e => { if (joyInput.active && e.pointerId === joyInput.id) updateJoystick(e); });
 function endJoystick(e) { if (e.pointerId !== joyInput.id) return; joyInput.active = false; joyInput.x = 0; joyInput.y = 0; joyKnob.style.left = '32px'; joyKnob.style.top = '32px'; }
@@ -1197,7 +1199,7 @@ function pollGamepad() {
   const gps = navigator.getGamepads ? navigator.getGamepads() : [], gp = gps[0];
   const badge = document.getElementById('gamepadBadge');
   if (!gp) { badge.classList.add('hidden'); return { x: 0, y: 0 }; }
-  badge.classList.remove('hidden');
+  if (!gamepadSeen) { gamepadSeen = true; applyHudMode(); badge.classList.remove('hidden'); setTimeout(() => badge.classList.add('hidden'), 4000); }
   const jp = idx => gp.buttons[idx]?.pressed && !gpPrevButtons[idx];
   const held = idx => !!gp.buttons[idx]?.pressed;
 
@@ -1860,11 +1862,18 @@ function drawEnemy(e) {
   }
 }
 
+// Rounded-rect path that works on old Android WebViews (ctx.roundRect needs Chrome 99+)
+function rrectPath(c, x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
 const drawList = [];
 let lastMiniT = -1, lastMiniMap = null;
 function render() {
   ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; // self-heal: never inherit a broken transform
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.save();
   ctx.translate(-Math.round(state.camera.x), -Math.round(state.camera.y));
 
@@ -1916,7 +1925,7 @@ function render() {
     ctx.save(); ctx.font = '800 11px Inter, sans-serif';
     const tw = ctx.measureText(activeInteract.pill).width + 18;
     ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.roundRect(px - tw / 2, py - 12, tw, 22, 11); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); rrectPath(ctx, px - tw / 2, py - 12, tw, 22, 11); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fef3c7'; ctx.textAlign = 'center'; ctx.fillText(activeInteract.pill, px, py + 3); ctx.restore();
   }
 
@@ -2038,7 +2047,7 @@ function ensurePartyFrames() {
   document.getElementById('partyFrames').innerHTML = state.party.map(m => {
     const def = CLASS_DEFS[m.id], isCtrl = m.id === state.controlledId, isSel = m.id === state.selectedAllyId;
     return `<div onclick="state.selectedAllyId='${m.id}'" class="hud-panel rounded-xl px-2 py-1.5 cursor-pointer transition ${isCtrl ? 'border-amber-400/90' : isSel ? 'border-emerald-400' : ''}">
-      <div class="flex items-center justify-between text-[11px] font-bold mb-1"><span style="color:${def.color}">${isCtrl ? '★ ' : ''}${m.name}</span><span class="text-[10px] text-slate-400">Lv ${state.level}</span></div>
+      <div class="flex items-center justify-between text-[11px] font-bold mb-1"><span style="color:${def.color}">${isCtrl ? '★ ' : ''}${m.name}</span><span class="pf-lv text-[10px] text-slate-400">Lv ${state.level}</span></div>
       <div class="w-full h-2.5 bg-slate-900 rounded overflow-hidden mb-1"><div id="pfHp_${m.id}" class="h-full bg-emerald-500 transition-all duration-75" style="width:0%"></div></div>
       <div class="w-full h-1.5 bg-slate-900 rounded overflow-hidden"><div id="pfRes_${m.id}" class="h-full transition-all duration-75" style="width:0%; background:${def.resColor}"></div></div></div>`;
   }).join('');
@@ -2105,7 +2114,7 @@ function openModal(id) {
 }
 
 function closeModals(clearQuestCtx = true) {
-  ['zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  MODAL_IDS.forEach(id => document.getElementById(id).classList.add('hidden'));
   if (clearQuestCtx) state.activeQuestModalCtx = null;
   state.resetArmed = false; AssetManager.clearArmed = false;
   const rb = document.getElementById('resetSaveBtn'); if (rb) rb.textContent = 'Reset Save';
@@ -2176,7 +2185,27 @@ function handleResetSave() {
   showToast('🔄 Save Reset! Starting fresh in Ironhearth.');
 }
 
+// ==================== HUD MODE (auto / compact / full) ====================
+const HUD_KEY = 'project_ironhearth_hud_mode';
+let hudMode = 'auto', gamepadSeen = false;
+try { hudMode = localStorage.getItem(HUD_KEY) || 'auto'; } catch (_) {}
+function applyHudMode() {
+  const compact = hudMode === 'compact' || (hudMode === 'auto' && (gamepadSeen || window.innerHeight < 520));
+  document.documentElement.classList.toggle('hud-compact', compact);
+  if (compact && gamepadSeen && !joyUserChoice) joyZone.classList.add('hidden'); // physical sticks: no on-screen thumbstick
+  const lbl = document.getElementById('hudModeLabel');
+  if (lbl) lbl.textContent = 'HUD: ' + (hudMode === 'auto' ? 'Auto' : hudMode === 'compact' ? 'Compact' : 'Full');
+}
+function cycleHudMode() {
+  hudMode = { auto: 'compact', compact: 'full', full: 'auto' }[hudMode];
+  try { localStorage.setItem(HUD_KEY, hudMode); } catch (_) {}
+  applyHudMode(); showToast('HUD mode: ' + hudMode);
+}
+window.addEventListener('resize', applyHudMode);
+document.getElementById('errBanner').addEventListener('click', e => e.currentTarget.classList.add('hidden'));
+
 // ==================== STARTUP ====================
+applyHudMode();
 AssetManager.init();
 loadGame();
 buildHotbar();
@@ -2189,12 +2218,21 @@ function loop(now) {
   const elapsed = now - lastTime;
   if (elapsed < MIN_FRAME_MS) return;
   lastTime = now;
-  update(Math.min(0.05, elapsed / 1000));
-  render();
+  try { update(Math.min(0.05, elapsed / 1000)); } catch (e) { reportError('update', e); }
+  try { render(); } catch (e) { reportError('render', e); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+}
+function reportError(where, e) {
+  const msg = where + ': ' + (e && e.message ? e.message : e);
+  try { localStorage.setItem('project_ironhearth_last_error', msg + ' @ ' + new Date().toISOString()); } catch (_) {}
+  if (reportError._last === msg) return;
+  reportError._last = msg;
+  const el = document.getElementById('errBanner');
+  if (el) { el.textContent = '⚠ ' + msg + ' (tap to hide)'; el.classList.remove('hidden'); }
+  console.error(e);
 }
 document.addEventListener('visibilitychange', () => { lastTime = performance.now(); if (document.hidden) saveGame(false); });
 requestAnimationFrame(loop);
 
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
-Object.assign(window, { AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, switchClass, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, switchClass, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
