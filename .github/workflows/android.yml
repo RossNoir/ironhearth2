@@ -16,6 +16,7 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
       - run: npm run build
+      - run: npm run compat
       - run: npx cap sync android
       - name: Build debug APK
         working-directory: android
