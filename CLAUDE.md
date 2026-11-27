@@ -44,3 +44,19 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Title art: drop `public/assets/title/title_bg.png` and `title_logo.png` (logo on solid magenta #FF00FF, keyed out at runtime). `scripts/art/gen_title.py` makes placeholders.
 - `?notitle` URL flag skips the title (used by npm test).
 - The main character is `state.character`; starting companions are still the two other classes until tavern recruiting is built.
+
+## v0.7.0 structure (party, gear, town)
+- Party = `state.party[0]` is always your main (`id: 'main'`); hirelings follow. `m.id` is UNIQUE, `m.cls` is the class. Never key anything by class (threat, frames, sprites use cls only for art/defs).
+- Hirelings: tiers in `TIERS` (fee, % cut, level offset, stat mult). Hired only at `INNS` (inn modal, `innPool()` per inn, refresh every 10 min of play or "Buy a Round"). Dismiss anytime (Party modal). Alts from the same account join free via the inn.
+- Hirelings never equip gear: `getMemberStats` gives them virtual kit by level/tier/knack. Only the main equips (and alts/legacy companions keep the gear they had).
+- Money: all gold rewards go through `earnGold()` (applies hireling cuts); all drops through `lootDrop()` (cut % chance a hireling claims it, upgrade toast).
+- Gear: `makeItem(cls, slot, rarity, level)`; items carry `classes` (null = anyone, rings). Armor types: Vanguard Plate, Arcanist Cloth, Mender Leather. `upgradeDelta()` compares to the main's equipped slot by class-weighted score. Grey junk (`slot: 'junk'`) only sells; selling only `inTown()`.
+- XP: `gainXp()` applies `settings.xpRate` (device-wide, Options modal, default 0.5) and returns the scaled amount.
+- Town/woods layout: `IH_*` and `WW_*` constants + `mkB()` buildings; `SOLIDS` drives collision (feet point, see `blockedAt`). Put building bottoms on the road they face.
+- Gamepad in menus: `padMove/padResolve` (D-pad moves, A clicks, B/Start closes). Select = Hearthstone, R2 = Regroup.
+- Art: `python3 scripts/art/gen_town.py` (houses, shops, lodge, mill, cabin, plaza, wall, Hollis).
+
+## Intro screen media (v0.7.1)
+- Background: `public/assets/title/title_bg.mp4` (looping, muted, H.264) with `title_bg.png` as poster/fallback. Made from the user's 15.8 MB GIF: `ffmpeg -i bg.gif -an -c:v libx264 -preset veryfast -crf 23 -tune animation -pix_fmt yuv420p -movflags +faststart title_bg.mp4`.
+- Logo: `title_logo.png` was pre-keyed from a magenta JPG (alpha + despill, cropped, 1200px wide). The runtime keyer in title.js still handles a raw magenta image if one is dropped in.
+- Music: `src/music.js` (crossfading single track, `TRACKS` map, pauses when the app is backgrounded). Title theme at `public/assets/audio/title.mp3`; zone tracks get added to `TRACKS`. Options has a music volume slider; the title has a mute button. Android autoplay is enabled in MainActivity (`setMediaPlaybackRequiresUserGesture(false)`); browsers start music on the first tap/key.

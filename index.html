@@ -75,8 +75,8 @@
       <button onclick="openModal('questLogModal')" class="hud-panel hover:bg-amber-900/50 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 border-amber-500/40 flex items-center gap-1" title="Quest Log">
         📜 <span class="hidden sm:inline">Quests</span>
       </button>
-      <button onclick="openModal('bagModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Bag & Equipment">
-        🎒 <span class="hidden sm:inline">Bag</span>
+      <button onclick="openModal('bagModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1 relative" title="Bag & Equipment [B]">
+        🎒 <span class="hidden sm:inline">Bag</span><span id="bagBadge" class="hidden up-badge">▲0</span>
       </button>
       <button onclick="openModal('partyModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Party & AI Gambits">
         🛡️ <span class="hidden sm:inline">Party</span>
@@ -84,8 +84,8 @@
       <button onclick="openModal('assetsModal')" class="btn-extra hud-panel hover:bg-indigo-900/70 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-300 border-indigo-500/40 flex items-center gap-1" title="Sprite & Icon Asset Manager">
         🎨
       </button>
-      <button onclick="toggleTouchControls()" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Toggle Touch Joystick">
-        🕹️
+      <button onclick="openModal('optionsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Options (XP rate, HUD, joystick)">
+        ⚙️
       </button>
       <button onclick="openModal('controlsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Controls & Help">
         ❓
@@ -93,8 +93,8 @@
       <button onclick="saveGame(true)" class="btn-extra hud-panel hover:bg-emerald-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300" title="Save Offline">
         💾
       </button>
-      <button onclick="openModal('menuModal')" class="compact-only hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold items-center" title="Menu">
-        ☰
+      <button onclick="openModal('menuModal')" class="compact-only hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold items-center relative" title="Menu">
+        ☰<span id="menuBadge" class="hidden up-badge">▲0</span>
       </button>
     </div>
 
@@ -158,6 +158,13 @@
         <span class="text-[8px] font-mono text-slate-400 hidden sm:inline">[Q]</span>
         <div id="potionCdOv" class="cd-overlay" style="height: 0%"></div>
         <span id="potionCdTxt" class="absolute inset-0 flex items-center justify-center text-[11px] font-mono font-extrabold text-rose-200 hidden"></span>
+      </button>
+
+      <!-- Hearthstone -->
+      <button id="hearthBtn" onclick="useHearthstone()" class="skill-btn hud-panel rounded-xl w-11 h-12 sm:w-13 sm:h-15 flex flex-col items-center justify-center border-sky-500/50 hover:border-sky-400 shrink-0" title="Hearthstone: return to your inn [H / Select]">
+        <span class="text-base sm:text-lg leading-none">🏠</span>
+        <span id="hearthCdTxt" class="text-[9px] font-mono font-extrabold text-sky-200 leading-none mt-0.5">Home</span>
+        <span class="text-[8px] font-mono text-slate-400 hidden sm:inline">[H]</span>
       </button>
 
       <!-- 6-Slot Cooldown Hotbar -->
@@ -273,31 +280,35 @@
 
   <!-- BAG & EQUIPMENT MODAL -->
   <div id="bagModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
-    <div class="hud-panel rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
-        <h2 class="text-base font-extrabold text-amber-300 flex items-center gap-2">🎒 Bag, Materials &amp; Party Gear</h2>
+    <div class="hud-panel rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-amber-300 flex items-center gap-2">🎒 Bag &amp; Character</h2>
         <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
-      <div class="p-4 overflow-y-auto space-y-4">
-        <div class="bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 flex flex-wrap items-center gap-3 text-xs font-mono">
-          <span class="text-amber-400">🪙 Gold: <b id="bagGold">0</b></span>
-          <span class="text-rose-300">🧪 Potions: <b id="bagPotions">0</b></span>
-          <span class="text-emerald-300">🌿 Hearthbloom: <b id="bagHerb">0</b></span>
-          <span class="text-orange-300">⛏️ Copper: <b id="bagOre">0</b></span>
-          <span class="text-purple-300">✨ Dust: <b id="bagDust">0</b></span>
-          <span class="text-sky-300">💠 Tokens: <b id="bagTokens">0</b></span>
+      <div class="p-3 overflow-y-auto space-y-3">
+        <div class="bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-1.5 flex flex-wrap items-center gap-3 text-xs font-mono">
+          <span class="text-amber-400">🪙 <b id="bagGold">0</b></span>
+          <span class="text-rose-300">🧪 <b id="bagPotions">0</b></span>
+          <span class="text-emerald-300">🌿 <b id="bagHerb">0</b></span>
+          <span class="text-orange-300">⛏️ <b id="bagOre">0</b></span>
+          <span class="text-purple-300">✨ <b id="bagDust">0</b></span>
+          <span class="text-sky-300">💠 <b id="bagTokens">0</b></span>
         </div>
+        <div id="equippedGrid"></div>
         <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Equipped Party Gear</h3>
-          <div id="equippedGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-        </div>
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Backpack (<span id="bagCount">0</span> items)</h3>
-            <button onclick="salvageAllCommon()" class="text-[11px] bg-purple-900/70 hover:bg-purple-800 text-purple-200 px-2.5 py-1 rounded-lg border border-purple-500/40 font-semibold">
-              ✨ Salvage All Common
-            </button>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Backpack (<span id="bagCount">0</span>)</h3>
+              <button id="bagTab_all" onclick="setBagFilter('all')">All</button>
+              <button id="bagTab_usable" onclick="setBagFilter('usable')">Usable</button>
+              <button id="bagTab_junk" onclick="setBagFilter('junk')">Junk</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="sellJunkBtn" onclick="sellAllJunk()" class="text-[11px] bg-amber-900/70 hover:bg-amber-800 text-amber-100 px-2.5 py-1 rounded-lg border border-amber-500/40 font-semibold">🪙 Sell All Junk</button>
+              <button onclick="salvageAllCommon()" class="text-[11px] bg-purple-900/70 hover:bg-purple-800 text-purple-200 px-2.5 py-1 rounded-lg border border-purple-500/40 font-semibold">✨ Salvage Commons</button>
+            </div>
           </div>
+          <div id="bagTownNote" class="text-[10px] text-slate-500 mb-1.5"></div>
           <div id="bagList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
         </div>
       </div>
@@ -306,36 +317,71 @@
 
   <!-- PARTY & CLASS MODAL -->
   <div id="partyModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
-    <div class="hud-panel rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
-        <h2 class="text-base font-extrabold text-sky-300 flex items-center gap-2">🛡️ Party, Class Switch &amp; AI Gambits</h2>
+    <div class="hud-panel rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-sky-300 flex items-center gap-2">🛡️ Party &amp; AI Gambits</h2>
         <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
-      <div class="p-4 overflow-y-auto space-y-4">
-        <div>
-          <p class="text-xs text-slate-300 mb-2">Control any of the 3 Hearthcraft classes at any time. The other 2 automatically run as your AI party companions.</p>
-          <div id="partyClassCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-        </div>
+      <div class="p-3 overflow-y-auto space-y-3">
+        <p id="partySummary" class="text-xs text-slate-300"></p>
+        <div id="partyClassCards" class="space-y-2"></div>
         <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-700/70 space-y-2.5">
           <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">AI Companion Gambits</h3>
           <label class="flex items-center justify-between text-xs cursor-pointer gap-2">
-            <span><strong class="text-slate-100">AI Auto-Interrupt</strong> — DPS/Tank interrupts yellow enemy casts</span>
+            <span><strong class="text-slate-100">Auto-Interrupt</strong> — companions interrupt yellow enemy casts</span>
             <input id="optAutoInterrupt" type="checkbox" class="w-4 h-4 accent-amber-400 shrink-0" onchange="updateAiOptions()" />
           </label>
           <label class="flex items-center justify-between text-xs cursor-pointer gap-2">
-            <span><strong class="text-slate-100">AI Auto-Taunt</strong> — Tank pulls enemies attacking the Healer</span>
+            <span><strong class="text-slate-100">Auto-Taunt</strong> — hired tanks pull enemies off everyone else</span>
             <input id="optAutoTaunt" type="checkbox" class="w-4 h-4 accent-amber-400 shrink-0" onchange="updateAiOptions()" />
           </label>
           <label class="flex items-center justify-between text-xs cursor-pointer gap-2">
-            <span><strong class="text-slate-100">AI Aggressive DPS</strong> — Healer casts Smite when party HP &gt; 75%</span>
+            <span><strong class="text-slate-100">Aggressive DPS</strong> — healers Smite when party HP &gt; 75%</span>
             <input id="optAggressiveDps" type="checkbox" class="w-4 h-4 accent-amber-400 shrink-0" onchange="updateAiOptions()" />
           </label>
         </div>
-        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
-          <span class="text-[11px] text-slate-400">Offline Save stored in localStorage</span>
-          <button id="resetSaveBtn" onclick="handleResetSave()" class="text-xs bg-rose-950/80 hover:bg-rose-900 text-rose-300 px-3 py-1.5 rounded-lg border border-rose-700/60 font-semibold">
-            Reset Save
-          </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INN MODAL (hire adventurers) -->
+  <div id="innModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/70">
+        <h2 id="innTitle" class="text-base font-extrabold text-amber-300">🍺 Inn</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="innBody" class="p-3 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- OPTIONS MODAL -->
+  <div id="optionsModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-slate-100">⚙️ Options</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-700/70 space-y-2">
+          <div class="flex items-center justify-between"><b class="text-amber-300 text-sm">Experience Rate</b><span class="text-[10px] text-slate-400">this device, all characters</span></div>
+          <div class="flex items-center gap-2">
+            <button onclick="nudgeXpRate(-0.05)" class="w-9 h-9 rounded-lg bg-slate-800 text-lg font-bold">−</button>
+            <input id="xpRateSlider" type="range" min="0.25" max="2" step="0.05" class="flex-1 accent-amber-400" oninput="setXpRate(this.value)" />
+            <button onclick="nudgeXpRate(0.05)" class="w-9 h-9 rounded-lg bg-slate-800 text-lg font-bold">+</button>
+          </div>
+          <div id="xpRateLabel" class="text-slate-300 font-mono"></div>
+          <div class="text-[10px] text-slate-500">Applies to kills, quests and gathering. 0.5× is the default; 1× was the old pace.</div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-700/70 space-y-1.5">
+          <div class="flex items-center justify-between"><b class="text-sky-300 text-sm">🎵 Music Volume</b><span id="musicVolLabel" class="font-mono text-slate-300">70%</span></div>
+          <input id="musicVolSlider" type="range" min="0" max="1" step="0.05" class="w-full accent-sky-400" oninput="setMusicVol(this.value)" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="cycleHudMode()" class="py-2 rounded-lg bg-slate-800 font-bold"><span id="hudModeLabel">HUD: Auto</span></button>
+          <button onclick="toggleTouchControls()" class="py-2 rounded-lg bg-slate-800 font-bold">🕹️ Touch Stick</button>
+          <button onclick="returnToTitle()" class="py-2 rounded-lg bg-slate-800 font-bold">🏠 Title Screen</button>
+          <button id="resetSaveBtn" onclick="handleResetSave()" class="py-2 rounded-lg bg-rose-950/80 text-rose-300 border border-rose-700/60 font-bold">Reset Save</button>
         </div>
       </div>
     </div>
@@ -353,11 +399,10 @@
         <button class="menu-tile" onclick="openModal('questLogModal')"><b>📜</b>Quests</button>
         <button class="menu-tile" onclick="openModal('partyModal')"><b>🛡️</b>Party</button>
         <button class="menu-tile" onclick="openModal('zoneMapModal')"><b>🗺️</b>Map</button>
-        <button class="menu-tile" onclick="openModal('assetsModal')"><b>🎨</b>Art</button>
+        <button class="menu-tile" onclick="openModal('optionsModal')"><b>⚙️</b>Options</button>
         <button class="menu-tile" onclick="openModal('controlsModal')"><b>❓</b>Help</button>
         <button class="menu-tile" onclick="saveGame(true); closeModals()"><b>💾</b>Save</button>
-        <button class="menu-tile" onclick="toggleTouchControls(); closeModals()"><b>🕹️</b>Stick</button>
-        <button class="menu-tile" onclick="cycleHudMode()"><b>🖥️</b><span id="hudModeLabel">HUD: Auto</span></button>
+        <button class="menu-tile" onclick="openModal('assetsModal')"><b>🎨</b>Art</button>
         <button class="menu-tile" onclick="returnToTitle()"><b>🏠</b>Title</button>
       </div>
       <div id="uaInfo" class="px-3 pb-2 text-[10px] text-slate-500 text-center"></div>
@@ -388,6 +433,7 @@
               <li><b>E / Space:</b> Talk / Gather / Portal</li>
               <li><b>M:</b> Toggle Zone Map</li>
               <li><b>Q / R:</b> Potion / Regroup</li>
+              <li><b>H:</b> Hearthstone · <b>B / P:</b> Bag / Party</li>
             </ul>
           </div>
           <div class="bg-slate-900/75 p-3 rounded-xl border border-slate-700/60">
@@ -398,12 +444,15 @@
               <li><b>B / X / Y:</b> Skills 2 – 4</li>
               <li><b>L1 / L2 (or L1+B):</b> Skill 5 / Skill 6</li>
               <li><b>R1:</b> Tab-Target Enemy</li>
-              <li><b>R2 / Select:</b> Toggle Regroup</li>
+              <li><b>R2:</b> Toggle Regroup · <b>Select:</b> Hearthstone</li>
+              <li><b>In menus:</b> D-Pad moves, A selects, B closes</li>
             </ul>
           </div>
         </div>
         <div class="bg-slate-900/75 p-3 rounded-xl border border-slate-700/60 space-y-1">
-          <h3 class="font-bold text-amber-300">🧭 World &amp; Aggro Rules (v0.4)</h3>
+          <h3 class="font-bold text-amber-300">🧭 World, Party &amp; Aggro Rules</h3>
+          <p><b class="text-amber-300">Hire adventurers</b> at The Banked Ember (Ironhearth) or Ranger's Rest Lodge. Each takes a cut of gold &amp; loot by experience tier. Dismiss anyone anytime from the Party menu. Visiting an inn binds your <b>Hearthstone</b>.</p>
+          <p>Enemy names on the target frame are coloured by difficulty: <b class="text-slate-400">grey</b> trivial, <b class="text-green-400">green</b> easy, <b class="text-yellow-300">yellow</b> even, <b class="text-orange-400">orange</b> tough, <b class="text-red-500">red</b> deadly.</p>
           <p><b class="text-yellow-300">Yellow Mobs</b> (Wolves, Boars, Slagborn Scouts) are Neutral—they leave you alone on Lamplight Road unless provoked. <b class="text-rose-400">Red Mobs</b> (Meridian Surveyors, Enforcers, Grimfang) aggro at close range, and all mobs <b>EVADE</b> &amp; reset if pulled 14+ tiles from home.</p>
         </div>
       </div>

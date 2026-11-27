@@ -2,6 +2,7 @@
 // Works with touch, mouse, keyboard and gamepad (D-pad/stick to move focus, A = select, B = back).
 import * as Profile from './profile.js';
 import { SKIN_TONES, HAIR_COLORS, ACCENTS, lookSprite } from './recolor.js';
+import * as Music from './music.js';
 
 let opts = null, root = null, view = 'main', open = false, focusEl = null, previewTimer = 0, gpRaf = 0;
 let draft = null, armedDelete = null;
@@ -22,15 +23,20 @@ export function initTitle(o) {
   root.addEventListener('input', e => { if (e.target.id === 'tName' && draft) draft.name = e.target.value; });
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('keyup', e => { if (open) e.stopPropagation(); }, true);
-  opts.assets.onLoad = cat => { if (open && cat === 'title') render(); };
+  root.innerHTML = '<div id="tBgLayer"></div><div class="t-shade"></div><div id="tView"></div><div class="t-ver"></div><button id="tMute" class="t-mute" data-nav data-act="mute" aria-label="Music on/off">🔊</button>';
+  opts.assets.onLoad = cat => { if (open && cat === 'title') { mountBg(); render(); } };
 }
 
 export function showTitle(v = 'main') {
   open = true; armedDelete = null; root.classList.remove('hidden');
-  go(v); startGamepad();
+  mountBg(); go(v); startGamepad();
+  Music.setVolume(opts.settings ? opts.settings.musicVol : 0.7); Music.setMuted(opts.settings && opts.settings.musicMuted);
+  Music.play('title', 1800); syncMute();
 }
 function hideTitle() {
   open = false; root.classList.add('hidden'); clearInterval(previewTimer); cancelAnimationFrame(gpRaf);
+  Music.stop(1500);
+  const v = root.querySelector('video'); if (v) v.pause();
 }
 function go(v) { view = v; armedDelete = null; render(); }
 
@@ -59,10 +65,23 @@ function keyedLogo(img) {
 }
 
 // ---------------- rendering ----------------
-function bgHtml() {
-  const bg = opts.assets.get('title_bg');
-  return bg ? `<img class="t-bg" src="${bg.src}" alt="">` : '<div class="t-bg t-bg-fallback"></div>';
+// Background priority: a custom upload from the Art menu (PNG or animated GIF), then the looping video
+// public/assets/title/title_bg.mp4 (title_bg.png doubles as its poster), then title_bg.png alone, then a gradient.
+const BG_VIDEO = './assets/title/title_bg.mp4';
+let bgMounted = null;
+function mountBg() {
+  const layer = document.getElementById('tBgLayer'); if (!layer) return;
+  const bg = opts.assets.get('title_bg'), custom = opts.assets.status && opts.assets.status.title_bg === 'custom';
+  const key = custom ? 'custom:' + bg.src.length : 'video:' + (bg ? bg.src : '');
+  if (bgMounted === key) { const v = layer.querySelector('video'); if (v && v.paused) v.play().catch(() => {}); return; }
+  bgMounted = key;
+  if (custom) { layer.innerHTML = `<img class="t-bg" src="${bg.src}" alt="">`; return; }
+  layer.innerHTML = `<video class="t-bg" src="${BG_VIDEO}" ${bg ? `poster="${bg.src}"` : ''} autoplay muted loop playsinline preload="auto"></video>`;
+  const v = layer.querySelector('video');
+  v.muted = true; v.play().catch(() => {});
+  v.addEventListener('error', () => { layer.innerHTML = bg ? `<img class="t-bg" src="${bg.src}" alt="">` : '<div class="t-bg t-bg-fallback"></div>'; });
 }
+function syncMute() { const b = document.getElementById('tMute'); if (b) b.textContent = Music.isMuted() ? '🔇' : '🔊'; }
 function logoHtml(small) {
   return `<div class="t-logo${small ? ' t-logo-small' : ''}"><span id="tLogoSlot"></span></div>`;
 }
@@ -111,7 +130,7 @@ function render() {
       <div class="t-cr">
         <div class="t-classes">${cls}</div>
         ${sw('skin', SKIN_TONES, draft.look.skin, 'Skin')}${sw('hair', HAIR_COLORS, draft.look.hair, 'Hair')}${acc}
-        <div class="t-note">Your companions join you from the start. Recruit more at the tavern soon.</div>
+        <div class="t-note">You start solo. Hire adventurers at The Banked Ember inn in Ironhearth.</div>
         <div class="t-actions">${nBtn('back', 'Back', '', 't-sec')}${nBtn('create', 'Begin Adventure', 'data-default', 't-primary t-go')}</div>
       </div></div>`;
   } else if (view === 'roster') {
@@ -132,7 +151,8 @@ function render() {
       <div class="t-note">Accounts are profiles stored on this device, each with its own characters and saves. Online sign-in can plug in here later.</div>
       <div class="t-actions">${nBtn('back', 'Back', 'data-default', 't-sec')}</div></div>`;
   }
-  root.innerHTML = `${bgHtml()}<div class="t-shade"></div><div class="t-wrap${view === 'main' ? '' : ' t-wrap-sub'}">${body}</div><div class="t-ver">${esc(opts.version)}</div>`;
+  document.getElementById('tView').innerHTML = `<div class="t-wrap${view === 'main' ? '' : ' t-wrap-sub'}">${body}</div>`;
+  root.querySelector('.t-ver').textContent = opts.version;
   if (view === 'main') mountLogo();
   if (view === 'create') { drawPreview(0); let f = 0; previewTimer = setInterval(() => drawPreview(f ^= 1), 380); }
   if (view === 'roster') paintFaces();
@@ -168,7 +188,8 @@ function start(meta) { hideTitle(); opts.onStart(meta); }
 function onClick(e) {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const act = t.dataset.act, v = t.dataset.v;
-  if (act === 'continue') { const c = Profile.lastChar(); if (c) start(c); }
+  if (act === 'mute') { Music.setMuted(!Music.isMuted()); if (opts.onMute) opts.onMute(Music.isMuted()); syncMute(); if (!Music.isMuted()) Music.play('title', 600); }
+  else if (act === 'continue') { const c = Profile.lastChar(); if (c) start(c); }
   else if (act === 'new') { draft = null; go('create'); }
   else if (act === 'roster') go('roster');
   else if (act === 'accounts') go('accounts');

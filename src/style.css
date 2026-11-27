@@ -108,6 +108,7 @@
     }
 
     /* Rarity Colors */
+    .rarity-poor     { color: #9ca3af; border-color: #475569; }
     .rarity-common   { color: #f8fafc; border-color: #64748b; }
     .rarity-uncommon { color: #4ade80; border-color: #22c55e; }
     .rarity-rare     { color: #38bdf8; border-color: #0ea5e9; }
@@ -191,3 +192,18 @@ html.hud-compact #questTrackerBody { max-height: 6.5rem; }
 .t-info { flex: 1; min-width: 0; display: flex; flex-direction: column; } .t-info b { font-size: 14px; } .t-info span { font-size: 11px; color: #94a3b8; }
 .t-newacct .t-btn { margin-left: 8px; }
 @media (max-height: 560px) { .t-logo { width: min(46vw, 420px); } .t-logo-text { font-size: 40px; } .t-wrap { padding-top: 1.5vh; } }
+
+/* v0.7: upgrade badges & highlights */
+.up-badge { position: absolute; top: -6px; right: -6px; background: #16a34a; color: #fff; font-size: 9px; font-weight: 900; line-height: 1; padding: 2px 4px; border-radius: 8px; border: 1px solid #86efac; }
+.upgrade-glow { box-shadow: 0 0 0 1px #22c55e, 0 0 10px rgba(34, 197, 94, 0.35); }
+.nav-focus { outline: 3px solid #fde047 !important; outline-offset: 2px; }
+
+/* v0.7.1 custom intro */
+#tBgLayer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: #0b1020; }
+video.t-bg { image-rendering: pixelated; }
+.t-shade { background: linear-gradient(rgba(5,8,20,0.15), rgba(5,8,20,0) 30%, rgba(5,8,20,0) 55%, rgba(5,8,20,0.6)); }
+.t-logo { width: min(60vw, 600px); }
+.t-logo-img { animation: tLogoIn 1.4s ease-out both, tLogoFloat 6s ease-in-out 1.4s infinite; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.65)); }
+@keyframes tLogoIn { from { opacity: 0; transform: translateY(-14px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes tLogoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.t-mute { position: absolute; left: 10px; bottom: 8px; width: 40px; height: 40px; border-radius: 10px; background: rgba(10,14,30,0.75); border: 2px solid #334155; font-size: 18px; cursor: pointer; }

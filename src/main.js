@@ -1,7 +1,8 @@
 import './style.css';
 import * as Profile from './profile.js';
 import { initTitle, showTitle, isTitleOpen } from './title.js';
-import { lookSprite } from './recolor.js';
+import * as Music from './music.js';
+import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 
 /* ============================================================================
    PROJECT IRONHEARTH — v0.4 KALDERA CANON & FULL WHISPERING WOODS
@@ -31,6 +32,8 @@ const ASSET_MANIFEST = [
   { key: 'tile_path',          category: 'tiles',   label: 'Lamplight Road', path: './assets/tiles/path.png',          sizeHint: '16×16 (or 64×16 = 4 variants)' },
   { key: 'tile_dungeon_floor', category: 'tiles',   label: 'Shaft Floor',    path: './assets/tiles/dungeon_floor.png', sizeHint: '32×32' },
   { key: 'tile_wall',          category: 'tiles',   label: 'Shaft Wall',     path: './assets/tiles/wall.png',          sizeHint: '32×32' },
+  { key: 'tile_plaza',         category: 'tiles',   label: 'Shrine Square Flagstones', path: './assets/tiles/plaza.png', sizeHint: '16×16 (or 64×16 = 4 variants)' },
+  { key: 'tile_citywall',      category: 'tiles',   label: 'City Wall',      path: './assets/tiles/citywall.png',      sizeHint: '16×16 (or 32×16)' },
   { key: 'tile_portal',        category: 'tiles',   label: 'Portal Tile',    path: './assets/tiles/portal.png',        sizeHint: '32×32' },
 
   { key: 'sprite_vanguard', category: 'sprites', label: 'Vanguard (Tank)',   path: './assets/sprites/vanguard.png', sizeHint: '32×32 or 64×32' },
@@ -40,12 +43,14 @@ const ASSET_MANIFEST = [
   { key: 'sprite_boar',     category: 'sprites', label: 'Forest Boar',       path: './assets/sprites/boar.png',     sizeHint: '32×32 or 64×32' },
   { key: 'sprite_surveyor', category: 'sprites', label: 'Meridian Surveyor', path: './assets/sprites/surveyor.png', sizeHint: '32×32 or 64×32' },
   { key: 'sprite_slagborn', category: 'sprites', label: 'Slagborn Miner',    path: './assets/sprites/slagborn.png', sizeHint: '32×32 or 64×32' },
+  { key: 'sprite_boar_ash', category: 'sprites', label: 'Bramble Boar (recolour)', path: './assets/sprites/variants/boar_ash.png', sizeHint: '48×24' },
   { key: 'sprite_grimfang', category: 'sprites', label: 'Grimfang (Rare)',   path: './assets/sprites/grimfang.png', sizeHint: '48×48 or 96×48' },
   { key: 'sprite_varek',    category: 'sprites', label: 'Foreman Varek',     path: './assets/sprites/varek.png',    sizeHint: '64×64 or 128×64' },
 
   { key: 'npc_thorne', category: 'npcs', label: 'Marshal Thorne',          path: './assets/npcs/thorne.png',       sizeHint: '32×32 or 64×64' },
   { key: 'npc_mira',   category: 'npcs', label: 'Apothecary Mira',         path: './assets/npcs/mira.png',         sizeHint: '32×32 or 64×64' },
   { key: 'npc_tessa',  category: 'npcs', label: 'Lamplighter Tessa',       path: './assets/npcs/tessa.png',        sizeHint: '32×32 or 64×64' },
+  { key: 'npc_hollis', category: 'npcs', label: 'Old Hollis (Hermit)',     path: './assets/npcs/hollis.png',       sizeHint: '48×24' },
   { key: 'npc_board',  category: 'npcs', label: 'Ironhearth Bounty Board', path: './assets/npcs/bounty_board.png', sizeHint: '32×32 or 64×64' },
 
   { key: 'title_bg',   category: 'title', label: 'Title Background',          path: './assets/title/title_bg.png',   sizeHint: '320×180 or any 16:9' },
@@ -53,6 +58,14 @@ const ASSET_MANIFEST = [
 
   { key: 'prop_tavern',   category: 'props', label: 'Tavern: The Banked Ember', path: './assets/props/tavern.png',         sizeHint: '90×52' },
   { key: 'prop_forge',    category: 'props', label: 'Forge Row',               path: './assets/props/forge.png',          sizeHint: '75×48' },
+  { key: 'prop_house_0',  category: 'props', label: 'House (terracotta)',      path: './assets/props/house_0.png',        sizeHint: '48×40' },
+  { key: 'prop_house_1',  category: 'props', label: 'House (slate)',           path: './assets/props/house_1.png',        sizeHint: '48×40' },
+  { key: 'prop_house_2',  category: 'props', label: 'House (thatch)',          path: './assets/props/house_2.png',        sizeHint: '48×40' },
+  { key: 'prop_apothecary',category:'props', label: "Mira's Apothecary",       path: './assets/props/apothecary.png',     sizeHint: '56×42' },
+  { key: 'prop_store',    category: 'props', label: 'Quartermaster (vendor)',  path: './assets/props/store.png',          sizeHint: '56×42' },
+  { key: 'prop_lodge',    category: 'props', label: "Ranger's Rest Lodge (inn)", path: './assets/props/lodge.png',        sizeHint: '70×44' },
+  { key: 'prop_mill',     category: 'props', label: 'Mossgrave Mill',          path: './assets/props/mill.png',           sizeHint: '74×46' },
+  { key: 'prop_cabin',    category: 'props', label: "Hollis's Cabin",          path: './assets/props/cabin.png',          sizeHint: '44×36' },
   { key: 'prop_charter',  category: 'props', label: 'Charter Stone',           path: './assets/props/charter.png',        sizeHint: '14×16' },
   { key: 'prop_wayshrine',category: 'props', label: 'Wayshrine',               path: './assets/props/wayshrine.png',      sizeHint: '12×20' },
   { key: 'prop_healshrine',category:'props', label: 'Healing Shrine',          path: './assets/props/healing_shrine.png', sizeHint: '22×20' },
@@ -162,17 +175,18 @@ const MAPS = {
     id: 'ironhearth', name: 'Ironhearth', subtitle: 'Capital of the Open Hearth',
     cols: 48, rows: 36, w: 48 * TILE, h: 36 * TILE, dotColor: '#34d399',
     subzones: [
-      { id: 'ih_gatewall', name: 'The Gatewall',     sub: 'Western Gate to Whispering Woods', x1: 0,    y1: 0,   x2: 420,  y2: 1152 },
-      { id: 'ih_ember',    name: 'The Banked Ember', sub: 'Tavern & Companion Hall',          x1: 420,  y1: 0,   x2: 960,  y2: 520 },
-      { id: 'ih_forge',    name: 'Forge Row',        sub: 'Hearthcraft Workshops',            x1: 960,  y1: 0,   x2: 1536, y2: 580 },
-      { id: 'ih_shrine',   name: 'Shrine Square',    sub: 'Open Hearth Charter & Wayshrine',  x1: 420,  y1: 520, x2: 1536, y2: 1152 }
+      { id: 'ih_shrine',   name: 'Shrine Square', sub: 'Open Hearth Charter & Wayshrine',  x1: 16 * TILE, y1: 20 * TILE, x2: 32 * TILE, y2: 34 * TILE },
+      { id: 'ih_gatewall', name: 'The Gatewall',  sub: 'Western Gate to Whispering Woods', x1: 0, y1: 0, x2: 7 * TILE, y2: 36 * TILE },
+      { id: 'ih_street',   name: 'Ember Street',  sub: 'Inn, Apothecary, Quartermaster & Forge', x1: 0, y1: 0, x2: 48 * TILE, y2: 20.5 * TILE },
+      { id: 'ih_lantern',  name: 'Lantern Row',   sub: 'Ironhearth Homes',                 x1: 0, y1: 0, x2: 48 * TILE, y2: 36 * TILE }
     ]
   },
   whispering_woods: {
     id: 'whispering_woods', name: 'Whispering Woods', subtitle: 'Open Hearth Territory (Lv 1–6)',
     cols: 120, rows: 90, w: 120 * TILE, h: 90 * TILE, dotColor: '#fbbf24',
     subzones: [
-      { id: 'ww_rangers',   name: "Ranger's Rest",    sub: 'Safe Outpost & Wayshrine',        x1: 52*TILE, y1: 38*TILE, x2: 68*TILE, y2: 52*TILE },
+      { id: 'ww_rangers',   name: "Ranger's Rest",    sub: 'Lodge, Campfire & Wayshrine',     x1: 52*TILE, y1: 38*TILE, x2: 68*TILE, y2: 56*TILE },
+      { id: 'ww_hollow',    name: "Hollis's Hollow",  sub: 'Hermit Cabin & Wild Hives (Lv 3)', x1: 86*TILE, y1: 54*TILE, x2: 110*TILE, y2: 76*TILE },
       { id: 'ww_mill',      name: 'Mossgrave Mill',   sub: 'Abandoned Sawmill (Lv 2–3)',      x1: 64*TILE, y1: 6*TILE,  x2: 98*TILE, y2: 34*TILE },
       { id: 'ww_grimfang',  name: "Grimfang's Den",   sub: 'Fallow-Tainted Spring (Lv 5 Elite)', x1: 8*TILE, y1: 8*TILE, x2: 40*TILE, y2: 34*TILE },
       { id: 'ww_cinder',    name: 'Cinder Run',       sub: 'Slagborn Camp (Lv 3–5)',          x1: 12*TILE, y1: 58*TILE, x2: 76*TILE, y2: 86*TILE },
@@ -189,24 +203,77 @@ const MAPS = {
   }
 };
 
-// Lamplight Road segments in Whispering Woods (tile coords)
-const WW_ROADS = [
-  // Main East-West spine: Ironhearth Gate (117,45) -> Ranger's Rest (60,45) -> West Junction (36,45)
-  { x1: 36, y1: 43, x2: 118, y2: 47 },
-  // North branch to Mossgrave Mill
-  { x1: 78, y1: 24, x2: 82, y2: 45 },
-  // Northwest branch to Grimfang's Den
-  { x1: 36, y1: 24, x2: 40, y2: 45 },
-  { x1: 26, y1: 22, x2: 40, y2: 26 },
-  // South branch to Cinder Run & Slagborn Hollow
-  { x1: 58, y1: 47, x2: 62, y2: 72 },
-  { x1: 18, y1: 70, x2: 62, y2: 74 }
+// ---------------- IRONHEARTH TOWN LAYOUT (tile coords) ----------------
+// Every building's bottom edge sits on the street/lane it faces, so doors open onto a road.
+const IH_STREET  = { x1: 0,  y1: 17, x2: 46, y2: 20 };   // Ember Street: west gate -> east wall
+const IH_LANE_N  = { x1: 4,  y1: 10, x2: 44, y2: 12 };   // back lane (north homes)
+const IH_LANE_S  = { x1: 4,  y1: 30, x2: 44, y2: 32 };   // Lantern Row (south homes)
+const IH_ALLEY   = { x1: 21, y1: 12, x2: 23, y2: 17 };   // alley: back lane <-> Ember Street
+const IH_PLAZA   = { x1: 16, y1: 20, x2: 32, y2: 30 };   // Shrine Square (opens onto Ember Street & Lantern Row)
+const IH_ROADS   = [IH_STREET, IH_LANE_N, IH_LANE_S, IH_ALLEY];
+const IH_GARDENS = [{ x1: 4, y1: 21, x2: 14, y2: 27 }, { x1: 34, y1: 21, x2: 44, y2: 27 }];
+const IH_GARDEN_TREES = [[6, 23.5], [9.5, 26], [12.5, 23], [36, 23.5], [39.5, 26], [42.5, 23]].map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
+const IH_WALLS = [
+  { x: 0, y: 0, w: 48 * TILE, h: 2 * TILE }, { x: 0, y: 34 * TILE, w: 48 * TILE, h: 2 * TILE },
+  { x: 46 * TILE, y: 0, w: 2 * TILE, h: 36 * TILE },
+  { x: 0, y: 0, w: 2 * TILE, h: 17 * TILE }, { x: 0, y: 20 * TILE, w: 2 * TILE, h: 16 * TILE }
 ];
+const BSIZE = { prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
+  prop_tavern: [180, 104], prop_forge: [150, 96], prop_lodge: [140, 88], prop_mill: [148, 92], prop_cabin: [88, 72] };
+const mkB = (key, tx, by, extra = {}) => { const [w, h] = BSIZE[key]; return { key, x: Math.round(tx * TILE), y: by * TILE - h, w, h, ...extra }; };
+const IH_BUILDINGS = [
+  // Ember Street (north side)
+  mkB('prop_house_1', 4, 17), mkB('prop_tavern', 7.5, 17, { label: 'THE BANKED EMBER · INN', color: '#fde68a' }),
+  mkB('prop_apothecary', 14, 17, { label: "MIRA'S APOTHECARY", color: '#99f6e4' }), mkB('prop_house_0', 17.5, 17),
+  mkB('prop_store', 24, 17, { label: 'QUARTERMASTER', color: '#fde68a' }), mkB('prop_forge', 28.5, 17, { label: 'FORGE ROW', color: '#fdba74' }),
+  mkB('prop_house_2', 34, 17), mkB('prop_house_0', 37.5, 17), mkB('prop_house_1', 41, 17),
+  // back lane (north homes)
+  mkB('prop_house_0', 5, 10), mkB('prop_house_2', 9, 10), mkB('prop_house_1', 13, 10), mkB('prop_house_2', 17, 10),
+  mkB('prop_house_0', 25, 10), mkB('prop_house_2', 29, 10), mkB('prop_house_1', 33, 10), mkB('prop_house_0', 37, 10), mkB('prop_house_2', 41, 10),
+  // Lantern Row (south homes)
+  mkB('prop_house_2', 4, 30), mkB('prop_house_0', 7.5, 30), mkB('prop_house_1', 11, 30),
+  mkB('prop_house_1', 33.5, 30), mkB('prop_house_2', 37, 30), mkB('prop_house_0', 40.5, 30)
+];
+const IH_INN_DOOR   = { x: 7.5 * TILE + 90, y: 17 * TILE + 18 };
+const IH_STORE_DOOR = { x: 24 * TILE + 56, y: 17 * TILE + 18 };
+const IH_SHRINE     = { x: 24 * TILE, y: 26 * TILE, r: 54 };
+const IH_WAYSHRINE  = { x: 19 * TILE, y: 25.5 * TILE, r: 30, map: 'ironhearth', name: 'Ironhearth Wayshrine' };
+const IH_CHARTER    = { x: 24 * TILE, y: 22 * TILE, r: 28 };
+const IH_LAMPS      = [[5,20.4],[10,20.4],[14,20.4],[34,20.4],[38,20.4],[43,20.4],[16.6,21.2],[31.4,21.2],[16.6,29.4],[31.4,29.4],[8,12.4],[16,12.4],[28,12.4],[36,12.4],[8,32.4],[16,32.4],[32,32.4],[40,32.4]]
+  .map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
+
+// ---------------- WHISPERING WOODS ----------------
+// Lamplight Road segments (tile coords)
+const WW_ROADS = [
+  { x1: 36, y1: 43, x2: 118, y2: 47 },   // main East-West spine: Ironhearth Gate -> Ranger's Rest -> West Junction
+  { x1: 78, y1: 24, x2: 82, y2: 43 },    // north branch: ends at Mossgrave Mill's door
+  { x1: 36, y1: 24, x2: 40, y2: 43 },    // northwest branch to Grimfang's Den
+  { x1: 26, y1: 22, x2: 40, y2: 26 },
+  { x1: 66, y1: 47, x2: 70, y2: 74 },    // south branch to Cinder Run & Slagborn Hollow
+  { x1: 18, y1: 70, x2: 70, y2: 74 },
+  { x1: 95, y1: 47, x2: 97, y2: 60 }     // footpath to Hollis's Hollow
+];
+const WW_CLEARINGS = [{ x: 60 * TILE, y: 50 * TILE, r: 190 }, { x: 96 * TILE, y: 63 * TILE, r: 150 }];
+const WW_BUILDINGS = [
+  mkB('prop_lodge', 56, 43, { label: "RANGER'S REST LODGE · INN", color: '#fde68a' }),
+  mkB('prop_mill', 80 - 74 / TILE * 1, 24, { label: 'MOSSGRAVE MILL', color: '#d6d3d1' }),
+  mkB('prop_cabin', 96 - 44 / TILE, 60, { label: "HOLLIS'S CABIN", color: '#d9f99d' })
+];
+const RR_INN_DOOR = { x: 56 * TILE + 70, y: 43 * TILE + 18 };
+const SOLIDS = {
+  ironhearth: IH_WALLS.concat(IH_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))),
+  whispering_woods: WW_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })),
+  slagborn_hollow: []
+};
+const INNS = {
+  ironhearth:   { id: 'ironhearth',   name: 'The Banked Ember', map: 'ironhearth',       door: IH_INN_DOOR, keeper: 'Innkeep Bramwell' },
+  rangers_rest: { id: 'rangers_rest', name: "Ranger's Rest Lodge", map: 'whispering_woods', door: RR_INN_DOOR, keeper: 'Warden Ilse' }
+};
 
 // Hand-lit Waystones along Lamplight Road
 const WW_WAYSTONES = [
   [112,42],[100,42],[88,42],[74,42],[64,42],[48,42],[38,42],
-  [76,34],[56,56],[56,68],[42,69],[28,69]
+  [77,32],[65,58],[65,66],[50,69],[30,69],[94,53]
 ].map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
 
 // Decorative trees in Whispering Woods (avoiding roads/hubs)
@@ -214,33 +281,25 @@ const WW_TREES = [];
 (function seedTrees() {
   let s = 42;
   const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-  for (let i = 0; i < 190; i++) {
+  for (let i = 0; i < 210; i++) {
     const tx = 4 + Math.floor(rand() * 112);
     const ty = 4 + Math.floor(rand() * 82);
-    // Skip roads, Ranger's Rest, Mill, Cinder Run center, Grimfang Den center
     const onRoad = WW_ROADS.some(r => tx >= r.x1 - 3 && tx <= r.x2 + 3 && ty >= r.y1 - 3 && ty <= r.y2 + 3);
-    const inHub = tx >= 50 && tx <= 70 && ty >= 36 && ty <= 54;
+    const inHub = tx >= 50 && tx <= 70 && ty >= 36 && ty <= 56;
     const inMill = tx >= 72 && tx <= 90 && ty >= 14 && ty <= 26;
     const inDen = tx >= 16 && tx <= 30 && ty >= 14 && ty <= 28;
-    if (!onRoad && !inHub && !inMill && !inDen) WW_TREES.push({ x: tx * TILE, y: ty * TILE, r: 22 + Math.floor(rand() * 10) });
+    const inHollow = tx >= 89 && tx <= 104 && ty >= 55 && ty <= 70;
+    if (!onRoad && !inHub && !inMill && !inDen && !inHollow) WW_TREES.push({ x: tx * TILE, y: ty * TILE, r: 22 + Math.floor(rand() * 10) });
   }
 })();
 
-// Hub Landmarks & Wayshrines
-const IH_SHRINE     = { x: 26 * TILE, y: 24 * TILE, r: 54 };
-const IH_WAYSHRINE  = { x: 21 * TILE, y: 24 * TILE, r: 30, map: 'ironhearth', name: 'Ironhearth Wayshrine' };
-const IH_CHARTER    = { x: 26 * TILE, y: 19 * TILE, r: 28 };
-const IH_LAMPS      = [[6,16],[12,16],[18,16],[24,16],[6,21],[12,21],[18,21],[24,21],[23,11],[29,11],[23,26],[29,26]].map(([tx, ty]) => ({ x: tx * TILE + 16, y: ty * TILE + 16 }));
-const IH_TAVERN     = { x: 18 * TILE, y: 6 * TILE, w: 180, h: 105 };
-const IH_FORGE      = { x: 34 * TILE, y: 6 * TILE, w: 150, h: 96 };
-
-const WW_CAMPFIRE   = { x: 60 * TILE, y: 45 * TILE, r: 58 };
-const WW_WAYSHRINE  = { x: 56 * TILE, y: 43 * TILE, r: 30, map: 'whispering_woods', name: "Ranger's Rest Wayshrine" };
+const WW_CAMPFIRE   = { x: 60 * TILE, y: 50.5 * TILE, r: 58 };
+const WW_WAYSHRINE  = { x: 55.5 * TILE, y: 50 * TILE, r: 30, map: 'whispering_woods', name: "Ranger's Rest Wayshrine" };
 
 // Portals / Zone Transitions
 const PORTALS = [
-  { id: 'ih_to_ww', map: 'ironhearth',       x: 3 * TILE,   y: 18 * TILE, r: 36, toMap: 'whispering_woods', toX: 114 * TILE, toY: 45 * TILE, label: '[E / A] Exit Gatewall to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
-  { id: 'ww_to_ih', map: 'whispering_woods', x: 117 * TILE, y: 45 * TILE, r: 36, toMap: 'ironhearth',       toX: 7 * TILE,   toY: 18 * TILE, label: '[E / A] Enter Ironhearth Gatewall',         pill: '[E / A] Ironhearth',       icon: '🏰' },
+  { id: 'ih_to_ww', map: 'ironhearth',       x: 2.5 * TILE, y: 18.5 * TILE, r: 36, toMap: 'whispering_woods', toX: 114 * TILE, toY: 45 * TILE, label: '[E / A] Exit Gatewall to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
+  { id: 'ww_to_ih', map: 'whispering_woods', x: 117 * TILE, y: 45 * TILE, r: 36, toMap: 'ironhearth',       toX: 5.5 * TILE, toY: 18.5 * TILE, label: '[E / A] Enter Ironhearth Gatewall',         pill: '[E / A] Ironhearth',       icon: '🏰' },
   { id: 'ww_to_sh', map: 'whispering_woods', x: 18 * TILE,  y: 72 * TILE, r: 36, toMap: 'slagborn_hollow',  toX: 8 * TILE,   toY: 18 * TILE, label: '[E / A] Enter Slagborn Hollow (Lv 6–8)',    pill: '[E / A] Slagborn Hollow',  icon: '⛏️' },
   { id: 'sh_to_ww', map: 'slagborn_hollow',  x: 4 * TILE,   y: 18 * TILE, r: 36, toMap: 'whispering_woods', toX: 21 * TILE,  toY: 72 * TILE, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' }
 ];
@@ -253,26 +312,32 @@ const QUEST_GIVERS = [
   {
     id: 'thorne', map: 'ironhearth', name: 'Marshal Thorne', title: 'Ironhearth Gatewall Captain',
     assetKey: 'npc_thorne', icon: '⚔️', color: '#f59e0b', accent: '#92400e',
-    x: 8 * TILE, y: 16 * TILE, kind: 'npc',
+    x: 3.2 * TILE, y: 21.2 * TILE, kind: 'npc',
     idleLine: 'Keep your Hearthcraft sharp. The cartels only tolerate Ironhearth because we hold the Hearthgate.'
   },
   {
     id: 'mira', map: 'ironhearth', name: 'Apothecary Mira', title: 'Forge Row Hearth-Alchemist',
     assetKey: 'npc_mira', icon: '🧪', color: '#34d399', accent: '#065f46',
-    x: 34 * TILE, y: 11 * TILE, kind: 'npc',
+    x: 15.75 * TILE, y: 17.7 * TILE, kind: 'npc',
     idleLine: 'Real Hearthbloom tinctures beat cartel cell-tonics every day of the week—and leave no Fallow behind.'
   },
   {
     id: 'board', map: 'ironhearth', name: 'Ironhearth Bounty Board', title: 'Repeatable Warrants & Contracts',
     assetKey: 'npc_board', icon: '📋', color: '#38bdf8', accent: '#1e3a8a',
-    x: 31 * TILE, y: 23 * TILE, kind: 'board',
+    x: 29.5 * TILE, y: 24.5 * TILE, kind: 'board',
     idleLine: 'Townsfolk, caravans, and even cartel agents pin contracts here. Pick carefully who you trust.'
   },
   {
     id: 'tessa', map: 'whispering_woods', name: 'Lamplighter Tessa', title: "Ranger's Rest Waystone Keeper",
     assetKey: 'npc_tessa', icon: '🏮', color: '#fbbf24', accent: '#78350f',
-    x: 62 * TILE, y: 43 * TILE, kind: 'npc',
+    x: 64 * TILE, y: 49 * TILE, kind: 'npc',
     idleLine: 'Every waystone along Lamplight Road is lit by hand. Stick to the cobbles when you just want to travel.'
+  },
+  {
+    id: 'hollis', map: 'whispering_woods', name: 'Old Hollis', title: 'Hedge-Hermit of the Hollow',
+    assetKey: 'npc_hollis', icon: '🍯', color: '#a3e635', accent: '#3f6212',
+    x: 98.2 * TILE, y: 61 * TILE, kind: 'npc',
+    idleLine: 'Bees don\'t care about cartels or charters. They just want their flowers and a bit of quiet. Can\'t fault them.'
   }
 ];
 
@@ -290,7 +355,7 @@ const QUEST_DEFS = {
     },
     rewards: {
       xp: 160, gold: 35, tokens: 0, potions: 0, mats: null,
-      gear: () => ({ uid: 'q1_boots_' + Date.now(), name: 'Lamplighter Striders', slot: 'boots', rarity: 'uncommon', level: Math.max(2, state.level), hp: 28, power: 5 })
+      gear: () => questItem('boots', 'uncommon', Math.max(2, state.level), 5, 28, { vanguard: 'Lamplighter Sabatons', arcanist: 'Lamplighter Slippers', mender: 'Lamplighter Striders' })
     }
   },
   q2_hearthbloom: {
@@ -318,12 +383,7 @@ const QUEST_DEFS = {
     },
     rewards: {
       xp: 320, gold: 55, tokens: 0, potions: 0, mats: null,
-      gear: () => {
-        const cls = state.controlledId, lv = Math.max(3, state.level);
-        if (cls === 'vanguard') return { uid: 'q3_wep_' + Date.now(), name: 'Hearth-Forged Cleaver', slot: 'weapon', rarity: 'uncommon', level: lv, power: 16, hp: 12 };
-        if (cls === 'arcanist') return { uid: 'q3_wep_' + Date.now(), name: 'Waystone Focus Staff', slot: 'weapon', rarity: 'uncommon', level: lv, power: 19, hp: 8 };
-        return { uid: 'q3_wep_' + Date.now(), name: 'Shrinekeeper’s Mace', slot: 'weapon', rarity: 'uncommon', level: lv, power: 17, hp: 10 };
-      }
+      gear: () => questItem('weapon', 'uncommon', Math.max(3, state.level), 17, 10, { vanguard: 'Hearth-Forged Cleaver', arcanist: 'Waystone Focus Staff', mender: 'Shrinekeeper’s Mace' })
     }
   },
   q4_cinder: {
@@ -338,7 +398,7 @@ const QUEST_DEFS = {
     },
     rewards: {
       xp: 450, gold: 70, tokens: 0, potions: 0, mats: null,
-      gear: () => ({ uid: 'q4_ring_' + Date.now(), name: 'Cinder-Forged Band', slot: 'ring', rarity: 'uncommon', level: Math.max(4, state.level), power: 9, hp: 22 })
+      gear: () => questItem('ring', 'uncommon', Math.max(4, state.level), 9, 22, 'Cinder-Forged Band')
     }
   },
   q5_grimfang: {
@@ -353,7 +413,7 @@ const QUEST_DEFS = {
     },
     rewards: {
       xp: 550, gold: 90, tokens: 1, potions: 0, mats: null,
-      gear: () => ({ uid: 'q5_ring_' + Date.now(), name: 'Stalker’s Fang Band', slot: 'ring', rarity: 'rare', level: Math.max(5, state.level), power: 13, hp: 30 })
+      gear: () => questItem('ring', 'rare', Math.max(5, state.level), 13, 30, 'Stalker’s Fang Band')
     }
   },
   q6_varek: {
@@ -368,10 +428,7 @@ const QUEST_DEFS = {
     },
     rewards: {
       xp: 800, gold: 140, tokens: 2, potions: 0, mats: null,
-      gear: () => {
-        const isPlate = state.controlledId === 'vanguard';
-        return { uid: 'q6_chest_' + Date.now(), name: isPlate ? 'Open Hearth Bulwark' : 'Open Hearth Vestments', slot: 'armor', rarity: 'rare', level: Math.max(6, state.level), hp: isPlate ? 82 : 58, power: isPlate ? 12 : 16 };
-      }
+      gear: () => questItem('armor', 'rare', Math.max(6, state.level), 14, 70, { vanguard: 'Open Hearth Bulwark', arcanist: 'Open Hearth Vestments', mender: 'Open Hearth Jerkin' })
     }
   },
   q7_ledger: {
@@ -386,16 +443,24 @@ const QUEST_DEFS = {
     },
     rewards: {
       xp: 650, gold: 110, tokens: 0, potions: 0, mats: null,
-      gear: () => {
-        const cls = state.controlledId, lv = Math.max(6, state.level);
-        if (cls === 'vanguard') return { uid: 'q7_wep_' + Date.now(), name: 'Charter Guard Greatsword', slot: 'weapon', rarity: 'rare', level: lv, power: 24, hp: 18 };
-        if (cls === 'arcanist') return { uid: 'q7_wep_' + Date.now(), name: 'Hearthfire Runestaff', slot: 'weapon', rarity: 'rare', level: lv, power: 28, hp: 12 };
-        return { uid: 'q7_wep_' + Date.now(), name: 'Dawnlight Censer-Mace', slot: 'weapon', rarity: 'rare', level: lv, power: 25, hp: 16 };
-      }
+      gear: () => questItem('weapon', 'rare', Math.max(6, state.level), 26, 14, { vanguard: 'Charter Guard Greatsword', arcanist: 'Hearthfire Runestaff', mender: 'Dawnlight Censer-Mace' })
     }
   }
 };
-const QUEST_ORDER = ['q1_lamplight', 'q2_hearthbloom', 'q3_surveyors', 'q4_cinder', 'q5_grimfang', 'q6_varek', 'q7_ledger'];
+QUEST_DEFS.q8_hollis = {
+  id: 'q8_hollis', title: "The Hermit's Hives", giverId: 'hollis', type: 'story', repeatable: false, prereq: null,
+  objectives: [
+    { id: 'kill_bramble', type: 'kill', target: 'bramble', label: 'Bramble Boars driven off', required: 5 },
+    { id: 'gather_honey', type: 'gather', target: 'honey', label: 'Wild Honeycomb collected', required: 4 }
+  ],
+  dialogue: {
+    offer: 'Eh? A visitor! Mind the skeps. Bramble Boars have been rooting through my garden since the Fallow crept into the briars—thorny, mean, and twice the size they ought to be. Run off five of them, and gather four combs of wild honey from the hollow before they trample the lot.',
+    progress: 'The Bramble Boars wallow in the briars all round my cabin. Wild honeycomb glows gold in the hollows—you can’t miss it.',
+    turnIn: 'Ha! Sweet as the old days. I was a Charter ranger once, before the knees gave out. Take this charm I carved, and a couple of honey tonics for the road.'
+  },
+  rewards: { xp: 300, gold: 45, tokens: 0, potions: 2, mats: null, gear: () => questItem('ring', 'uncommon', Math.max(3, state.level), 8, 26, 'Hollis’s Honeyed Charm') }
+};
+const QUEST_ORDER = ['q1_lamplight', 'q2_hearthbloom', 'q3_surveyors', 'q8_hollis', 'q4_cinder', 'q5_grimfang', 'q6_varek', 'q7_ledger'];
 
 // ==================== XP CURVE (Slower Authentic Lv 1-6) ====================
 function getXpForLevel(lv) {
@@ -457,8 +522,9 @@ const state = {
   materials: { herb: 0, ore: 0 },
   wayshrines: { ironhearth: true, rangers_rest: false },
   varekDefeated: false,
-  controlledId: 'vanguard',
+  controlledId: 'main',
   stance: 'ENGAGE',
+  inns: {}, hearth: { bind: 'ironhearth', cd: 0 }, playTime: 0, oocTimer: 0, rezTimer: 0, bagFilter: 'all',
   targetEnemyId: null,
   selectedAllyId: null,
   playerCast: null,
@@ -475,37 +541,61 @@ const state = {
 };
 
 // ==================== INIT, SPAWNING, SAVE & LOAD ====================
-function createPartyMember(classId, x, y) {
-  const def = CLASS_DEFS[classId];
+// ==================== PARTY: YOUR MAIN + HIRED ADVENTURERS ====================
+// m.id is unique ('main' or 'h_xxxx'); m.cls is the class key into CLASS_DEFS.
+const MAX_PARTY = 5;
+const TIERS = {
+  green:    { name: 'Green',     color: '#4ade80', share: 0.08, fee: 10,  lvOff: -1, mult: 0.92, weight: 34 },
+  seasoned: { name: 'Seasoned',  color: '#38bdf8', share: 0.14, fee: 30,  lvOff: 0,  mult: 1.00, weight: 36 },
+  veteran:  { name: 'Veteran',   color: '#c084fc', share: 0.20, fee: 75,  lvOff: 1,  mult: 1.10, weight: 20 },
+  elite:    { name: 'Elite',     color: '#f59e0b', share: 0.28, fee: 150, lvOff: 2,  mult: 1.22, weight: 10 },
+  loyal:    { name: 'Companion', color: '#94a3b8', share: 0,    fee: 0,   lvOff: 0,  mult: 1.00, weight: 0 },
+  alt:      { name: 'Your Character', color: '#fbbf24', share: 0, fee: 0, lvOff: 0,  mult: 1.00, weight: 0 }
+};
+const HIRE_NAMES = ['Aldric', 'Brenna', 'Corvin', 'Dara', 'Edda', 'Fenn', 'Garrick', 'Hale', 'Isolde', 'Joren', 'Kaela', 'Lorne', 'Maren', 'Nolan', 'Orla', 'Pell',
+  'Quill', 'Rowan', 'Sable', 'Tobin', 'Ula', 'Vance', 'Wren', 'Yara', 'Bram', 'Cyra', 'Dunstan', 'Elsbeth', 'Fitch', 'Greta', 'Hollin', 'Ivo', 'Jessa', 'Kell', 'Lio', 'Mott', 'Nessa', 'Osric', 'Petra', 'Rook', 'Sten', 'Tamsin', 'Vela', 'Wyn'];
+const HIRE_EPITHETS = ['the Steady', 'Ironjaw', 'of Greyspine', 'Quickhand', 'the Lamplit', 'Ashborn', 'Cinderwise', 'the Patient', 'Brightbough', 'Two-Coins', 'the Unbowed', 'Hearthsworn'];
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+
+function createMember(cls, x, y, extra = {}) {
+  const def = CLASS_DEFS[cls];
   return {
-    id: classId, name: def.name, role: def.role,
+    id: 'main', cls, name: def.name, role: def.role,
     x, y, hp: def.baseHp, maxHp: def.baseHp,
     res: def.resName === 'Rage' ? 0 : def.maxRes, maxRes: def.maxRes,
     cooldowns: [0, 0, 0, 0, 0, 0], autoTimer: 0,
     buffs: { shout: 0, aegis: 0, renew: 0, shield: 0 },
     equipment: { weapon: null, armor: null, boots: null, ring: null },
-    facing: 1, animPhase: Math.random() * 4
+    facing: 1, animPhase: Math.random() * 4,
+    tier: null, level: 1, xp: 0, hpMul: 1, powMul: 1, share: 0, earned: 0, isAlt: false, altId: null, look: null,
+    ...extra
   };
 }
+const hirelings = () => state.party.filter(m => m.id !== 'main');
+const memberLevel = m => m.id === 'main' ? state.level : m.level;
+const partyShare = () => hirelings().reduce((a, m) => a + (m.share || 0), 0);
+const hasGear = m => !!(m.equipment && (m.equipment.weapon || m.equipment.armor || m.equipment.boots || m.equipment.ring));
 
 function getMemberStats(m) {
-  const def = CLASS_DEFS[m.id];
-  const lvHp = (state.level - 1) * def.hpPerLv;
-  const lvPow = (state.level - 1) * def.powerPerLv;
+  const def = CLASS_DEFS[m.cls], lv = memberLevel(m);
   let bonusHp = 0, bonusPow = 0;
-  ['weapon', 'armor', 'boots', 'ring'].forEach(slot => {
-    const it = m.equipment[slot];
-    if (it) { bonusHp += (it.hp || 0); bonusPow += (it.power || 0); }
-  });
-  let power = def.basePower + lvPow + bonusPow;
+  if (m.id === 'main' || hasGear(m)) {
+    ['weapon', 'armor', 'boots', 'ring'].forEach(slot => { const it = m.equipment[slot]; if (it) { bonusHp += (it.hp || 0); bonusPow += (it.power || 0); } });
+  } else {
+    // hired adventurers bring their own kit: roughly an uncommon set for their level, scaled by tier and personal knack
+    const t = TIERS[m.tier] || TIERS.seasoned;
+    bonusPow = (9 + 5 * lv) * t.mult * (m.powMul || 1);
+    bonusHp = (30 + 20 * lv) * t.mult * (m.hpMul || 1);
+  }
+  let power = def.basePower + (lv - 1) * def.powerPerLv + bonusPow;
   if (m.buffs.shout > 0) power *= 1.25;
-  return { maxHp: Math.round(def.baseHp + lvHp + bonusHp), power };
+  return { maxHp: Math.round(def.baseHp + (lv - 1) * def.hpPerLv + bonusHp), power };
 }
 
 function recalcPartyMaxStats(fullHeal = false) {
   state.party.forEach(m => {
     m.maxHp = getMemberStats(m).maxHp;
-    if (fullHeal) { m.hp = m.maxHp; m.res = CLASS_DEFS[m.id].resName === 'Rage' ? 0 : m.maxRes; }
+    if (fullHeal) { m.hp = m.maxHp; m.res = CLASS_DEFS[m.cls].resName === 'Rage' ? 0 : m.maxRes; }
     else m.hp = Math.min(m.hp, m.maxHp);
   });
 }
@@ -521,7 +611,7 @@ function makeEnemy(id, map, name, kind, spriteKey, level, tx, ty, tier, disposit
     hp: maxHp, maxHp,
     damage: Math.round((8 + level * 2.6) * dmgMult),
     alive: true, respawnTimer: 0, inCombat: false, evading: false,
-    threat: { vanguard: 0, arcanist: 0, mender: 0 },
+    threat: {},
     attackTimer: 0, cast: null,
     specialTimer: tier === 'boss' ? 5.5 : 8,
     aoeTimer: tier === 'boss' ? 8.5 : 999,
@@ -537,7 +627,7 @@ function spawnWorldEntities() {
 
   // ---- WHISPERING WOODS ----
   // Forest Wolves (Yellow / Neutral, Lv 1-2) — kept well off Lamplight Road!
-  [[104,31],[94,34],[106,56],[92,58],[82,56],[72,33],[46,32],[44,56]].forEach(([tx, ty], i) => {
+  [[104,31],[94,34],[110,54],[86,55],[82,56],[72,33],[46,32],[44,56]].forEach(([tx, ty], i) => {
     state.enemies.push(makeEnemy(`ww_wolf_${i}`, 'whispering_woods', 'Forest Wolf', 'wolf', 'sprite_wolf', 1 + (i % 2), tx, ty, 'normal', 'neutral'));
   });
 
@@ -550,11 +640,16 @@ function spawnWorldEntities() {
   });
 
   // Cinder Run (South, Lv 3-5) — Neutral Slagborn Scouts + Hostile Slagborn Enforcers
-  [[66,64],[52,62],[44,64],[36,62],[48,80]].forEach(([tx, ty], i) => {
+  [[74,63],[52,62],[44,64],[36,62],[48,80]].forEach(([tx, ty], i) => {
     state.enemies.push(makeEnemy(`ww_scout_${i}`, 'whispering_woods', 'Slagborn Scout', 'slagborn', 'sprite_slagborn', 3 + (i % 2), tx, ty, 'normal', 'neutral'));
   });
   [[56,78],[40,78],[30,78],[26,66],[32,68]].forEach(([tx, ty], i) => {
     state.enemies.push(makeEnemy(`ww_enf_${i}`, 'whispering_woods', 'Slagborn Enforcer', 'slagborn', 'sprite_slagborn', 4 + (i % 2), tx, ty, 'normal', 'hostile'));
+  });
+
+  // Hollis's Hollow (Southeast, Lv 3) — Bramble Boars are a recoloured boar: same body, new palette
+  [[90,64],[101,65],[105,60],[93,69],[100,71],[88,59]].forEach(([tx, ty], i) => {
+    state.enemies.push(makeEnemy(`ww_bramble_${i}`, 'whispering_woods', 'Bramble Boar', 'bramble', 'sprite_boar_ash', 3, tx, ty, 'normal', 'hostile'));
   });
 
   // Grimfang's Den (Northwest, Lv 5 Elite)
@@ -576,7 +671,12 @@ function spawnWorldEntities() {
     { map: 'whispering_woods', tx: 70,  ty: 16, type: 'herb', name: 'Hearthbloom' },
     { map: 'whispering_woods', tx: 93,  ty: 25, type: 'ore',  name: 'Copper Vein' },
     { map: 'whispering_woods', tx: 68,  ty: 28, type: 'ore',  name: 'Copper Vein' },
-    { map: 'whispering_woods', tx: 70,  ty: 58, type: 'herb', name: 'Hearthbloom' },
+    { map: 'whispering_woods', tx: 73,  ty: 57, type: 'herb', name: 'Hearthbloom' },
+    { map: 'whispering_woods', tx: 91,  ty: 61, type: 'honey', name: 'Wild Honeycomb' },
+    { map: 'whispering_woods', tx: 103, ty: 62, type: 'honey', name: 'Wild Honeycomb' },
+    { map: 'whispering_woods', tx: 97,  ty: 67, type: 'honey', name: 'Wild Honeycomb' },
+    { map: 'whispering_woods', tx: 89,  ty: 68, type: 'honey', name: 'Wild Honeycomb' },
+    { map: 'whispering_woods', tx: 104, ty: 69, type: 'honey', name: 'Wild Honeycomb' },
     { map: 'whispering_woods', tx: 46,  ty: 82, type: 'ore',  name: 'Copper Vein' },
     { map: 'whispering_woods', tx: 28,  ty: 80, type: 'ore',  name: 'Copper Vein' },
     { map: 'whispering_woods', tx: 34,  ty: 15, type: 'herb', name: 'Hearthbloom' }
@@ -584,22 +684,23 @@ function spawnWorldEntities() {
   indexEnemies();
 }
 
-function initNewGame() {
+function initNewGame(cls) {
+  cls = CLASS_DEFS[cls] ? cls : (state.character ? state.character.classId : 'vanguard');
   state.mapId = 'ironhearth'; state.lastSubzoneId = null;
   state.level = 1; state.xp = 0; state.xpToNext = getXpForLevel(1);
   state.gold = 25; state.dust = 0; state.tokens = 0;
   state.potions = 2; state.potionCd = 0;
-  state.materials = { herb: 0, ore: 0 };
+  state.materials = { herb: 0, ore: 0, honey: 0 };
   state.wayshrines = { ironhearth: true, rangers_rest: false };
   state.varekDefeated = false;
-  state.controlledId = 'vanguard'; state.stance = 'ENGAGE';
-  state.bag = []; state.playerCast = null;
+  state.controlledId = 'main'; state.stance = 'ENGAGE';
+  state.bag = []; state.playerCast = null; state.selectedAllyId = null;
   state.quests = { active: {}, completed: {} };
-  state.party = [
-    createPartyMember('vanguard', 16 * TILE, 18 * TILE),
-    createPartyMember('arcanist', 17.5 * TILE, 19 * TILE),
-    createPartyMember('mender',   17.5 * TILE, 17 * TILE)
-  ];
+  state.inns = {}; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
+  state.party = [createMember(cls, 5.5 * TILE, 18.5 * TILE)];
+  // WoW-style starter kit: a worn weapon and chest for your class
+  state.party[0].equipment.weapon = makeItem(cls, 'weapon', 'common', 1);
+  state.party[0].equipment.armor = makeItem(cls, 'armor', 'common', 1);
   recalcPartyMaxStats(true);
   spawnWorldEntities();
 }
@@ -607,64 +708,82 @@ function initNewGame() {
 
 function saveGame(showMsg = false) {
   try {
+    const main = state.party[0];
     const payload = {
-      mapId: state.mapId, level: state.level, xp: state.xp, xpToNext: state.xpToNext,
+      v: 2, mapId: state.mapId, level: state.level, xp: state.xp, xpToNext: state.xpToNext,
       gold: state.gold, dust: state.dust, tokens: state.tokens,
       potions: state.potions, materials: state.materials,
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
-      controlledId: state.controlledId, aiOptions: state.aiOptions,
-      bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed,
-      party: state.party.map(m => ({ id: m.id, x: m.x, y: m.y, equipment: m.equipment }))
+      aiOptions: state.aiOptions, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed,
+      inns: state.inns, hearth: state.hearth, playTime: state.playTime,
+      main: { x: main.x, y: main.y, equipment: main.equipment },
+      hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
+        share: m.share, earned: m.earned, isAlt: m.isAlt, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y }))
     };
     if (state.character) { Profile.writeSave(state.character.id, payload); Profile.touchChar(state.character.id, { level: state.level, mapId: state.mapId, played: Date.now() }); }
     if (showMsg) showToast('💾 Game Saved Offline!');
   } catch (e) {}
 }
 
-function loadGame(data) {
+function loadGame(data, cls) {
   try {
-    initNewGame();
+    initNewGame(cls);
     if (!data) return;
     state.mapId = MAPS[data.mapId] ? data.mapId : 'ironhearth';
     state.level = data.level || 1; state.xp = data.xp || 0; state.xpToNext = getXpForLevel(state.level);
     state.gold = data.gold ?? 25; state.dust = data.dust || 0; state.tokens = data.tokens || 0;
     state.potions = data.potions ?? 2;
-    if (data.materials) state.materials = { herb: data.materials.herb || 0, ore: data.materials.ore || 0 };
+    if (data.materials) state.materials = { herb: data.materials.herb || 0, ore: data.materials.ore || 0, honey: data.materials.honey || 0 };
     if (data.wayshrines) state.wayshrines = { ironhearth: true, rangers_rest: !!data.wayshrines.rangers_rest };
     state.varekDefeated = !!data.varekDefeated;
-    state.controlledId = data.controlledId || 'vanguard';
     if (data.aiOptions) state.aiOptions = { ...state.aiOptions, ...data.aiOptions };
     if (Array.isArray(data.bag)) state.bag = data.bag;
     if (data.quests) state.quests = { active: data.quests.active || {}, completed: data.quests.completed || {} };
     if (typeof data.trackerCollapsed === 'boolean') state.trackerCollapsed = data.trackerCollapsed;
-    if (Array.isArray(data.party)) {
+    if (data.inns) state.inns = data.inns;
+    if (data.hearth) state.hearth = { bind: INNS[data.hearth.bind] ? data.hearth.bind : 'ironhearth', cd: data.hearth.cd || 0 };
+    state.playTime = data.playTime || 0;
+    const main = state.party[0];
+    const fill = eq => ({ weapon: null, armor: null, boots: null, ring: null, ...(eq || {}) });
+    if (data.v === 2) {
+      if (data.main) { main.x = data.main.x ?? main.x; main.y = data.main.y ?? main.y; main.equipment = fill(data.main.equipment); }
+      (data.hirelings || []).forEach(h => {
+        if (!CLASS_DEFS[h.cls]) return;
+        const m = createMember(h.cls, h.x ?? main.x, h.y ?? main.y, { id: h.id, name: h.name, look: h.look, tier: h.tier, level: h.level || 1, xp: h.xp || 0,
+          hpMul: h.hpMul || 1, powMul: h.powMul || 1, share: h.share || 0, earned: h.earned || 0, isAlt: !!h.isAlt, altId: h.altId || null, equipment: fill(h.equipment) });
+        state.party.push(m);
+      });
+    } else if (Array.isArray(data.party)) {
+      // v1 save (fixed 3-class party): your class becomes the main, the other two stay on as free companions
       data.party.forEach(saved => {
-        const m = state.party.find(p => p.id === saved.id);
-        if (m) {
-          m.x = saved.x ?? m.x; m.y = saved.y ?? m.y;
-          m.equipment = { weapon: null, armor: null, boots: null, ring: null, ...(saved.equipment || {}) };
-        }
+        if (saved.id === main.cls) { main.x = saved.x ?? main.x; main.y = saved.y ?? main.y; main.equipment = fill(saved.equipment); return; }
+        if (!CLASS_DEFS[saved.id]) return;
+        state.party.push(createMember(saved.id, saved.x ?? main.x, saved.y ?? main.y, { id: 'h_' + saved.id, name: rnd(HIRE_NAMES), tier: 'loyal', level: state.level,
+          look: randomLook(), equipment: fill(saved.equipment) }));
       });
     }
+    // nudge anyone standing inside a building (old saves used the old town layout)
+    state.party.forEach(m => { if (blockedAt(m.x, m.y)) { m.x = 5.5 * TILE; m.y = 18.5 * TILE; if (state.mapId !== 'ironhearth') { m.x = main.x; m.y = main.y; } } });
+    if (blockedAt(main.x, main.y)) { state.mapId = 'ironhearth'; state.party.forEach(m => { m.x = 5.5 * TILE; m.y = 18.5 * TILE; }); }
     recalcPartyMaxStats(true);
-  } catch (e) { initNewGame(); }
+  } catch (e) { console.error(e); initNewGame(cls); }
 }
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 function applyIdentity(meta) {
-  const m = state.party.find(p => p.id === meta.classId);
+  const m = state.party[0];
   if (m) { m.name = meta.name; m.look = meta.look; }
 }
 function beginCharacter(meta, freshSave = false) {
   state.character = meta;
   Profile.setLastChar(meta.id);
   const data = freshSave ? null : Profile.readSave(meta.id);
-  loadGame(data);
-  if (!data) state.controlledId = meta.classId;
+  loadGame(data, meta.classId);
+  state.controlledId = 'main';
   applyIdentity(meta);
   recalcPartyMaxStats(true);
   state.targetEnemyId = null; state.playerCast = null;
-  buildHotbar(); renderQuestTracker(); applyHudMode(); closeModals();
+  buildHotbar(); renderQuestTracker(); applyHudMode(); closeModals(); refreshBagBadge(); partyFramesKey = '';
   const p = getPlayer(), map = MAPS[state.mapId];
   state.camera.x = Math.max(0, Math.min(map.w - canvas.width, p.x - canvas.width / 2));
   state.camera.y = Math.max(0, Math.min(map.h - canvas.height, p.y - canvas.height / 2));
@@ -680,7 +799,7 @@ function transitionToMap(mapId, x, y, toastMsg = null) {
   state.projectiles = [];
   state.telegraphs = [];
   state.delayed = [];
-  state.party.forEach((m, i) => { m.x = x; m.y = y + (i - 1) * 28; });
+  state.party.forEach((m, i) => { const o = FORMATION[i] || [0, 0]; m.x = x + o[0] * 0.7; m.y = y + o[1] * 0.7; });
   const map = MAPS[mapId];
   state.camera.x = Math.max(0, Math.min(map.w - canvas.width, x - canvas.width / 2));
   state.camera.y = Math.max(0, Math.min(map.h - canvas.height, y - canvas.height / 2));
@@ -708,6 +827,7 @@ function checkSubzoneBanner() {
     document.getElementById('subzoneTitle').textContent = sz.name;
     document.getElementById('subzoneSub').textContent = sz.sub;
     const b = document.getElementById('subzoneBanner');
+    b.style.top = getTargetEnemy() ? '86px' : '4px'; // never cover the target frame
     b.classList.remove('opacity-0', '-translate-y-2');
     b.classList.add('opacity-100', 'translate-y-0');
     clearTimeout(checkSubzoneBanner._t);
@@ -800,17 +920,18 @@ function turnInQuest(qId) {
   delete state.quests.active[qId];
   state.quests.completed[qId] = (state.quests.completed[qId] || 0) + 1;
   const r = def.rewards;
-  if (r.gold) state.gold += r.gold;
+  let goldNote = '';
+  if (r.gold) { const g = earnGold(r.gold); goldNote = g.cut ? ` (party cut −${g.cut}g)` : ''; }
   if (r.tokens) state.tokens += r.tokens;
   if (r.potions) state.potions += r.potions;
   if (r.mats) { state.materials.herb += (r.mats.herb || 0); state.materials.ore += (r.mats.ore || 0); }
   let gearName = null;
-  if (typeof r.gear === 'function') { const item = r.gear(); state.bag.push(item); gearName = item.name; }
-  if (r.xp) gainXp(r.xp);
+  if (typeof r.gear === 'function') { const item = r.gear(); state.bag.push(item); gearName = item.name; refreshBagBadge(); }
+  const xpGot = r.xp ? gainXp(r.xp) : 0;
   const p = getPlayer();
   spawnParticles(p.x, p.y, '#facc15', 22);
   spawnText(p.x, p.y - 42, `TURNED IN: ${def.title}`, '#facc15', 15);
-  showToast(`🏆 Completed ${def.title}! ${gearName ? `Looted ${gearName}` : `+${r.xp} XP`}`);
+  showToast(`🏆 Completed ${def.title}! +${xpGot} XP${goldNote}${gearName ? ` · ${gearName}` : ''}`);
   renderQuestTracker(); saveGame(false); closeModals();
 }
 
@@ -910,11 +1031,61 @@ function renderQuestLogModal() {
     <div><h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Completed Quests (${completedIds.length})</h3><div class="space-y-1.5">${compHtml}</div></div>`;
 }
 
-// ==================== LOOT, POTIONS & HELPERS ====================
-const WEAPON_NAMES = ['Iron Blade', 'Hearth Staff', 'Shaft Hammer', 'Waystone Wand', 'Slagborn Pick', 'Sunforged Mace'];
-const ARMOR_NAMES  = ['Leather Vest', 'Chain Hauberk', 'Lamplight Robes', 'Iron Breastplate', 'Wolfhide Cloak'];
-const BOOTS_NAMES  = ['Scout Greaves', 'Traveler Boots', 'Timberline Treads'];
-const RING_NAMES   = ['Copper Band', 'Signet of Vigor', 'Cinderloop Ring'];
+// ==================== LOOT & GEAR (armor types, class weapons, junk, selling) ====================
+const ARMOR_TYPE = { vanguard: 'Plate', arcanist: 'Cloth', mender: 'Leather' };
+const WEAPON_TYPES = { vanguard: ['Sword', 'Axe', 'Warhammer'], arcanist: ['Staff', 'Wand', 'Orb'], mender: ['Mace', 'Censer', 'Scepter'] };
+const GEAR_NAMES = {
+  vanguard: { Sword: ['Longsword', 'Bastion Blade', 'Gate-Warden Sword'], Axe: ['Bearded Axe', 'Cleaver', 'Timber Axe'], Warhammer: ['Warhammer', 'Shaft Maul', 'Anvil Hammer'],
+              armor: ['Breastplate', 'Plate Hauberk', 'Bulwark Cuirass'], boots: ['Sabatons', 'Plated Greaves', 'Ironshod Boots'] },
+  arcanist: { Staff: ['Hearth Staff', 'Runestaff', 'Ashwood Staff'], Wand: ['Waystone Wand', 'Ember Wand', 'Copper Wand'], Orb: ['Ember Orb', 'Lamplight Orb', 'Cell Lantern'],
+              armor: ['Lamplight Robes', 'Spellweave Robe', 'Silk Vestments'], boots: ['Runed Slippers', 'Cloth Sandals', 'Ashwalker Slippers'] },
+  mender:   { Mace: ['Sunforged Mace', 'Shrine Mace', 'Pilgrim Mace'], Censer: ['Dawn Censer', 'Hearth Censer', 'Smoke Censer'], Scepter: ['Shrine Scepter', 'Dawn Scepter', 'Bloom Scepter'],
+              armor: ['Wolfhide Jerkin', 'Pilgrim’s Tunic', 'Leather Brigandine'], boots: ['Timberline Treads', 'Traveler Boots', 'Mossstep Boots'] },
+  ring: ['Copper Band', 'Signet of Vigor', 'Cinderloop Ring', 'Ember Loop', 'Waystone Ring']
+};
+const RARITY_ORDER = { poor: 0, common: 1, uncommon: 2, rare: 3, epic: 4 };
+const RARITY_COLOR = { poor: '#9ca3af', common: '#f8fafc', uncommon: '#4ade80', rare: '#38bdf8', epic: '#c084fc' };
+const SUFFIXES = [{ n: ' of the Bear', hp: 1.25, pw: 0.85 }, { n: ' of the Eagle', hp: 0.8, pw: 1.2 }, { n: ' of the Wolf', hp: 1.05, pw: 1.05 }];
+const JUNK = { wolf: ['Matted Wolf Pelt', 'Chipped Wolf Fang'], grimfang: ['Fallow-Stained Pelt'], boar: ['Coarse Boar Bristle', 'Cracked Tusk'], bramble: ['Thorny Hide', 'Briar-Snagged Tusk'],
+  surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'] };
+
+const itemClasses = it => it.slot === 'junk' ? [] : (it.classes || null);   // null = anyone (rings & pre-0.7 items)
+const canEquip = (it, cls) => { if (it.slot === 'junk') return false; const c = itemClasses(it); return !c || c.includes(cls); };
+const CLASS_WEIGHT = { vanguard: [1.6, 0.34], arcanist: [2.4, 0.16], mender: [2.2, 0.2] };
+const itemScore = (it, cls) => { if (!it) return 0; const w = CLASS_WEIGHT[cls] || [2, 0.25]; return (it.power || 0) * w[0] + (it.hp || 0) * w[1]; };
+function upgradeDelta(it) { const p = getPlayer(); if (!p || !canEquip(it, p.cls)) return null; return Math.round(itemScore(it, p.cls) - itemScore(p.equipment[it.slot], p.cls)); }
+function sellValue(it) { if (it.slot === 'junk') return it.value || 2; return Math.max(1, Math.round((3 + (it.level || 1) * 2) * ([1, 1, 2, 4, 8][RARITY_ORDER[it.rarity] ?? 1]))); }
+function itemTypeLabel(it) {
+  if (it.slot === 'junk') return 'Junk · sell to a vendor';
+  if (it.slot === 'ring') return 'Ring · any class';
+  const c = itemClasses(it); if (!c) return (it.slot === 'weapon' ? 'Weapon' : it.slot === 'boots' ? 'Boots' : 'Chest') + ' · any class';
+  return `${it.type || ARMOR_TYPE[c[0]]} ${it.slot === 'boots' ? 'Boots' : it.slot === 'armor' ? 'Chest' : ''} · ${c.map(k => CLASS_DEFS[k].name).join('/')}`.replace('  ', ' ');
+}
+
+function makeItem(cls, slot, rarity, level, nameOverride) {
+  const mult = rarity === 'epic' ? 2.1 : rarity === 'rare' ? 1.55 : rarity === 'uncommon' ? 1.25 : 1.0;
+  let power, hp, type = null, base;
+  if (slot === 'ring') { power = (2 + level) * mult; hp = (8 + 5 * level) * mult; base = rnd(GEAR_NAMES.ring); cls = null; }
+  else if (slot === 'weapon') {
+    type = rnd(WEAPON_TYPES[cls]); base = rnd(GEAR_NAMES[cls][type]);
+    power = (5 + level * 2.5) * mult * (cls === 'arcanist' ? 1.12 : 1); hp = cls === 'vanguard' ? (2 + level * 2) * mult : 0;
+  } else {
+    type = ARMOR_TYPE[cls]; base = rnd(GEAR_NAMES[cls][slot]);
+    const k = slot === 'boots' ? 0.6 : 1;
+    if (type === 'Plate')   { hp = (18 + 11 * level) * mult * k; power = (1 + 0.7 * level) * mult * k; }
+    else if (type === 'Cloth') { hp = (10 + 7 * level) * mult * k; power = (3 + 1.3 * level) * mult * k; }
+    else { hp = (14 + 9 * level) * mult * k; power = (2 + 1.0 * level) * mult * k; }
+  }
+  let suffix = '';
+  if (RARITY_ORDER[rarity] >= 2 && Math.random() < 0.5) { const sf = rnd(SUFFIXES); suffix = sf.n; hp *= sf.hp; power *= sf.pw; }
+  const prefix = rarity === 'epic' ? 'Mythic ' : rarity === 'rare' ? 'Gleaming ' : rarity === 'uncommon' ? 'Sturdy ' : 'Worn ';
+  return {
+    uid: 'itm_' + Date.now() + '_' + Math.floor(Math.random() * 99999),
+    name: nameOverride || (prefix + base + suffix), slot, rarity, level, type,
+    classes: cls ? [cls] : null,
+    power: Math.round(power), hp: Math.round(hp)
+  };
+}
 
 function generateLoot(level, minRarity = 'common') {
   const roll = Math.random();
@@ -922,16 +1093,21 @@ function generateLoot(level, minRarity = 'common') {
   if (minRarity === 'rare') rarity = roll < 0.35 ? 'epic' : 'rare';
   else if (minRarity === 'uncommon') rarity = roll < 0.15 ? 'epic' : roll < 0.55 ? 'rare' : 'uncommon';
   else rarity = roll < 0.04 ? 'epic' : roll < 0.16 ? 'rare' : roll < 0.45 ? 'uncommon' : 'common';
-  const mult = rarity === 'epic' ? 2.1 : rarity === 'rare' ? 1.55 : rarity === 'uncommon' ? 1.25 : 1.0;
-  const slots = ['weapon', 'armor', 'boots', 'ring'], slot = slots[Math.floor(Math.random() * slots.length)];
-  const pool = slot === 'weapon' ? WEAPON_NAMES : slot === 'armor' ? ARMOR_NAMES : slot === 'boots' ? BOOTS_NAMES : RING_NAMES;
-  const prefix = rarity === 'epic' ? 'Mythic ' : rarity === 'rare' ? 'Gleaming ' : rarity === 'uncommon' ? 'Sturdy ' : 'Worn ';
-  return {
-    uid: 'itm_' + Date.now() + '_' + Math.floor(Math.random() * 9999),
-    name: prefix + pool[Math.floor(Math.random() * pool.length)], slot, rarity, level,
-    power: slot === 'weapon' ? Math.round((5 + level * 2.5) * mult) : Math.round((2 + level * 1.0) * mult),
-    hp: slot === 'weapon' ? 0 : Math.round((14 + level * 9) * mult)
-  };
+  const slot = rnd(['weapon', 'armor', 'boots', 'ring']);
+  // smart loot: about 60% of class gear rolls for your class, the rest is for others (sell or salvage it)
+  const cls = Math.random() < 0.6 ? getPlayer().cls : rnd(['vanguard', 'arcanist', 'mender']);
+  return makeItem(cls, slot, rarity, level);
+}
+function questItem(slot, rarity, level, power, hp, names) {
+  const cls = typeof names === 'string' ? null : getPlayer().cls;
+  const it = makeItem(cls || 'vanguard', slot, rarity, level, typeof names === 'string' ? names : names[cls]);
+  it.power = power; it.hp = hp; it.uid = 'q_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+  if (!cls) it.classes = null;
+  return it;
+}
+function generateJunk(enemy) {
+  const names = JUNK[enemy.kind] || ['Tattered Scrap'];
+  return { uid: 'jnk_' + Date.now() + '_' + Math.floor(Math.random() * 99999), name: rnd(names), slot: 'junk', rarity: 'poor', level: enemy.level, value: Math.round(2 + enemy.level * 1.5), power: 0, hp: 0 };
 }
 
 function useHealthPotion() {
@@ -957,14 +1133,15 @@ function showToast(msg) {
   clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
 }
 
-const getPlayer = () => state.party.find(m => m.id === state.controlledId);
+const getPlayer = () => state.party[0];
 const EMPTY_ARR = [];
 let enemiesByMap = {}, enemyById = {};
 function indexEnemies() { enemiesByMap = {}; enemyById = {}; state.enemies.forEach(e => { (enemiesByMap[e.map] ||= []).push(e); enemyById[e.id] = e; }); }
+const NODE_ICON = { ore: '⛏️', herb: '🌿', honey: '🍯' };
 const getMapEnemies = () => enemiesByMap[state.mapId] || EMPTY_ARR;
 const getTargetEnemy = () => { const e = enemyById[state.targetEnemyId]; return e && e.map === state.mapId && e.alive ? e : null; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const MODAL_IDS = ['zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal'];
+const MODAL_IDS = ['zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal'];
 let MODAL_ELS = null;
 const isAnyModalOpen = () => { if (!MODAL_ELS) MODAL_ELS = MODAL_IDS.map(id => document.getElementById(id)); for (let i = 0; i < MODAL_ELS.length; i++) if (!MODAL_ELS[i].classList.contains('hidden')) return true; return false; };
 
@@ -991,7 +1168,7 @@ function dealDamage(attacker, enemy, amount, threatMult = 1.0, isCrit = false, c
   enemy.threat[attacker.id] = (enemy.threat[attacker.id] || 0) + finalDmg * threatMult;
   spawnText(enemy.x + (Math.random() * 18 - 9), enemy.y - 24, isCrit ? `${finalDmg}!` : `${finalDmg}`, isCrit ? '#facc15' : color, isCrit ? 18 : 13);
   spawnParticles(enemy.x, enemy.y, color, isCrit ? 10 : 5);
-  if (attacker.id === 'vanguard') attacker.res = Math.min(attacker.maxRes, attacker.res + 6);
+  if (attacker.cls === 'vanguard') attacker.res = Math.min(attacker.maxRes, attacker.res + 6);
   if (enemy.hp <= 0) handleEnemyDeath(enemy);
 }
 
@@ -1011,51 +1188,98 @@ function handleEnemyDeath(enemy) {
   enemy.respawnTimer = enemy.tier === 'boss' ? 45 : enemy.tier === 'rare' ? 35 : 20;
   if (state.targetEnemyId === enemy.id) state.targetEnemyId = null;
 
-  // Slower Lv 1-6 XP with level-difference scaling (20-45 base for normal mobs)
+  // Level-difference XP scaling (grey mobs give little), then the Options XP rate
   let baseXp = enemy.tier === 'boss' ? 180 : enemy.tier === 'rare' ? 95 : Math.min(45, 20 + (enemy.level - 1) * 5);
   const lvDiff = enemy.level - state.level;
   const scale = lvDiff < 0 ? Math.max(0.2, 1 + lvDiff * 0.2) : Math.min(1.3, 1 + lvDiff * 0.1);
-  const xpGain = Math.max(5, Math.round(baseXp * scale));
-  const goldGain = enemy.tier === 'boss' ? 50 : enemy.tier === 'rare' ? 22 : 4 + enemy.level * 2;
-  state.gold += goldGain;
-  gainXp(xpGain);
-  spawnText(enemy.x, enemy.y - 38, `+${xpGain} XP  +${goldGain}g`, '#c084fc', 13);
+  const xpGot = gainXp(Math.max(5, Math.round(baseXp * scale)));
+  const g = earnGold(enemy.tier === 'boss' ? 50 : enemy.tier === 'rare' ? 22 : 4 + enemy.level * 2);
+  spawnText(enemy.x, enemy.y - 38, `+${xpGot} XP  +${g.got}g${g.cut ? ` (−${g.cut} cut)` : ''}`, '#c084fc', 13);
 
   updateQuestProgress('kill', enemy.kind);
 
   if (enemy.id === 'boss_varek') {
     state.varekDefeated = true;
     state.tokens += 2;
-    const loot = generateLoot(Math.max(state.level, enemy.level), 'rare');
-    state.bag.push(loot);
+    lootDrop(generateLoot(Math.max(state.level, enemy.level), 'rare'), enemy.x, enemy.y);
     showToast(`🏆 Foreman Varek defeated! Inspect the Deepvein Shift Ledger nearby.`);
     saveGame(false);
   } else if (enemy.tier === 'rare') {
     const loot = generateLoot(Math.max(state.level, enemy.level), 'uncommon');
-    state.bag.push(loot);
-    showToast(`⭐ Rare Loot: ${loot.name} (${loot.rarity.toUpperCase()})`);
+    if (lootDrop(loot, enemy.x, enemy.y)) showToast(`⭐ Rare Loot: ${loot.name} (${loot.rarity.toUpperCase()})`);
     saveGame(false);
-  } else if (Math.random() < 0.32) {
-    const loot = generateLoot(enemy.level, 'common');
-    state.bag.push(loot);
-    spawnText(enemy.x, enemy.y - 54, `Loot: ${loot.name}`, '#4ade80', 12);
+  } else {
+    if (Math.random() < 0.45) lootDrop(generateJunk(enemy), enemy.x, enemy.y - 14);
+    if (Math.random() < 0.24) lootDrop(generateLoot(enemy.level, 'common'), enemy.x, enemy.y);
   }
 }
 
+// XP rate (Options slider) is a device-wide setting
+const SETTINGS_KEY = 'ironhearth_settings';
+const settings = { xpRate: 0.5, musicVol: 0.7, musicMuted: false };
+try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}); } catch (_) {}
+function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (_) {} }
+
 function gainXp(amount) {
-  if (state.level >= 20) return;
-  state.xp += amount;
+  const got = Math.max(1, Math.round(amount * settings.xpRate));
+  // hired adventurers learn alongside you (capped a few levels above you)
+  hirelings().forEach(m => {
+    if (m.level >= Math.min(20, state.level + 3)) return;
+    m.xp += got;
+    while (m.xp >= getXpForLevel(m.level) && m.level < Math.min(20, state.level + 3)) {
+      m.xp -= getXpForLevel(m.level); m.level++;
+      const keep = m.hp / Math.max(1, m.maxHp); m.maxHp = getMemberStats(m).maxHp; m.hp = Math.round(m.maxHp * keep);
+      spawnText(m.x, m.y - 40, `${m.name} reached Lv ${m.level}!`, '#a5f3fc', 13);
+      partyFramesKey = '';
+    }
+  });
+  if (state.level >= 20) return got;
+  state.xp += got;
   while (state.xp >= state.xpToNext && state.level < 20) {
     state.xp -= state.xpToNext;
     state.level++;
     state.xpToNext = getXpForLevel(state.level);
     recalcPartyMaxStats(true);
     const p = getPlayer();
-    spawnText(p.x, p.y - 45, `LEVEL UP! Lv ${state.level}`, '#facc15', 20);
-    spawnParticles(p.x, p.y, '#facc15', 22);
-    showToast(`🎉 Level ${state.level} Reached! Party Restored.`);
+    spawnText(p.x, p.y - 45, `DING! Level ${state.level}`, '#facc15', 20);
+    spawnParticles(p.x, p.y, '#facc15', 26);
+    showToast(`🎉 Level ${state.level} reached! Party restored.`);
+    partyFramesKey = '';
     saveGame(false);
   }
+  return got;
+}
+
+// Gold earned is split with your hired adventurers (their cut is fractional, rounded fairly over time)
+function earnGold(amount) {
+  let cut = 0;
+  hirelings().forEach(m => {
+    if (!m.share) return;
+    const raw = amount * m.share, c = Math.floor(raw) + (Math.random() < raw - Math.floor(raw) ? 1 : 0);
+    m.earned = (m.earned || 0) + c; cut += c;
+  });
+  state.gold += amount - cut;
+  return { got: amount - cut, cut };
+}
+// Each drop has (total party share)% chance of being claimed by a hireling as their pay
+function lootDrop(item, x, y) {
+  const hs = hirelings().filter(m => m.share > 0), total = hs.reduce((a, m) => a + m.share, 0);
+  if (hs.length && Math.random() < total) {
+    let r = Math.random() * total, who = hs[0];
+    for (const m of hs) { r -= m.share; if (r <= 0) { who = m; break; } }
+    who.earned = (who.earned || 0) + sellValue(item);
+    spawnText(x, y - 54, `${who.name} claims ${item.name}`, '#94a3b8', 11);
+    if (item.rarity !== 'poor' && item.rarity !== 'common') showToast(`🤝 ${who.name} claims ${item.name} as their share.`);
+    return false;
+  }
+  state.bag.push(item);
+  const d = upgradeDelta(item);
+  if (d != null && d > 0) {
+    spawnText(x, y - 54, `▲ UPGRADE: ${item.name}`, '#4ade80', 13);
+    showToast(`▲ Upgrade found: ${item.name} (+${d})`);
+  } else spawnText(x, y - 54, item.slot === 'junk' ? item.name : `Loot: ${item.name}`, RARITY_COLOR[item.rarity] || '#e2e8f0', 12);
+  refreshBagBadge();
+  return true;
 }
 
 function getHealTarget(caster) {
@@ -1073,7 +1297,7 @@ function fireProjectile(caster, target, color, dmg, isCrit, effect = null) {
 }
 
 function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
-  const def = CLASS_DEFS[caster.id], skill = def.skills[slotIdx];
+  const def = CLASS_DEFS[caster.cls], skill = def.skills[slotIdx];
   if (!skill || caster.cooldowns[slotIdx] > 0 || caster.hp <= 0) return false;
   if (caster.id === state.controlledId && state.playerCast && !bypassCast) return false;
   if (caster.res < skill.cost) {
@@ -1109,8 +1333,8 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
       spawnParticles(caster.x, caster.y, '#f97316', 12); break;
     case 'battleShout': state.party.forEach(m => { m.buffs.shout = 12; }); spawnText(caster.x, caster.y - 30, 'BATTLE SHOUT! +25% PWR', '#fbbf24', 13); break;
     case 'taunt': {
-      const maxT = Math.max(target.threat.vanguard, target.threat.arcanist, target.threat.mender);
-      target.threat.vanguard = maxT + 100; target.inCombat = true;
+      const maxT = Math.max(0, ...Object.values(target.threat));
+      target.threat[caster.id] = maxT + 100; target.inCombat = true;
       spawnText(target.x, target.y - 38, 'TAUNTED!', '#fbbf24', 13); break;
     }
     case 'shieldBash':
@@ -1182,6 +1406,9 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Digit5') useSkill(getPlayer(), 4);
   if (e.code === 'Digit6') useSkill(getPlayer(), 5);
   if (e.code === 'KeyQ') useHealthPotion();
+  if (e.code === 'KeyH') useHearthstone();
+  if (e.code === 'KeyB') openModal('bagModal');
+  if (e.code === 'KeyP') openModal('partyModal');
   if (e.code === 'KeyR') toggleStance();
   if (e.code === 'KeyE' || e.code === 'Space') { e.preventDefault(); triggerInteract(); }
 });
@@ -1230,6 +1457,31 @@ function updateJoystick(e) {
   joyInput.x = dx / maxR; joyInput.y = dy / maxR;
 }
 
+// Menu navigation for controllers: spatial focus between visible buttons, A clicks, B closes
+let padFocus = null, padKey = null; const padRep = {};
+function padEls(root) { return [...root.querySelectorAll('button:not([disabled]), input, [data-nav]')].filter(e => e.offsetParent !== null); }
+function padSet(el) { if (padFocus) padFocus.classList.remove('nav-focus'); padFocus = el; padKey = el ? (el.getAttribute('onclick') || el.id || el.textContent) : null; if (el) { el.classList.add('nav-focus'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } }
+function padResolve(root) {
+  if (padFocus && root.contains(padFocus)) return padFocus;
+  if (!padKey) return null; // menu re-rendered: find the same control again
+  const el = padEls(root).find(e => (e.getAttribute('onclick') || e.id || e.textContent) === padKey); if (el) padSet(el); return el || null;
+}
+function padMove(root, dx, dy) {
+  const els = padEls(root); if (!els.length) return;
+  const cur = padResolve(root);
+  if (!cur) { padSet(els.find(e => e.tagName === 'BUTTON' && !/closeModals/.test(e.getAttribute('onclick') || '')) || els[0]); return; }
+  if (cur.type === 'range' && dx) { cur.value = Number(cur.value) + dx * Number(cur.step || 1); cur.dispatchEvent(new Event('input', { bubbles: true })); return; }
+  const cr = cur.getBoundingClientRect(), cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+  let best = null, bs = 1e9;
+  els.forEach(el => {
+    if (el === cur) return;
+    const r = el.getBoundingClientRect(), ex = r.left + r.width / 2 - cx, ey = r.top + r.height / 2 - cy, along = dx ? ex * dx : ey * dy;
+    if (along <= 2) return;
+    const sc = along + (dx ? Math.abs(ey) : Math.abs(ex)) * 2.5; if (sc < bs) { bs = sc; best = el; }
+  });
+  if (best) padSet(best);
+}
+
 // HTML5 Gamepad API (Retroid Pocket 3)
 const gpPrevButtons = [];
 function pollGamepad() {
@@ -1247,7 +1499,15 @@ function pollGamepad() {
     return { x: 0, y: 0 };
   }
   if (isAnyModalOpen()) {
-    if (jp(0) || jp(1) || jp(9)) closeModals();
+    const root = MODAL_ELS.find(el => !el.classList.contains('hidden'));
+    const now = performance.now(), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+    const dirs = { u: held(12) || ay < -0.6, d: held(13) || ay > 0.6, l: held(14) || ax < -0.6, r: held(15) || ax > 0.6 };
+    for (const k in dirs) {
+      if (dirs[k]) { if (!padRep[k] || now - padRep[k] > (padRep[k + 'f'] ? 160 : 360)) { padRep[k + 'f'] = !!padRep[k]; padRep[k] = now; padMove(root, k === 'l' ? -1 : k === 'r' ? 1 : 0, k === 'u' ? -1 : k === 'd' ? 1 : 0); } }
+      else { padRep[k] = 0; padRep[k + 'f'] = false; }
+    }
+    if (jp(0)) { const f = padResolve(root); if (f) f.click(); else padMove(root, 0, 0); }
+    if (jp(1) || jp(9)) closeModals();
     for (let i = 0; i < gp.buttons.length; i++) gpPrevButtons[i] = !!gp.buttons[i]?.pressed;
     return { x: 0, y: 0 };
   }
@@ -1265,7 +1525,8 @@ function pollGamepad() {
     if (jp(6)) useSkill(player, 5);
   }
   if (jp(5)) tabTarget();
-  if (jp(7) || jp(8)) toggleStance();
+  if (jp(7)) toggleStance();
+  if (jp(8)) useHearthstone();
   if (jp(9)) openModal('zoneMapModal');
   for (let i = 0; i < gp.buttons.length; i++) gpPrevButtons[i] = !!gp.buttons[i]?.pressed;
   return { x: gx, y: gy };
@@ -1277,9 +1538,9 @@ let activeInteract = null;
 function gatherNode(n) {
   n.respawn = 28; state.dust += 1; state.gold += 4;
   state.materials[n.type] = (state.materials[n.type] || 0) + 1;
-  gainXp(15);
-  spawnText(n.x, n.y - 22, `+1 ${n.name}  +15 XP`, n.type === 'ore' ? '#fbbf24' : '#4ade80', 13);
-  spawnParticles(n.x, n.y, n.type === 'ore' ? '#f59e0b' : '#4ade80', 10);
+  const got = gainXp(15), col = n.type === 'ore' ? '#fbbf24' : n.type === 'honey' ? '#facc15' : '#4ade80';
+  spawnText(n.x, n.y - 22, `+1 ${n.name}  +${got} XP`, col, 13);
+  spawnParticles(n.x, n.y, col, 10);
   updateQuestProgress('gather', n.type);
 }
 
@@ -1328,15 +1589,22 @@ function checkInteractables() {
   if (!activeInteract) {
     for (const n of state.nodes.filter(n => n.map === state.mapId)) {
       if (n.respawn <= 0 && dist(p, n) < 60) {
-        activeInteract = { type: 'node', node: n, x: n.x, y: n.y, text: `[E / A] Gather ${n.name}`, pill: '[E / A] Gather', icon: n.type === 'ore' ? '⛏️' : '🌿' };
+        activeInteract = { type: 'node', node: n, x: n.x, y: n.y, text: `[E / A] Gather ${n.name}`, pill: '[E / A] Gather', icon: NODE_ICON[n.type] || '🌿' };
         break;
       }
     }
   }
 
   // 7. Tavern (The Banked Ember)
-  if (!activeInteract && state.mapId === 'ironhearth' && Math.hypot(p.x - (IH_TAVERN.x + 90), p.y - (IH_TAVERN.y + 105)) < 74) {
-    activeInteract = { type: 'tavern', x: IH_TAVERN.x + 90, y: IH_TAVERN.y + 52, text: '[E / A] Enter The Banked Ember (Party / Class)', pill: '[E / A] Tavern', icon: '🍺' };
+  // 7. Inns (hire adventurers, bind Hearthstone) and the Quartermaster (sell)
+  if (!activeInteract) for (const inn of Object.values(INNS)) {
+    if (inn.map === state.mapId && Math.hypot(p.x - inn.door.x, p.y - (inn.door.y + 16)) < 62) {
+      activeInteract = { type: 'inn', inn, x: inn.door.x, y: inn.door.y - 30, text: `[E / A] Enter ${inn.name} (Hire Adventurers)`, pill: '[E / A] Inn', icon: '🍺' };
+      break;
+    }
+  }
+  if (!activeInteract && state.mapId === 'ironhearth' && Math.hypot(p.x - IH_STORE_DOOR.x, p.y - (IH_STORE_DOOR.y + 16)) < 58) {
+    activeInteract = { type: 'vendor', x: IH_STORE_DOOR.x, y: IH_STORE_DOOR.y - 30, text: '[E / A] Quartermaster: Sell Items', pill: '[E / A] Sell', icon: '🪙' };
   }
 
   if (activeInteract && !isAnyModalOpen()) {
@@ -1353,7 +1621,8 @@ function triggerInteract() {
     const pt = activeInteract.portal;
     transitionToMap(pt.toMap, pt.toX, pt.toY, `Entered ${MAPS[pt.toMap].name}`);
   } else if (activeInteract.type === 'node') gatherNode(activeInteract.node);
-  else if (activeInteract.type === 'tavern') openModal('partyModal');
+  else if (activeInteract.type === 'inn') openInn(activeInteract.inn.id);
+  else if (activeInteract.type === 'vendor') openModal('bagModal');
   else if (activeInteract.type === 'wayshrine') openModal('zoneMapModal');
   else if (activeInteract.type === 'charter') {
     openLoreModal('🪨 The Open Hearth Charter (YC 24)', `
@@ -1389,10 +1658,18 @@ function toggleStance() {
 }
 
 // ==================== UPDATE LOOP ====================
+function blockedAt(x, y) {
+  const solids = SOLIDS[state.mapId]; if (!solids) return false;
+  const fy = y + 14; // feet
+  for (let i = 0; i < solids.length; i++) { const r = solids[i]; if (x > r.x - 9 && x < r.x + r.w + 9 && fy > r.y && fy < r.y + r.h) return true; }
+  return false;
+}
 function moveEntity(ent, dx, dy) {
   const map = MAPS[state.mapId];
-  ent.x = Math.max(36, Math.min(map.w - 36, ent.x + dx));
-  ent.y = Math.max(48, Math.min(map.h - 48, ent.y + dy));
+  const nx = Math.max(36, Math.min(map.w - 36, ent.x + dx)), ny = Math.max(48, Math.min(map.h - 48, ent.y + dy));
+  const stuck = blockedAt(ent.x, ent.y); // let anyone already inside a wall walk out
+  if (stuck || !blockedAt(nx, ent.y)) ent.x = nx;
+  if (stuck || !blockedAt(ent.x, ny)) ent.y = ny;
   if (Math.abs(dx) > 0.2) ent.facing = dx > 0 ? 1 : -1;
 }
 
@@ -1405,12 +1682,12 @@ function getTopThreatMember(enemy) {
 function damagePartyMember(m, rawDmg) {
   if (m.hp <= 0) return;
   let dmg = rawDmg;
-  if (m.id === 'vanguard') dmg *= 0.78;
+  if (m.cls === 'vanguard') dmg *= 0.78;
   if (m.buffs.aegis > 0) dmg *= 0.5;
   if (m.buffs.shield > 0) dmg *= 0.65;
   const final = Math.max(1, Math.round(dmg));
   m.hp = Math.max(0, m.hp - final);
-  if (m.id === 'vanguard') m.res = Math.min(m.maxRes, m.res + 10);
+  if (m.cls === 'vanguard') m.res = Math.min(m.maxRes, m.res + 10);
   spawnText(m.x, m.y - 24, `-${final}`, '#f87171', 13);
 }
 
@@ -1418,6 +1695,8 @@ function update(dt) {
   state.time += dt;
   const player = getPlayer(), gp = pollGamepad(), map = MAPS[state.mapId];
   if (state.potionCd > 0) state.potionCd = Math.max(0, state.potionCd - dt);
+  state.playTime += dt;
+  if (state.hearth.cd > 0) state.hearth.cd = Math.max(0, state.hearth.cd - dt);
 
   if (!isAnyModalOpen()) {
     let mx = gp.x + joyInput.x, my = gp.y + joyInput.y;
@@ -1438,7 +1717,8 @@ function update(dt) {
     state.playerCast.timer += dt;
     if (state.playerCast.timer >= state.playerCast.duration) {
       const c = state.playerCast; state.playerCast = null;
-      if (c.target && c.target.alive && !c.target.evading) useSkill(player, c.skillIdx, c.target, true);
+      if (c.special === 'hearth') finishHearth();
+      else if (c.target && c.target.alive && !c.target.evading) useSkill(player, c.skillIdx, c.target, true);
     }
   }
 
@@ -1459,31 +1739,42 @@ function update(dt) {
     const nearCamp = state.mapId === 'whispering_woods' && !inCombat && dist(m, WW_CAMPFIRE) < WW_CAMPFIRE.r + 24;
     if (nearShrine || nearCamp) {
       m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.55 * dt);
-      if (CLASS_DEFS[m.id].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 45 * dt);
+      if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 45 * dt);
     } else if (!inCombat && m.hp > 0) {
       m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.08 * dt);
-      if (CLASS_DEFS[m.id].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 14 * dt);
+      if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 14 * dt);
       else m.res = Math.max(0, m.res - 6 * dt);
-    } else if (CLASS_DEFS[m.id].resName === 'Mana') {
+    } else if (CLASS_DEFS[m.cls].resName === 'Mana') {
       m.res = Math.min(m.maxRes, m.res + 4.5 * dt);
     }
 
     if (m.id === state.controlledId && m.hp > 0) {
       m.autoTimer -= dt;
       const t = getTargetEnemy();
-      if (t && !t.evading && !state.playerCast && m.autoTimer <= 0 && dist(m, t) <= CLASS_DEFS[m.id].range + 16) {
+      if (t && !t.evading && !state.playerCast && m.autoTimer <= 0 && dist(m, t) <= CLASS_DEFS[m.cls].range + 16) {
         m.autoTimer = 1.25;
         const pow = getMemberStats(m).power;
-        if (CLASS_DEFS[m.id].range > 100) fireProjectile(m, t, CLASS_DEFS[m.id].color, pow * 0.72, false);
-        else dealDamage(m, t, pow * 0.78, m.id === 'vanguard' ? 1.5 : 1.0, false, '#e2e8f0');
+        if (CLASS_DEFS[m.cls].range > 100) fireProjectile(m, t, CLASS_DEFS[m.cls].color, pow * 0.72, false);
+        else dealDamage(m, t, pow * 0.78, m.cls === 'vanguard' ? 1.5 : 1.0, false, '#e2e8f0');
       }
     } else if (m.hp > 0) updateCompanionAI(m, idx, dt);
   });
 
-  if (state.party.every(m => m.hp <= 0)) {
-    recalcPartyMaxStats(true);
-    mapEnemies.forEach(e => { e.inCombat = false; e.evading = false; e.cast = null; e.hp = e.maxHp; });
-    transitionToMap('ironhearth', IH_SHRINE.x, IH_SHRINE.y + 42, '💀 Party defeated — Revived at Ironhearth Shrine!');
+  state.oocTimer = inCombat ? 0 : state.oocTimer + dt;
+  if (state.party.every(m => m.hp <= 0)) partyWipe('💀 Party defeated');
+  else if (!inCombat && state.party.some(m => m.hp <= 0)) {
+    // After combat a living Mender resurrects the fallen (you first). With no Mender, your spirit returns to the graveyard.
+    const healer = state.party.find(m => m.cls === 'mender' && m.hp > 0);
+    state.rezTimer -= dt;
+    if (healer && state.oocTimer > 2 && state.rezTimer <= 0) {
+      const dead = player.hp <= 0 ? player : state.party.find(m => m.hp <= 0);
+      dead.hp = Math.round(dead.maxHp * 0.35); dead.res = CLASS_DEFS[dead.cls].resName === 'Rage' ? 0 : Math.round(dead.maxRes * 0.35);
+      state.rezTimer = 2.5;
+      spawnText(dead.x, dead.y - 36, `RESURRECTED by ${healer.name}`, '#fef08a', 13); spawnParticles(dead.x, dead.y, '#fef08a', 18);
+    } else if (!healer && state.oocTimer > 4) {
+      if (player.hp <= 0) partyWipe('💀 You died');
+      else state.party.forEach(m => { if (m.hp <= 0) { m.hp = Math.round(m.maxHp * 0.25); spawnText(m.x, m.y - 30, `${m.name} gets back up`, '#cbd5e1', 12); } });
+    }
   }
 
   mapEnemies.forEach(e => updateEnemy(e, dt));
@@ -1500,7 +1791,7 @@ function update(dt) {
     const dx = pr.target.x - pr.x, dy = pr.target.y - pr.y, d = Math.hypot(dx, dy);
     if (d < 16) {
       dealDamage(pr.caster, pr.target, pr.dmg, 1.0, pr.isCrit, pr.color);
-      if (pr.effect === 'burn') { pr.target.burnTimer = 4.0; pr.target.burnDmg = pr.dmg * 0.18; }
+      if (pr.effect === 'burn') { pr.target.burnTimer = 4.0; pr.target.burnDmg = pr.dmg * 0.18; pr.target.burnSrc = pr.caster; }
       state.projectiles.splice(i, 1);
     } else { pr.x += (dx / d) * pr.speed * dt; pr.y += (dy / d) * pr.speed * dt; }
   }
@@ -1533,10 +1824,12 @@ function update(dt) {
   hudAcc += dt; if (hudAcc >= 0.05) { hudAcc = 0; updateHUD(); }
 }
 
+const FORMATION = [[0, 0], [-46, 28], [46, 28], [-34, -32], [34, -32]];
 function updateCompanionAI(m, idx, dt) {
-  const player = getPlayer(), def = CLASS_DEFS[m.id];
+  const player = getPlayer(), def = CLASS_DEFS[m.cls], [ox, oy] = FORMATION[idx] || [0, 44];
+  if (dist(m, player) > 560) { m.x = player.x + ox; m.y = player.y + oy; } // never lose a companion behind a building
   if (state.stance === 'REGROUP') {
-    const fx = player.x + (idx === 1 ? -42 : 42), fy = player.y + 24, d = Math.hypot(fx - m.x, fy - m.y);
+    const fx = player.x + ox * 0.9, fy = player.y + oy * 0.8, d = Math.hypot(fx - m.x, fy - m.y);
     if (d > 14) { moveEntity(m, ((fx - m.x) / d) * 205 * dt, ((fy - m.y) / d) * 205 * dt); m.animPhase += dt * 6; }
     else m.animPhase += dt * 1.8;
     return;
@@ -1546,30 +1839,34 @@ function updateCompanionAI(m, idx, dt) {
   let target = getTargetEnemy();
   if (!target || !target.inCombat || target.evading) target = getMapEnemies().find(e => e.alive && e.inCombat && !e.evading && dist(player, e) < 420) || null;
 
-  if (m.id === 'mender') {
+  if (m.cls === 'mender') {
     const lowest = getHealTarget(m);
     if (lowest && lowest.hp / lowest.maxHp < 0.65) {
       if (m.cooldowns[5] <= 0 && lowest.hp / lowest.maxHp < 0.35) useSkill(m, 5);
+      else if (m.cooldowns[3] <= 0 && state.party.filter(p => p.hp > 0 && p.hp / p.maxHp < 0.6).length >= 3) useSkill(m, 3);
       else if (m.cooldowns[0] <= 0) useSkill(m, 0);
       else if (m.cooldowns[1] <= 0 && lowest.buffs.renew <= 0) useSkill(m, 1);
     }
-    if (target && state.aiOptions.aggressiveDps && lowest.hp / lowest.maxHp > 0.75 && dist(m, target) <= def.range && m.cooldowns[2] <= 0) useSkill(m, 2, target);
-  } else if (m.id === 'vanguard' && target) {
+    if (target && state.aiOptions.autoInterrupt && target.cast && m.cooldowns[4] <= 0 && dist(m, target) <= def.range) useSkill(m, 4, target);
+    if (target && state.aiOptions.aggressiveDps && lowest && lowest.hp / lowest.maxHp > 0.75 && dist(m, target) <= def.range && m.cooldowns[2] <= 0) useSkill(m, 2, target);
+  } else if (m.cls === 'vanguard' && target) {
     if (m.hp / m.maxHp < 0.42 && m.cooldowns[5] <= 0) useSkill(m, 5);
-    if (state.aiOptions.autoTaunt) {
-      const healer = state.party.find(p => p.id === 'mender');
-      const onHealer = getMapEnemies().find(e => e.alive && e.inCombat && !e.evading && getTopThreatMember(e)?.id === healer.id);
-      if (onHealer && m.cooldowns[3] <= 0) useSkill(m, 3, onHealer);
+    if (state.aiOptions.autoTaunt && m.cooldowns[3] <= 0) {
+      // a hired tank peels anything that is hitting a non-tank
+      const loose = getMapEnemies().find(e => { if (!e.alive || !e.inCombat || e.evading || dist(m, e) > 185) return false; const t = getTopThreatMember(e); return t && t.cls !== 'vanguard'; });
+      if (loose) useSkill(m, 3, loose);
     }
     if (state.aiOptions.autoInterrupt && target.cast && dist(m, target) < 80 && m.cooldowns[4] <= 0) useSkill(m, 4, target);
     if (dist(m, target) <= def.range + 15) {
       if (m.cooldowns[0] <= 0) useSkill(m, 0, target);
       else if (m.cooldowns[1] <= 0 && m.res >= 20) useSkill(m, 1, target);
+      else if (m.cooldowns[2] <= 0 && m.res >= 15) useSkill(m, 2);
     }
-  } else if (m.id === 'arcanist' && target) {
+  } else if (m.cls === 'arcanist' && target) {
     if (state.aiOptions.autoInterrupt && target.cast && m.cooldowns[4] <= 0 && dist(m, target) <= 250) useSkill(m, 4, target);
     else if (dist(m, target) <= def.range) {
-      if (m.cooldowns[5] <= 0 && target.tier !== 'normal') useSkill(m, 5, target);
+      if (m.hp / m.maxHp < 0.5 && m.cooldowns[3] <= 0) useSkill(m, 3);
+      else if (m.cooldowns[5] <= 0 && target.tier !== 'normal') useSkill(m, 5, target);
       else if (m.cooldowns[2] <= 0) useSkill(m, 2, target);
       else if (m.cooldowns[0] <= 0) useSkill(m, 0, target, true);
     }
@@ -1584,21 +1881,44 @@ function updateCompanionAI(m, idx, dt) {
       m.autoTimer = 1.35;
       const pow = getMemberStats(m).power;
       if (def.range > 100) fireProjectile(m, target, def.color, pow * 0.65, false);
-      else dealDamage(m, target, pow * 0.72, m.id === 'vanguard' ? 1.8 : 1.0, false, '#cbd5e1');
+      else dealDamage(m, target, pow * 0.72, m.cls === 'vanguard' ? 1.8 : 1.0, false, '#cbd5e1');
     }
   } else {
-    const fx = player.x + (idx === 1 ? -46 : 46), fy = player.y + (idx === 1 ? 30 : -30), d = Math.hypot(fx - m.x, fy - m.y);
+    const fx = player.x + ox, fy = player.y + oy, d = Math.hypot(fx - m.x, fy - m.y);
     if (d > 20) { moveEntity(m, ((fx - m.x) / d) * 175 * dt, ((fy - m.y) / d) * 175 * dt); m.animPhase += dt * 5; }
     else m.animPhase += dt * 1.8;
   }
 }
+
+// Graveyards: Ranger's Rest once discovered (when you fall in the woods), else Ironhearth's Shrine
+function partyWipe(prefix) {
+  recalcPartyMaxStats(true);
+  getMapEnemies().forEach(e => { e.inCombat = false; e.evading = false; e.cast = null; e.hp = e.maxHp; e.threat = {}; });
+  if (state.mapId === 'whispering_woods' && state.wayshrines.rangers_rest) transitionToMap('whispering_woods', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 60, `${prefix} — revived at Ranger's Rest.`);
+  else transitionToMap('ironhearth', IH_SHRINE.x, IH_SHRINE.y + 60, `${prefix} — revived at Ironhearth Shrine.`);
+}
+
+// ==================== HEARTHSTONE ====================
+const HEARTH_CD = 300, HEARTH_CAST = 6;
+function useHearthstone() {
+  const p = getPlayer(); if (!p || p.hp <= 0 || state.playerCast) return;
+  if (state.hearth.cd > 0) { showToast(`🏠 Hearthstone ready in ${fmtTime(state.hearth.cd)}`); return; }
+  if (getMapEnemies().some(e => e.alive && e.inCombat)) { showToast('🏠 Can’t use your Hearthstone in combat.'); return; }
+  state.playerCast = { special: 'hearth', timer: 0, duration: HEARTH_CAST, name: `Hearthstone → ${INNS[state.hearth.bind].name}` };
+}
+function finishHearth() {
+  const inn = INNS[state.hearth.bind]; state.hearth.cd = HEARTH_CD;
+  spawnParticles(getPlayer().x, getPlayer().y, '#38bdf8', 22);
+  transitionToMap(inn.map, inn.door.x, inn.door.y + 46, `🏠 Hearthed to ${inn.name}`);
+}
+const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 function updateEnemy(e, dt) {
   if (!e.alive) {
     e.respawnTimer -= dt;
     if (e.respawnTimer <= 0) {
       e.alive = true; e.hp = e.maxHp; e.x = e.homeX; e.y = e.homeY;
-      e.inCombat = false; e.evading = false; e.threat = { vanguard: 0, arcanist: 0, mender: 0 }; e.cast = null;
+      e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null;
     }
     return;
   }
@@ -1609,7 +1929,7 @@ function updateEnemy(e, dt) {
     const dx = e.homeX - e.x, dy = e.homeY - e.y, d = Math.hypot(dx, dy);
     if (d < 14) {
       e.x = e.homeX; e.y = e.homeY; e.evading = false; e.hp = e.maxHp;
-      e.inCombat = false; e.threat = { vanguard: 0, arcanist: 0, mender: 0 };
+      e.inCombat = false; e.threat = {};
     } else {
       e.x += (dx / d) * 220 * dt; e.y += (dy / d) * 220 * dt;
       e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.6 * dt);
@@ -1621,7 +1941,7 @@ function updateEnemy(e, dt) {
   if (e.burnTimer > 0) {
     e.burnTimer -= dt;
     if (Math.floor(e.burnTimer + dt) !== Math.floor(e.burnTimer)) {
-      dealDamage(state.party[1], e, e.burnDmg, 0.5, false, '#fb923c');
+      dealDamage(e.burnSrc || getPlayer(), e, e.burnDmg, 0.5, false, '#fb923c');
       if (!e.alive) return;
     }
   }
@@ -1645,7 +1965,7 @@ function updateEnemy(e, dt) {
 
   // Trigger EVADE if pulled > 14 tiles (448px) from home
   if (Math.hypot(e.x - e.homeX, e.y - e.homeY) > 14 * TILE) {
-    e.evading = true; e.inCombat = false; e.cast = null; e.threat = { vanguard: 0, arcanist: 0, mender: 0 };
+    e.evading = true; e.inCombat = false; e.cast = null; e.threat = {};
     spawnText(e.x, e.y - 34, 'EVADE', '#cbd5e1', 14);
     if (state.targetEnemyId === e.id) state.targetEnemyId = null;
     return;
@@ -1733,37 +2053,44 @@ function drawProp(key, cx, bottomY, scale = 2) {
   ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true;
 }
 
+const T2 = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];
+function drawBuilding(b) {
+  if (b.x > state.camera.x + canvas.width || b.x + b.w < state.camera.x || b.y > state.camera.y + canvas.height || b.y + b.h < state.camera.y - 24) return;
+  const img = AssetManager.get(b.key);
+  if (img) ctx.drawImage(img, b.x, b.y, b.w, b.h);
+  else { ctx.fillStyle = '#3b2a20'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.strokeRect(b.x, b.y, b.w, b.h); }
+  if (b.label) {
+    ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+    ctx.strokeText(b.label, b.x + b.w / 2, b.y - 5); ctx.fillStyle = b.color || '#fde68a'; ctx.fillText(b.label, b.x + b.w / 2, b.y - 5);
+  }
+}
+const onCam = (x, y, pad = 60) => x > state.camera.x - pad && x < state.camera.x + canvas.width + pad && y > state.camera.y - pad && y < state.camera.y + canvas.height + pad;
+
 function renderMapTerrain() {
   const map = MAPS[state.mapId];
+  ctx.textAlign = 'center';
   if (state.mapId === 'ironhearth') {
     const drew = drawTiledArea('tile_stone', 0, 0, map.w, map.h, '#1e293b', 32);
     if (!drew) {
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)'; ctx.lineWidth = 1;
-      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)'; ctx.lineWidth = 1; ctx.beginPath();
       for (let x = 0; x < map.w; x += 64) { ctx.moveTo(x, 0); ctx.lineTo(x, map.h); }
       for (let y = 0; y < map.h; y += 64) { ctx.moveTo(0, y); ctx.lineTo(map.w, y); }
       ctx.stroke();
     }
-    // Roads inside Ironhearth
-    drawTiledArea('tile_path', 3 * TILE, 17 * TILE, 26 * TILE, 3 * TILE, '#334155', 32);
-    drawTiledArea('tile_path', 24 * TILE, 10 * TILE, 4 * TILE, 16 * TILE, '#334155', 32);
-
-    // Buildings
-    ctx.textAlign = 'center';
-    const tImg = AssetManager.get('prop_tavern');
-    if (tImg) { ctx.drawImage(tImg, IH_TAVERN.x, IH_TAVERN.y, IH_TAVERN.w, IH_TAVERN.h); ctx.fillStyle = '#fde68a'; ctx.font = '700 11px Inter'; ctx.fillText('THE BANKED EMBER', IH_TAVERN.x + IH_TAVERN.w / 2, IH_TAVERN.y - 6); }
-    else {
-      ctx.fillStyle = '#451a03'; ctx.fillRect(IH_TAVERN.x, IH_TAVERN.y, IH_TAVERN.w, IH_TAVERN.h);
-      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3; ctx.strokeRect(IH_TAVERN.x, IH_TAVERN.y, IH_TAVERN.w, IH_TAVERN.h);
-      ctx.fillStyle = '#fde68a'; ctx.font = '700 12px Inter'; ctx.fillText('🍺 THE BANKED EMBER', IH_TAVERN.x + IH_TAVERN.w / 2, IH_TAVERN.y + 56);
-    }
-    const fImg = AssetManager.get('prop_forge');
-    if (fImg) { ctx.drawImage(fImg, IH_FORGE.x, IH_FORGE.y, IH_FORGE.w, IH_FORGE.h); ctx.fillStyle = '#fdba74'; ctx.font = '700 11px Inter'; ctx.fillText('FORGE ROW', IH_FORGE.x + IH_FORGE.w / 2, IH_FORGE.y - 6); }
-    else {
-      ctx.fillStyle = '#27272a'; ctx.fillRect(IH_FORGE.x, IH_FORGE.y, IH_FORGE.w, IH_FORGE.h);
-      ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.5; ctx.strokeRect(IH_FORGE.x, IH_FORGE.y, IH_FORGE.w, IH_FORGE.h);
-      ctx.fillStyle = '#fdba74'; ctx.font = '700 11px Inter'; ctx.fillText('⚒️ FORGE ROW', IH_FORGE.x + IH_FORGE.w / 2, IH_FORGE.y + 52);
-    }
+    IH_GARDENS.forEach(g => drawTiledArea('tile_grass', ...T2(g), '#1f3d2a', 32));
+    IH_ROADS.forEach(r => drawTiledArea('tile_path', ...T2(r), '#334155', 32));
+    drawTiledArea('tile_plaza', ...T2(IH_PLAZA), '#57534e', 32);
+    IH_WALLS.forEach(w => drawTiledArea('tile_citywall', w.x, w.y, w.w, w.h, '#3a3f4f', 32));
+    // Gatewall towers flanking the west gate
+    [[0, 14.6 * TILE], [0, 20 * TILE]].forEach(([tx, ty]) => {
+      ctx.fillStyle = '#323a50'; ctx.fillRect(tx, ty, 2.6 * TILE, 2.4 * TILE);
+      ctx.fillStyle = '#58627f'; ctx.fillRect(tx, ty, 2.6 * TILE, 4);
+      ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 34, ty + 26, 10, 16); ctx.fillStyle = '#ffe08a'; ctx.fillRect(tx + 36, ty + 29, 6, 10);
+      ctx.fillStyle = '#b8321e'; ctx.fillRect(tx + 52, ty - 16, 16, 10); ctx.fillStyle = '#17111f'; ctx.fillRect(tx + 50, ty - 18, 2, 20);
+    });
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('THE GATEWALL', 2.6 * TILE, 14.2 * TILE);
+    IH_GARDEN_TREES.forEach(t => { if (onCam(t.x, t.y)) drawProp('prop_tree_s', t.x, t.y + 20); });
+    IH_BUILDINGS.forEach(drawBuilding);
 
     // Healing Shrine
     const pulse = 0.7 + Math.sin(state.time * 3) * 0.25;
@@ -1772,84 +2099,64 @@ function renderMapTerrain() {
     ctx.fillStyle = '#6ee7b7'; ctx.font = '700 11px Inter';
     if (drawProp('prop_healshrine', IH_SHRINE.x, IH_SHRINE.y + 22)) ctx.fillText('HEALING SHRINE', IH_SHRINE.x, IH_SHRINE.y + 40);
     else ctx.fillText('💚 HEALING SHRINE', IH_SHRINE.x, IH_SHRINE.y + 4);
-
     // Charter Stone
     if (drawProp('prop_charter', IH_CHARTER.x, IH_CHARTER.y + 16)) { ctx.fillStyle = '#fef08a'; ctx.font = '700 10px Inter'; ctx.fillText('CHARTER STONE', IH_CHARTER.x, IH_CHARTER.y - 20); }
     else {
       ctx.fillStyle = '#475569'; ctx.fillRect(IH_CHARTER.x - 14, IH_CHARTER.y - 18, 28, 32);
-      ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.strokeRect(IH_CHARTER.x - 14, IH_CHARTER.y - 18, 28, 32);
       ctx.fillStyle = '#fef08a'; ctx.font = '700 10px Inter'; ctx.fillText('🪨 CHARTER STONE', IH_CHARTER.x, IH_CHARTER.y - 24);
     }
-    // Lamp posts along the main road
     IH_LAMPS.forEach(l => {
-      if (l.x < state.camera.x - 40 || l.x > state.camera.x + canvas.width + 40 || l.y < state.camera.y - 60 || l.y > state.camera.y + canvas.height + 40) return;
+      if (!onCam(l.x, l.y)) return;
       if (drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = `rgba(255, 190, 90, ${0.10 + Math.sin(state.time * 2 + l.x) * 0.02})`; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); }
     });
-
-    // Ironhearth Wayshrine
     drawWayshrineObj(IH_WAYSHRINE.x, IH_WAYSHRINE.y, true);
   } else if (state.mapId === 'whispering_woods') {
     drawTiledArea('tile_grass', 0, 0, map.w, map.h, '#143322', 32);
-    // Lamplight Road segments
-    WW_ROADS.forEach(r => drawTiledArea('tile_path', r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE, '#3f3424', 32));
+    WW_CLEARINGS.forEach(c => { ctx.fillStyle = 'rgba(110, 86, 52, 0.28)'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); });
+    WW_ROADS.forEach(r => drawTiledArea('tile_path', ...T2(r), '#3f3424', 32));
 
-    // Ranger's Rest Safe Clearing
-    ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
-    ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 175, 0, Math.PI * 2); ctx.fill();
-    // Campfire
+    // Ranger's Rest
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.07)'; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 175, 0, Math.PI * 2); ctx.fill();
     const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
     ctx.fillStyle = `rgba(249, 115, 22, ${0.25 * fl})`; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, WW_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '22px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 7);
+    ctx.font = '22px Inter'; ctx.fillText('🔥', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 7);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText("RANGER'S REST CAMPFIRE", WW_CAMPFIRE.x, WW_CAMPFIRE.y + 26);
     drawWayshrineObj(WW_WAYSHRINE.x, WW_WAYSHRINE.y, state.wayshrines.rangers_rest);
+    WW_BUILDINGS.forEach(drawBuilding);
 
-    // Mossgrave Mill (Abandoned Sawmill)
-    ctx.fillStyle = '#3b281c'; ctx.fillRect(78 * TILE, 16 * TILE, 140, 86);
-    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3; ctx.strokeRect(78 * TILE, 16 * TILE, 140, 86);
-    ctx.fillStyle = '#d6d3d1'; ctx.font = '700 11px Inter'; ctx.fillText('🪵 MOSSGRAVE MILL', 78 * TILE + 70, 16 * TILE + 48);
-
-    // Cinder Run Burned Stream
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.7)'; ctx.fillRect(16 * TILE, 74 * TILE, 54 * TILE, 26);
-
-    // Grimfang's Den Fallow-Tainted Spring
+    // Cinder Run burned stream
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.7)'; ctx.fillRect(16 * TILE, 75 * TILE, 50 * TILE, 26);
+    // Grimfang's Den Fallow-tainted spring
     const gp = 0.5 + Math.sin(state.time * 3) * 0.25;
     ctx.fillStyle = `rgba(132, 204, 22, ${0.28 * gp})`; ctx.beginPath(); ctx.arc(22 * TILE, 19 * TILE, 88, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#84cc16'; ctx.lineWidth = 2; ctx.stroke();
 
-    // Hand-lit Waystones
     WW_WAYSTONES.forEach(ws => {
-      if (ws.x < state.camera.x - 40 || ws.x > state.camera.x + canvas.width + 40 || ws.y < state.camera.y - 40 || ws.y > state.camera.y + canvas.height + 40) return;
+      if (!onCam(ws.x, ws.y, 40)) return;
       ctx.fillStyle = 'rgba(251, 191, 36, 0.18)'; ctx.beginPath(); ctx.arc(ws.x, ws.y, 22, 0, Math.PI * 2); ctx.fill();
       if (!drawProp('prop_waystone', ws.x, ws.y + 8)) {
         ctx.fillStyle = '#64748b'; ctx.fillRect(ws.x - 5, ws.y - 12, 10, 16);
         ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ws.x, ws.y - 12, 4, 0, Math.PI * 2); ctx.fill();
       }
     });
-
-    // Trees (frustum culled)
     WW_TREES.forEach(t => {
-      if (t.x < state.camera.x - 40 || t.x > state.camera.x + canvas.width + 40 || t.y < state.camera.y - 40 || t.y > state.camera.y + canvas.height + 40) return;
+      if (!onCam(t.x, t.y, 40)) return;
       if (drawProp(t.r >= 27 ? 'prop_tree_l' : 'prop_tree_s', t.x, t.y + 24)) return;
       ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 5, t.y + 6, 10, 16);
       ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(t.x - 5, t.y - 5, t.r * 0.6, 0, Math.PI * 2); ctx.fill();
     });
   } else {
     // Slagborn Hollow
     drawTiledArea('tile_dungeon_floor', 0, 0, map.w, map.h, '#1c1917', 32);
-    // Minecart tracks
     ctx.strokeStyle = '#57534e'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(4 * TILE, 17.5 * TILE); ctx.lineTo(32 * TILE, 17.5 * TILE); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(4 * TILE, 18.5 * TILE); ctx.lineTo(32 * TILE, 18.5 * TILE); ctx.stroke();
-    // Boss arena circle
     ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)'; ctx.lineWidth = 2.5;
     ctx.beginPath(); ctx.arc(34 * TILE, 18 * TILE, 210, 0, Math.PI * 2); ctx.stroke();
-
-    // Deepvein Shift Ledger (after Varek falls)
     if (state.varekDefeated) {
       const gl = 0.6 + Math.sin(state.time * 4) * 0.3;
       ctx.fillStyle = `rgba(250, 204, 21, ${0.3 * gl})`; ctx.beginPath(); ctx.arc(SHIFT_LEDGER.x, SHIFT_LEDGER.y, 24, 0, Math.PI * 2); ctx.fill();
-      ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('📖', SHIFT_LEDGER.x, SHIFT_LEDGER.y + 7);
+      ctx.font = '20px Inter'; ctx.fillText('📖', SHIFT_LEDGER.x, SHIFT_LEDGER.y + 7);
       ctx.fillStyle = '#fef08a'; ctx.font = '700 10px Inter'; ctx.fillText('DEEPVEIN SHIFT LEDGER', SHIFT_LEDGER.x, SHIFT_LEDGER.y - 20);
     }
   }
@@ -1893,17 +2200,18 @@ function drawQuestGiver(npc) {
 }
 
 function drawPartyMember(m) {
-  const def = CLASS_DEFS[m.id], isPlayer = m.id === state.controlledId, bob = Math.sin(m.animPhase * 1.5) * 2;
+  const def = CLASS_DEFS[m.cls], isPlayer = m.id === state.controlledId, bob = Math.sin(m.animPhase * 1.5) * 2;
   ctx.strokeStyle = isPlayer ? '#ffffff' : def.color; ctx.lineWidth = isPlayer ? 2.5 : 1.5;
   ctx.beginPath(); ctx.ellipse(m.x, m.y + 14, 16, 8, 0, 0, Math.PI * 2); ctx.stroke();
   if (m.buffs.aegis > 0 || m.buffs.shield > 0) {
     ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y, 24, 0, Math.PI * 2); ctx.stroke();
   }
-  drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(`sprite_${m.id}`), m.id, m.look) : `sprite_${m.id}`, m.x, m.y - 4 + bob, 48, 48, m.facing, m.animPhase, () => {
+  drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x, m.y - 4 + bob, 48, 48, m.facing, m.animPhase, () => {
     ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10, m.y - 12 + bob, 20, 20);
     ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7, m.y - 22 + bob, 14, 11);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + (m.facing > 0 ? 1 : -5), m.y - 18 + bob, 3, 3);
   });
+  if (m.hp <= 0) { ctx.globalAlpha = 0.7; ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('💀', m.x, m.y - 30); ctx.globalAlpha = 1; }
   ctx.fillStyle = isPlayer ? '#ffffff' : '#cbd5e1'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
   ctx.fillText(m.name, m.x, m.y - 28);
 }
@@ -1960,9 +2268,9 @@ function render() {
   // Nodes
   state.nodes.filter(n => n.map === state.mapId && n.respawn <= 0).forEach(n => {
     const glow = 0.6 + Math.sin(state.time * 4) * 0.3;
-    ctx.fillStyle = n.type === 'ore' ? `rgba(245, 158, 11, ${glow})` : `rgba(74, 222, 128, ${glow})`;
+    ctx.fillStyle = n.type === 'ore' ? `rgba(245, 158, 11, ${glow})` : n.type === 'honey' ? `rgba(250, 204, 21, ${glow})` : `rgba(74, 222, 128, ${glow})`;
     ctx.beginPath(); ctx.arc(n.x, n.y, 13, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '14px Inter'; ctx.textAlign = 'center'; ctx.fillText(n.type === 'ore' ? '⛏️' : '🌿', n.x, n.y + 5);
+    ctx.font = '14px Inter'; ctx.textAlign = 'center'; ctx.fillText(NODE_ICON[n.type] || '🌿', n.x, n.y + 5);
   });
 
   // Portals
@@ -2027,9 +2335,16 @@ function renderMinimap(c, w, h, full) {
   c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : '#1c1917';
   c.fillRect(0, 0, w, h);
 
+  const R = (r, col) => { c.fillStyle = col; c.fillRect(r.x1 * TILE * sx, r.y1 * TILE * sy, (r.x2 - r.x1) * TILE * sx, (r.y2 - r.y1) * TILE * sy); };
+  const B = (b, col) => { c.fillStyle = col; c.fillRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy); };
+  if (state.mapId === 'ironhearth') {
+    IH_GARDENS.forEach(g => R(g, '#244a30')); IH_ROADS.forEach(r => R(r, '#574a35')); R(IH_PLAZA, '#8a7d62');
+    IH_WALLS.forEach(w => B(w, '#4a5166')); IH_BUILDINGS.forEach(b => B(b, b.label ? '#a0603a' : '#6b4a30'));
+    c.fillStyle = '#34d399'; c.beginPath(); c.arc(IH_SHRINE.x * sx, IH_SHRINE.y * sy, full ? 6 : 2.5, 0, Math.PI * 2); c.fill();
+  }
   if (state.mapId === 'whispering_woods') {
-    c.fillStyle = '#574a35';
-    WW_ROADS.forEach(r => c.fillRect(r.x1 * TILE * sx, r.y1 * TILE * sy, (r.x2 - r.x1) * TILE * sx, (r.y2 - r.y1) * TILE * sy));
+    WW_ROADS.forEach(r => R(r, '#574a35'));
+    WW_BUILDINGS.forEach(b => B(b, '#a0603a'));
     // Subzone highlights
     c.fillStyle = 'rgba(132, 204, 22, 0.25)'; c.beginPath(); c.arc(22 * TILE * sx, 19 * TILE * sy, 140 * sx, 0, Math.PI * 2); c.fill();
     c.fillStyle = 'rgba(251, 191, 36, 0.2)'; c.beginPath(); c.arc(WW_CAMPFIRE.x * sx, WW_CAMPFIRE.y * sy, 180 * sx, 0, Math.PI * 2); c.fill();
@@ -2040,13 +2355,17 @@ function renderMinimap(c, w, h, full) {
       c.fillText("Grimfang's Den (Lv 5)", 23 * TILE * sx, 13 * TILE * sy);
       c.fillText('Cinder Run (Lv 3–5)', 46 * TILE * sx, 64 * TILE * sy);
       c.fillText('Lamplight Road', 92 * TILE * sx, 42 * TILE * sy);
+      c.fillText("Hollis's Hollow (Lv 3)", 96 * TILE * sx, 56 * TILE * sy);
     }
   } else if (state.mapId === 'ironhearth' && full) {
     c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
-    c.fillText('The Gatewall', 7 * TILE * sx, 13 * TILE * sy);
-    c.fillText('The Banked Ember', 20 * TILE * sx, 5 * TILE * sy);
-    c.fillText('Forge Row', 36 * TILE * sx, 5 * TILE * sy);
-    c.fillText('Shrine Square', 26 * TILE * sx, 29 * TILE * sy);
+    c.fillText('The Gatewall', 3.5 * TILE * sx, 23.5 * TILE * sy);
+    c.fillText('Inn', 10.3 * TILE * sx, 15 * TILE * sy);
+    c.fillText('Apothecary', 15.8 * TILE * sx, 15 * TILE * sy);
+    c.fillText('Quartermaster', 25.8 * TILE * sx, 15 * TILE * sy);
+    c.fillText('Forge', 30.8 * TILE * sx, 15 * TILE * sy);
+    c.fillText('Shrine Square', 24 * TILE * sx, 29 * TILE * sy);
+    c.fillText('Lantern Row', 10 * TILE * sx, 33.3 * TILE * sy);
   }
 
   // Portals
@@ -2089,7 +2408,7 @@ function renderZoneMapModal() {
 // ==================== HUD & MODALS ====================
 function buildHotbar() {
   for (let i = 0; i < 6; i++) { delete _el['cdOv_' + i]; delete _el['cdTxt_' + i]; }
-  const player = getPlayer(), def = CLASS_DEFS[player.id], gpLabels = ['1/A', '2/B', '3/X', '4/Y', '5/L1', '6/L2'];
+  const player = getPlayer(), def = CLASS_DEFS[player.cls], gpLabels = ['1/A', '2/B', '3/X', '4/Y', '5/L1', '6/L2'];
   document.getElementById('hotbar').innerHTML = def.skills.map((sk, i) => {
     const iconImg = AssetManager.get(`icon_slot_${i + 1}`);
     const iconHtml = iconImg ? `<img src="${iconImg.src}" class="w-6 h-6 sm:w-8 sm:h-8 object-contain pixel-art" />` : `<span class="text-base sm:text-xl leading-none">${sk.icon}</span>`;
@@ -2111,18 +2430,20 @@ function setHidden(id, hide) { const el = $id(id); if (el._hd !== hide) { el._hd
 
 let hudAcc = 1, partyFramesKey = '';
 function ensurePartyFrames() {
-  const key = state.party.map(m => m.id + m.name).join() + '|' + state.controlledId + '|' + state.selectedAllyId + '|' + state.level;
+  const key = state.party.map(m => m.id + m.name + memberLevel(m)).join() + '|' + state.selectedAllyId;
   if (key === partyFramesKey) return;
   partyFramesKey = key;
   document.getElementById('partyFrames').innerHTML = state.party.map(m => {
-    const def = CLASS_DEFS[m.id], isCtrl = m.id === state.controlledId, isSel = m.id === state.selectedAllyId;
+    const def = CLASS_DEFS[m.cls], isCtrl = m.id === state.controlledId, isSel = m.id === state.selectedAllyId;
     return `<div onclick="state.selectedAllyId='${m.id}'" class="hud-panel rounded-xl px-2 py-1.5 cursor-pointer transition ${isCtrl ? 'border-amber-400/90' : isSel ? 'border-emerald-400' : ''}">
-      <div class="flex items-center justify-between text-[11px] font-bold mb-1"><span style="color:${def.color}">${isCtrl ? '★ ' : ''}${m.name}</span><span class="pf-lv text-[10px] text-slate-400">Lv ${state.level}</span></div>
+      <div class="flex items-center justify-between text-[11px] font-bold mb-1"><span class="truncate" style="color:${def.color}">${isCtrl ? '★ ' : ''}${m.name}</span><span class="pf-lv text-[10px] text-slate-400 shrink-0 ml-1">${def.name.slice(0, 3)} ${memberLevel(m)}</span></div>
       <div class="w-full h-2.5 bg-slate-900 rounded overflow-hidden mb-1"><div id="pfHp_${m.id}" class="h-full bg-emerald-500 transition-all duration-75" style="width:0%"></div></div>
       <div class="w-full h-1.5 bg-slate-900 rounded overflow-hidden"><div id="pfRes_${m.id}" class="h-full transition-all duration-75" style="width:0%; background:${def.resColor}"></div></div></div>`;
   }).join('');
   state.party.forEach(m => { delete _el['pfHp_' + m.id]; delete _el['pfRes_' + m.id]; });
 }
+// WoW-style difficulty colours for enemy levels
+function conColor(lv) { const d = lv - state.level; return d >= 5 ? '#ef4444' : d >= 3 ? '#f97316' : d >= -2 ? '#facc15' : d >= -5 ? '#4ade80' : '#9ca3af'; }
 
 function updateHUD() {
   const player = getPlayer(), map = MAPS[state.mapId];
@@ -2138,6 +2459,7 @@ function updateHUD() {
     setCls('targetFrame', 'hud-panel rounded-xl px-3 py-2 ' + (tgt.tier === 'boss' ? 'elite-gold' : tgt.tier === 'rare' ? 'elite-silver' : ''));
     setTxt('targetName', (tgt.tier === 'boss' ? '👑 ' : tgt.tier === 'rare' ? '⭐ ' : '') + tgt.name);
     setTxt('targetLevel', `Lv ${tgt.level}`);
+    const cc = conColor(tgt.level), tn = $id('targetName'); if (tn._cc !== cc) { tn._cc = cc; tn.style.color = cc; $id('targetLevel').style.color = cc; }
     const topT = getTopThreatMember(tgt);
     setTxt('targetThreat', tgt.inCombat && topT ? `AGG: ${topT.name.slice(0, 4)}` : (tgt.disposition === 'neutral' ? 'NEUTRAL' : 'HOSTILE'));
     setW('targetHpBar', Math.max(0, (tgt.hp / tgt.maxHp) * 100));
@@ -2158,10 +2480,11 @@ function updateHUD() {
   setTxt('goldVal', state.gold); setTxt('dustVal', state.dust); setTxt('tokenVal', state.tokens);
 
   setTxt('potionCount', state.potions);
+  setTxt('hearthCdTxt', state.hearth.cd > 0 ? fmtTime(state.hearth.cd) : 'Home');
   if (state.potionCd > 0) { setH('potionCdOv', (state.potionCd / 15) * 100); setTxt('potionCdTxt', Math.ceil(state.potionCd)); setHidden('potionCdTxt', false); }
   else { setH('potionCdOv', 0); setHidden('potionCdTxt', true); }
 
-  CLASS_DEFS[player.id].skills.forEach((sk, i) => {
+  CLASS_DEFS[player.cls].skills.forEach((sk, i) => {
     const cd = player.cooldowns[i];
     if (!document.getElementById('cdOv_' + i)) return;
     if (cd > 0) { setH('cdOv_' + i, (cd / sk.cd) * 100); setTxt('cdTxt_' + i, cd.toFixed(1)); setHidden('cdTxt_' + i, false); }
@@ -2176,8 +2499,11 @@ function updateHUD() {
 function openModal(id) {
   closeModals();
   document.getElementById(id).classList.remove('hidden');
+  if (!MODAL_ELS) MODAL_ELS = MODAL_IDS.map(m => document.getElementById(m));
   if (id === 'bagModal') renderBagModal();
   if (id === 'partyModal') renderPartyModal();
+  if (id === 'innModal') renderInnModal();
+  if (id === 'optionsModal') renderOptionsModal();
   if (id === 'assetsModal') renderAssetGrid();
   if (id === 'questLogModal') renderQuestLogModal();
   if (id === 'zoneMapModal') renderZoneMapModal();
@@ -2185,63 +2511,248 @@ function openModal(id) {
 
 function closeModals(clearQuestCtx = true) {
   MODAL_IDS.forEach(id => document.getElementById(id).classList.add('hidden'));
+  if (padFocus) { padFocus.classList.remove('nav-focus'); padFocus = null; }
+  state.dismissArmed = null;
   if (clearQuestCtx) state.activeQuestModalCtx = null;
   state.resetArmed = false; AssetManager.clearArmed = false;
   const rb = document.getElementById('resetSaveBtn'); if (rb) rb.textContent = 'Reset Save';
   const cb = document.getElementById('clearAssetsBtn'); if (cb) cb.textContent = 'Clear All Custom Art';
 }
 
+const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '💍', junk: '🦴' };
+const inTown = () => state.mapId === 'ironhearth' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420);
+function refreshBagBadge() {
+  const n = state.bag.filter(it => (upgradeDelta(it) || 0) > 0).length;
+  ['bagBadge', 'menuBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });
+}
+function deltaBadge(it, p) {
+  if (it.slot === 'junk') return `<span class="text-[10px] text-slate-400">🪙 ${sellValue(it)}g</span>`;
+  if (!canEquip(it, p.cls)) return `<span class="px-1.5 rounded bg-slate-800 text-rose-300 text-[10px] font-bold">✕ Can't use</span>`;
+  const d = upgradeDelta(it);
+  if (d > 0) return `<span class="px-1.5 rounded bg-emerald-900/80 text-emerald-300 border border-emerald-500/50 text-[10px] font-extrabold">▲ +${d} UPGRADE</span>`;
+  if (d < 0) return `<span class="px-1.5 rounded bg-rose-950/80 text-rose-300 text-[10px] font-bold">▼ ${d}</span>`;
+  return `<span class="px-1.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">= Same</span>`;
+}
+function setBagFilter(f) { state.bagFilter = f; renderBagModal(); }
 function renderBagModal() {
+  const p = getPlayer(), s = getMemberStats(p), def = CLASS_DEFS[p.cls], town = inTown();
   document.getElementById('bagGold').textContent = state.gold; document.getElementById('bagPotions').textContent = state.potions;
   document.getElementById('bagHerb').textContent = state.materials.herb; document.getElementById('bagOre').textContent = state.materials.ore;
   document.getElementById('bagDust').textContent = state.dust; document.getElementById('bagTokens').textContent = state.tokens;
-  document.getElementById('equippedGrid').innerHTML = state.party.map(m => {
-    const s = getMemberStats(m);
-    const slotRow = (icon, key, label) => { const it = m.equipment[key]; return `<div class="text-[11px] truncate">${icon} <span class="${it ? 'rarity-' + it.rarity : 'text-slate-500'}">${it ? it.name : label}</span></div>`; };
-    return `<div class="bg-slate-900/80 border border-slate-700/70 rounded-xl p-2.5 text-xs space-y-0.5">
-      <div class="font-bold mb-1" style="color:${CLASS_DEFS[m.id].color}">${m.name} <span class="text-slate-400 font-normal">(${s.maxHp} HP / ${Math.round(s.power)} Pwr)</span></div>
-      ${slotRow('🗡️','weapon','Empty Weapon')}${slotRow('🛡️','armor','Empty Chest')}${slotRow('🥾','boots','Empty Boots')}${slotRow('💍','ring','Empty Ring')}</div>`;
-  }).join('');
+  const slotRow = (key, label) => {
+    const it = p.equipment[key];
+    return `<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-slate-950/60 border border-slate-800 text-[11px]">
+      <span class="truncate">${SLOT_ICON[key]} <span class="${it ? 'rarity-' + it.rarity : 'text-slate-500'}">${it ? it.name : label}</span></span>
+      <span class="font-mono text-slate-400 shrink-0">${it ? `${it.power ? '+' + it.power + ' Pwr ' : ''}${it.hp ? '+' + it.hp + ' HP' : ''}` : ''}</span></div>`;
+  };
+  document.getElementById('equippedGrid').innerHTML = `<div class="bg-slate-900/80 border border-slate-700/70 rounded-xl p-2.5 space-y-1">
+    <div class="flex items-center justify-between text-xs font-bold"><span style="color:${def.color}">${p.name} · ${def.name}</span>
+      <span class="text-slate-300 font-mono">${s.maxHp} HP · ${Math.round(s.power)} Power · wears ${ARMOR_TYPE[p.cls]}</span></div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">${slotRow('weapon', 'No weapon')}${slotRow('armor', 'No chest')}${slotRow('boots', 'No boots')}${slotRow('ring', 'No ring')}</div></div>`;
+  const f = state.bagFilter || 'all';
+  ['all', 'usable', 'junk'].forEach(k => { const b = document.getElementById('bagTab_' + k); if (b) b.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (k === f ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'); });
+  document.getElementById('sellJunkBtn').classList.toggle('hidden', !town);
+  document.getElementById('bagTownNote').textContent = town ? '🪙 Vendor nearby: you can sell here.' : 'Sell gear and junk in a town (Ironhearth or Ranger’s Rest).';
+  const score = it => it.slot === 'junk' ? -1e6 : canEquip(it, p.cls) ? 1e5 + (upgradeDelta(it) || 0) * 10 + RARITY_ORDER[it.rarity] : RARITY_ORDER[it.rarity] * 10 + (it.level || 0);
+  const list = state.bag.filter(it => f === 'all' || (f === 'junk' ? it.slot === 'junk' : canEquip(it, p.cls))).sort((a, b) => score(b) - score(a));
   document.getElementById('bagCount').textContent = state.bag.length;
   const bl = document.getElementById('bagList');
-  if (state.bag.length === 0) { bl.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-6">Backpack is empty.</div>`; return; }
-  bl.innerHTML = state.bag.map(item => {
-    const icon = item.slot === 'weapon' ? '🗡️' : item.slot === 'boots' ? '🥾' : item.slot === 'ring' ? '💍' : '🛡️';
-    return `<div class="bg-slate-900/80 border rounded-xl p-2.5 text-xs flex flex-col justify-between gap-2 rarity-${item.rarity}">
-      <div><div class="font-bold">${icon} ${item.name}</div><div class="text-[11px] text-slate-300 mt-0.5">${item.power ? `+${item.power} Power ` : ''}${item.hp ? `+${item.hp} HP` : ''} • Lv ${item.level}</div></div>
-      <div class="flex flex-wrap gap-1">${state.party.map(m => `<button onclick="equipItem('${item.uid}','${m.id}')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-100 px-2 py-1 rounded border border-slate-600">Equip ${m.name.slice(0,4)}</button>`).join('')}
-      <button onclick="salvageItem('${item.uid}')" class="text-[10px] bg-purple-950/80 hover:bg-purple-900 text-purple-200 px-2 py-1 rounded border border-purple-600/50 ml-auto">✨ Salvage</button></div></div>`;
+  if (!list.length) { bl.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-6">${state.bag.length ? 'Nothing in this filter.' : 'Backpack is empty.'}</div>`; return; }
+  bl.innerHTML = list.map(item => {
+    const usable = canEquip(item, p.cls), d = upgradeDelta(item);
+    return `<div class="bg-slate-900/80 border rounded-xl p-2.5 text-xs flex flex-col justify-between gap-1.5 rarity-${item.rarity} ${d > 0 ? 'upgrade-glow' : ''} ${!usable && item.slot !== 'junk' ? 'opacity-70' : ''}">
+      <div><div class="flex items-start justify-between gap-1"><span class="font-bold">${SLOT_ICON[item.slot] || '•'} ${item.name}</span>${deltaBadge(item, p)}</div>
+        <div class="text-[10px] mt-0.5 ${usable || item.slot === 'junk' ? 'text-slate-400' : 'text-rose-300'}">${itemTypeLabel(item)}</div>
+        ${item.slot !== 'junk' ? `<div class="text-[11px] text-slate-200 mt-0.5">${item.power ? `+${item.power} Power ` : ''}${item.hp ? `+${item.hp} HP` : ''} · iLvl ${item.level}</div>` : ''}</div>
+      <div class="flex flex-wrap gap-1">
+        ${usable ? `<button onclick="equipItem('${item.uid}')" class="text-[10px] bg-emerald-800 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-bold">Equip</button>` : ''}
+        ${town ? `<button onclick="sellItem('${item.uid}')" class="text-[10px] bg-amber-900/80 hover:bg-amber-800 text-amber-100 px-2 py-1 rounded border border-amber-600/50">Sell ${sellValue(item)}g</button>` : ''}
+        ${item.slot !== 'junk' ? `<button onclick="salvageItem('${item.uid}')" class="text-[10px] bg-purple-950/80 hover:bg-purple-900 text-purple-200 px-2 py-1 rounded border border-purple-600/50 ml-auto">✨ Salvage</button>` : ''}</div></div>`;
   }).join('');
 }
-
-function equipItem(uid, memberId) {
+function equipItem(uid) {
   const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
-  const item = state.bag[idx], m = state.party.find(p => p.id === memberId), old = m.equipment[item.slot];
+  const item = state.bag[idx], m = getPlayer();
+  if (!canEquip(item, m.cls)) { showToast(`✕ ${CLASS_DEFS[m.cls].name}s can't use ${item.type || 'that'}.`); return; }
+  const old = m.equipment[item.slot];
   m.equipment[item.slot] = item; state.bag.splice(idx, 1); if (old) state.bag.push(old);
-  recalcPartyMaxStats(false); renderBagModal(); saveGame(false);
+  recalcPartyMaxStats(false); refreshBagBadge(); renderBagModal(); saveGame(false);
+}
+function sellItem(uid) {
+  if (!inTown()) { showToast('Find a vendor in town to sell.'); return; }
+  const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
+  const v = sellValue(state.bag[idx]); state.gold += v; state.bag.splice(idx, 1);
+  showToast(`🪙 Sold for ${v}g`); refreshBagBadge(); renderBagModal(); saveGame(false);
+}
+function sellAllJunk() {
+  if (!inTown()) return;
+  let total = 0, n = 0;
+  state.bag = state.bag.filter(it => { if (it.slot === 'junk') { total += sellValue(it); n++; return false; } return true; });
+  if (n) { state.gold += total; showToast(`🪙 Sold ${n} junk item${n > 1 ? 's' : ''} for ${total}g`); renderBagModal(); saveGame(false); }
 }
 function salvageItem(uid) {
   const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
   const item = state.bag[idx], dustGain = item.rarity === 'epic' ? 12 : item.rarity === 'rare' ? 6 : item.rarity === 'uncommon' ? 3 : 1;
-  state.dust += dustGain; state.bag.splice(idx, 1); showToast(`✨ Salvaged for +${dustGain} Arcane Dust`); renderBagModal(); saveGame(false);
+  state.dust += dustGain; state.bag.splice(idx, 1); showToast(`✨ Salvaged for +${dustGain} Arcane Dust`); refreshBagBadge(); renderBagModal(); saveGame(false);
 }
 function salvageAllCommon() {
-  let count = 0; state.bag = state.bag.filter(i => { if (i.rarity === 'common') { count++; return false; } return true; });
+  let count = 0; state.bag = state.bag.filter(i => { if (i.rarity === 'common' && (upgradeDelta(i) || 0) <= 0) { count++; return false; } return true; });
   if (count > 0) { state.dust += count; showToast(`✨ Salvaged ${count} common items`); renderBagModal(); saveGame(false); }
 }
 
+// ==================== PORTRAITS ====================
+function randomLook() { return { skin: rnd(SKIN_TONES), hair: rnd(HAIR_COLORS), accent: Math.random() < 0.3 ? null : rnd(ACCENTS).hue }; }
+function portraitHtml(cls, look, size = 44) { return `<canvas class="pixel-art rounded-lg bg-slate-950 border border-slate-700 shrink-0" width="${size}" height="${size}" data-pcls="${cls}" data-plook='${JSON.stringify(look || null)}' style="width:${size}px;height:${size}px"></canvas>`; }
+function paintPortraits(root) {
+  root.querySelectorAll('canvas[data-pcls]').forEach(cv => {
+    const cls = cv.dataset.pcls, look = JSON.parse(cv.dataset.plook || 'null'), base = AssetManager.get('sprite_' + cls);
+    const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
+    if (!base) { c.fillStyle = CLASS_DEFS[cls].color; c.fillRect(cv.width * 0.3, cv.height * 0.2, cv.width * 0.4, cv.height * 0.6); return; }
+    const img = look ? lookSprite(base, cls, look) : base, fw = (img.naturalWidth || img.width) / 2, fh = img.naturalHeight || img.height;
+    c.drawImage(img, 0, 0, fw, fh, 0, 0, cv.width, cv.height);
+  });
+}
+
+// ==================== PARTY MODAL ====================
 function renderPartyModal() {
+  const share = Math.round(partyShare() * 100);
+  document.getElementById('partySummary').innerHTML = `Party <b>${state.party.length}/${MAX_PARTY}</b> · Hired cut <b class="text-amber-300">${share}%</b> of gold &amp; loot · Hire at <b>The Banked Ember</b> (Ironhearth) or <b>Ranger’s Rest Lodge</b>.`;
   document.getElementById('partyClassCards').innerHTML = state.party.map(m => {
-    const def = CLASS_DEFS[m.id], isCtrl = m.id === state.controlledId;
-    return `<div class="bg-slate-900/80 border ${isCtrl ? 'border-amber-400' : 'border-slate-700'} rounded-xl p-3 flex flex-col justify-between gap-2">
-      <div><div class="font-extrabold text-sm" style="color:${def.color}">${m.name}</div><div class="text-[11px] text-slate-400">${def.role} • ${def.resName}</div></div>
-      <button onclick="switchClass('${m.id}')" class="w-full py-1.5 rounded-lg text-xs font-bold ${isCtrl ? 'bg-amber-500/20 text-amber-300 border border-amber-400/50' : 'bg-slate-800 hover:bg-slate-700 text-white'}">${isCtrl ? '★ Controlling' : 'Take Control'}</button></div>`;
-  }).join('');
+    const def = CLASS_DEFS[m.cls], st = getMemberStats(m), t = TIERS[m.tier], isMain = m.id === 'main', armed = state.dismissArmed === m.id;
+    return `<div class="bg-slate-900/80 border ${isMain ? 'border-amber-400' : 'border-slate-700'} rounded-xl p-2.5 flex gap-2.5 items-center">
+      ${portraitHtml(m.cls, m.look, 48)}
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5"><span class="font-extrabold text-sm truncate" style="color:${def.color}">${m.name}</span>${isMain ? '<span class="text-[10px] text-amber-300 font-bold">YOU</span>' : `<span class="text-[10px] font-bold" style="color:${t ? t.color : '#94a3b8'}">${t ? t.name : ''}</span>`}</div>
+        <div class="text-[11px] text-slate-400">Lv ${memberLevel(m)} ${def.name} · ${def.role} · ${st.maxHp} HP · ${Math.round(st.power)} Pwr</div>
+        ${isMain ? '' : `<div class="text-[10px] text-slate-400">${m.share ? `Takes <b class="text-amber-300">${Math.round(m.share * 100)}%</b> of gold &amp; loot · earned ${m.earned || 0}g` : m.isAlt ? 'Your own character · no cut' : 'Loyal companion · no cut'}</div>`}
+      </div>
+      ${isMain ? '' : `<button onclick="dismissMember('${m.id}')" class="text-[11px] px-2.5 py-1.5 rounded-lg font-bold ${armed ? 'bg-rose-600 text-white' : 'bg-slate-800 text-rose-300 border border-rose-700/50'}">${armed ? 'Confirm' : 'Dismiss'}</button>`}
+    </div>`;
+  }).join('') + (state.party.length === 1 ? `<div class="text-xs text-slate-400 text-center py-2">You're adventuring solo. Visit an inn to hire a party.</div>` : '');
+  paintPortraits(document.getElementById('partyClassCards'));
   document.getElementById('optAutoInterrupt').checked = state.aiOptions.autoInterrupt;
   document.getElementById('optAutoTaunt').checked = state.aiOptions.autoTaunt;
   document.getElementById('optAggressiveDps').checked = state.aiOptions.aggressiveDps;
 }
-function switchClass(classId) { state.controlledId = classId; state.playerCast = null; buildHotbar(); renderPartyModal(); showToast(`Switched control to ${CLASS_DEFS[classId].name}!`); }
+function dismissMember(id) {
+  if (state.dismissArmed !== id) { state.dismissArmed = id; renderPartyModal(); return; }
+  const m = state.party.find(p => p.id === id); if (!m || m.id === 'main') return;
+  state.party = state.party.filter(p => p.id !== id); state.dismissArmed = null;
+  if (state.selectedAllyId === id) state.selectedAllyId = null;
+  partyFramesKey = '';
+  showToast(`👋 ${m.name} leaves the party${m.isAlt ? '' : ' and heads back to the inn'}.`);
+  saveGame(false); renderPartyModal();
+}
+
+// ==================== INNS: HIRE ADVENTURERS ====================
+function rollTier() { let r = Math.random() * 100; for (const k of ['green', 'seasoned', 'veteran', 'elite']) { r -= TIERS[k].weight; if (r <= 0) return k; } return 'green'; }
+function makeCandidate() {
+  const tier = rollTier(), cls = rnd(['vanguard', 'arcanist', 'mender']);
+  return { id: 'h_' + Math.random().toString(36).slice(2, 8), cls, tier, name: rnd(HIRE_NAMES) + (tier === 'elite' || Math.random() < 0.25 ? ' ' + rnd(HIRE_EPITHETS) : ''),
+    look: randomLook(), level: Math.max(1, Math.min(20, state.level + TIERS[tier].lvOff)),
+    hpMul: +(0.88 + Math.random() * 0.27).toFixed(2), powMul: +(0.88 + Math.random() * 0.27).toFixed(2) };
+}
+function innPool(innId, force = false) {
+  let pool = state.inns[innId];
+  if (force || !pool || state.playTime - pool.t > 600 || pool.lv !== state.level) {
+    pool = state.inns[innId] = { t: state.playTime, lv: state.level, list: Array.from({ length: 6 }, makeCandidate) };
+    // make sure every role is on offer
+    ['vanguard', 'arcanist', 'mender'].forEach((c, i) => { if (!pool.list.some(x => x.cls === c)) pool.list[i].cls = c; });
+  }
+  return pool;
+}
+function openInn(innId) {
+  state.currentInn = innId;
+  if (state.hearth.bind !== innId) { state.hearth.bind = innId; showToast(`🏠 Hearthstone bound to ${INNS[innId].name}.`); saveGame(false); }
+  openModal('innModal');
+}
+function knackLabel(c) { const h = c.hpMul, p = c.powMul; return h > 1.07 && p > 1.07 ? 'Gifted' : h > 1.07 ? 'Sturdy' : p > 1.07 ? 'Hard-hitting' : h < 0.95 && p < 0.95 ? 'Rusty' : 'Steady'; }
+function renderInnModal() {
+  const inn = INNS[state.currentInn] || INNS.ironhearth, pool = innPool(inn.id), full = state.party.length >= MAX_PARTY;
+  document.getElementById('innTitle').textContent = `🍺 ${inn.name}`;
+  const cards = pool.list.map(c => {
+    const def = CLASS_DEFS[c.cls], t = TIERS[c.tier], st = getMemberStats(createMember(c.cls, 0, 0, { id: 'x', tier: c.tier, level: c.level, hpMul: c.hpMul, powMul: c.powMul }));
+    const poor = state.gold < t.fee, why = full ? 'Party full' : poor ? `Need ${t.fee}g` : '';
+    return `<div class="bg-slate-900/80 border rounded-xl p-2.5 flex gap-2.5" style="border-color:${t.color}55">
+      ${portraitHtml(c.cls, c.look, 52)}
+      <div class="min-w-0 flex-1 space-y-0.5">
+        <div class="flex items-center justify-between gap-1"><span class="font-extrabold text-sm truncate" style="color:${def.color}">${c.name}</span><span class="text-[10px] font-extrabold shrink-0" style="color:${t.color}">${t.name}</span></div>
+        <div class="text-[11px] text-slate-300">Lv ${c.level} ${def.name} · ${def.role} · <i class="text-slate-400">${knackLabel(c)}</i></div>
+        <div class="text-[11px] text-slate-400 font-mono">${st.maxHp} HP · ${Math.round(st.power)} Pwr</div>
+        <div class="flex items-center justify-between gap-1 pt-1">
+          <span class="text-[10px] text-slate-300">Fee <b class="text-amber-300">${t.fee}g</b> · cut <b class="text-amber-300">${Math.round(t.share * 100)}%</b></span>
+          <button onclick="hireCandidate('${c.id}')" ${why ? 'disabled' : ''} class="text-[11px] px-3 py-1 rounded-lg font-extrabold ${why ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${why || 'Hire'}</button>
+        </div></div></div>`;
+  }).join('');
+  const alts = Profile.chars().filter(c => !state.character || c.id !== state.character.id);
+  const altHtml = alts.length ? alts.map(a => {
+    const inParty = state.party.some(m => m.altId === a.id), def = CLASS_DEFS[a.classId];
+    return `<div class="bg-slate-900/80 border border-amber-500/30 rounded-xl p-2 flex items-center gap-2">${portraitHtml(a.classId, a.look, 40)}
+      <div class="flex-1 min-w-0"><div class="font-bold text-sm truncate" style="color:${def.color}">${a.name}</div><div class="text-[11px] text-slate-400">Lv ${a.level || 1} ${def.name} · free, no cut</div></div>
+      <button onclick="inviteAlt('${a.id}')" ${inParty || full ? 'disabled' : ''} class="text-[11px] px-3 py-1 rounded-lg font-extrabold ${inParty || full ? 'bg-slate-800 text-slate-500' : 'bg-emerald-600 hover:bg-emerald-500 text-white'}">${inParty ? 'In party' : full ? 'Party full' : 'Invite'}</button></div>`;
+  }).join('') : '<div class="text-[11px] text-slate-500">Make more characters on this account and they’ll drink here too.</div>';
+  const mins = Math.max(0, Math.ceil((600 - (state.playTime - pool.t)) / 60));
+  document.getElementById('innBody').innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2">
+      <span>🪙 <b class="text-amber-300">${state.gold}g</b> · Party <b>${state.party.length}/${MAX_PARTY}</b> · Hired cut <b class="text-amber-300">${Math.round(partyShare() * 100)}%</b> · 🏠 Hearthstone bound here</span>
+      <span class="flex gap-1.5"><button onclick="openModal('partyModal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold">Manage Party</button>
+      <button onclick="buyRound()" ${state.gold < 5 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-amber-900/80 text-amber-100 font-bold border border-amber-600/50">🍺 Buy a Round (5g): new faces</button></span>
+    </div>
+    <div class="text-[11px] text-slate-400 italic">“${inn.keeper}: ${state.party.length === 1 ? 'Travelling alone? Lamplight Road eats the lonely. Pick a crew.' : 'Your lot looks thirsty. Pay ’em fair and they’ll stand by you.'}” · New adventurers drift in every ~${mins || 10} min.</div>
+    <div><h3 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Adventurers for Hire</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${cards}</div></div>
+    <div><h3 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5">Your Characters</h3><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${altHtml}</div></div>
+    <div class="text-[10px] text-slate-500">Fee is paid once when hired. The cut comes out of every gold reward, and each item drop has that % chance of being claimed as their pay. Hirelings bring their own gear and level up with you.</div>`;
+  paintPortraits(document.getElementById('innBody'));
+}
+function hireCandidate(cid) {
+  const pool = innPool(state.currentInn), c = pool.list.find(x => x.id === cid); if (!c) return;
+  const t = TIERS[c.tier];
+  if (state.party.length >= MAX_PARTY) { showToast('Your party is full (5). Dismiss someone first.'); return; }
+  if (state.gold < t.fee) { showToast(`Not enough gold: ${c.name} wants ${t.fee}g up front.`); return; }
+  state.gold -= t.fee; pool.list = pool.list.filter(x => x !== c);
+  const inn = INNS[state.currentInn], p = getPlayer();
+  const m = createMember(c.cls, p.x + 30, p.y + 20, { id: c.id, name: c.name, look: c.look, tier: c.tier, level: c.level, hpMul: c.hpMul, powMul: c.powMul, share: t.share });
+  m.maxHp = getMemberStats(m).maxHp; m.hp = m.maxHp; state.party.push(m); partyFramesKey = '';
+  showToast(`🤝 ${c.name} (${t.name} ${CLASS_DEFS[c.cls].name}) joins your party!`);
+  saveGame(false); renderInnModal();
+}
+function inviteAlt(altId) {
+  const a = Profile.getChar(altId); if (!a || state.party.some(m => m.altId === altId)) return;
+  if (state.party.length >= MAX_PARTY) { showToast('Your party is full (5).'); return; }
+  const data = Profile.readSave(altId);
+  const eq = data ? (data.v === 2 ? data.main && data.main.equipment : ((data.party || []).find(x => x.id === a.classId) || {}).equipment) : null;
+  const p = getPlayer();
+  const m = createMember(a.classId, p.x - 30, p.y + 20, { id: 'alt_' + altId, name: a.name, look: a.look, tier: 'alt', level: a.level || 1, isAlt: true, altId,
+    equipment: { weapon: null, armor: null, boots: null, ring: null, ...(eq || {}) } });
+  m.maxHp = getMemberStats(m).maxHp; m.hp = m.maxHp; state.party.push(m); partyFramesKey = '';
+  showToast(`🤝 ${a.name} joins you from the common room.`); saveGame(false); renderInnModal();
+}
+function buyRound() {
+  if (state.gold < 5) return;
+  state.gold -= 5; innPool(state.currentInn, true); showToast('🍺 You buy a round. Word spreads, and new faces wander in.'); renderInnModal();
+}
+
+// ==================== OPTIONS ====================
+function xpRateHint(r) { const mins = Math.round(15 / r); return `${r.toFixed(2)}× · about ${mins} min to Lv 5 with a full party${r === 1 ? ' (original pace)' : ''}`; }
+function setMusicVol(v) {
+  settings.musicVol = Math.max(0, Math.min(1, Number(v))); settings.musicMuted = settings.musicVol === 0; saveSettings();
+  Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted);
+  document.getElementById('musicVolLabel').textContent = settings.musicVol === 0 ? 'Off' : Math.round(settings.musicVol * 100) + '%';
+}
+function renderOptionsModal() {
+  document.getElementById('musicVolSlider').value = settings.musicMuted ? 0 : settings.musicVol;
+  document.getElementById('musicVolLabel').textContent = settings.musicMuted || !settings.musicVol ? 'Off' : Math.round(settings.musicVol * 100) + '%';
+  const sl = document.getElementById('xpRateSlider'); sl.value = settings.xpRate;
+  document.getElementById('xpRateLabel').textContent = xpRateHint(settings.xpRate);
+  applyHudMode();
+}
+function setXpRate(v) {
+  settings.xpRate = Math.max(0.25, Math.min(2, Math.round(Number(v) * 20) / 20)); saveSettings();
+  document.getElementById('xpRateSlider').value = settings.xpRate;
+  document.getElementById('xpRateLabel').textContent = xpRateHint(settings.xpRate);
+}
+const nudgeXpRate = d => setXpRate(settings.xpRate + d);
+
 function updateAiOptions() {
   state.aiOptions.autoInterrupt = document.getElementById('optAutoInterrupt').checked;
   state.aiOptions.autoTaunt = document.getElementById('optAutoTaunt').checked;
@@ -2276,9 +2787,9 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.6.0'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.7.1'; }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.6.0', onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.7.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -2307,4 +2818,4 @@ requestAnimationFrame(loop);
 
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
-Object.assign(window, { Profile, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, switchClass, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { Profile, settings, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

@@ -13,6 +13,10 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         // Keep the screen awake while playing and hide the system bars (sticky immersive).
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // Let the title music start without a tap (the game is a local app, not a web page).
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false);
+        }
         enterImmersive();
     }
 
