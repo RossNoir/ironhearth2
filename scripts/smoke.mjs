@@ -1,0 +1,35 @@
+// Headless smoke test: serves ./dist, plays a few seconds, fails on any console/page error.
+// Usage: npm run build && npm test   (needs: npx playwright install chromium)
+import { chromium } from 'playwright';
+import { createServer } from 'vite';
+
+const server = await createServer({ root: process.cwd(), server: { port: 4173 }, logLevel: 'error' });
+await server.listen();
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+const page = await browser.newPage({ viewport: { width: 1334, height: 750 } });
+const errors = [];
+page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+page.on('console', m => { if (m.type() === 'error' && !/ERR_|404/.test(m.text())) errors.push(m.text()); });
+await page.goto('http://localhost:4173/');
+await page.waitForTimeout(800);
+const r = await page.evaluate(() => {
+  const out = {};
+  initNewGame(); buildHotbar(); renderQuestTracker();
+  transitionToMap('whispering_woods', 74 * 32, 21 * 32);
+  getMapEnemies().filter(e => e.disposition === 'hostile').slice(0, 3).forEach(e => { e.inCombat = true; e.threat.vanguard = 50; });
+  tabTarget();
+  for (let i = 0; i < 300; i++) { if (i % 10 === 0) for (let s = 0; s < 6; s++) useSkill(getPlayer(), s); update(0.016); render(); }
+  for (const id of ['zoneMapModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal']) { openModal(id); closeModals(); }
+  out.hotbar = document.querySelectorAll('#hotbar button').length;
+  out.party = document.querySelectorAll('#partyFrames > div').length;
+  return out;
+});
+// Inline onclick handlers must resolve (module scope -> window exports)
+await page.click('button[title="Bag & Equipment"]');
+const bagOpen = await page.evaluate(() => !document.getElementById('bagModal').classList.contains('hidden'));
+await page.keyboard.press('Escape');
+await page.click('#stanceBtn');
+r.bagOpen = bagOpen; r.stance = await page.evaluate(() => state.stance);
+await browser.close(); await server.close();
+if (errors.length || r.hotbar !== 6 || r.party !== 3 || !r.bagOpen || r.stance !== 'REGROUP') { console.error('SMOKE FAIL', r, errors); process.exit(1); }
+console.log('SMOKE OK', r);

@@ -1,0 +1,7 @@
+import { defineConfig } from 'vite';
+
+// base './' so the built game works from file:// and from Capacitor's local server.
+export default defineConfig({
+  base: './',
+  build: { target: 'es2020', outDir: 'dist', assetsInlineLimit: 0, chunkSizeWarningLimit: 800 }
+});

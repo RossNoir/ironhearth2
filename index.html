@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Project Ironhearth — Offline Pocket MMORPG (v0.4)</title>
+</head>
+<body>
+  <!-- Main Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Hidden File Input for Asset Uploads -->
+  <input id="assetFileInput" type="file" accept="image/png,image/webp,image/gif" class="hidden" />
+
+  <!-- TOP-LEFT: 3-Person Party Frames -->
+  <div id="partyFrames" class="fixed top-2 left-2 z-20 flex flex-col gap-1.5 w-40 sm:w-48 pointer-events-auto"></div>
+
+  <!-- TOP-CENTER: Target Frame & Interruptible Cast Bar -->
+  <div id="targetFrameWrap" class="fixed top-2 left-1/2 -translate-x-1/2 z-20 hidden w-52 sm:w-72 pointer-events-none">
+    <div id="targetFrame" class="hud-panel rounded-xl px-3 py-2">
+      <div class="flex items-center justify-between text-xs font-bold mb-1">
+        <span id="targetName" class="truncate text-slate-100">Enemy</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="targetThreat" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">IDLE</span>
+          <span id="targetLevel" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Lv 1</span>
+        </div>
+      </div>
+      <div class="w-full h-3.5 bg-slate-900 rounded-md overflow-hidden border border-slate-700 relative">
+        <div id="targetHpBar" class="h-full bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-75" style="width: 100%"></div>
+        <span id="targetHpText" class="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-bold text-white drop-shadow">100 / 100</span>
+      </div>
+      <!-- Yellow Interruptible Cast Bar -->
+      <div id="targetCastWrap" class="mt-1.5 hidden">
+        <div class="flex justify-between text-[10px] font-bold text-amber-300 mb-0.5">
+          <span id="targetCastName">Blight Volley</span>
+          <span class="uppercase tracking-wider text-yellow-200 animate-pulse">Interrupt! [5/L1]</span>
+        </div>
+        <div class="w-full h-3 bg-slate-950 rounded overflow-hidden border border-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.6)]">
+          <div id="targetCastBar" class="h-full bg-gradient-to-r from-yellow-500 to-amber-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBZONE DISCOVERY BANNER -->
+  <div id="subzoneBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 -translate-y-2 text-center">
+    <div class="px-6 py-2 rounded-2xl bg-slate-950/75 border border-amber-400/40 shadow-2xl">
+      <div id="subzoneTitle" class="text-lg sm:text-2xl font-black tracking-wide text-amber-200 drop-shadow">Whispering Woods</div>
+      <div id="subzoneSub" class="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-slate-300">Open Hearth Territory</div>
+    </div>
+  </div>
+
+  <!-- TOP-RIGHT: Zone, Currencies, Buttons, Minimap & Collapsible Quest Tracker -->
+  <div class="fixed top-2 right-2 z-20 flex flex-col items-end gap-1.5 pointer-events-auto max-w-[54vw] sm:max-w-xs">
+    <!-- Zone & Currencies -->
+    <div class="hud-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-xs">
+      <div class="flex items-center gap-1.5">
+        <span id="zoneDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="zoneName" class="font-bold text-slate-100 truncate">Ironhearth</span>
+      </div>
+      <div class="h-3.5 w-px bg-slate-700"></div>
+      <div class="flex items-center gap-1.5 font-mono text-[11px]">
+        <span class="text-amber-400" title="Gold">🪙<span id="goldVal">0</span></span>
+        <span class="text-purple-400" title="Arcane Dust">✨<span id="dustVal">0</span></span>
+        <span class="text-sky-400" title="Dungeon Tokens">💠<span id="tokenVal">0</span></span>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-1 flex-wrap justify-end">
+      <button onclick="openModal('zoneMapModal')" class="hud-panel hover:bg-emerald-900/50 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300 border-emerald-500/40 flex items-center gap-1" title="Zone Map [M]">
+        🗺️ <span class="hidden sm:inline">Map</span>
+      </button>
+      <button onclick="openModal('questLogModal')" class="hud-panel hover:bg-amber-900/50 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 border-amber-500/40 flex items-center gap-1" title="Quest Log">
+        📜 <span class="hidden sm:inline">Quests</span>
+      </button>
+      <button onclick="openModal('bagModal')" class="hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Bag & Equipment">
+        🎒 <span class="hidden sm:inline">Bag</span>
+      </button>
+      <button onclick="openModal('partyModal')" class="hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Party & AI Gambits">
+        🛡️ <span class="hidden sm:inline">Party</span>
+      </button>
+      <button onclick="openModal('assetsModal')" class="hud-panel hover:bg-indigo-900/70 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-300 border-indigo-500/40 flex items-center gap-1" title="Sprite & Icon Asset Manager">
+        🎨
+      </button>
+      <button onclick="toggleTouchControls()" class="hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Toggle Touch Joystick">
+        🕹️
+      </button>
+      <button onclick="openModal('controlsModal')" class="hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Controls & Help">
+        ❓
+      </button>
+      <button onclick="saveGame(true)" class="hud-panel hover:bg-emerald-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300" title="Save Offline">
+        💾
+      </button>
+    </div>
+
+    <!-- Gamepad status pill -->
+    <div id="gamepadBadge" class="hidden hud-panel rounded-lg px-2 py-0.5 text-[10px] font-semibold text-emerald-300 border-emerald-500/40">
+      🎮 Gamepad Connected
+    </div>
+
+    <!-- CORNER MINIMAP (Tap or press [M] for full Zone Map) -->
+    <div onclick="openModal('zoneMapModal')" class="hud-panel rounded-xl p-1 cursor-pointer hover:border-amber-400/70 transition relative group" title="Click or press [M] for Full Zone Map">
+      <canvas id="minimapCanvas" width="144" height="96" class="rounded-lg block bg-slate-950"></canvas>
+      <div class="absolute bottom-1.5 right-2 text-[9px] font-mono font-bold bg-slate-950/80 px-1 rounded text-amber-300">[M]</div>
+    </div>
+
+    <!-- LIVE COLLAPSIBLE HUD QUEST TRACKER -->
+    <div id="questTrackerWrap" class="hud-panel rounded-xl w-48 sm:w-60 overflow-hidden border-amber-500/30">
+      <button onclick="toggleQuestTracker()" class="w-full flex items-center justify-between px-2.5 py-1.5 bg-slate-900/70 hover:bg-slate-800/80 text-[11px] font-extrabold text-amber-300 tracking-wide">
+        <span class="flex items-center gap-1.5">📌 QUESTS (<span id="trackerCount">0</span>)</span>
+        <span id="trackerChevron" class="text-slate-400 text-[10px]">▼</span>
+      </button>
+      <div id="questTrackerBody" class="px-2.5 py-2 space-y-2 max-h-48 overflow-y-auto text-[11px]"></div>
+    </div>
+  </div>
+
+  <!-- CONTEXTUAL INTERACT PROMPT -->
+  <button id="interactBtn" onclick="triggerInteract()" class="hidden fixed bottom-28 sm:bottom-32 left-1/2 -translate-x-1/2 z-30 hud-panel border-amber-400/80 bg-amber-950/90 hover:bg-amber-900 active:scale-95 text-amber-100 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold shadow-xl flex items-center gap-2">
+    <span id="interactIcon">💬</span>
+    <span id="interactText">[E / A] Talk</span>
+  </button>
+
+  <!-- VIRTUAL THUMBSTICK (Mobile / Touch) -->
+  <div id="joystickZone" class="hidden">
+    <div id="joystickKnob"></div>
+  </div>
+
+  <!-- BOTTOM HUD: Player Cast Bar, Stance, Potion, 6-Slot Hotbar, Target & XP Bar -->
+  <div class="fixed bottom-0 left-0 right-0 z-20 flex flex-col items-center pointer-events-none pb-1.5 px-2">
+    <!-- Player Cast Bar -->
+    <div id="playerCastWrap" class="hidden w-52 sm:w-64 mb-1.5 hud-panel rounded-lg px-2 py-1 border-sky-400/60">
+      <div class="flex justify-between text-[10px] font-bold text-sky-200 mb-0.5">
+        <span id="playerCastName">Fireball</span>
+        <span id="playerCastTime" class="font-mono">1.0s</span>
+      </div>
+      <div class="w-full h-2 bg-slate-950 rounded overflow-hidden">
+        <div id="playerCastBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="flex items-end gap-1.5 sm:gap-2 pointer-events-auto mb-1.5 max-w-full overflow-x-auto">
+      <!-- Stance Toggle -->
+      <button id="stanceBtn" onclick="toggleStance()" class="hud-panel rounded-xl px-2 py-1.5 h-12 sm:h-15 flex flex-col items-center justify-center min-w-[56px] sm:min-w-[70px] border-emerald-500/60 hover:bg-slate-800 active:scale-95 transition shrink-0">
+        <span id="stanceIcon" class="text-sm sm:text-base leading-none">⚔️</span>
+        <span id="stanceLabel" class="text-[9px] sm:text-[10px] font-extrabold tracking-wide text-emerald-300 mt-0.5">ENGAGE</span>
+        <span class="text-[8px] text-slate-400 font-mono hidden sm:inline">[R/R2]</span>
+      </button>
+
+      <!-- Health Potion Button -->
+      <button id="potionBtn" onclick="useHealthPotion()" class="skill-btn hud-panel rounded-xl w-11 h-12 sm:w-13 sm:h-15 flex flex-col items-center justify-center border-rose-500/50 hover:border-rose-400 shrink-0 relative" title="Drink Health Potion [Q]">
+        <span class="text-base sm:text-lg leading-none">🧪</span>
+        <span id="potionCount" class="text-[10px] font-mono font-extrabold text-rose-200 leading-none mt-0.5">2</span>
+        <span class="text-[8px] font-mono text-slate-400 hidden sm:inline">[Q]</span>
+        <div id="potionCdOv" class="cd-overlay" style="height: 0%"></div>
+        <span id="potionCdTxt" class="absolute inset-0 flex items-center justify-center text-[11px] font-mono font-extrabold text-rose-200 hidden"></span>
+      </button>
+
+      <!-- 6-Slot Cooldown Hotbar -->
+      <div id="hotbar" class="hud-panel rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5 shrink-0"></div>
+
+      <!-- Quick Tab-Target Button -->
+      <button onclick="tabTarget()" class="hud-panel rounded-xl px-2 py-1.5 h-12 sm:h-15 flex flex-col items-center justify-center min-w-[48px] sm:min-w-[60px] hover:bg-slate-800 active:scale-95 transition shrink-0">
+        <span class="text-sm sm:text-base leading-none">🎯</span>
+        <span class="text-[9px] sm:text-[10px] font-bold text-slate-200 mt-0.5">TGT</span>
+        <span class="text-[8px] text-slate-400 font-mono hidden sm:inline">[Tab/R1]</span>
+      </button>
+    </div>
+
+    <!-- Bottom Edge XP Bar -->
+    <div class="w-full max-w-2xl h-3.5 bg-slate-950/90 rounded-full border border-slate-700/80 overflow-hidden relative pointer-events-auto">
+      <div id="xpBar" class="h-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-purple-400 transition-all duration-200" style="width: 0%"></div>
+      <span id="xpText" class="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-bold text-white drop-shadow">Level 1 — 0 / 250 XP</span>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed top-36 left-1/2 -translate-x-1/2 z-50 hidden hud-panel border-emerald-400/70 px-4 py-2 rounded-full text-xs font-extrabold text-emerald-200 shadow-2xl text-center max-w-[90vw]">
+    Saved!
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- ZONE MAP MODAL ([M]) -->
+  <div id="zoneMapModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden border-emerald-500/40">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
+        <div>
+          <h2 id="zoneMapTitle" class="text-base font-extrabold text-emerald-300 flex items-center gap-2">🗺️ Zone Map</h2>
+          <p class="text-[11px] text-slate-400">Lamplight Road, subzones, quest markers (! / ?), and Wayshrine fast travel.</p>
+        </div>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-3 flex flex-col items-center gap-3 overflow-y-auto">
+        <canvas id="zoneMapCanvas" width="680" height="440" class="w-full max-w-[680px] h-auto rounded-xl border border-slate-700 bg-slate-950"></canvas>
+        <div id="wayshrineBar" class="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LORE / LEDGER MODAL (Deepvein Shift Ledger & Charter Stone) -->
+  <div id="loreModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border-amber-400/60">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-700/80">
+        <h2 id="loreTitle" class="text-base font-extrabold text-amber-300">📖 Lore</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="loreBody" class="p-4 overflow-y-auto space-y-3 text-xs text-slate-200 leading-relaxed"></div>
+      <div class="px-4 py-3 bg-slate-900/80 border-t border-slate-800 flex justify-end">
+        <button onclick="closeModals()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Close [E / Esc]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUEST DIALOGUE & REWARD MODAL -->
+  <div id="questModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border-amber-400/50">
+      <div class="flex items-center gap-3 px-4 py-3 bg-slate-900/90 border-b border-slate-700/80">
+        <div id="qModalPortrait" class="w-12 h-12 rounded-xl bg-slate-950 border-2 border-amber-400/70 flex items-center justify-center text-2xl shrink-0 overflow-hidden"></div>
+        <div class="min-w-0 flex-1">
+          <div id="qModalNpcName" class="text-sm font-extrabold text-amber-300 truncate">Marshal Thorne</div>
+          <div id="qModalNpcTitle" class="text-[11px] text-slate-400 truncate">Ironhearth Garrison Captain</div>
+        </div>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="qModalBody" class="p-4 overflow-y-auto space-y-3.5 text-xs"></div>
+      <div id="qModalFooter" class="px-4 py-3 bg-slate-900/80 border-t border-slate-800 flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- QUEST LOG MODAL -->
+  <div id="questLogModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-amber-300 flex items-center gap-2">📜 Quest Log</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="questLogContent" class="p-4 overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ASSETS MANAGER MODAL -->
+  <div id="assetsModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
+        <div>
+          <h2 class="text-base font-extrabold text-indigo-300 flex items-center gap-2">🎨 Sprite-Sheet &amp; Icon Asset Manager</h2>
+          <p class="text-[11px] text-slate-400">Upload 32×32 PNGs (or 64×32 2-frame sheets) directly — saved offline in localStorage with silent fallbacks.</p>
+        </div>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="flex items-center gap-1.5 px-4 pt-3 pb-2 border-b border-slate-800 text-xs font-bold flex-wrap">
+        <button onclick="setAssetTab('tiles')" id="tab_tiles" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">🗺️ Tiles (6)</button>
+        <button onclick="setAssetTab('sprites')" id="tab_sprites" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">🧙 Heroes &amp; Mobs (9)</button>
+        <button onclick="setAssetTab('npcs')" id="tab_npcs" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">💬 NPCs (4)</button>
+        <button onclick="setAssetTab('icons')" id="tab_icons" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">⚡ Hotbar Icons (6)</button>
+      </div>
+      <div id="assetGrid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      <div class="flex items-center justify-between px-4 py-3 border-t border-slate-800 bg-slate-900/50 text-xs gap-2">
+        <span class="text-slate-400 text-[11px]">Drop PNGs in <code class="text-indigo-300">./assets/</code> or upload here.</span>
+        <button id="clearAssetsBtn" onclick="handleClearAllAssets()" class="bg-rose-950/80 hover:bg-rose-900 text-rose-300 px-3 py-1.5 rounded-lg border border-rose-700/60 font-semibold shrink-0">
+          Clear All Custom Art
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAG & EQUIPMENT MODAL -->
+  <div id="bagModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-amber-300 flex items-center gap-2">🎒 Bag, Materials &amp; Party Gear</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div class="bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-2 flex flex-wrap items-center gap-3 text-xs font-mono">
+          <span class="text-amber-400">🪙 Gold: <b id="bagGold">0</b></span>
+          <span class="text-rose-300">🧪 Potions: <b id="bagPotions">0</b></span>
+          <span class="text-emerald-300">🌿 Hearthbloom: <b id="bagHerb">0</b></span>
+          <span class="text-orange-300">⛏️ Copper: <b id="bagOre">0</b></span>
+          <span class="text-purple-300">✨ Dust: <b id="bagDust">0</b></span>
+          <span class="text-sky-300">💠 Tokens: <b id="bagTokens">0</b></span>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Equipped Party Gear</h3>
+          <div id="equippedGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Backpack (<span id="bagCount">0</span> items)</h3>
+            <button onclick="salvageAllCommon()" class="text-[11px] bg-purple-900/70 hover:bg-purple-800 text-purple-200 px-2.5 py-1 rounded-lg border border-purple-500/40 font-semibold">
+              ✨ Salvage All Common
+            </button>
+          </div>
+          <div id="bagList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARTY & CLASS MODAL -->
+  <div id="partyModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-sky-300 flex items-center gap-2">🛡️ Party, Class Switch &amp; AI Gambits</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4">
+        <div>
+          <p class="text-xs text-slate-300 mb-2">Control any of the 3 Hearthcraft classes at any time. The other 2 automatically run as your AI party companions.</p>
+          <div id="partyClassCards" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+        </div>
+        <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-700/70 space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">AI Companion Gambits</h3>
+          <label class="flex items-center justify-between text-xs cursor-pointer gap-2">
+            <span><strong class="text-slate-100">AI Auto-Interrupt</strong> — DPS/Tank interrupts yellow enemy casts</span>
+            <input id="optAutoInterrupt" type="checkbox" class="w-4 h-4 accent-amber-400 shrink-0" onchange="updateAiOptions()" />
+          </label>
+          <label class="flex items-center justify-between text-xs cursor-pointer gap-2">
+            <span><strong class="text-slate-100">AI Auto-Taunt</strong> — Tank pulls enemies attacking the Healer</span>
+            <input id="optAutoTaunt" type="checkbox" class="w-4 h-4 accent-amber-400 shrink-0" onchange="updateAiOptions()" />
+          </label>
+          <label class="flex items-center justify-between text-xs cursor-pointer gap-2">
+            <span><strong class="text-slate-100">AI Aggressive DPS</strong> — Healer casts Smite when party HP &gt; 75%</span>
+            <input id="optAggressiveDps" type="checkbox" class="w-4 h-4 accent-amber-400 shrink-0" onchange="updateAiOptions()" />
+          </label>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+          <span class="text-[11px] text-slate-400">Offline Save stored in localStorage</span>
+          <button id="resetSaveBtn" onclick="handleResetSave()" class="text-xs bg-rose-950/80 hover:bg-rose-900 text-rose-300 px-3 py-1.5 rounded-lg border border-rose-700/60 font-semibold">
+            Reset Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLS & GUIDE MODAL -->
+  <div id="controlsModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-emerald-300">❓ Controls &amp; Kaldera Field Guide</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs text-slate-200">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-slate-900/75 p-3 rounded-xl border border-slate-700/60">
+            <h3 class="font-bold text-amber-300 mb-1.5">⌨️ Keyboard</h3>
+            <ul class="space-y-1 text-slate-300">
+              <li><b>WASD / Arrows:</b> Move</li>
+              <li><b>Tab:</b> Target nearest enemy</li>
+              <li><b>1 – 6:</b> Cast Hotbar Skills</li>
+              <li><b>E / Space:</b> Talk / Gather / Portal</li>
+              <li><b>M:</b> Toggle Zone Map</li>
+              <li><b>Q / R:</b> Potion / Regroup</li>
+            </ul>
+          </div>
+          <div class="bg-slate-900/75 p-3 rounded-xl border border-slate-700/60">
+            <h3 class="font-bold text-sky-300 mb-1.5">🎮 Retroid Pocket 3 / Gamepad</h3>
+            <ul class="space-y-1 text-slate-300">
+              <li><b>Left Stick / D-Pad:</b> Move</li>
+              <li><b>A:</b> Talk/Gather nearby, or Skill 1</li>
+              <li><b>B / X / Y:</b> Skills 2 – 4</li>
+              <li><b>L1 / L2 (or L1+B):</b> Skill 5 / Skill 6</li>
+              <li><b>R1:</b> Tab-Target Enemy</li>
+              <li><b>R2 / Select:</b> Toggle Regroup</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bg-slate-900/75 p-3 rounded-xl border border-slate-700/60 space-y-1">
+          <h3 class="font-bold text-amber-300">🧭 World &amp; Aggro Rules (v0.4)</h3>
+          <p><b class="text-yellow-300">Yellow Mobs</b> (Wolves, Boars, Slagborn Scouts) are Neutral—they leave you alone on Lamplight Road unless provoked. <b class="text-rose-400">Red Mobs</b> (Meridian Surveyors, Enforcers, Grimfang) aggro at close range, and all mobs <b>EVADE</b> &amp; reset if pulled 14+ tiles from home.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

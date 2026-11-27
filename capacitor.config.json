@@ -1,0 +1,7 @@
+{
+  "appId": "com.ironhearth.game",
+  "appName": "Project Ironhearth",
+  "webDir": "dist",
+  "backgroundColor": "#0b0f17",
+  "android": { "allowMixedContent": false }
+}
