@@ -68,3 +68,10 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Abilities: `SKILL_UNLOCK[cls][slot]` levels, learned at trainers (`kind: 'trainer'` NPCs Kova/Ilse) into `state.known[slot] = rank`; ranks at `RANK_LEVELS` (+20% each). Hirelings know everything for their level.
 - Talents: `src/talents.js` (3 trees × 7 per class, tiers need 0/4/8/12 points, 1 point per level from Lv 5). Effects are flat keys read with `fx(member, key)`; hirelings auto-fill their `spec` tree. Bump `talentVer` after changing `state.talents`.
 - Rested XP: accrues from real time logged out (`savedAt`, `restingAtInn`), doubles kill XP until used.
+
+## v0.9.0 starting zone & music
+- `hearthgate` map (Hearthgate Rail Yard, `HG_*` constants) is the tutorial start, linked to Ironhearth's east gate (`ih_to_hg`/`hg_to_ih`). New characters choose it in the creator (default on for an account's first character, off for alts); `meta.tutorial` → `startTutorial()`.
+- Tutorial chain `hg1..hg7` (`tutorial: true`, `tip` shown on accept). Objective types added: ability, learn, interrupt, equip, hire. Interrupts now unlock at Lv 2 (taught by Brennick); the old Lv 2 slot moved to Lv 4. First hire is free (`state.freeHire`).
+- Tips: `TIPS` + `showTip(key)` (one-time, input-aware: kb/pad/touch via `lastInput`), stored in `settings.tipsSeen`; toggle/reset in Options.
+- Gamepad Start now opens the ☰ menu (Bag, Map, Talents… reachable with the D-pad).
+- Zone music: `ZONE_MUSIC` (map → track) + `TRACKS` in src/music.js; `playZoneMusic()` on map change. File list in docs/MUSIC.md.

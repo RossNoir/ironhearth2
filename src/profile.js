@@ -55,9 +55,9 @@ export function renameAccount(id, name) { const a = db.accounts[id]; if (a && na
 export const chars = () => (activeAccount()?.chars || []).slice().sort((a, b) => (b.played || 0) - (a.played || 0));
 export const getChar = id => activeAccount()?.chars.find(c => c.id === id) || null;
 export function lastChar() { const a = activeAccount(); return (a && getChar(a.lastChar)) || chars()[0] || null; }
-export function addChar({ name, classId, look }) {
+export function addChar({ name, classId, look, tutorial = false }) {
   const a = activeAccount();
-  const meta = { id: 'c_' + uid(), name: (name || '').trim().slice(0, 14) || 'Adventurer', classId, look: { ...DEFAULT_LOOK, ...(look || {}) }, level: 1, mapId: 'ironhearth', played: Date.now() };
+  const meta = { id: 'c_' + uid(), name: (name || '').trim().slice(0, 14) || 'Adventurer', classId, look: { ...DEFAULT_LOOK, ...(look || {}) }, level: 1, mapId: tutorial ? 'hearthgate' : 'ironhearth', played: Date.now(), tutorial: !!tutorial };
   a.chars.push(meta); a.lastChar = meta.id; persist(); return meta;
 }
 export function setLastChar(id) { const a = activeAccount(), c = getChar(id); if (a && c) { a.lastChar = id; c.played = Date.now(); persist(); } }

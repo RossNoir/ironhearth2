@@ -410,6 +410,8 @@
         <div class="grid grid-cols-2 gap-2">
           <button onclick="cycleHudMode()" class="py-2 rounded-lg bg-slate-800 font-bold"><span id="hudModeLabel">HUD: Auto</span></button>
           <button onclick="toggleTouchControls()" class="py-2 rounded-lg bg-slate-800 font-bold">🕹️ Touch Stick</button>
+          <button id="tipsToggle" onclick="setTipsEnabled(settings.tips === false)" class="py-2 rounded-lg bg-slate-800 font-bold">💡 Tips: On</button>
+          <button onclick="resetTips()" class="py-2 rounded-lg bg-slate-800 font-bold">💡 Show Tips Again</button>
           <button onclick="returnToTitle()" class="py-2 rounded-lg bg-slate-800 font-bold">🏠 Title Screen</button>
           <button id="resetSaveBtn" onclick="handleResetSave()" class="py-2 rounded-lg bg-rose-950/80 text-rose-300 border border-rose-700/60 font-bold">Reset Save</button>
         </div>
@@ -438,6 +440,12 @@
       </div>
       <div id="uaInfo" class="px-3 pb-2 text-[10px] text-slate-500 text-center"></div>
     </div>
+  </div>
+
+  <!-- TUTORIAL TIP -->
+  <div id="tipBox" class="hidden fixed z-30 left-1/2 -translate-x-1/2 hud-panel rounded-xl px-4 py-2.5 border-amber-400/70 cursor-pointer" style="top: 92px; max-width: min(92vw, 460px)" onclick="hideTip()">
+    <div class="flex items-center justify-between gap-3"><b id="tipTitle" class="text-amber-300 text-sm">💡 Tip</b><span class="text-[10px] text-slate-500">tap to close</span></div>
+    <div id="tipBody" class="text-xs text-slate-100 mt-0.5"></div>
   </div>
 
   <!-- TITLE SCREEN (built by src/title.js) -->

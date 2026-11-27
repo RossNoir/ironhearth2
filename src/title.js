@@ -114,7 +114,7 @@ function render() {
         ${nBtn('accounts', `<span class="t-b1">Account</span><span class="t-b2">${esc(acct.name)}</span>`)}
       </div>`;
   } else if (view === 'create') {
-    if (!draft) draft = { name: rollName(), classId: 'vanguard', look: { skin: SKIN_TONES[2], hair: HAIR_COLORS[1], accent: null } };
+    if (!draft) draft = { tutorial: Profile.chars().length === 0, name: rollName(), classId: 'vanguard', look: { skin: SKIN_TONES[2], hair: HAIR_COLORS[1], accent: null } };
     const cls = ['vanguard', 'arcanist', 'mender'].map(id => {
       const d = classDef(id);
       return `<button class="t-class${draft.classId === id ? ' sel' : ''}" data-nav data-act="class" data-v="${id}" style="border-color:${draft.classId === id ? d.color : 'transparent'}">
@@ -130,14 +130,14 @@ function render() {
       <div class="t-cr">
         <div class="t-classes">${cls}</div>
         ${sw('skin', SKIN_TONES, draft.look.skin, 'Skin')}${sw('hair', HAIR_COLORS, draft.look.hair, 'Hair')}${acc}
-        <div class="t-note">You start solo. Hire adventurers at The Banked Ember inn in Ironhearth.</div>
+        <button class="t-tut${draft.tutorial ? ' on' : ''}" data-nav data-act="tut">${draft.tutorial ? '☑' : '☐'} Start in Hearthgate (tutorial)<span>${draft.tutorial ? '10–15 min walkthrough of the basics' : 'Skip: start in Ironhearth (for alts)'}</span></button>
         <div class="t-actions">${nBtn('back', 'Back', '', 't-sec')}${nBtn('create', 'Begin Adventure', 'data-default', 't-primary t-go')}</div>
       </div></div>`;
   } else if (view === 'roster') {
     body = `<div class="t-panel t-list"><h2>Characters · ${esc(acct.name)}</h2><div class="t-scroll">${cs.map(c => {
       const d = classDef(c.classId), armed = armedDelete === c.id;
       return `<div class="t-item"><canvas class="t-face" width="48" height="48" data-cid="${c.id}"></canvas>
-        <div class="t-info"><b style="color:${d.color}">${esc(c.name)}</b><span>Lv ${c.level || 1} ${d.name} · ${c.mapId === 'whispering_woods' ? 'Whispering Woods' : c.mapId === 'slagborn_hollow' ? 'Slagborn Hollow' : 'Ironhearth'}</span></div>
+        <div class="t-info"><b style="color:${d.color}">${esc(c.name)}</b><span>Lv ${c.level || 1} ${d.name} · ${c.mapId === 'whispering_woods' ? 'Whispering Woods' : c.mapId === 'slagborn_hollow' ? 'Slagborn Hollow' : c.mapId === 'hearthgate' ? 'Hearthgate' : 'Ironhearth'}</span></div>
         ${nBtn('play', 'Play', `data-v="${c.id}"`, 't-primary t-s')}${nBtn('del', armed ? 'Sure?' : '✕', `data-v="${c.id}"`, 't-sec t-s')}</div>`;
     }).join('')}</div><div class="t-actions">${nBtn('back', 'Back', 'data-default', 't-sec')}${nBtn('new', 'New Character', '', 't-primary')}</div></div>`;
   } else if (view === 'accounts') {
@@ -194,6 +194,7 @@ function onClick(e) {
   else if (act === 'roster') go('roster');
   else if (act === 'accounts') go('accounts');
   else if (act === 'back') go('main');
+  else if (act === 'tut') { draft.tutorial = !draft.tutorial; refreshCreate(); }
   else if (act === 'class') { draft.classId = v; refreshCreate(); }
   else if (act === 'skin') { draft.look.skin = v; refreshCreate(); }
   else if (act === 'hair') { draft.look.hair = v; refreshCreate(); }
@@ -201,7 +202,7 @@ function onClick(e) {
   else if (act === 'roll') { draft.name = rollName(); const i = document.getElementById('tName'); if (i) i.value = draft.name; }
   else if (act === 'create') {
     const name = (document.getElementById('tName').value || '').trim() || rollName();
-    const meta = Profile.addChar({ name, classId: draft.classId, look: { ...draft.look } }); draft = null; start(meta);
+    const meta = Profile.addChar({ name, classId: draft.classId, look: { ...draft.look }, tutorial: draft.tutorial }); draft = null; start(meta);
   }
   else if (act === 'play') { const c = Profile.getChar(v); if (c) start(c); }
   else if (act === 'del') { if (armedDelete === v) { Profile.deleteChar(v); armedDelete = null; go(Profile.chars().length ? 'roster' : 'main'); } else { armedDelete = v; keepFocus(() => render()); } }

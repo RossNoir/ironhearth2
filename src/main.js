@@ -35,6 +35,8 @@ const ASSET_MANIFEST = [
   { key: 'tile_wall',          category: 'tiles',   label: 'Shaft Wall',     path: './assets/tiles/wall.png',          sizeHint: '32×32' },
   { key: 'tile_plaza',         category: 'tiles',   label: 'Shrine Square Flagstones', path: './assets/tiles/plaza.png', sizeHint: '16×16 (or 64×16 = 4 variants)' },
   { key: 'tile_citywall',      category: 'tiles',   label: 'City Wall',      path: './assets/tiles/citywall.png',      sizeHint: '16×16 (or 32×16)' },
+  { key: 'tile_gravel',        category: 'tiles',   label: 'Rail Yard Gravel', path: './assets/tiles/gravel.png',        sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_rail',          category: 'tiles',   label: 'Rail Track',       path: './assets/tiles/rail.png',          sizeHint: '16×16 (or 32×16)' },
   { key: 'tile_portal',        category: 'tiles',   label: 'Portal Tile',    path: './assets/tiles/portal.png',        sizeHint: '32×32' },
 
   { key: 'sprite_vanguard', category: 'sprites', label: 'Vanguard (Tank)',   path: './assets/sprites/vanguard.png', sizeHint: '32×32 or 64×32' },
@@ -45,6 +47,8 @@ const ASSET_MANIFEST = [
   { key: 'sprite_surveyor', category: 'sprites', label: 'Meridian Surveyor', path: './assets/sprites/surveyor.png', sizeHint: '32×32 or 64×32' },
   { key: 'sprite_slagborn', category: 'sprites', label: 'Slagborn Miner',    path: './assets/sprites/slagborn.png', sizeHint: '32×32 or 64×32' },
   { key: 'sprite_boar_ash', category: 'sprites', label: 'Bramble Boar (recolour)', path: './assets/sprites/variants/boar_ash.png', sizeHint: '48×24' },
+  { key: 'sprite_rat',   category: 'sprites', label: 'Yard Rat',            path: './assets/sprites/rat.png',   sizeHint: '48×24' },
+  { key: 'sprite_dummy', category: 'sprites', label: 'Training Dummy',      path: './assets/sprites/dummy.png', sizeHint: '48×24' },
   { key: 'sprite_grimfang', category: 'sprites', label: 'Grimfang (Rare)',   path: './assets/sprites/grimfang.png', sizeHint: '48×48 or 96×48' },
   { key: 'sprite_varek',    category: 'sprites', label: 'Foreman Varek',     path: './assets/sprites/varek.png',    sizeHint: '64×64 or 128×64' },
 
@@ -54,6 +58,9 @@ const ASSET_MANIFEST = [
   { key: 'npc_hollis', category: 'npcs', label: 'Old Hollis (Hermit)',     path: './assets/npcs/hollis.png',       sizeHint: '48×24' },
   { key: 'npc_kova',   category: 'npcs', label: 'Drillmaster Kova (Trainer)', path: './assets/npcs/kova.png',     sizeHint: '48×24' },
   { key: 'npc_ilse',   category: 'npcs', label: 'Warden Ilse (Trainer)',      path: './assets/npcs/ilse.png',     sizeHint: '48×24' },
+  { key: 'npc_corra',    category: 'npcs', label: 'Yardmaster Corra',        path: './assets/npcs/corra.png',    sizeHint: '48×24' },
+  { key: 'npc_brennick', category: 'npcs', label: 'Brennick (Trainer)',      path: './assets/npcs/brennick.png', sizeHint: '48×24' },
+  { key: 'npc_hesk',     category: 'npcs', label: 'Matron Hesk (Canteen)',   path: './assets/npcs/hesk.png',     sizeHint: '48×24' },
   { key: 'npc_board',  category: 'npcs', label: 'Ironhearth Bounty Board', path: './assets/npcs/bounty_board.png', sizeHint: '32×32 or 64×64' },
 
   { key: 'title_bg',   category: 'title', label: 'Title Background',          path: './assets/title/title_bg.png',   sizeHint: '320×180 or any 16:9' },
@@ -69,6 +76,11 @@ const ASSET_MANIFEST = [
   { key: 'prop_lodge',    category: 'props', label: "Ranger's Rest Lodge (inn)", path: './assets/props/lodge.png',        sizeHint: '70×44' },
   { key: 'prop_mill',     category: 'props', label: 'Mossgrave Mill',          path: './assets/props/mill.png',           sizeHint: '74×46' },
   { key: 'prop_cabin',    category: 'props', label: "Hollis's Cabin",          path: './assets/props/cabin.png',          sizeHint: '44×36' },
+  { key: 'prop_canteen',   category: 'props', label: 'Coal-Lamp Canteen (inn)', path: './assets/props/canteen.png',   sizeHint: '64×42' },
+  { key: 'prop_shed_0',    category: 'props', label: 'Cargo Shed (green)',  path: './assets/props/shed_0.png',     sizeHint: '48×36' },
+  { key: 'prop_shed_1',    category: 'props', label: 'Cargo Shed (brown)',  path: './assets/props/shed_1.png',     sizeHint: '48×36' },
+  { key: 'prop_train',     category: 'props', label: 'Night Train',         path: './assets/props/train.png',      sizeHint: '150×30' },
+  { key: 'prop_signalbox', category: 'props', label: 'Signal Box',          path: './assets/props/signalbox.png',  sizeHint: '20×30' },
   { key: 'prop_charter',  category: 'props', label: 'Charter Stone',           path: './assets/props/charter.png',        sizeHint: '14×16' },
   { key: 'prop_wayshrine',category: 'props', label: 'Wayshrine',               path: './assets/props/wayshrine.png',      sizeHint: '12×20' },
   { key: 'prop_healshrine',category:'props', label: 'Healing Shrine',          path: './assets/props/healing_shrine.png', sizeHint: '22×20' },
@@ -196,6 +208,16 @@ const MAPS = {
       { id: 'ww_road',      name: 'Lamplight Road',   sub: 'Hand-Lit Waystone Highway',       x1: 0, y1: 0, x2: 120*TILE, y2: 90*TILE }
     ]
   },
+  hearthgate: {
+    id: 'hearthgate', name: 'Hearthgate Rail Yard', subtitle: 'Open Hearth Rail Terminus (Lv 1–3)',
+    cols: 56, rows: 30, w: 56 * TILE, h: 30 * TILE, dotColor: '#fbbf24',
+    subzones: [
+      { id: 'hg_platform', name: 'Arrival Platform', sub: 'The night train from the Greyspine pass', x1: 29 * TILE, y1: 0, x2: 56 * TILE, y2: 12.5 * TILE },
+      { id: 'hg_drill',    name: 'Drill Yard',       sub: 'Training dummies & Hearthcraft drills',  x1: 15 * TILE, y1: 16 * TILE, x2: 32 * TILE, y2: 30 * TILE },
+      { id: 'hg_sheds',    name: 'Cargo Sheds',      sub: 'Rats in the freight',                    x1: 32 * TILE, y1: 16 * TILE, x2: 56 * TILE, y2: 30 * TILE },
+      { id: 'hg_yard',     name: 'Hearthgate Rail Yard', sub: 'West gate to Ironhearth',            x1: 0, y1: 0, x2: 56 * TILE, y2: 30 * TILE }
+    ]
+  },
   slagborn_hollow: {
     id: 'slagborn_hollow', name: 'Slagborn Hollow', subtitle: 'Collapsed Deepvein Side-Shaft (Lv 6–8)',
     cols: 44, rows: 36, w: 44 * TILE, h: 36 * TILE, dotColor: '#f87171',
@@ -208,7 +230,7 @@ const MAPS = {
 
 // ---------------- IRONHEARTH TOWN LAYOUT (tile coords) ----------------
 // Every building's bottom edge sits on the street/lane it faces, so doors open onto a road.
-const IH_STREET  = { x1: 0,  y1: 17, x2: 46, y2: 20 };   // Ember Street: west gate -> east wall
+const IH_STREET  = { x1: 0,  y1: 17, x2: 48, y2: 20 };   // Ember Street: west gate -> east gate (Hearthgate)
 const IH_LANE_N  = { x1: 4,  y1: 10, x2: 44, y2: 12 };   // back lane (north homes)
 const IH_LANE_S  = { x1: 4,  y1: 30, x2: 44, y2: 32 };   // Lantern Row (south homes)
 const IH_ALLEY   = { x1: 21, y1: 12, x2: 23, y2: 17 };   // alley: back lane <-> Ember Street
@@ -218,10 +240,10 @@ const IH_GARDENS = [{ x1: 4, y1: 21, x2: 14, y2: 27 }, { x1: 34, y1: 21, x2: 44,
 const IH_GARDEN_TREES = [[6, 23.5], [9.5, 26], [12.5, 23], [36, 23.5], [39.5, 26], [42.5, 23]].map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
 const IH_WALLS = [
   { x: 0, y: 0, w: 48 * TILE, h: 2 * TILE }, { x: 0, y: 34 * TILE, w: 48 * TILE, h: 2 * TILE },
-  { x: 46 * TILE, y: 0, w: 2 * TILE, h: 36 * TILE },
+  { x: 46 * TILE, y: 0, w: 2 * TILE, h: 17 * TILE }, { x: 46 * TILE, y: 20 * TILE, w: 2 * TILE, h: 16 * TILE },
   { x: 0, y: 0, w: 2 * TILE, h: 17 * TILE }, { x: 0, y: 20 * TILE, w: 2 * TILE, h: 16 * TILE }
 ];
-const BSIZE = { prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
+const BSIZE = { prop_canteen: [128, 84], prop_shed_0: [96, 72], prop_shed_1: [96, 72], prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
   prop_tavern: [180, 104], prop_forge: [150, 96], prop_lodge: [140, 88], prop_mill: [148, 92], prop_cabin: [88, 72] };
 const mkB = (key, tx, by, extra = {}) => { const [w, h] = BSIZE[key]; return { key, x: Math.round(tx * TILE), y: by * TILE - h, w, h, ...extra }; };
 const IH_BUILDINGS = [
@@ -262,14 +284,36 @@ const WW_BUILDINGS = [
   mkB('prop_mill', 80 - 74 / TILE * 1, 24, { label: 'MOSSGRAVE MILL', color: '#d6d3d1' }),
   mkB('prop_cabin', 96 - 44 / TILE, 60, { label: "HOLLIS'S CABIN", color: '#d9f99d' })
 ];
+// ---------------- HEARTHGATE RAIL YARD (starting zone, tile coords) ----------------
+const HG_ROAD     = { x1: 0, y1: 13, x2: 55, y2: 16 };
+const HG_PLATFORM = { x1: 30, y1: 8, x2: 55, y2: 13 };
+const HG_LANE     = { x1: 33, y1: 24, x2: 55, y2: 26 };
+const HG_DRILL    = { x1: 16, y1: 17, x2: 31, y2: 27 };
+const HG_TRACKS   = [4, 7];
+const HG_WALLS = [
+  { x: 0, y: 0, w: 56 * TILE, h: TILE }, { x: 0, y: 29 * TILE, w: 56 * TILE, h: TILE }, { x: 55 * TILE, y: 0, w: TILE, h: 30 * TILE },
+  { x: 0, y: 0, w: TILE, h: 13 * TILE }, { x: 0, y: 16 * TILE, w: TILE, h: 14 * TILE }
+];
+const HG_TRAIN = { x: 33 * TILE, y: 5 * TILE + 6 - 60, w: 300, h: 60 };
+const HG_BUILDINGS = [
+  mkB('prop_house_1', 6, 13), mkB('prop_canteen', 16, 13, { label: 'THE COAL-LAMP CANTEEN · INN', color: '#fde68a' }),
+  mkB('prop_shed_0', 35, 24, { label: 'CARGO SHEDS', color: '#d6d3d1' }), mkB('prop_shed_1', 41, 24), mkB('prop_shed_0', 47, 24)
+];
+const HG_SIGNAL = { x: 12.6 * TILE, y: 12.9 * TILE };
+const HG_INN_DOOR = { x: 16 * TILE + 64, y: 13 * TILE + 18 };
+const HG_LAMPS = [[4, 16.3], [10, 16.3], [34, 16.3], [40, 16.3], [46, 16.3], [52, 16.3], [32, 12.6], [40, 12.6], [48, 12.6]].map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
+const HG_ARRIVAL = { x: 51 * TILE, y: 10.5 * TILE };
+
 const RR_INN_DOOR = { x: 56 * TILE + 70, y: 43 * TILE + 18 };
 const SOLIDS = {
   ironhearth: IH_WALLS.concat(IH_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))),
   whispering_woods: WW_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })),
-  slagborn_hollow: []
+  slagborn_hollow: [],
+  hearthgate: HG_WALLS.concat(HG_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })), [{ x: HG_TRAIN.x, y: HG_TRAIN.y + 20, w: HG_TRAIN.w, h: HG_TRAIN.h - 20 }])
 };
 const INNS = {
   ironhearth:   { id: 'ironhearth',   name: 'The Banked Ember', map: 'ironhearth',       door: IH_INN_DOOR, keeper: 'Innkeep Bramwell' },
+  hearthgate:   { id: 'hearthgate', name: 'The Coal-Lamp Canteen', map: 'hearthgate', door: HG_INN_DOOR, keeper: 'Matron Hesk' },
   rangers_rest: { id: 'rangers_rest', name: "Ranger's Rest Lodge", map: 'whispering_woods', door: RR_INN_DOOR, keeper: 'Warden Ilse' }
 };
 
@@ -304,6 +348,8 @@ const PORTALS = [
   { id: 'ih_to_ww', map: 'ironhearth',       x: 2.5 * TILE, y: 18.5 * TILE, r: 36, toMap: 'whispering_woods', toX: 114 * TILE, toY: 45 * TILE, label: '[E / A] Exit Gatewall to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
   { id: 'ww_to_ih', map: 'whispering_woods', x: 117 * TILE, y: 45 * TILE, r: 36, toMap: 'ironhearth',       toX: 5.5 * TILE, toY: 18.5 * TILE, label: '[E / A] Enter Ironhearth Gatewall',         pill: '[E / A] Ironhearth',       icon: '🏰' },
   { id: 'ww_to_sh', map: 'whispering_woods', x: 18 * TILE,  y: 72 * TILE, r: 36, toMap: 'slagborn_hollow',  toX: 8 * TILE,   toY: 18 * TILE, label: '[E / A] Enter Slagborn Hollow (Lv 6–8)',    pill: '[E / A] Slagborn Hollow',  icon: '⛏️' },
+  { id: 'ih_to_hg', map: 'ironhearth',       x: 46.9 * TILE, y: 18.5 * TILE, r: 36, toMap: 'hearthgate',       toX: 3.5 * TILE, toY: 14.5 * TILE, label: '[E / A] East Gate to Hearthgate Rail Yard',  pill: '[E / A] Rail Yard', icon: '🚂' },
+  { id: 'hg_to_ih', map: 'hearthgate',       x: 1.4 * TILE,  y: 14.5 * TILE, r: 36, toMap: 'ironhearth',       toX: 44.4 * TILE, toY: 18.5 * TILE, label: '[E / A] Enter Ironhearth (East Gate)',      pill: '[E / A] Ironhearth', icon: '🏰' },
   { id: 'sh_to_ww', map: 'slagborn_hollow',  x: 4 * TILE,   y: 18 * TILE, r: 36, toMap: 'whispering_woods', toX: 21 * TILE,  toY: 72 * TILE, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' }
 ];
 
@@ -335,6 +381,24 @@ const QUEST_GIVERS = [
     assetKey: 'npc_tessa', icon: '🏮', color: '#fbbf24', accent: '#78350f',
     x: 64 * TILE, y: 49 * TILE, kind: 'npc',
     idleLine: 'Every waystone along Lamplight Road is lit by hand. Stick to the cobbles when you just want to travel.'
+  },
+  {
+    id: 'corra', map: 'hearthgate', name: 'Yardmaster Corra', title: 'Hearthgate Rail Terminus',
+    assetKey: 'npc_corra', icon: '🚂', color: '#fbbf24', accent: '#1e3a8a',
+    x: 47 * TILE, y: 10.4 * TILE, kind: 'npc',
+    idleLine: 'Last train in from the Greyspine pass. Everyone who steps off it gets the same welcome: work.'
+  },
+  {
+    id: 'brennick', map: 'hearthgate', name: 'Brennick', title: 'Kova’s Apprentice · Trainer',
+    assetKey: 'npc_brennick', icon: '🔨', color: '#fbbf24', accent: '#78350f',
+    x: 23 * TILE, y: 17.6 * TILE, kind: 'trainer',
+    idleLine: 'The dummies don’t hit back. That’s the only kind thing anyone in this yard will do for you.'
+  },
+  {
+    id: 'hesk', map: 'hearthgate', name: 'Matron Hesk', title: 'The Coal-Lamp Canteen',
+    assetKey: 'npc_hesk', icon: '☕', color: '#fda4af', accent: '#4c0519',
+    x: 21.6 * TILE, y: 13.6 * TILE, kind: 'npc',
+    idleLine: 'Sit, eat, then go hire someone sensible. Nobody walks Lamplight Road alone twice.'
   },
   {
     id: 'kova', map: 'ironhearth', name: 'Drillmaster Kova', title: 'Hearthcraft Trainer · All Disciplines',
@@ -571,17 +635,97 @@ Object.assign(QUEST_DEFS, {
     rewards: { gold: 40, tokens: 1, potions: 0, mats: null, gear: null }
   }
 });
+// ---------------- v0.9: Hearthgate tutorial chain (each quest teaches one thing; `tip` fires on accept) ----------------
+Object.assign(QUEST_DEFS, {
+  hg1_rats: {
+    id: 'hg1_rats', title: 'Last Stop: Hearthgate', giverId: 'corra', type: 'story', repeatable: false, prereq: null, tutorial: true, tip: 'target',
+    objectives: [{ id: 'rats', type: 'kill', target: 'rat', label: 'Yard Rats cleared from the Cargo Sheds', required: 4 }],
+    dialogue: {
+      offer: 'Welcome to Hearthgate, last stop before Ironhearth. You want to earn your keep? Rats are chewing through the freight in the Cargo Sheds, south-east of the platform. Clear four of them.',
+      progress: 'The Cargo Sheds are down the ramp and east along the yard road.',
+      turnIn: 'Not bad for someone fresh off the train. Now let’s see if you can do more than swing at rats.'
+    },
+    rewards: { gold: 8, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  hg2_dummies: {
+    id: 'hg2_dummies', title: 'Straw Opponents', giverId: 'corra', turnInId: 'brennick', type: 'story', repeatable: false, prereq: 'hg1_rats', tutorial: true, tip: 'abilities',
+    objectives: [{ id: 'abilities', type: 'ability', target: 'any', label: 'Abilities used (try the Drill Yard dummies)', required: 4 }],
+    dialogue: {
+      offer: 'Brennick runs the Drill Yard across the road. Kova’s apprentice, and proud of it. Show him your Hearthcraft: use your abilities on his straw dummies, then report to him.',
+      progress: 'The Drill Yard is south of the yard road. Use your hotbar abilities on the dummies.',
+      turnIn: 'Corra sent you? Good form, rough edges. Stick around: I can teach you something useful.'
+    },
+    rewards: { gold: 8, tokens: 0, potions: 0, mats: null, gear: null }
+  },
+  hg3_counter: {
+    id: 'hg3_counter', title: 'The Counter-Form', giverId: 'brennick', type: 'story', repeatable: false, prereq: 'hg2_dummies', tutorial: true, tip: 'trainer',
+    objectives: [{ id: 'learn', type: 'learn', target: 'any', label: 'Learn a new ability from Brennick', required: 1 }],
+    dialogue: {
+      offer: 'Every discipline has a counter-form: a strike that breaks an enemy’s spell mid-cast. You’re ready for yours. Talk to me again and I’ll train you. It costs a little gold. Kova insists.',
+      progress: 'Talk to me and pick “Learn” next to your interrupt (slot 5).',
+      turnIn: 'That’s the form. When you see a yellow cast bar, that’s your cue. Corra could use it right now, actually.'
+    },
+    rewards: { gold: 12, tokens: 0, potions: 0, mats: null, gear: null }
+  },
+  hg4_saboteur: {
+    id: 'hg4_saboteur', title: 'Saboteur on the Line', giverId: 'corra', type: 'story', repeatable: false, prereq: 'hg3_counter', tutorial: true, tip: 'cast',
+    objectives: [
+      { id: 'interrupt', type: 'interrupt', target: 'any', label: 'Interrupt the Blasting Charge', required: 1 },
+      { id: 'saboteur', type: 'kill', target: 'saboteur', label: 'Slagborn Saboteur stopped', required: 1 }
+    ],
+    dialogue: {
+      offer: 'There’s a Slagborn by the signal box, west along the tracks, setting charges on my line. When he starts the Blasting Charge, break it with your counter-form, then put him down.',
+      progress: 'The saboteur is by the signal box at the west end of the tracks. Interrupt his yellow cast bar.',
+      turnIn: 'Line’s safe. Here: we pulled this out of his stash. It’s better than what you came in with.'
+    },
+    rewards: { gold: 15, tokens: 0, potions: 1, mats: null, gear: () => questItem('weapon', 'uncommon', 2, 13, 8, { vanguard: 'Yard Warden’s Blade', arcanist: 'Signal Lamp Staff', mender: 'Coal-Lamp Mace' }) }
+  },
+  hg5_gear: {
+    id: 'hg5_gear', title: 'Dressed for the Road', giverId: 'corra', type: 'story', repeatable: false, prereq: 'hg4_saboteur', tutorial: true, tip: 'bag',
+    objectives: [{ id: 'equip', type: 'equip', target: 'any', label: 'Equip your new weapon', required: 1 }],
+    dialogue: {
+      offer: 'Don’t carry it around like a souvenir. Open your bag and equip it. The green ▲ means it’s an upgrade over what you’re holding.',
+      progress: 'Open your Bag and press Equip on the item marked ▲ UPGRADE.',
+      turnIn: 'Now you look like you mean it. Go and see Hesk at the canteen before you set out.'
+    },
+    rewards: { gold: 5, tokens: 0, potions: 0, mats: null, gear: null }
+  },
+  hg6_crew: {
+    id: 'hg6_crew', title: 'A Crew of Your Own', giverId: 'hesk', type: 'story', repeatable: false, prereq: 'hg5_gear', tutorial: true, tip: 'gather',
+    objectives: [
+      { id: 'herbs', type: 'gather', target: 'herb', label: 'Hearthbloom picked between the rails', required: 2 },
+      { id: 'hire', type: 'hire', target: 'any', label: 'Hire an adventurer at the canteen', required: 1 }
+    ],
+    dialogue: {
+      offer: 'Hearthbloom grows between the rails up north: pick me two for the stew. Then come inside and find yourself a companion. The yard covers your first hire; after that they’ll want a fee and a cut of what you earn.',
+      progress: 'Gather two Hearthbloom between the tracks, then open the canteen (the door beside me) and hire someone.',
+      turnIn: 'There, you’ve a crew and a hot meal in you. My canteen is bound to your Hearthstone now, so you can always find your way back.'
+    },
+    rewards: { gold: 10, tokens: 0, potions: 2, mats: null, gear: null }
+  },
+  hg7_gatewall: {
+    id: 'hg7_gatewall', title: 'Report to the Gatewall', giverId: 'hesk', turnInId: 'thorne', type: 'story', repeatable: false, prereq: 'hg6_crew', tutorial: true, tip: 'map',
+    objectives: [{ id: 'thorne', type: 'talk', target: 'thorne', label: 'Report to Marshal Thorne in Ironhearth', required: 1 }],
+    dialogue: {
+      offer: 'Follow the yard road west through the gate: that’s Ironhearth. Marshal Thorne keeps the far gate, the Gatewall, on the other side of town. He’ll put you to proper work.',
+      progress: 'Walk west through Ironhearth along Ember Street to the Gatewall. Marshal Thorne stands just inside it.',
+      turnIn: 'Hesk sends me a new one every week and most of them run back to the train. You didn’t. Good. Lamplight Road needs walking.'
+    },
+    rewards: { gold: 15, tokens: 0, potions: 1, mats: null, gear: null }
+  }
+});
+['hg1_rats', 'hg2_dummies', 'hg3_counter', 'hg4_saboteur', 'hg5_gear', 'hg6_crew', 'hg7_gatewall'].forEach((id, i) => { QUEST_DEFS[id].level = i < 2 ? 1 : 2; });
 // Quest level drives its XP: 18% of that level's XP bar (29% for dungeon/boss quests), less if you outlevel it.
 const QUEST_LEVELS = { q0_trainer: 1, q1_lamplight: 1, q2_hearthbloom: 2, q_waystones: 2, q_boars: 3, q3_surveyors: 3, q_stakes: 3,
   q8_hollis: 4, q4_cinder: 4, q_crates: 5, q_trail: 5, q5_grimfang: 5, q_guards: 6, q_scrip: 6, q6_varek: 7, q7_ledger: 7, q_thornmere: 7 };
 ['q6_varek', 'q7_ledger', 'q5_grimfang'].forEach(id => { QUEST_DEFS[id].dungeon = true; });
 for (const id in QUEST_LEVELS) QUEST_DEFS[id].level = QUEST_LEVELS[id];
 function questXp(q) {
-  const lv = q.level || 1, base = getXpForLevel(lv) * (q.dungeon ? 0.29 : 0.18) * (q.id === 'q0_trainer' ? 0.5 : 1);
+  const lv = q.level || 1, base = getXpForLevel(lv) * (q.tutorial ? (lv === 1 ? 0.5 : 0.35) : q.dungeon ? 0.29 : 0.18) * (q.id === 'q0_trainer' ? 0.5 : 1);
   const over = state.level - lv;
   return Math.round(base * (over >= 5 ? 0.2 : over >= 3 ? 0.5 : 1) * (q.repeatable && state.quests.completed[q.id] ? 0.5 : 1));
 }
-const QUEST_ORDER = ['q0_trainer', 'q1_lamplight', 'q2_hearthbloom', 'q_waystones', 'q_boars', 'q3_surveyors', 'q_stakes', 'q8_hollis', 'q4_cinder',
+const QUEST_ORDER = ['hg1_rats', 'hg2_dummies', 'hg3_counter', 'hg4_saboteur', 'hg5_gear', 'hg6_crew', 'hg7_gatewall', 'q0_trainer', 'q1_lamplight', 'q2_hearthbloom', 'q_waystones', 'q_boars', 'q3_surveyors', 'q_stakes', 'q8_hollis', 'q4_cinder',
   'q_crates', 'q_trail', 'q5_grimfang', 'q_guards', 'q_scrip', 'q6_varek', 'q7_ledger', 'q_thornmere'];
 
 // ---------------- interactable world objects for quests ----------------
@@ -722,7 +866,7 @@ function createMember(cls, x, y, extra = {}) {
 }
 // ==================== ABILITIES (trainer) & TALENTS ====================
 // Hotbar slot -> level it becomes trainable. Two abilities at Lv 1 so every class can solo; interrupts at Lv 4.
-const SKILL_UNLOCK = { vanguard: [1, 2, 6, 1, 4, 8], arcanist: [1, 2, 1, 6, 4, 8], mender: [1, 2, 1, 6, 4, 8] };
+const SKILL_UNLOCK = { vanguard: [1, 4, 6, 1, 2, 8], arcanist: [1, 4, 1, 6, 2, 8], mender: [1, 4, 1, 6, 2, 8] };
 const RANK_LEVELS = [12, 16, 20];                        // Rank 2/3/4 (each +20% effect)
 const maxRankAt = lv => 1 + RANK_LEVELS.filter(r => r <= lv).length;
 const trainCost = lv => Math.max(1, Math.round(1.5 * lv * lv));
@@ -838,6 +982,18 @@ function spawnWorldEntities() {
     state.enemies.push(makeEnemy(`ww_enf_${i}`, 'whispering_woods', 'Slagborn Enforcer', 'slagborn', 'sprite_slagborn', 4 + (i % 2), tx, ty, 'normal', 'hostile'));
   });
 
+  // Hearthgate Rail Yard (starting zone)
+  [[36, 19], [42, 19.5], [49, 19], [38, 27], [45, 27.5], [52, 27]].forEach(([tx, ty], i) => {
+    const e = makeEnemy(`hg_rat_${i}`, 'hearthgate', 'Yard Rat', 'rat', 'sprite_rat', 1, tx, ty, 'normal', 'hostile');
+    e.maxHp = e.hp = 46; e.damage = 5; state.enemies.push(e);
+  });
+  [[19, 21], [23, 21], [27, 21]].forEach(([tx, ty], i) => {
+    const e = makeEnemy(`hg_dummy_${i}`, 'hearthgate', 'Straw Training Dummy', 'dummy', 'sprite_dummy', 1, tx, ty, 'normal', 'neutral');
+    e.maxHp = e.hp = 600; e.damage = 0; state.enemies.push(e);
+  });
+  { const e = makeEnemy('hg_saboteur', 'hearthgate', 'Slagborn Saboteur', 'saboteur', 'sprite_slagborn', 2, 14, 10, 'normal', 'neutral');
+    e.maxHp = e.hp = 150; e.damage = 9; e.specialTimer = 2.5; state.enemies.push(e); }
+
   // Hollis's Hollow (Southeast, Lv 3) — Bramble Boars are a recoloured boar: same body, new palette
   [[90,64],[101,65],[105,60],[93,69],[100,71],[88,59]].forEach(([tx, ty], i) => {
     state.enemies.push(makeEnemy(`ww_bramble_${i}`, 'whispering_woods', 'Bramble Boar', 'bramble', 'sprite_boar_ash', 3, tx, ty, 'normal', 'hostile'));
@@ -862,6 +1018,9 @@ function spawnWorldEntities() {
     { map: 'whispering_woods', tx: 70,  ty: 16, type: 'herb', name: 'Hearthbloom' },
     { map: 'whispering_woods', tx: 93,  ty: 25, type: 'ore',  name: 'Copper Vein' },
     { map: 'whispering_woods', tx: 68,  ty: 28, type: 'ore',  name: 'Copper Vein' },
+    { map: 'hearthgate', tx: 6, ty: 5.6, type: 'herb', name: 'Hearthbloom' },
+    { map: 'hearthgate', tx: 21, ty: 5.6, type: 'herb', name: 'Hearthbloom' },
+    { map: 'hearthgate', tx: 27, ty: 5.6, type: 'herb', name: 'Hearthbloom' },
     { map: 'whispering_woods', tx: 73,  ty: 57, type: 'herb', name: 'Hearthbloom' },
     { map: 'whispering_woods', tx: 91,  ty: 61, type: 'honey', name: 'Wild Honeycomb' },
     { map: 'whispering_woods', tx: 103, ty: 62, type: 'honey', name: 'Wild Honeycomb' },
@@ -909,7 +1068,7 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
-      known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, savedAt: Date.now(), restingAtInn: inTown(),
+      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, savedAt: Date.now(), restingAtInn: inTown(),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
         share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y }))
@@ -940,6 +1099,7 @@ function loadGame(data, cls) {
     // abilities: pre-0.8 characters keep everything they had reached, free
     if (data.known) state.known = data.known;
     else { state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= state.level) state.known[i] = maxRankAt(state.level); }); }
+    state.freeHire = !!data.freeHire;
     state.talents = data.talents || {}; state.respecs = data.respecs || 0; state.objectsUsed = data.objectsUsed || {}; talentVer++;
     if (state.xp >= state.xpToNext) state.xp = state.xpToNext - 1;   // XP curve changed in v0.8
     // Rested XP: 10% of a level per real hour logged out in a town/inn (a quarter of that in the wild), up to 1.5 levels
@@ -977,6 +1137,8 @@ function loadGame(data, cls) {
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 let restedGain = 0;
+const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn' };
+function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); Music.play(ZONE_MUSIC[state.mapId], 2000); }
 const defaultSpec = cls => cls === 'vanguard' ? 'bulwark' : cls === 'mender' ? 'dawn' : 'ember';
 function applyIdentity(meta) {
   const m = state.party[0];
@@ -988,6 +1150,8 @@ function beginCharacter(meta, freshSave = false) {
   const data = freshSave ? null : Profile.readSave(meta.id);
   loadGame(data, meta.classId);
   state.controlledId = 'main';
+  if (!data && meta.tutorial) startTutorial();
+  playZoneMusic();
   applyIdentity(meta);
   recalcPartyMaxStats(true);
   state.targetEnemyId = null; state.playerCast = null;
@@ -999,11 +1163,20 @@ function beginCharacter(meta, freshSave = false) {
   if (restedGain > 0) setTimeout(() => showToast(`💤 You feel well rested: +${restedGain} bonus XP from kills.`), 900);
   refreshTalentBadge();
 }
+function startTutorial() {
+  state.mapId = 'hearthgate'; state.lastSubzoneId = null;
+  state.quests.completed.q0_trainer = 1;          // Brennick covers Kova's drills
+  state.freeHire = true;
+  state.party.forEach((m, i) => { const o = FORMATION[i] || [0, 0]; m.x = HG_ARRIVAL.x + o[0]; m.y = HG_ARRIVAL.y + o[1]; });
+  setTimeout(() => showTip('welcome'), 1400);
+}
 function returnToTitle() { saveGame(false); closeModals(); showTitle('main'); }
 
 // ==================== MAP TRANSITIONS, WAYSHRINES & SUBZONES ====================
 function transitionToMap(mapId, x, y, toastMsg = null) {
   state.mapId = mapId;
+  playZoneMusic();
+  setTimeout(renderQuestTracker, 0);
   state.targetEnemyId = null;
   state.playerCast = null;
   state.projectiles = [];
@@ -1126,6 +1299,7 @@ function acceptQuest(qId) {
   });
   state.quests.active[qId] = { progress };
   WORLD_OBJECTS.forEach(o => { if (o.quest === qId && o.kind !== 'waystone') delete state.objectsUsed[o.id]; });
+  if (def.tip) setTimeout(() => showTip(def.tip), 700);
   showToast(`📜 Accepted: ${def.title}`);
   renderQuestTracker(); saveGame(false); closeModals();
 }
@@ -1143,6 +1317,7 @@ function turnInQuest(qId) {
   let gearName = null;
   if (typeof r.gear === 'function') { const item = r.gear(); state.bag.push(item); gearName = item.name; refreshBagBadge(); }
   const xpGot = gainXp(questXp(def));
+  if (qId === 'hg7_gatewall') setTimeout(() => showTip('done'), 1200);
   const p = getPlayer();
   spawnParticles(p.x, p.y, '#facc15', 22);
   spawnText(p.x, p.y - 42, `TURNED IN: ${def.title}`, '#facc15', 15);
@@ -1153,7 +1328,8 @@ function turnInQuest(qId) {
 function openNpc(npcId) {
   updateQuestProgress('talk', npcId);
   const npc = QUEST_GIVERS.find(n => n.id === npcId);
-  if (npc && npc.kind === 'trainer' && getNpcQuestStatus(npcId).mode !== 'turnIn') { openTrainer(npcId); return; }
+  const mode = getNpcQuestStatus(npcId).mode;
+  if (npc && npc.kind === 'trainer' && mode !== 'turnIn' && mode !== 'offer') { openTrainer(npcId); return; }
   openNpcQuestModal(npcId);
 }
 function openNpcQuestModal(npcId) {
@@ -1219,7 +1395,9 @@ function renderQuestTracker() {
   if (state.trackerCollapsed) { body.classList.add('hidden'); chev.textContent = '◀'; return; }
   body.classList.remove('hidden'); chev.textContent = '▼';
   if (activeIds.length === 0) {
-    body.innerHTML = `<div class="text-slate-400 text-[10px] leading-snug">No active quests. Visit <b class="text-amber-300">Marshal Thorne</b>, <b class="text-emerald-300">Apothecary Mira</b>, or <b class="text-amber-200">Lamplighter Tessa</b>!</div>`;
+    body.innerHTML = state.mapId === 'hearthgate'
+      ? `<div class="text-slate-400 text-[10px] leading-snug">Look for a yellow <b class="text-yellow-300">!</b>: start with <b class="text-amber-300">Yardmaster Corra</b> on the platform.</div>`
+      : `<div class="text-slate-400 text-[10px] leading-snug">No active quests. Visit <b class="text-amber-300">Marshal Thorne</b>, <b class="text-emerald-300">Apothecary Mira</b>, or <b class="text-amber-200">Lamplighter Tessa</b>!</div>`;
     return;
   }
   body.innerHTML = activeIds.map(qId => {
@@ -1268,7 +1446,7 @@ const RARITY_ORDER = { poor: 0, common: 1, uncommon: 2, rare: 3, epic: 4 };
 const RARITY_COLOR = { poor: '#9ca3af', common: '#f8fafc', uncommon: '#4ade80', rare: '#38bdf8', epic: '#c084fc' };
 const SUFFIXES = [{ n: ' of the Bear', hp: 1.25, pw: 0.85 }, { n: ' of the Eagle', hp: 0.8, pw: 1.2 }, { n: ' of the Wolf', hp: 1.05, pw: 1.05 }];
 const JUNK = { wolf: ['Matted Wolf Pelt', 'Chipped Wolf Fang'], grimfang: ['Fallow-Stained Pelt'], boar: ['Coarse Boar Bristle', 'Cracked Tusk'], bramble: ['Thorny Hide', 'Briar-Snagged Tusk'],
-  surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'], shaftguard: ['Foreman’s Guard Badge', 'Cooled Slag Chunk'] };
+  surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'], shaftguard: ['Foreman’s Guard Badge', 'Cooled Slag Chunk'], rat: ['Rat Tail', 'Gnawed Rail Ticket'], saboteur: ['Blasting Cap', 'Fuse Coil'] };
 
 const itemClasses = it => it.slot === 'junk' ? [] : (it.classes || null);   // null = anyone (rings & pre-0.7 items)
 const canEquip = (it, cls) => { if (it.slot === 'junk') return false; const c = itemClasses(it); return !c || c.includes(cls); };
@@ -1388,6 +1566,7 @@ function dealDamage(attacker, enemy, amount, threatMult = 1.0, isCrit = false, c
   if (enemy.slowTimer > 0) amt *= 1 + fx(attacker, 'slowedDmgPct');
   const finalDmg = Math.max(1, Math.round(amt * (isCrit ? 1.6 : 1.0)));
   enemy.hp -= finalDmg;
+  if (enemy.kind === 'dummy' && enemy.hp < enemy.maxHp * 0.15) enemy.hp = enemy.maxHp;
   enemy.inCombat = true;
   enemy.threat[attacker.id] = (enemy.threat[attacker.id] || 0) + finalDmg * threatMult * (1 + fx(attacker, 'threatPct'));
   spawnText(enemy.x + (Math.random() * 18 - 9), enemy.y - 24, isCrit ? `${finalDmg}!` : `${finalDmg}`, isCrit ? '#facc15' : color, isCrit ? 18 : 13);
@@ -1476,6 +1655,7 @@ function gainXp(amount, fromKill = false) {
     spawnText(p.x, p.y - 45, `DING! Level ${state.level}`, '#facc15', 20);
     spawnParticles(p.x, p.y, '#facc15', 26);
     const news = levelUpNews(state.level);
+    if (state.level === 5) setTimeout(() => showTip('talents'), 2600);
     showToast(`🎉 Level ${state.level}! ${news || 'Party restored.'}`);
     partyFramesKey = ''; buildHotbar(); questVersion++; refreshTalentBadge();
     saveGame(false);
@@ -1508,6 +1688,7 @@ function lootDrop(item, x, y) {
   state.bag.push(item);
   const d = upgradeDelta(item);
   if (d != null && d > 0) {
+    showTip('bag');
     spawnText(x, y - 54, `▲ UPGRADE: ${item.name}`, '#4ade80', 13);
     showToast(`▲ Upgrade found: ${item.name} (+${d})`);
   } else spawnText(x, y - 54, item.slot === 'junk' ? item.name : `Loot: ${item.name}`, RARITY_COLOR[item.rarity] || '#e2e8f0', 12);
@@ -1582,7 +1763,7 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
     }
     case 'shieldBash':
       dealDamage(caster, target, stats.power * 0.75, 2.0, false, '#f59e0b');
-      if (target.cast) { target.cast = null; target.stunTimer = stun; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); } break;
+      if (target.cast) { target.cast = null; target.stunTimer = stun; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); if (caster.id === 'main') updateQuestProgress('interrupt', 'any'); } break;
     case 'aegisWall': caster.buffs.aegis = 8; spawnText(caster.x, caster.y - 30, 'AEGIS WALL (-50% DMG)', '#60a5fa', 13); break;
     case 'fireball': fireProjectile(caster, target, '#f97316', stats.power * 1.65, isCrit, 'burn'); break;
     case 'frostNova':
@@ -1600,7 +1781,7 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
       break; }
     case 'blinkBarrier': caster.buffs.shield = 8; caster.barrierBonus = fx(caster, 'barrierPct'); spawnText(caster.x, caster.y - 30, 'ARCANE BARRIER', '#38bdf8', 13); break;
     case 'counterspell':
-      if (target.cast) { target.cast = null; target.stunTimer = stun; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); }
+      if (target.cast) { target.cast = null; target.stunTimer = stun; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); if (caster.id === 'main') updateQuestProgress('interrupt', 'any'); }
       else dealDamage(caster, target, stats.power * 0.4, 0.8, false, '#c084fc'); break;
     case 'meteor':
       getMapEnemies().forEach(e => { if (e.alive && !e.evading && dist(target, e) <= 125) dealDamage(caster, e, stats.power * 2.35, 1.2, isCrit, '#fb923c'); });
@@ -1619,12 +1800,13 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
     case 'smite': fireProjectile(caster, target, '#fef08a', stats.power * 0.95, isCrit, 'smite'); break;
     case 'prayerOfHealing': state.party.forEach(m => { if (m.hp > 0) healAlly(caster, m, stats.power * 1.9); }); spawnParticles(caster.x, caster.y, '#fef08a', 16); break;
     case 'silenceDispel':
-      if (target.cast) { target.cast = null; target.stunTimer = stun - 0.2; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); }
+      if (target.cast) { target.cast = null; target.stunTimer = stun - 0.2; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); if (caster.id === 'main') updateQuestProgress('interrupt', 'any'); }
       else dealDamage(caster, target, stats.power * 0.35, 0.5, false, '#fef08a'); break;
     case 'divineHalo':
       state.party.forEach(m => { if (m.hp > 0) { healAlly(caster, m, stats.power * 3.1); m.buffs.shield = 8; m.barrierBonus = 0; } });
       spawnText(caster.x, caster.y - 34, 'DIVINE HALO!', '#fef08a', 15); spawnParticles(caster.x, caster.y, '#fef08a', 20); break;
   }
+  if (caster.id === 'main') updateQuestProgress('ability', 'any');
   return true;
 }
 
@@ -1757,6 +1939,7 @@ function pollGamepad() {
     for (let i = 0; i < gp.buttons.length; i++) gpPrevButtons[i] = !!gp.buttons[i]?.pressed;
     return { x: 0, y: 0 };
   }
+  for (let i = 0; i < gp.buttons.length; i++) if (gp.buttons[i] && gp.buttons[i].pressed) { lastInput = 'pad'; break; }
   if (isAnyModalOpen()) {
     const root = MODAL_ELS.find(el => !el.classList.contains('hidden'));
     const now = performance.now(), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
@@ -1786,7 +1969,7 @@ function pollGamepad() {
   if (jp(5)) tabTarget();
   if (jp(7)) toggleStance();
   if (jp(8)) useHearthstone();
-  if (jp(9)) openModal('zoneMapModal');
+  if (jp(9)) openModal('menuModal');
   for (let i = 0; i < gp.buttons.length; i++) gpPrevButtons[i] = !!gp.buttons[i]?.pressed;
   return { x: gx, y: gy };
 }
@@ -2172,7 +2355,8 @@ function updateCompanionAI(m, idx, dt) {
 function partyWipe(prefix) {
   recalcPartyMaxStats(true);
   getMapEnemies().forEach(e => { e.inCombat = false; e.evading = false; e.cast = null; e.hp = e.maxHp; e.threat = {}; });
-  if (state.mapId === 'whispering_woods' && state.wayshrines.rangers_rest) transitionToMap('whispering_woods', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 60, `${prefix} — revived at Ranger's Rest.`);
+  if (state.mapId === 'hearthgate') transitionToMap('hearthgate', HG_INN_DOOR.x, HG_INN_DOOR.y + 50, `${prefix}: revived at the Coal-Lamp Canteen.`);
+  else if (state.mapId === 'whispering_woods' && state.wayshrines.rangers_rest) transitionToMap('whispering_woods', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 60, `${prefix} — revived at Ranger's Rest.`);
   else transitionToMap('ironhearth', IH_SHRINE.x, IH_SHRINE.y + 60, `${prefix} — revived at Ironhearth Shrine.`);
 }
 
@@ -2201,6 +2385,7 @@ function updateEnemy(e, dt) {
     return;
   }
   e.animPhase += dt * 2.5;
+  if (e.kind === 'dummy') { e.inCombat = false; e.threat = {}; e.cast = null; e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.04 * dt); return; }
 
   // Classic WoW EVADE & Leash Return
   if (e.evading) {
@@ -2276,6 +2461,9 @@ function updateEnemy(e, dt) {
     }
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) { e.specialTimer = 11; e.cast = { name: 'Blight Volley', timer: 0, duration: 2.6, type: 'volley' }; return; }
+  } else if (e.kind === 'saboteur') {
+    e.specialTimer -= dt;
+    if (e.specialTimer <= 0) { e.specialTimer = 6.5; e.cast = { name: 'Blasting Charge', timer: 0, duration: 3.2, type: 'strike' }; showTip('interrupt'); return; }
   } else if (e.tier === 'rare') {
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) { e.specialTimer = 9; e.cast = { name: 'Rending Howl', timer: 0, duration: 2.3, type: 'strike' }; return; }
@@ -2367,6 +2555,11 @@ function renderMapTerrain() {
       ctx.fillStyle = '#b8321e'; ctx.fillRect(tx + 52, ty - 16, 16, 10); ctx.fillStyle = '#17111f'; ctx.fillRect(tx + 50, ty - 18, 2, 20);
     });
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('THE GATEWALL', 2.6 * TILE, 14.2 * TILE);
+    [[45.4 * TILE, 14.6 * TILE], [45.4 * TILE, 20 * TILE]].forEach(([tx, ty]) => {
+      ctx.fillStyle = '#323a50'; ctx.fillRect(tx, ty, 2.6 * TILE, 2.4 * TILE); ctx.fillStyle = '#58627f'; ctx.fillRect(tx, ty, 2.6 * TILE, 4);
+      ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 34, ty + 26, 10, 16);
+    });
+    ctx.fillStyle = '#fde68a'; ctx.fillText('EAST GATE · RAIL YARD', 45.4 * TILE, 14.2 * TILE);
     IH_GARDEN_TREES.forEach(t => { if (onCam(t.x, t.y)) drawProp('prop_tree_s', t.x, t.y + 20); });
     IH_BUILDINGS.forEach(drawBuilding);
 
@@ -2428,6 +2621,28 @@ function renderMapTerrain() {
       ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 5, t.y + 6, 10, 16);
       ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
     });
+  } else if (state.mapId === 'hearthgate') {
+    drawTiledArea('tile_gravel', 0, 0, map.w, map.h, '#3d3a3a', 32);
+    HG_TRACKS.forEach(ty => drawTiledArea('tile_rail', 0, ty * TILE, map.w, TILE, '#5a4a3a', 32));
+    drawTiledArea('tile_plaza', ...T2(HG_PLATFORM), '#57534e', 32);
+    drawTiledArea('tile_path', ...T2(HG_ROAD), '#3f3424', 32);
+    drawTiledArea('tile_path', ...T2(HG_LANE), '#3f3424', 32);
+    // Drill Yard fence
+    const [dx, dy, dw, dh] = T2(HG_DRILL);
+    ctx.strokeStyle = '#7d5232'; ctx.lineWidth = 3; ctx.strokeRect(dx, dy, dw, dh);
+    ctx.fillStyle = '#5a3822'; for (let x = dx; x <= dx + dw; x += 48) { ctx.fillRect(x - 3, dy - 6, 6, 12); ctx.fillRect(x - 3, dy + dh - 6, 6, 12); }
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('DRILL YARD', dx + dw / 2, dy + dh - 10);
+    HG_WALLS.forEach(w => drawTiledArea('tile_citywall', w.x, w.y, w.w, w.h, '#3a3f4f', 32));
+    [[0, 11.6 * TILE], [0, 16 * TILE]].forEach(([tx, ty]) => { ctx.fillStyle = '#323a50'; ctx.fillRect(tx, ty, 1.6 * TILE, 1.4 * TILE); ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 18, ty + 14, 10, 14); });
+    ctx.fillStyle = '#fde68a'; ctx.fillText('TO IRONHEARTH', 2.6 * TILE, 12.6 * TILE);
+    const tr = AssetManager.get('prop_train');
+    if (tr) ctx.drawImage(tr, HG_TRAIN.x, HG_TRAIN.y, HG_TRAIN.w, HG_TRAIN.h); else { ctx.fillStyle = '#2f3a52'; ctx.fillRect(HG_TRAIN.x, HG_TRAIN.y + 10, HG_TRAIN.w, HG_TRAIN.h - 10); }
+    const steam = (state.time * 18) % 40;
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.25)'; ctx.beginPath(); ctx.arc(HG_TRAIN.x + 22, HG_TRAIN.y - 6 - steam, 10 + steam * 0.3, 0, Math.PI * 2); ctx.fill();
+    HG_BUILDINGS.forEach(drawBuilding);
+    drawProp('prop_signalbox', HG_SIGNAL.x, HG_SIGNAL.y);
+    HG_LAMPS.forEach(l => { if (onCam(l.x, l.y) && drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = 'rgba(255, 190, 90, 0.1)'; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); } });
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('ARRIVAL PLATFORM', 42 * TILE, 12.6 * TILE);
   } else {
     // Slagborn Hollow
     drawTiledArea('tile_dungeon_floor', 0, 0, map.w, map.h, '#1c1917', 32);
@@ -2636,6 +2851,14 @@ function renderMinimap(c, w, h, full) {
     IH_WALLS.forEach(w => B(w, '#4a5166')); IH_BUILDINGS.forEach(b => B(b, b.label ? '#a0603a' : '#6b4a30'));
     c.fillStyle = '#34d399'; c.beginPath(); c.arc(IH_SHRINE.x * sx, IH_SHRINE.y * sy, full ? 6 : 2.5, 0, Math.PI * 2); c.fill();
   }
+  if (state.mapId === 'hearthgate') {
+    HG_TRACKS.forEach(ty => R({ x1: 0, y1: ty, x2: 56, y2: ty + 1 }, '#6b7389'));
+    R(HG_PLATFORM, '#8a7d62'); R(HG_ROAD, '#574a35'); R(HG_LANE, '#574a35');
+    HG_WALLS.forEach(w => B(w, '#4a5166')); HG_BUILDINGS.forEach(b => B(b, '#a0603a')); B(HG_TRAIN, '#2f3a52');
+    if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
+      c.fillText('Platform', 42 * TILE * sx, 9.6 * TILE * sy); c.fillText('Canteen (Inn)', 18 * TILE * sx, 9.2 * TILE * sy);
+      c.fillText('Drill Yard', 23.5 * TILE * sx, 24 * TILE * sy); c.fillText('Cargo Sheds', 44 * TILE * sx, 18.4 * TILE * sy); c.fillText('← Ironhearth', 4 * TILE * sx, 12.4 * TILE * sy); }
+  }
   if (state.mapId === 'whispering_woods') {
     WW_ROADS.forEach(r => R(r, '#574a35'));
     WW_BUILDINGS.forEach(b => B(b, '#a0603a'));
@@ -2660,6 +2883,7 @@ function renderMinimap(c, w, h, full) {
     c.fillText('Forge', 30.8 * TILE * sx, 15 * TILE * sy);
     c.fillText('Shrine Square', 24 * TILE * sx, 29 * TILE * sy);
     c.fillText('Lantern Row', 10 * TILE * sx, 33.3 * TILE * sy);
+    c.fillText('Rail Yard →', 43 * TILE * sx, 23 * TILE * sy);
   }
 
   // Portals
@@ -2820,7 +3044,7 @@ function closeModals(clearQuestCtx = true) {
 }
 
 const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '💍', junk: '🦴' };
-const inTown = () => state.mapId === 'ironhearth' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420);
+const inTown = () => state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420);
 function refreshBagBadge() {
   const n = state.bag.filter(it => (upgradeDelta(it) || 0) > 0).length;
   ['bagBadge', 'menuBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });
@@ -2876,6 +3100,7 @@ function equipItem(uid) {
   if (!canEquip(item, m.cls)) { showToast(`✕ ${CLASS_DEFS[m.cls].name}s can't use ${item.type || 'that'}.`); return; }
   const old = m.equipment[item.slot];
   m.equipment[item.slot] = item; state.bag.splice(idx, 1); if (old) state.bag.push(old);
+  updateQuestProgress('equip', 'any');
   recalcPartyMaxStats(false); refreshBagBadge(); renderBagModal(); saveGame(false);
 }
 function sellItem(uid) {
@@ -2964,6 +3189,7 @@ function innPool(innId, force = false) {
 }
 function openInn(innId) {
   state.currentInn = innId;
+  showTip('hearth');
   if (state.hearth.bind !== innId) { state.hearth.bind = innId; showToast(`🏠 Hearthstone bound to ${INNS[innId].name}.`); saveGame(false); }
   openModal('innModal');
 }
@@ -2973,7 +3199,7 @@ function renderInnModal() {
   document.getElementById('innTitle').textContent = `🍺 ${inn.name}`;
   const cards = pool.list.map(c => {
     const def = CLASS_DEFS[c.cls], t = TIERS[c.tier], st = getMemberStats(createMember(c.cls, 0, 0, { id: 'x', spec: c.spec, tier: c.tier, level: c.level, hpMul: c.hpMul, powMul: c.powMul }));
-    const poor = state.gold < t.fee, why = full ? 'Party full' : poor ? `Need ${t.fee}g` : '';
+    const fee = state.freeHire ? 0 : t.fee, poor = state.gold < fee, why = full ? 'Party full' : poor ? `Need ${fee}g` : '';
     return `<div class="bg-slate-900/80 border rounded-xl p-2.5 flex gap-2.5" style="border-color:${t.color}55">
       ${portraitHtml(c.cls, c.look, 52)}
       <div class="min-w-0 flex-1 space-y-0.5">
@@ -2981,7 +3207,7 @@ function renderInnModal() {
         <div class="text-[11px] text-slate-300">Lv ${c.level} ${treeOf(c.cls, c.spec) ? treeOf(c.cls, c.spec).name + ' ' : ''}${def.name} · ${def.role} · <i class="text-slate-400">${knackLabel(c)}</i></div>
         <div class="text-[11px] text-slate-400 font-mono">${st.maxHp} HP · ${Math.round(st.power)} Pwr</div>
         <div class="flex items-center justify-between gap-1 pt-1">
-          <span class="text-[10px] text-slate-300">Fee <b class="text-amber-300">${t.fee}g</b> · cut <b class="text-amber-300">${Math.round(t.share * 100)}%</b></span>
+          <span class="text-[10px] text-slate-300">Fee <b class="text-amber-300">${state.freeHire ? 'FREE' : t.fee + 'g'}</b> · cut <b class="text-amber-300">${Math.round(t.share * 100)}%</b></span>
           <button onclick="hireCandidate('${c.id}')" ${why ? 'disabled' : ''} class="text-[11px] px-3 py-1 rounded-lg font-extrabold ${why ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${why || 'Hire'}</button>
         </div></div></div>`;
   }).join('');
@@ -3009,8 +3235,9 @@ function hireCandidate(cid) {
   const pool = innPool(state.currentInn), c = pool.list.find(x => x.id === cid); if (!c) return;
   const t = TIERS[c.tier];
   if (state.party.length >= MAX_PARTY) { showToast('Your party is full (5). Dismiss someone first.'); return; }
-  if (state.gold < t.fee) { showToast(`Not enough gold: ${c.name} wants ${t.fee}g up front.`); return; }
-  state.gold -= t.fee; pool.list = pool.list.filter(x => x !== c);
+  const fee = state.freeHire ? 0 : t.fee;
+  if (state.gold < fee) { showToast(`Not enough gold: ${c.name} wants ${fee}g up front.`); return; }
+  state.gold -= fee; state.freeHire = false; updateQuestProgress('hire', 'any'); pool.list = pool.list.filter(x => x !== c);
   const inn = INNS[state.currentInn], p = getPlayer();
   const m = createMember(c.cls, p.x + 30, p.y + 20, { id: c.id, spec: c.spec || defaultSpec(c.cls), name: c.name, look: c.look, tier: c.tier, level: c.level, hpMul: c.hpMul, powMul: c.powMul, share: t.share });
   m.maxHp = getMemberStats(m).maxHp; m.hp = m.maxHp; state.party.push(m); partyFramesKey = '';
@@ -3026,12 +3253,58 @@ function inviteAlt(altId) {
   const m = createMember(a.classId, p.x - 30, p.y + 20, { id: 'alt_' + altId, spec: defaultSpec(a.classId), name: a.name, look: a.look, tier: 'alt', level: a.level || 1, isAlt: true, altId,
     equipment: { weapon: null, armor: null, boots: null, ring: null, ...(eq || {}) } });
   m.maxHp = getMemberStats(m).maxHp; m.hp = m.maxHp; state.party.push(m); partyFramesKey = '';
+  updateQuestProgress('hire', 'any');
   showToast(`🤝 ${a.name} joins you from the common room.`); saveGame(false); renderInnModal();
 }
 function buyRound() {
   if (state.gold < 5) return;
   state.gold -= 5; innPool(state.currentInn, true); showToast('🍺 You buy a round. Word spreads, and new faces wander in.'); renderInnModal();
 }
+
+// ==================== TUTORIAL TIPS (one-time, input-aware) ====================
+let lastInput = ('ontouchstart' in window) ? 'touch' : 'kb';
+window.addEventListener('keydown', () => { lastInput = 'kb'; }, true);
+window.addEventListener('pointerdown', e => { lastInput = e.pointerType === 'touch' ? 'touch' : (lastInput === 'pad' ? 'pad' : 'kb'); }, true);
+const TIPS = {
+  welcome: { t: 'Welcome to Hearthgate', kb: 'Move with WASD or the arrow keys. Walk up to Yardmaster Corra (the yellow ! on the platform) and press E to talk.',
+    pad: 'Move with the left stick. Walk up to Yardmaster Corra (the yellow ! on the platform) and press A to talk.',
+    touch: 'Drag the joystick (bottom-left) to move. Walk up to Yardmaster Corra (the yellow !) and tap the prompt to talk.' },
+  target: { t: 'Targeting & auto-attack', kb: 'Press Tab (or click an enemy) to target it. You auto-attack your target whenever you’re in range.',
+    pad: 'Press R1 to target the nearest enemy. You auto-attack your target whenever you’re in range.',
+    touch: 'Tap an enemy (or TGT) to target it. You auto-attack your target whenever you’re in range.' },
+  abilities: { t: 'Your hotbar', kb: 'Keys 1–6 fire your abilities. 🔒 slots unlock with levels and are learned from trainers.',
+    pad: 'A, B, X, Y, L1 and L2 fire your abilities (A talks instead when someone is next to you). 🔒 slots are learned from trainers.',
+    touch: 'Tap the hotbar buttons to fire abilities. 🔒 slots unlock with levels and are learned from trainers.' },
+  trainer: { t: 'Trainers', all: 'A green ✚ over a trainer means they can teach you something. Talk to them to learn new abilities and stronger ranks for a little gold.' },
+  cast: { t: 'Yellow cast bars', kb: 'A yellow bar over an enemy means it can be interrupted. Press 5 (your interrupt) before it finishes.',
+    pad: 'A yellow bar over an enemy means it can be interrupted. Press L1 (your interrupt) before it finishes.',
+    touch: 'A yellow bar over an enemy means it can be interrupted. Tap your 5th hotbar button before it finishes.' },
+  interrupt: { t: 'Interrupt it!', kb: 'The saboteur is casting. Press 5 now!', pad: 'The saboteur is casting. Press L1 now!', touch: 'The saboteur is casting. Tap your 5th hotbar button now!' },
+  bag: { t: 'Gear upgrades', kb: 'Press B for your bag. ▲ UPGRADE items beat what you’re wearing: press Equip.',
+    pad: 'Press Start for the menu, choose Bag, then Equip the ▲ UPGRADE item (D-pad moves, A selects, B closes).',
+    touch: 'Tap 🎒 Bag (or ☰ → Bag). ▲ UPGRADE items beat what you’re wearing: tap Equip.' },
+  gather: { t: 'Gathering', kb: 'Walk up to a glowing node and press E to gather it.', pad: 'Walk up to a glowing node and press A to gather it.', touch: 'Walk up to a glowing node and tap the prompt to gather it.' },
+  hearth: { t: 'Inns & your Hearthstone', kb: 'Visiting an inn binds your Hearthstone. Press H anywhere to return here (5 min cooldown).',
+    pad: 'Visiting an inn binds your Hearthstone. Press Select anywhere to return here (5 min cooldown).',
+    touch: 'Visiting an inn binds your Hearthstone. Tap 🏠 anywhere to return here (5 min cooldown).' },
+  map: { t: 'Finding your way', kb: 'Press M for the zone map. Follow the yard road west through the gate.', pad: 'Press Start → Map for the zone map. Follow the yard road west through the gate.',
+    touch: 'Tap the minimap for the zone map. Follow the yard road west through the gate.' },
+  talents: { t: 'Talents unlocked', kb: 'You earn a talent point every level from now on. Press N to spend it.', pad: 'You earn a talent point every level from now on. Start → Talents to spend it.',
+    touch: 'You earn a talent point every level from now on. Tap ✨ Talents to spend it.' },
+  done: { t: 'You’re ready', all: 'Marshal Thorne will send you down Lamplight Road. Tips can be switched off in Options.' }
+};
+let tipTimer = 0;
+function showTip(key) {
+  if (settings.tips === false || !TIPS[key] || (settings.tipsSeen || {})[key]) return;
+  (settings.tipsSeen = settings.tipsSeen || {})[key] = 1; saveSettings();
+  const tip = TIPS[key], body = tip.all || tip[lastInput] || tip.kb;
+  const box = document.getElementById('tipBox'); if (!box) return;
+  document.getElementById('tipTitle').textContent = tip.t; document.getElementById('tipBody').textContent = body;
+  box.classList.remove('hidden'); clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 12000);
+}
+function hideTip() { const b = document.getElementById('tipBox'); if (b) b.classList.add('hidden'); }
+function setTipsEnabled(on) { settings.tips = !!on; saveSettings(); renderOptionsModal(); }
+function resetTips() { settings.tipsSeen = {}; settings.tips = true; saveSettings(); showToast('💡 Tips will show again.'); renderOptionsModal(); }
 
 // ==================== TRAINER ====================
 function openTrainer(npcId) { state.currentTrainer = npcId; openModal('trainerModal'); }
@@ -3064,7 +3337,7 @@ function renderTrainerModal() {
 function learnSkill(i) {
   const t = trainable().find(x => x.slot === i); if (!t) return;
   if (state.gold < t.cost) { showToast(`Not enough gold (${t.cost}g).`); return; }
-  state.gold -= t.cost; state.known[i] = t.rank;
+  state.gold -= t.cost; state.known[i] = t.rank; updateQuestProgress('learn', 'any');
   const sk = CLASS_DEFS[getPlayer().cls].skills[i];
   showToast(t.rank === 1 ? `📘 Learned ${sk.name}!` : `📘 ${sk.name} is now Rank ${['', '', 'II', 'III', 'IV'][t.rank]}.`);
   spawnParticles(getPlayer().x, getPlayer().y, '#fbbf24', 16);
@@ -3127,6 +3400,7 @@ function setMusicVol(v) {
   document.getElementById('musicVolLabel').textContent = settings.musicVol === 0 ? 'Off' : Math.round(settings.musicVol * 100) + '%';
 }
 function renderOptionsModal() {
+  const tb = document.getElementById('tipsToggle'); if (tb) tb.textContent = settings.tips === false ? '💡 Tips: Off' : '💡 Tips: On';
   document.getElementById('musicVolSlider').value = settings.musicMuted ? 0 : settings.musicVol;
   document.getElementById('musicVolLabel').textContent = settings.musicMuted || !settings.musicVol ? 'Off' : Math.round(settings.musicVol * 100) + '%';
   const sl = document.getElementById('xpRateSlider'); sl.value = settings.xpRate;
@@ -3174,9 +3448,9 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.8.1'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.9.0'; }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.8.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.9.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -3205,4 +3479,4 @@ requestAnimationFrame(loop);
 
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
-Object.assign(window, { Profile, settings, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { Profile, settings, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

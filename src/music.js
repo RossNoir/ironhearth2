@@ -1,8 +1,12 @@
 // Music: one looping track at a time with crossfades. Tracks are optional; a missing file just stays silent.
 // Browsers block audio until the first tap/key; the Android build allows autoplay (see MainActivity).
 export const TRACKS = {
-  title: './assets/audio/title.mp3'
-  // zone tracks drop in here later, e.g. town_gatewall: './assets/audio/town_gatewall.mp3'
+  title: './assets/audio/title.mp3',
+  // one song per major zone (see docs/MUSIC.md); a missing file just stays silent
+  zone_hearthgate: './assets/audio/zone_hearthgate.mp3',
+  zone_ironhearth: './assets/audio/zone_ironhearth.mp3',
+  zone_woods: './assets/audio/zone_woods.mp3',
+  zone_slagborn: './assets/audio/zone_slagborn.mp3'
 };
 let cur = null, curKey = null, want = null, volume = 0.7, muted = false;
 const fades = new Set();

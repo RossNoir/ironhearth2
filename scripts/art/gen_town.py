@@ -231,5 +231,6 @@ def ilse(frame):
     return c.outline()
 
 
-strip([kova(0), kova(1)]).save('npcs', 'kova.png')
-strip([ilse(0), ilse(1)]).save('npcs', 'ilse.png')
+if __name__ == '__main__':
+    strip([kova(0), kova(1)]).save('npcs', 'kova.png')
+    strip([ilse(0), ilse(1)]).save('npcs', 'ilse.png')
