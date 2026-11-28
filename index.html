@@ -199,18 +199,29 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- ZONE MAP MODAL ([M]) -->
-  <div id="zoneMapModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-3">
-    <div class="hud-panel rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden border-emerald-500/40">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700/70">
-        <div>
-          <h2 id="zoneMapTitle" class="text-base font-extrabold text-emerald-300 flex items-center gap-2">🗺️ Zone Map</h2>
-          <p class="text-[11px] text-slate-400">Lamplight Road, subzones, quest markers (! / ?), and Wayshrine fast travel.</p>
+  <div id="zoneMapModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-2">
+    <div class="hud-panel rounded-2xl w-full max-w-4xl max-h-[96vh] flex flex-col overflow-hidden border-emerald-500/40">
+      <div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-700/70">
+        <div class="flex items-center gap-1.5">
+          <button id="mapTabZone" onclick="setMapTab('zone')" class="map-tab">🧭 Zone</button>
+          <button id="mapTabWorld" onclick="setMapTab('world')" class="map-tab">🌍 Kaldera</button>
         </div>
         <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
-      <div class="p-3 flex flex-col items-center gap-3 overflow-y-auto">
+      <div id="zonePane" class="p-3 flex flex-col items-center gap-2 overflow-y-auto">
+        <h2 id="zoneMapTitle" class="text-sm font-extrabold text-emerald-300 self-start">🗺️ Zone Map</h2>
         <canvas id="zoneMapCanvas" width="680" height="440" class="w-full max-w-[680px] h-auto rounded-xl border border-slate-700 bg-slate-950"></canvas>
         <div id="wayshrineBar" class="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2 text-xs"></div>
+      </div>
+      <div id="worldPane" class="hidden p-2 flex flex-col gap-2 overflow-y-auto">
+        <div id="worldWrap" class="relative w-full rounded-xl overflow-hidden border border-slate-700 bg-slate-950" style="height: 0; padding-top: 55.8%; touch-action: none;">
+          <canvas id="worldCanvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+          <div id="worldPins" class="absolute top-0 left-0 w-full h-full"></div>
+          <div class="absolute right-2 bottom-2 flex gap-1">
+            <button onclick="worldZoom(1.35)" class="world-ctl">＋</button><button onclick="worldZoom(1 / 1.35)" class="world-ctl">－</button><button onclick="worldFit()" class="world-ctl">⤢</button>
+          </div>
+        </div>
+        <div id="worldCard" class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2 text-xs"></div>
       </div>
     </div>
   </div>
