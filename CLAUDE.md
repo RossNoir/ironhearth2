@@ -93,3 +93,9 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Art: `python3 scripts/art/gen_thornmere.py --preview`.
 - Fixed: repeatable quests paid half XP on their first turn-in (XP is now computed before marking complete).
 - Millward Depot (dungeon) is next (v0.11): tv7_depot ends with Osk clearing a coal chute.
+
+## v0.10.1 calmer world, less on-screen noise
+- Hearthgate Yard Rats are neutral.
+- Respawns: an enemy whose timer is up waits while any party member is within `RESPAWN_CLEAR` (10 tiles) of its spawn, then comes back with `e.calm = RESPAWN_CALM` (6 s) during which hostiles don't proximity-aggro.
+- Messages: no toast on map change (portal/wayshrine/hearth; zone banner covers it). Quest events show once: progress = tracker + sound only; completion and turn-in = one toast each (no floating "QUEST COMPLETE"/"TURNED IN" text).
+- Interaction: the bottom `interactBtn` is gone. The only hint is the canvas pill over the target, shown only in range; tapping the pill (or the target) calls `triggerInteract()`. Quest-object ✦ markers stay visible from a distance on purpose.

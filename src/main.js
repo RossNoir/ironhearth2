@@ -1328,7 +1328,7 @@ function spawnWorldEntities() {
 
   // Hearthgate Rail Yard (starting zone)
   [[36, 19], [42, 19.5], [49, 19], [38, 27], [45, 27.5], [52, 27]].forEach(([tx, ty], i) => {
-    const e = makeEnemy(`hg_rat_${i}`, 'hearthgate', 'Yard Rat', 'rat', 'sprite_rat', 1, tx, ty, 'normal', 'hostile');
+    const e = makeEnemy(`hg_rat_${i}`, 'hearthgate', 'Yard Rat', 'rat', 'sprite_rat', 1, tx, ty, 'normal', 'neutral');
     e.maxHp = e.hp = 46; e.damage = 5; state.enemies.push(e);
   });
   [[19, 21], [23, 21], [27, 21]].forEach(([tx, ty], i) => {
@@ -1560,13 +1560,13 @@ function transitionToMap(mapId, x, y, toastMsg = null) {
 function fastTravelWayshrine(dest) {
   if (dest === 'ironhearth') {
     closeModals();
-    transitionToMap('ironhearth', IH_WAYSHRINE.x, IH_WAYSHRINE.y + 42, '✨ Wayshrine Travel: Ironhearth Shrine Square');
+    transitionToMap('ironhearth', IH_WAYSHRINE.x, IH_WAYSHRINE.y + 42);
   } else if (dest === 'thornmere' && state.wayshrines.thornmere) {
     closeModals();
-    transitionToMap('thornmere', TV_WAYSHRINE.x, TV_WAYSHRINE.y + 42, '✨ Wayshrine Travel: Thornmere Crossing');
+    transitionToMap('thornmere', TV_WAYSHRINE.x, TV_WAYSHRINE.y + 42);
   } else if (dest === 'rangers_rest' && state.wayshrines.rangers_rest) {
     closeModals();
-    transitionToMap('whispering_woods', WW_WAYSHRINE.x, WW_WAYSHRINE.y + 42, "✨ Wayshrine Travel: Ranger's Rest");
+    transitionToMap('whispering_woods', WW_WAYSHRINE.x, WW_WAYSHRINE.y + 42);
   }
 }
 
@@ -1648,13 +1648,11 @@ function updateQuestProgress(eventType, targetKey) {
         if (cur < obj.required) {
           act.progress[obj.id] = cur + 1; Sfx.play(act.progress[obj.id] >= obj.required ? 'quest_complete' : 'quest_progress');
           changed = true;
-          showToast(`📜 ${def.title}: ${obj.label} (${act.progress[obj.id]}/${obj.required})`);
         }
       }
     });
     if (!wasDone && isQuestObjectivesDone(qId)) {
       const p = getPlayer();
-      spawnText(p.x, p.y - 44, `QUEST COMPLETE: ${def.title}!`, '#facc15', 15);
       showToast(`⭐ Quest Ready to Turn In: ${def.title}!`);
     }
   });
@@ -1695,7 +1693,6 @@ function turnInQuest(qId) {
   if (qId === 'hg7_gatewall') setTimeout(() => showTip('done'), 1200);
   const p = getPlayer();
   spawnParticles(p.x, p.y, '#facc15', 22);
-  spawnText(p.x, p.y - 42, `TURNED IN: ${def.title}`, '#facc15', 15);
   showToast(`🏆 Completed ${def.title}! +${xpGot} XP${goldNote}${gearName ? ` · ${gearName}` : ''}`);
   renderQuestTracker(); saveGame(false); closeModals();
 }
@@ -2376,6 +2373,11 @@ canvas.addEventListener('pointerdown', e => {
   if (isAnyModalOpen()) return;
   const rect = canvas.getBoundingClientRect();
   const wx = (e.clientX - rect.left) + state.camera.x, wy = (e.clientY - rect.top) + state.camera.y;
+  // tapping the hint pill (or the thing it's over) interacts
+  if (activeInteract) {
+    const ax = activeInteract.x, ay = activeInteract.y;
+    if ((Math.abs(wx - ax) < 90 && Math.abs(wy - (ay - 58)) < 22) || Math.hypot(wx - ax, wy - ay) < 44) { triggerInteract(); return; }
+  }
   const player = getPlayer();
   for (const npc of QUEST_GIVERS.filter(n => n.map === state.mapId)) {
     if (Math.hypot(npc.x - wx, npc.y - wy) < 38) {
@@ -2579,12 +2581,6 @@ function checkInteractables() {
   for (const v of VENDORS) if (!activeInteract && state.mapId === v.map && Math.hypot(p.x - v.door.x, p.y - (v.door.y + 16)) < 58) {
     activeInteract = { type: 'vendor', x: v.door.x, y: v.door.y - 30, text: `[E / A] ${v.name}: Sell Items`, pill: '[E / A] Sell', icon: '🪙' };
   }
-
-  if (activeInteract && !isAnyModalOpen()) {
-    setTxt('interactIcon', activeInteract.icon);
-    setTxt('interactText', activeInteract.text);
-    setHidden('interactBtn', false);
-  } else setHidden('interactBtn', true);
 }
 
 function triggerInteract() {
@@ -2594,7 +2590,7 @@ function triggerInteract() {
   else if (activeInteract.type === 'portal') {
     const pt = activeInteract.portal;
     if (pt.locked && pt.locked()) { showToast(pt.lockedMsg); Sfx.play('ui_error'); return; }
-    transitionToMap(pt.toMap, pt.toX, pt.toY, `Entered ${MAPS[pt.toMap].name}`);
+    transitionToMap(pt.toMap, pt.toX, pt.toY);
   } else if (activeInteract.type === 'node') gatherNode(activeInteract.node);
   else if (activeInteract.type === 'inn') openInn(activeInteract.inn.id);
   else if (activeInteract.type === 'vendor') openModal('bagModal');
@@ -3080,19 +3076,23 @@ function useHearthstone() {
 function finishHearth() {
   const inn = INNS[state.hearth.bind]; state.hearth.cd = HEARTH_CD; Sfx.play('teleport'); levelBeam(getPlayer(), true);
   spawnParticles(getPlayer().x, getPlayer().y, '#38bdf8', 22);
-  transitionToMap(inn.map, inn.door.x, inn.door.y + 46, `🏠 Hearthed to ${inn.name}`);
+  transitionToMap(inn.map, inn.door.x, inn.door.y + 46);
 }
 const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
+const RESPAWN_CLEAR = 10 * TILE, RESPAWN_CALM = 6;   // respawns wait for you to leave, then stay calm briefly
 function updateEnemy(e, dt) {
   if (!e.alive) {
     e.respawnTimer -= dt;
     if (e.respawnTimer <= 0) {
+      // no pop-ins: wait until nobody in the party is near the spawn point (~10 tiles)
+      if (e.map === state.mapId && state.party.some(m => m.hp > 0 && Math.hypot(m.x - e.homeX, m.y - e.homeY) < RESPAWN_CLEAR)) { e.respawnTimer = 1; return; }
       e.alive = true; e.hp = e.maxHp; e.x = e.homeX; e.y = e.homeY;
-      e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null;
+      e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.calm = RESPAWN_CALM;
     }
     return;
   }
+  if (e.calm > 0) e.calm -= dt;
   e.animPhase += dt * 2.5;
   if (e.cast && !e._castWas && onCam(e.x, e.y)) Sfx.play('enemy_cast');
   e._castWas = !!e.cast;
@@ -3124,7 +3124,7 @@ function updateEnemy(e, dt) {
 
   if (!e.inCombat) {
     // Only HOSTILE (Red) mobs aggro on proximity (~4.5 tiles = 144px)
-    if (e.disposition === 'hostile' && !devOn('ghost')) {
+    if (e.disposition === 'hostile' && !devOn('ghost') && !(e.calm > 0)) {
       const aggroR = e.tier === 'boss' ? 200 : 144;
       for (const m of state.party) {
         if (m.hp > 0 && dist(e, m) < aggroR) { e.inCombat = true; e.threat[m.id] = 10; break; }
@@ -4315,9 +4315,9 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.10.0'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.10.1'; }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.10.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.10.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
