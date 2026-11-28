@@ -110,6 +110,30 @@ const ASSET_MANIFEST = [
   { key: 'prop_rubble',    category: 'props', label: 'Rockslide',           path: './assets/props/rubble.png',    sizeHint: '56×30' },
   { key: 'prop_hay',       category: 'props', label: 'Hay Bale',            path: './assets/props/hay.png',       sizeHint: '18×14' },
   { key: 'prop_meterbox',  category: 'props', label: 'Meridian Lock-Box',   path: './assets/props/meterbox.png',  sizeHint: '14×20' },
+  // v0.12 Millward Depot (dungeon)
+  { key: 'tile_depot_floor', category: 'tiles', label: 'Depot Brick Floor',   path: './assets/tiles/depot_floor.png', sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_coal_floor',  category: 'tiles', label: 'Coal Bunker Floor',   path: './assets/tiles/coal_floor.png',  sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_grate',       category: 'tiles', label: 'Meridian Grating',    path: './assets/tiles/grate.png',       sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_depot_wall',  category: 'tiles', label: 'Depot Brick Wall',    path: './assets/tiles/depot_wall.png',  sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_gate_bars',   category: 'tiles', label: 'Sealed Door Bars',    path: './assets/tiles/gate_bars.png',   sizeHint: '16×16' },
+  { key: 'prop_chute',       category: 'props', label: 'Coal Chute',          path: './assets/props/chute.png',       sizeHint: '32×40' },
+  { key: 'prop_console',     category: 'props', label: 'Dungeon Console',     path: './assets/props/console.png',     sizeHint: '26×28' },
+  { key: 'prop_coalpile',    category: 'props', label: 'Coal Pile',           path: './assets/props/coalpile.png',    sizeHint: '28×16' },
+  { key: 'prop_engine',      category: 'props', label: 'Parked Engine',       path: './assets/props/engine.png',      sizeHint: '96×44' },
+  { key: 'prop_cellrack',    category: 'props', label: 'Draw-Cell Rack',      path: './assets/props/cellrack.png',    sizeHint: '28×36' },
+  { key: 'prop_cellrack_spent', category: 'props', label: 'Draw-Cell Rack (emptied)', path: './assets/props/cellrack_spent.png', sizeHint: '28×36' },
+  { key: 'prop_coil',        category: 'props', label: 'Arc Coil',            path: './assets/props/coil.png',        sizeHint: '18×42' },
+  { key: 'prop_rig',         category: 'props', label: 'The Draw Engine',     path: './assets/props/rig.png',         sizeHint: '120×62' },
+  { key: 'prop_cage',        category: 'props', label: 'Cell-Locked Cage',    path: './assets/props/cage.png',        sizeHint: '24×30' },
+  { key: 'prop_cage_open',   category: 'props', label: 'Cage (opened)',       path: './assets/props/cage_open.png',   sizeHint: '24×30' },
+  { key: 'prop_depot_chest', category: 'props', label: 'Meridian Strongbox',  path: './assets/props/depot_chest.png', sizeHint: '22×18' },
+  { key: 'prop_depot_chest_open', category: 'props', label: 'Strongbox (opened)', path: './assets/props/depot_chest_open.png', sizeHint: '22×18' },
+  { key: 'sprite_stoker',    category: 'sprites', label: 'Hollowforged Stoker', path: './assets/sprites/stoker.png',  sizeHint: '48×24' },
+  { key: 'sprite_celltech',  category: 'sprites', label: 'Meridian Cell Tech',  path: './assets/sprites/celltech.png', sizeHint: '48×24' },
+  { key: 'sprite_drawcell',  category: 'sprites', label: 'Ruptured Draw-Cell',  path: './assets/sprites/drawcell.png', sizeHint: '48×24' },
+  { key: 'sprite_oldnine',   category: 'sprites', label: 'Old Nine (Boss)',     path: './assets/sprites/oldnine.png',  sizeHint: '72×36' },
+  { key: 'sprite_ivet',      category: 'sprites', label: 'Cell-Matron Ivet (Boss)', path: './assets/sprites/ivet.png', sizeHint: '72×36' },
+  { key: 'sprite_prest',     category: 'sprites', label: 'Chief Engineer Prest (Boss)', path: './assets/sprites/prest.png', sizeHint: '72×36' },
   { key: 'prop_charter',  category: 'props', label: 'Charter Stone',           path: './assets/props/charter.png',        sizeHint: '14×16' },
   { key: 'prop_wayshrine',category: 'props', label: 'Wayshrine',               path: './assets/props/wayshrine.png',      sizeHint: '12×20' },
   { key: 'prop_healshrine',category:'props', label: 'Healing Shrine',          path: './assets/props/healing_shrine.png', sizeHint: '22×20' },
@@ -268,6 +292,17 @@ const MAPS = {
       { id: 'sh_boss',  name: 'Foreman’s Chamber', sub: 'Deepvein Shift Nine Access', x1: 26*TILE, y1: 0, x2: 44*TILE, y2: 36*TILE },
       { id: 'sh_shaft', name: 'Slagborn Hollow',   sub: 'Collapsed Side-Shaft',       x1: 0, y1: 0, x2: 26*TILE, y2: 36*TILE }
     ]
+  },
+  millward: {
+    id: 'millward', name: 'Millward Depot', subtitle: 'Dungeon (Lv 10–12 · Hard 14–16)', dungeon: true,
+    cols: 120, rows: 52, w: 120 * TILE, h: 52 * TILE, dotColor: '#59e6ff',
+    subzones: [
+      { id: 'md_bunker',  name: 'Coal Bunker',        sub: 'Millward Depot',                x1: 0, y1: 0, x2: 25 * TILE, y2: 52 * TILE },
+      { id: 'md_shed',    name: 'Engine Shed',        sub: 'Old Nine’s Turntable',          x1: 25 * TILE, y1: 0, x2: 55 * TILE, y2: 52 * TILE },
+      { id: 'md_bay',     name: 'Storage Bay',        sub: 'Cell-Locked Cages',             x1: 58 * TILE, y1: 38 * TILE, x2: 82 * TILE, y2: 52 * TILE },
+      { id: 'md_hall',    name: 'Charging Hall',      sub: 'Cell-Matron Ivet’s Racks',      x1: 55 * TILE, y1: 0, x2: 85 * TILE, y2: 52 * TILE },
+      { id: 'md_chamber', name: 'Extraction Chamber', sub: 'Depot Nine · The Draw Engine',  x1: 85 * TILE, y1: 0, x2: 120 * TILE, y2: 52 * TILE }
+    ]
   }
 };
 
@@ -404,13 +439,41 @@ const TV_TREES = [];
 // Woods side: the south branch runs on past Cinder Run to the rockslide (and the vale road beyond it)
 const WW_SLIDE = { x: 68 * TILE, y: 79.4 * TILE };
 const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.active.tv1_slide && state.quests.active.tv1_slide.progress.rubble >= 3));
-const DEV_SAFE = { thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 8 * TILE, y: 18 * TILE } };
+const DEV_SAFE = { thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 8 * TILE, y: 18 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+
+// ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
+// Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
+// Everything outside a room or corridor is solid. A boss's doorways bar shut while it is fighting.
+const MD = {
+  rooms: { bunker: { x1: 2, y1: 16, x2: 22, y2: 34 }, shed: { x1: 28, y1: 12, x2: 52, y2: 38 }, hall: { x1: 58, y1: 12, x2: 82, y2: 36 },
+    bay: { x1: 61, y1: 41, x2: 79, y2: 50 }, chamber: { x1: 88, y1: 8, x2: 117, y2: 40 } },
+  halls: [{ x1: 21, y1: 22, x2: 29, y2: 27 }, { x1: 51, y1: 22, x2: 59, y2: 27 }, { x1: 68, y1: 35, x2: 72, y2: 42 }, { x1: 81, y1: 22, x2: 89, y2: 27 }],
+  doors: [{ boss: 'md_oldnine', x1: 27, y1: 22, x2: 28, y2: 27 }, { boss: 'md_oldnine', x1: 52, y1: 22, x2: 53, y2: 27 },
+    { boss: 'md_ivet', x1: 57, y1: 22, x2: 58, y2: 27 }, { boss: 'md_ivet', x1: 82, y1: 22, x2: 83, y2: 27 }, { boss: 'md_ivet', x1: 68, y1: 36, x2: 72, y2: 37 },
+    { boss: 'md_prest', x1: 87, y1: 22, x2: 88, y2: 27 }],
+  entry: { x: 8 * TILE, y: 24.5 * TILE },
+  chute: { x: 4.8 * TILE, y: 22.4 * TILE },
+  console: { x: 10.5 * TILE, y: 18.6 * TILE },
+  chest: { x: 77.2 * TILE, y: 43.8 * TILE },
+  engine: { x: 36 * TILE, y: 16.8 * TILE },
+  rig: { x: 102.5 * TILE, y: 12.6 * TILE },
+  racks: [[60.8, 15], [64.2, 15], [75.8, 15], [79.2, 15]],
+  coils: [[92, 13.2], [113, 13.2], [70, 14.6]],
+  piles: [[16, 18.6], [19.5, 32.8], [4.4, 32.6], [12.6, 33.2], [20.4, 17.6]],
+  turntable: { x: 45 * TILE, y: 25 * TILE, r: 150 },
+  lamps: [[34, 13.4], [46, 13.4], [64, 13.4], [76, 13.4], [8, 17.4], [16, 17.4], [95, 9.4], [110, 9.4]]
+};
+MD.walk = [...Object.values(MD.rooms), ...MD.halls];
+const MD_SOLIDS = [{ x: MD.engine.x - 92, y: MD.engine.y - 50, w: 184, h: 46 }, { x: MD.rig.x - 114, y: MD.rig.y - 70, w: 228, h: 70 }]
+  .concat(MD.racks.map(([x, y]) => ({ x: x * TILE - 26, y: y * TILE - 30, w: 52, h: 30 })))
+  .concat(MD.coils.map(([x, y]) => ({ x: x * TILE - 12, y: y * TILE - 18, w: 24, h: 18 })));
 
 const RR_INN_DOOR = { x: 56 * TILE + 70, y: 43 * TILE + 18 };
 const SOLIDS = {
   ironhearth: IH_WALLS.concat(IH_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))),
   whispering_woods: WW_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })),
   slagborn_hollow: [],
+  millward: MD_SOLIDS,
   thornmere: TV_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
     .concat([[0, 58], [62, 100], [104, 120]].map(([a, b]) => ({ x: a * TILE, y: TV_RIVER.y1 * TILE - 6, w: (b - a) * TILE, h: (TV_RIVER.y2 - TV_RIVER.y1) * TILE - 4 })))
     .concat(TV_PYLONS.map(p => ({ x: p.x - 14, y: p.y - 10, w: 28, h: 10 }))),
@@ -460,7 +523,10 @@ const PORTALS = [
   { id: 'ww_to_tv', map: 'whispering_woods', x: 68 * TILE, y: 84.6 * TILE, r: 36, toMap: 'thornmere', toX: 60 * TILE, toY: 4.6 * TILE, label: '[E / A] Take the vale road to Thornmere Vale (Lv 7–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
     locked: () => !slideClear(), lockedLabel: 'Rockslide: the vale road is blocked', lockedMsg: '🪨 The rockslide still blocks the vale road. Lamplighter Tessa at Ranger’s Rest knows who’s clearing it.' },
   { id: 'tv_to_ww', map: 'thornmere',        x: 60 * TILE, y: 1.7 * TILE, r: 36, toMap: 'whispering_woods', toX: 68 * TILE, toY: 82.4 * TILE, label: '[E / A] North to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
-  { id: 'sh_to_ww', map: 'slagborn_hollow',  x: 4 * TILE,   y: 18 * TILE, r: 36, toMap: 'whispering_woods', toX: 21 * TILE,  toY: 72 * TILE, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' }
+  { id: 'sh_to_ww', map: 'slagborn_hollow',  x: 4 * TILE,   y: 18 * TILE, r: 36, toMap: 'whispering_woods', toX: 21 * TILE,  toY: 72 * TILE, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' },
+  { id: 'tv_to_md', map: 'thornmere', x: 99.1 * TILE, y: 61.6 * TILE, r: 30, toMap: 'millward', toX: MD.entry.x, toY: MD.entry.y, label: '[E / A] Drop down the coal chute: Millward Depot (Lv 10–12 · party of 3)', pill: '[E / A] Coal Chute', icon: '⛏️', dungeon: true,
+    locked: () => !state.quests.completed.tv7_depot, lockedLabel: 'Coal chute: jammed solid', lockedMsg: '⛏️ The coal chute is jammed with clinker. Reeve Maddock wants you to look at the depot doors first, then find Signalman Osk.' },
+  { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: 97.2 * TILE, toY: 62.6 * TILE, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' }
 ];
 
 // Deepvein Shift Ledger (spawns in Slagborn Hollow after Foreman Varek falls)
@@ -540,7 +606,9 @@ const QUEST_GIVERS = [
   { id: 'pell', map: 'thornmere', name: 'Pell Ashby', title: 'Bramblewick Farm', assetKey: 'npc_pell', icon: '🌾', color: '#d9bf5a', accent: '#6b4a2c',
     x: 29.2 * TILE, y: 65.2 * TILE, kind: 'npc', idleLine: 'Four generations on this land and it\'s never once tried to eat us. Until now.' },
   { id: 'osk', map: 'thornmere', name: 'Signalman Osk', title: 'Millward Depot (in hiding)', assetKey: 'npc_osk', icon: '🚦', color: '#f87171', accent: '#1e3a8a',
-    x: 86.6 * TILE, y: 50.4 * TILE, kind: 'npc', idleLine: 'Twenty years I signalled trains into that shed. Now I count Wardens.' }
+    x: 86.6 * TILE, y: 50.4 * TILE, kind: 'npc', idleLine: 'Twenty years I signalled trains into that shed. Now I count Wardens.' },
+  { id: 'osk_depot', map: 'millward', name: 'Signalman Osk', title: 'Coal Bunker · Millward Depot', assetKey: 'npc_osk', icon: '🚦', color: '#f87171', accent: '#1e3a8a',
+    x: 5.4 * TILE, y: 28.4 * TILE, kind: 'npc', idleLine: 'That console by the chute is my old lever frame. Throw the big red one and the whole shed starts over. Don’t ask how.' }
 ];
 
 const QUEST_DEFS = {
@@ -1036,9 +1104,54 @@ Object.assign(QUEST_DEFS, {
     dialogue: {
       offer: 'With Sorrel gone the yard is ours, all but the depot itself. Go and look at those doors, then find Osk. If anyone knows a way into that shed, it’s him.',
       progress: 'The depot’s great doors face the tracks in Millward Yard. Osk waits by the shed at the yard’s west edge.',
-      turnIn: 'Meridian seals on every bay. Cell-locked: no key, no lever. But I drove engines into that shed for twenty years, and there’s a coal chute they never sealed. Give me time to clear it, and get your crew ready. (Millward Depot opens in the next update.)'
+      turnIn: 'Meridian seals on every bay. Cell-locked: no key, no lever. But I drove engines into that shed for twenty years, and there’s a coal chute they never sealed. Give me a moment to clear it, and get your crew ready.'
     },
     rewards: { gold: 60, tokens: 1, potions: 0, mats: null, gear: null }
+  },
+  // ---- v0.12 Millward Depot (dungeon)
+  tv8_chute: {
+    id: 'tv8_chute', title: 'Down the Chute', giverId: 'osk', turnInId: 'osk_depot', type: 'story', repeatable: false, prereq: 'tv7_depot',
+    objectives: [{ id: 'bunker', type: 'visit', target: 'md_bunker', label: 'Drop into the Coal Bunker', required: 1 }],
+    dialogue: {
+      offer: 'Chute’s clear. It drops you into the coal bunker, behind every seal Meridian bolted on. This isn’t a yard patrol: take two blades with you at least. I’ll follow you down.',
+      progress: 'The coal chute is on the west wall of the depot, by the tracks in Millward Yard. Osk meets you at the bottom.',
+      turnIn: 'Still in one piece? Good. Mind the stokers: Meridian rewired our coal-golems and they throw what they shovel. Watch the floor. When it glows red, move.'
+    },
+    rewards: { gold: 30, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  tv9_nine: {
+    id: 'tv9_nine', title: 'Depot Nine', giverId: 'osk_depot', turnInId: 'reeve', type: 'story', repeatable: false, prereq: 'tv8_chute',
+    objectives: [
+      { id: 'oldnine', type: 'kill', target: 'oldnine', label: 'Old Nine stopped (Engine Shed)', required: 1 },
+      { id: 'ivet', type: 'kill', target: 'ivet', label: 'Cell-Matron Ivet defeated (Charging Hall)', required: 1 },
+      { id: 'prest', type: 'kill', target: 'prest', label: 'Chief Engineer Prest defeated (Extraction Chamber)', required: 1 }
+    ],
+    dialogue: {
+      offer: 'That’s our shed. Old Nine still works the turntable, only now it wears a Meridian visor. Past it, Ivet runs the charging hall. At the end of the line, Prest and his Draw Engine. Break all three and Depot Nine goes dark.',
+      progress: 'Old Nine is in the Engine Shed, Ivet in the Charging Hall, Prest in the Extraction Chamber at the far east end. Step out of red ground; interrupt the big casts.',
+      turnIn: 'Osk sent word up the line before you were halfway back. The pylons are dark and the hearth-glass is coming home. Thornmere owes you its lamps.'
+    },
+    rewards: { gold: 150, tokens: 2, potions: 2, mats: null, gear: valeGear('boots', 'rare', { vanguard: 'Turntable Sabatons', arcanist: 'Charging-Hall Slippers', mender: 'Signal-Crew Boots' }) }
+  },
+  tvd_crew: {
+    id: 'tvd_crew', title: 'The Signal Crew', giverId: 'osk_depot', type: 'story', repeatable: false, prereq: 'tv8_chute',
+    objectives: [{ id: 'cage', type: 'inspect', target: 'cage', label: 'Signal crew freed (Storage Bay)', required: 3 }],
+    dialogue: {
+      offer: 'My crew never came out. Meridian keeps “uncooperative staff” in cell-locked cages in the storage bay, south off the charging hall. Short the locks and get them to the chute.',
+      progress: 'The Storage Bay is through the south door of the Charging Hall.',
+      turnIn: 'Tam, Bettany, old Hask. All three. I’d given up on Hask. Here: his lamp-ring. He wants you to have it.'
+    },
+    rewards: { gold: 60, tokens: 0, potions: 2, mats: null, gear: valeGear('ring', 'rare', 'Signalman’s Lamp-Ring') }
+  },
+  tvd_cells: {
+    id: 'tvd_cells', title: 'Charged Cells', giverId: 'sesh', type: 'story', repeatable: false, prereq: 'tv7_depot',
+    objectives: [{ id: 'cellrack', type: 'inspect', target: 'cellrack', label: 'Charged draw-cells pulled (Charging Hall racks)', required: 4 }],
+    dialogue: {
+      offer: 'If the signalman has a way in, take my jars. The racks in their charging hall hold cells filled from your own hearths. Bring me four, still full. With those I can prove to every town in Kaldera that a cell can be refilled.',
+      progress: 'The draw-cell racks line the north wall of the Charging Hall, deep inside Millward Depot.',
+      turnIn: 'Still warm. Four cells of Thornmere’s own fire. The cartels will call it theft. Let them explain to a courtroom how you steal what was yours.'
+    },
+    rewards: { gold: 70, tokens: 1, potions: 1, mats: null, gear: null }
   }
 });
 ['hg1_rats', 'hg2_dummies', 'hg3_counter', 'hg4_saboteur', 'hg5_gear', 'hg6_crew', 'hg7_gatewall'].forEach((id, i) => { QUEST_DEFS[id].level = i < 2 ? 1 : 2; });
@@ -1046,8 +1159,8 @@ Object.assign(QUEST_DEFS, {
 const QUEST_LEVELS = { q0_trainer: 1, q1_lamplight: 1, q2_hearthbloom: 2, q_waystones: 2, q_boars: 3, q3_surveyors: 3, q_stakes: 3,
   q8_hollis: 4, q4_cinder: 4, q_crates: 5, q_trail: 5, q5_grimfang: 5, q_guards: 6, q_scrip: 6, q6_varek: 7, q7_ledger: 7, q_thornmere: 7,
   tv1_slide: 7, tv2_power: 7, tv_b1: 7, tv_bounty1: 7, tv3_osk: 8, tv_b2: 8, tv4_manifest: 9, tv_b3: 9, tv_c1: 9, tv5_seep: 10, tv_c2: 10, tv_bounty2: 10,
-  tv_b4: 10, tv_seep2: 11, tv6_sorrel: 11, tv_c3: 11, tv7_depot: 11 };
-['q6_varek', 'q7_ledger', 'q5_grimfang', 'tv_b4', 'tv6_sorrel'].forEach(id => { QUEST_DEFS[id].dungeon = true; });
+  tv_b4: 10, tv_seep2: 11, tv6_sorrel: 11, tv_c3: 11, tv7_depot: 11, tv8_chute: 11, tvd_cells: 11, tvd_crew: 11, tv9_nine: 12 };
+['q6_varek', 'q7_ledger', 'q5_grimfang', 'tv_b4', 'tv6_sorrel', 'tv9_nine', 'tvd_cells', 'tvd_crew'].forEach(id => { QUEST_DEFS[id].dungeon = true; });
 for (const id in QUEST_LEVELS) QUEST_DEFS[id].level = QUEST_LEVELS[id];
 function questXp(q) {
   const lv = q.level || 1, base = getXpForLevel(lv) * (q.tutorial ? (lv === 1 ? 0.5 : 0.35) : q.dungeon ? 0.29 : 0.18) * (q.id === 'q0_trainer' ? 0.5 : 1);
@@ -1056,7 +1169,8 @@ function questXp(q) {
 }
 const QUEST_ORDER = ['hg1_rats', 'hg2_dummies', 'hg3_counter', 'hg4_saboteur', 'hg5_gear', 'hg6_crew', 'hg7_gatewall', 'q0_trainer', 'q1_lamplight', 'q2_hearthbloom', 'q_waystones', 'q_boars', 'q3_surveyors', 'q_stakes', 'q8_hollis', 'q4_cinder',
   'q_crates', 'q_trail', 'q5_grimfang', 'q_guards', 'q_scrip', 'q6_varek', 'q7_ledger', 'q_thornmere',
-  'tv1_slide', 'tv2_power', 'tv_b1', 'tv_bounty1', 'tv3_osk', 'tv_b2', 'tv4_manifest', 'tv_c1', 'tv_b3', 'tv5_seep', 'tv_c2', 'tv_bounty2', 'tv_b4', 'tv_seep2', 'tv6_sorrel', 'tv_c3', 'tv7_depot'];
+  'tv1_slide', 'tv2_power', 'tv_b1', 'tv_bounty1', 'tv3_osk', 'tv_b2', 'tv4_manifest', 'tv_c1', 'tv_b3', 'tv5_seep', 'tv_c2', 'tv_bounty2', 'tv_b4', 'tv_seep2', 'tv6_sorrel', 'tv_c3', 'tv7_depot',
+  'tv8_chute', 'tvd_cells', 'tvd_crew', 'tv9_nine'];
 
 // ---------------- interactable world objects for quests ----------------
 const DARK_WAYSTONES = [2, 3, 5, 6];   // indexes into WW_WAYSTONES
@@ -1076,7 +1190,10 @@ const WORLD_OBJECTS = [
   ...[3, 4, 5, 6].map(i => ({ id: 'pylon_' + i, map: 'thornmere', kind: 'pylon', quest: 'tv_c2', verb: 'Take a Reading', icon: '🔍', x: TV_PYLONS[i].x, y: TV_PYLONS[i].y + 16 })),
   ...[[57, 62], [63, 69], [75, 74], [80, 67], [59, 78]].map(([x, y], i) => ({ id: 'drum_' + i, map: 'thornmere', kind: 'drum', quest: 'tv_seep2', verb: 'Seal Drum', icon: '🫙', x: x * TILE, y: y * TILE + 8 })),
   { id: 'relay', map: 'thornmere', kind: 'relay', quest: 'tv_c3', verb: 'Open the Relay', icon: '⚡', x: 115.4 * TILE, y: 33.2 * TILE },
-  { id: 'gate', map: 'thornmere', kind: 'gate', quest: 'tv7_depot', verb: 'Examine the Doors', icon: '🚪', x: 104 * TILE, y: 60.6 * TILE }
+  { id: 'gate', map: 'thornmere', kind: 'gate', quest: 'tv7_depot', verb: 'Examine the Doors', icon: '🚪', x: 104 * TILE, y: 60.6 * TILE },
+  // v0.12 Millward Depot
+  ...[[64, 46.6], [70, 47.8], [76, 46.6]].map(([x, y], i) => ({ id: 'cage_' + i, map: 'millward', kind: 'cage', quest: 'tvd_crew', verb: 'Short the Cell-Lock', icon: '🔓', x: x * TILE, y: y * TILE })),
+  ...MD.racks.map(([x, y], i) => ({ id: 'cellrack_' + i, map: 'millward', kind: 'cellrack', quest: 'tvd_cells', verb: 'Pull a Charged Cell', icon: '🔋', x: x * TILE, y: (y + 0.7) * TILE }))
 ];
 WORLD_OBJECTS.forEach(o => { if (o.kind === 'waystone') { o.x = WW_WAYSTONES[o.ref].x; o.y = WW_WAYSTONES[o.ref].y; } });
 const waystoneDark = i => DARK_WAYSTONES.includes(i) && !state.objectsUsed['ws_' + i];
@@ -1092,7 +1209,9 @@ function useWorldObject(o) {
   spawnParticles(o.x, o.y, o.kind === 'waystone' ? '#fde047' : o.kind === 'stake' ? '#59e6ff' : '#fbbf24', 16);
   const msg = { waystone: 'Waystone relit', stake: 'Stake pulled', crate: 'Crate searched: spent cells', spring: 'The water glows Fallow-green', scrip: 'Strongbox opened: Deepvein scrip',
     rubble: 'Boulder shifted', meter: 'Lock-box smashed: the lamps flare', crop: 'Stalk cut: green rot in the head', manifest: '"Spent cells, Grade C"', sluice: 'The sluice runs Fallow-green',
-    cellcrate: 'Crate logged: MERIDIAN · SPENT', pylon: 'The glass shows blue', drum: 'Drum sealed with glass-wax', relay: 'Master cell: warm to the touch', gate: 'Cell-locked Meridian seals' }[o.kind];
+    cellcrate: 'Crate logged: MERIDIAN · SPENT', pylon: 'The glass shows blue', drum: 'Drum sealed with glass-wax', relay: 'Master cell: warm to the touch', gate: 'Cell-locked Meridian seals',
+    cage: 'Lock shorted: a signalman stumbles free', cellrack: 'Charged cell pulled: still warm' }[o.kind];
+  if (o.kind === 'cage' || o.kind === 'cellrack') burst(o.x, o.y - 20, '#59e6ff', 16, { speed: 150 });
   if (o.kind === 'rubble') { shake(3, 0.2); burst(o.x, o.y, '#a8a29e', 18, { speed: 140, glow: false, grav: 260, angle: -Math.PI / 2, spread: 2.4 }); }
   if (o.kind === 'meter' || o.kind === 'relay') burst(o.x, o.y - 10, '#59e6ff', 16, { speed: 160 });
   spawnText(o.x, o.y - 30, msg, '#fef3c7', 12);
@@ -1163,6 +1282,7 @@ const state = {
   stance: 'ENGAGE', autoAttack: true, engagedId: null,
   inns: {}, hearth: { bind: 'ironhearth', cd: 0 }, playTime: 0, oocTimer: 0, rezTimer: 0, bagFilter: 'all',
   known: {}, talents: {}, respecs: 0, rested: 0, objectsUsed: {},
+  depot: null,
   targetEnemyId: null,
   selectedAllyId: null,
   playerCast: null,
@@ -1406,7 +1526,7 @@ function spawnWorldEntities() {
     { map: 'thornmere', tx: 86, ty: 28, type: 'ore', name: 'Iron Seam' }, { map: 'thornmere', tx: 112, ty: 12, type: 'ore', name: 'Iron Seam' },
     { map: 'thornmere', tx: 116, ty: 76, type: 'ore', name: 'Iron Seam' }, { map: 'thornmere', tx: 50, ty: 80, type: 'ore', name: 'Iron Seam' }
   ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, respawn: 0 }));
-  indexEnemies();
+  spawnDepot();
 }
 
 function initNewGame(cls) {
@@ -1423,6 +1543,7 @@ function initNewGame(cls) {
   state.quests = { active: {}, completed: {} };
   state.inns = {}; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
   state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; talentVer++;
+  state.depot = mdDefaults();
   state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= 1) state.known[i] = 1; });
   state.party = [createMember(cls, 5.5 * TILE, 18.5 * TILE)];
   // WoW-style starter kit: a worn weapon and chest for your class
@@ -1443,7 +1564,7 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
-      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, savedAt: Date.now(), restingAtInn: inTown(),
+      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, depot: state.depot, savedAt: Date.now(), restingAtInn: inTown(),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
         share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y }))
@@ -1483,6 +1604,7 @@ function loadGame(data, cls) {
     else { state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= state.level) state.known[i] = maxRankAt(state.level); }); }
     state.freeHire = !!data.freeHire;
     state.talents = data.talents || {}; state.respecs = data.respecs || 0; state.objectsUsed = data.objectsUsed || {}; talentVer++;
+    state.depot = mdDefaults(data.depot); spawnDepot();
     if (state.xp >= state.xpToNext) state.xp = state.xpToNext - 1;   // XP curve changed in v0.8
     // Rested XP: 10% of a level per real hour logged out in a town/inn (a quarter of that in the wild), up to 1.5 levels
     state.rested = data.rested || 0; restedGain = 0;
@@ -1519,7 +1641,7 @@ function loadGame(data, cls) {
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 let restedGain = 0;
-const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', thornmere: 'zone_thornmere' };
+const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', thornmere: 'zone_thornmere', millward: 'dungeon_millward' };
 function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); Music.play(ZONE_MUSIC[state.mapId], 2000); }
 const defaultSpec = cls => cls === 'vanguard' ? 'bulwark' : cls === 'mender' ? 'dawn' : 'ember';
 function applyIdentity(meta) {
@@ -1557,6 +1679,7 @@ function returnToTitle() { saveGame(false); closeModals(); showTitle('main'); }
 // ==================== MAP TRANSITIONS, WAYSHRINES & SUBZONES ====================
 function transitionToMap(mapId, x, y, toastMsg = null) {
   if (state.mapId !== mapId) Sfx.play('zone');
+  if (state.mapId === 'millward' || mapId === 'millward') mdStandDown();
   state.mapId = mapId; if (state.visited) state.visited[mapId] = true;
   playZoneMusic();
   setTimeout(renderQuestTracker, 0);
@@ -1596,7 +1719,7 @@ function checkSubzoneBanner() {
     state.lastSubzoneId = sz.id;
     if (sz.id !== 'ww_rangers') updateQuestProgress('visit', sz.id);
     document.getElementById('subzoneTitle').textContent = sz.name;
-    document.getElementById('subzoneSub').textContent = sz.sub;
+    document.getElementById('subzoneSub').textContent = sz.sub + (state.mapId === 'millward' ? (state.depot.mode === 'hard' ? ' · Hard' : ' · Normal') : '');
     const b = document.getElementById('subzoneBanner');
     b.classList.remove('opacity-0', '-translate-y-2');
     b.classList.add('opacity-100', 'translate-y-0');
@@ -1958,7 +2081,8 @@ const RARITY_COLOR = { poor: '#9ca3af', common: '#f8fafc', uncommon: '#4ade80', 
 const SUFFIXES = [{ n: ' of the Bear', hp: 1.25, pw: 0.85 }, { n: ' of the Eagle', hp: 0.8, pw: 1.2 }, { n: ' of the Wolf', hp: 1.05, pw: 1.05 }];
 const JUNK = { briarwolf: ['Burr-Matted Pelt', 'Thorn-Snagged Fang'], thornling: ['Rotted Wheat-Head', 'Walking Stalk'], warden: ['Meridian Warden Badge', 'Spent Baton Cell'], hollow: ['Hollowforged Rivet', 'Dim Labor Cell'],
   plaugist: ['Scavenged Scrap', 'Sealed Jar of Growth'], mireboar: ['Mire-Caked Bristle', 'Greened Tusk'], wolf: ['Matted Wolf Pelt', 'Chipped Wolf Fang'], grimfang: ['Fallow-Stained Pelt'], boar: ['Coarse Boar Bristle', 'Cracked Tusk'], bramble: ['Thorny Hide', 'Briar-Snagged Tusk'],
-  surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'], shaftguard: ['Foreman’s Guard Badge', 'Cooled Slag Chunk'], rat: ['Rat Tail', 'Gnawed Rail Ticket'], saboteur: ['Blasting Cap', 'Fuse Coil'] };
+  surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'], shaftguard: ['Foreman’s Guard Badge', 'Cooled Slag Chunk'], rat: ['Rat Tail', 'Gnawed Rail Ticket'], saboteur: ['Blasting Cap', 'Fuse Coil'],
+  stoker: ['Clinker Lump', 'Scorched Firebox Grate'], celltech: ['Cracked Cell Gauge', 'Meridian Work Order'] };
 
 const itemClasses = it => it.slot === 'junk' ? [] : (it.classes || null);   // null = anyone (rings & pre-0.7 items)
 const canEquip = (it, cls) => { if (it.slot === 'junk') return false; const c = itemClasses(it); return !c || c.includes(cls); };
@@ -2053,7 +2177,7 @@ const NODE_ICON = { ore: '⛏️', herb: '🌿', honey: '🍯' };
 const getMapEnemies = () => enemiesByMap[state.mapId] || EMPTY_ARR;
 const getTargetEnemy = () => { const e = enemyById[state.targetEnemyId]; return e && e.map === state.mapId && e.alive ? e : null; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const MODAL_IDS = ['devModal', 'zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal'];
+const MODAL_IDS = ['depotModal', 'devModal', 'zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal'];
 let MODAL_ELS = null;
 const isAnyModalOpen = () => { if (!MODAL_ELS) MODAL_ELS = MODAL_IDS.map(id => document.getElementById(id)); for (let i = 0; i < MODAL_ELS.length; i++) if (!MODAL_ELS[i].classList.contains('hidden')) return true; return false; };
 
@@ -2115,6 +2239,12 @@ function handleEnemyDeath(enemy) {
   enemy.alive = false; enemy.hp = 0; enemy.inCombat = false; enemy.cast = null; enemy.evading = false;
   enemy.respawnTimer = enemy.tier === 'boss' ? 45 : enemy.tier === 'rare' ? 35 : 20;
   if (state.targetEnemyId === enemy.id) state.targetEnemyId = null;
+  if (enemy.map === 'millward') {
+    enemy.respawnTimer = Infinity;
+    if (enemy.add) { const xa = gainXp(Math.round(mobXp(enemy.level) * 0.3), true); spawnText(enemy.x, enemy.y - 38, `+${xa} XP`, '#c084fc', 12); return; }
+    state.depot.dead[enemy.id] = 1;
+    if (enemy.script) { state.telegraphs = state.telegraphs.filter(t => t.owner !== enemy.id); enemy.act = null; mdClearAdds(enemy); }
+  }
 
   // Level-difference XP scaling (grey mobs give little), then the Options XP rate
   let baseXp = mobXp(enemy.level) * (enemy.tier === 'boss' ? 6 : enemy.tier === 'rare' ? 3 : 1);
@@ -2126,7 +2256,8 @@ function handleEnemyDeath(enemy) {
 
   updateQuestProgress('kill', enemy.kind);
 
-  if (enemy.id === 'boss_varek') {
+  if (enemy.script) { mdBossLoot(enemy); }
+  else if (enemy.id === 'boss_varek') {
     state.varekDefeated = true;
     state.tokens += 2;
     lootDrop(generateLoot(Math.max(state.level, enemy.level), 'rare'), enemy.x, enemy.y);
@@ -2596,6 +2727,12 @@ function checkInteractables() {
     activeInteract = { type: 'wayshrine', x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y, text: "[E / A] Wayshrine Fast Travel", pill: '[E / A] Wayshrine', icon: '🏮' };
   }
 
+  // 3b. Millward Depot: the Dungeon Console and the strongbox
+  if (!activeInteract && state.mapId === 'millward') {
+    if (dist(p, MD.console) < 62) activeInteract = { type: 'console', x: MD.console.x, y: MD.console.y - 20, text: '[E / A] Dungeon Console (difficulty · reset)', pill: '[E / A] Console', icon: '⚙️' };
+    else if (!state.depot.chest && dist(p, MD.chest) < 58) activeInteract = { type: 'chest', x: MD.chest.x, y: MD.chest.y, text: '[E / A] Open the Meridian strongbox', pill: '[E / A] Open', icon: '🧰' };
+  }
+
   // 4. Charter Stone (Ironhearth Lore)
   if (!activeInteract && state.mapId === 'ironhearth' && dist(p, IH_CHARTER) < 58) {
     activeInteract = { type: 'charter', x: IH_CHARTER.x, y: IH_CHARTER.y, text: '[E / A] Read Open Hearth Charter', pill: '[E / A] Read Charter', icon: '🪨' };
@@ -2647,9 +2784,15 @@ function triggerInteract() {
   else if (activeInteract.type === 'portal') {
     const pt = activeInteract.portal;
     if (pt.locked && pt.locked()) { showToast(pt.lockedMsg); Sfx.play('ui_error'); return; }
+    if (pt.dungeon && hirelings().length < 2 && state.time - mdSoloWarnAt > 8) {
+      mdSoloWarnAt = state.time; Sfx.play('ui_error');
+      showToast(`⚠️ Millward Depot is built for a party of 3 (you have ${hirelings().length ? 'one hire' : 'no hires'}). Press again to drop in anyway.`); return;
+    }
     transitionToMap(pt.toMap, pt.toX, pt.toY);
   } else if (activeInteract.type === 'node') gatherNode(activeInteract.node);
   else if (activeInteract.type === 'inn') openInn(activeInteract.inn.id);
+  else if (activeInteract.type === 'console') openDepotConsole();
+  else if (activeInteract.type === 'chest') mdOpenChest();
   else if (activeInteract.type === 'vendor') openModal('bagModal');
   else if (activeInteract.type === 'wayshrine') { mapTab = 'world'; openModal('zoneMapModal'); mapFromShrine = true; setMapTab('world'); }
   else if (activeInteract.type === 'charter') {
@@ -2692,6 +2835,7 @@ function breakCombat() {
 
 // ==================== UPDATE LOOP ====================
 function blockedAt(x, y) {
+  if (state.mapId === 'millward' && mdBlocked(x, y)) return true;
   const solids = SOLIDS[state.mapId]; if (!solids) return false;
   const fy = y + 14; // feet
   for (let i = 0; i < solids.length; i++) { const r = solids[i]; if (x > r.x - 9 && x < r.x + r.w + 9 && fy > r.y && fy < r.y + r.h) return true; }
@@ -2852,11 +2996,7 @@ function update(dt) {
 
   for (let i = state.telegraphs.length - 1; i >= 0; i--) {
     const tg = state.telegraphs[i]; tg.timer += dt;
-    if (tg.timer >= tg.duration) {
-      spawnParticles(tg.x, tg.y, '#ef4444', 24);
-      state.party.forEach(m => { if (m.hp > 0 && dist(m, tg) <= tg.radius) damagePartyMember(m, tg.damage); });
-      state.telegraphs.splice(i, 1);
-    }
+    if (tg.timer >= tg.duration) { state.telegraphs.splice(i, 1); resolveTelegraph(tg); }
   }
 
   for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
@@ -2888,12 +3028,20 @@ function update(dt) {
 }
 
 const FORMATION = [[0, 0], [-46, 28], [46, 28], [-34, -32], [34, -32]];
+// a hire spots an enemy cast a beat after it starts (0.4–1s; a boss's big cast can take them up to ~1.8s), like a person would
+function canKick(m, t) {
+  if (!t || !t.cast) return false;
+  const r = t.cast.react || (t.cast.react = {}); if (r[m.id] == null) r[m.id] = t.tier === 'boss' ? 0.5 + Math.random() * 1.3 : 0.4 + Math.random() * 0.6;
+  return t.cast.timer >= r[m.id];
+}
 function updateCompanionAI(m, idx, dt) {
   const player = getPlayer(), def = CLASS_DEFS[m.cls], [ox, oy] = FORMATION[idx] || [0, 44];
   if (dist(m, player) > 560) { m.x = player.x + ox; m.y = player.y + oy; } // never lose a companion behind a building
+  const dv = state.telegraphs.length ? dodgeVec(m) : null;
   if (state.stance === 'REGROUP' && !state.party.some(q => q.hp > 0 && state.time - (q.hurtAt || -9) < 1.5)) {
+    if (dv) { dodgeMove(m, dv, dt); return; }
     const fx = player.x + ox * 0.9, fy = player.y + oy * 0.8, d = Math.hypot(fx - m.x, fy - m.y);
-    if (d > 14) { moveEntity(m, ((fx - m.x) / d) * 205 * dt, ((fy - m.y) / d) * 205 * dt); m.animPhase += dt * 6; }
+    if (d > 14) { cMove(m, ((fx - m.x) / d) * 205 * dt, ((fy - m.y) / d) * 205 * dt, dt); m.animPhase += dt * 6; }
     else m.animPhase += dt * 1.8;
     return;
   }
@@ -2901,12 +3049,14 @@ function updateCompanionAI(m, idx, dt) {
   // Only assist against enemies already in combat (prevents AI from pulling neutral Yellow mobs!)
   let target = getTargetEnemy();
   if (!target || !target.inCombat || target.evading) target = getMapEnemies().find(e => e.alive && e.inCombat && !e.evading && dist(player, e) < 420) || null;
+  // damage dealers peel onto a boss's adds (draw-cells crawling to Prest, techs mending Ivet); the tank stays put
+  if (m.cls !== 'vanguard' && target && target.tier === 'boss') { const add = getMapEnemies().find(e => e.alive && e.add && e.boss === target.id && dist(m, e) < 460); if (add) target = add; }
   // staggered openers: each hire waits a beat before using abilities on a new fight (they don't all fire at once)
   if (target && !m._engaged) { m._engaged = true; m.openDelay = 0.6 + idx * 0.45 + Math.random() * 0.8; }
   if (!target) m._engaged = false;
   if (m.openDelay > 0) m.openDelay -= dt;
   const holdSkills = m.openDelay > 0 && !(m.cls === 'mender' && getHealTarget(m) && getHealTarget(m).hp / getHealTarget(m).maxHp < 0.5);
-  if (holdSkills) { companionMove(m, target, def, dt, player, ox, oy); return; }
+  if (holdSkills) { if (dv) dodgeMove(m, dv, dt); else companionMove(m, target, def, dt, player, ox, oy); return; }
 
   if (m.cls === 'mender') {
     const lowest = getHealTarget(m);
@@ -2916,7 +3066,7 @@ function updateCompanionAI(m, idx, dt) {
       else if (m.cooldowns[0] <= 0) useSkill(m, 0);
       else if (m.cooldowns[1] <= 0 && lowest.buffs.renew <= 0) useSkill(m, 1);
     }
-    if (target && state.aiOptions.autoInterrupt && target.cast && m.cooldowns[4] <= 0 && dist(m, target) <= def.range) useSkill(m, 4, target);
+    if (target && state.aiOptions.autoInterrupt && canKick(m, target) && m.cooldowns[4] <= 0 && dist(m, target) <= def.range) useSkill(m, 4, target);
     if (target && state.aiOptions.aggressiveDps && lowest && lowest.hp / lowest.maxHp > 0.75 && dist(m, target) <= def.range && m.cooldowns[2] <= 0) useSkill(m, 2, target);
   } else if (m.cls === 'vanguard' && target) {
     if (m.hp / m.maxHp < 0.42 && m.cooldowns[5] <= 0) useSkill(m, 5);
@@ -2925,14 +3075,14 @@ function updateCompanionAI(m, idx, dt) {
       const loose = getMapEnemies().find(e => { if (!e.alive || !e.inCombat || e.evading || dist(m, e) > 185) return false; const t = getTopThreatMember(e); return t && t.cls !== 'vanguard'; });
       if (loose) useSkill(m, 3, loose);
     }
-    if (state.aiOptions.autoInterrupt && target.cast && dist(m, target) < 80 && m.cooldowns[4] <= 0) useSkill(m, 4, target);
+    if (state.aiOptions.autoInterrupt && canKick(m, target) && dist(m, target) < 80 && m.cooldowns[4] <= 0) useSkill(m, 4, target);
     if (dist(m, target) <= def.range + 15) {
       if (m.cooldowns[0] <= 0) useSkill(m, 0, target);
       else if (m.cooldowns[1] <= 0 && m.res >= 20) useSkill(m, 1, target);
       else if (m.cooldowns[2] <= 0 && m.res >= 15) useSkill(m, 2);
     }
   } else if (m.cls === 'arcanist' && target) {
-    if (state.aiOptions.autoInterrupt && target.cast && m.cooldowns[4] <= 0 && dist(m, target) <= 250) useSkill(m, 4, target);
+    if (state.aiOptions.autoInterrupt && canKick(m, target) && m.cooldowns[4] <= 0 && dist(m, target) <= 250) useSkill(m, 4, target);
     else if (dist(m, target) <= def.range) {
       if (m.hp / m.maxHp < 0.5 && m.cooldowns[3] <= 0) useSkill(m, 3);
       else if (m.cooldowns[5] <= 0 && target.tier !== 'normal') useSkill(m, 5, target);
@@ -2941,12 +3091,18 @@ function updateCompanionAI(m, idx, dt) {
     }
   }
 
-  companionMove(m, target, def, dt, player, ox, oy);
+  if (dv) { dodgeMove(m, dv, dt); m.autoTimer -= dt; } else companionMove(m, target, def, dt, player, ox, oy);
+}
+// a companion pushing into a wall corner for over a second (dungeon corridors) catches up to you
+function cMove(m, dx, dy, dt) {
+  const x0 = m.x, y0 = m.y; moveEntity(m, dx, dy);
+  if (Math.abs(m.x - x0) + Math.abs(m.y - y0) < 0.01) { m._stuck = (m._stuck || 0) + dt; if (m._stuck > 1.2) { const p = getPlayer(); m.x = p.x; m.y = p.y + 8; m._stuck = 0; } }
+  else m._stuck = 0;
 }
 function companionMove(m, target, def, dt, player, ox, oy) {
   if (target) {
     const d = dist(m, target);
-    if (d > def.range - 15) { moveEntity(m, ((target.x - m.x) / d) * 165 * dt, ((target.y - m.y) / d) * 165 * dt); m.animPhase += dt * 5.5; }
+    if (d > def.range - 15) { cMove(m, ((target.x - m.x) / d) * 165 * dt, ((target.y - m.y) / d) * 165 * dt, dt); m.animPhase += dt * 5.5; }
     else m.animPhase += dt * 1.8;
     m.autoTimer -= dt;
     if (m.autoTimer <= 0 && d <= def.range + 14) {
@@ -2957,14 +3113,373 @@ function companionMove(m, target, def, dt, player, ox, oy) {
     }
   } else {
     const fx = player.x + ox, fy = player.y + oy, d = Math.hypot(fx - m.x, fy - m.y);
-    if (d > 20) { moveEntity(m, ((fx - m.x) / d) * 175 * dt, ((fy - m.y) / d) * 175 * dt); m.animPhase += dt * 5; }
+    if (d > 20) { cMove(m, ((fx - m.x) / d) * 175 * dt, ((fy - m.y) / d) * 175 * dt, dt); m.animPhase += dt * 5; }
     else m.animPhase += dt * 1.8;
   }
+}
+
+// ==================== MILLWARD DEPOT: telegraphs, bosses & the run (v0.12) ====================
+// Telegraphs: red ground that fills up, then hits whoever is still standing in it.
+// shape 'circle' {x,y,radius} · 'cone' {x,y,ang,arc,radius} · 'line' {x,y,x2,y2,width}. silent = visual only.
+function tgPush(o) { o.timer = 0; o.shape = o.shape || 'circle'; state.telegraphs.push(o); Sfx.play('telegraph'); return o; }
+function tgHits(tg, m) {
+  if (tg.shape === 'cone') {
+    const dx = m.x - tg.x, dy = m.y - tg.y, d = Math.hypot(dx, dy);
+    if (d > tg.radius + 8) return false; if (d < 20) return true;
+    let a = Math.atan2(dy, dx) - tg.ang; a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(a) <= tg.arc / 2 + 0.06;
+  }
+  if (tg.shape === 'line') {
+    const lx = tg.x2 - tg.x, ly = tg.y2 - tg.y, L = Math.hypot(lx, ly) || 1, ux = lx / L, uy = ly / L, px = m.x - tg.x, py = m.y - tg.y, t = px * ux + py * uy;
+    return t >= -16 && t <= L + 16 && Math.abs(px * uy - py * ux) <= tg.width / 2 + 8;
+  }
+  return Math.hypot(m.x - tg.x, m.y - tg.y) <= tg.radius;
+}
+function resolveTelegraph(tg) {
+  if (tg.onHit) { tg.onHit(tg); return; }
+  if (tg.silent) return;
+  if (tg.shape === 'cone') { for (let i = 0; i < 18; i++) { const a = tg.ang + (Math.random() - 0.5) * tg.arc, r = Math.random() * tg.radius; burst(tg.x + Math.cos(a) * r, tg.y + Math.sin(a) * r, '#e2e8f0', 1, { speed: 50, life: 0.7, size: 5, glow: false, vy: -30 }); } Sfx.play('steam'); }
+  else spawnParticles(tg.x, tg.y, '#ef4444', 24);
+  const log = state.tgLog || (state.tgLog = {});
+  state.party.forEach(m => { if (m.hp > 0 && tgHits(tg, m)) { damagePartyMember(m, tg.damage); log[m.id === 'main' ? 'main' : 'hires'] = (log[m.id === 'main' ? 'main' : 'hires'] || 0) + 1; } });
+}
+function drawTelegraph(tg) {
+  const pct = Math.min(1, tg.timer / tg.duration), late = tg.duration - tg.timer < 0.3, edge = late && (state.time * 20 | 0) % 2 ? '#fecaca' : '#ef4444';
+  ctx.lineWidth = 3; ctx.strokeStyle = edge;
+  if (tg.shape === 'cone') {
+    const a0 = tg.ang - tg.arc / 2, a1 = tg.ang + tg.arc / 2;
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.16)'; ctx.beginPath(); ctx.moveTo(tg.x, tg.y); ctx.arc(tg.x, tg.y, tg.radius, a0, a1); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.38)'; ctx.beginPath(); ctx.moveTo(tg.x, tg.y); ctx.arc(tg.x, tg.y, Math.max(1, tg.radius * pct), a0, a1); ctx.closePath(); ctx.fill();
+  } else if (tg.shape === 'line') {
+    const L = Math.hypot(tg.x2 - tg.x, tg.y2 - tg.y), w = tg.width;
+    ctx.save(); ctx.translate(tg.x, tg.y); ctx.rotate(Math.atan2(tg.y2 - tg.y, tg.x2 - tg.x));
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.16)'; ctx.fillRect(0, -w / 2, L, w); ctx.strokeRect(0, -w / 2, L, w);
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.38)'; ctx.fillRect(0, -w / 2, L * pct, w);
+    ctx.fillStyle = 'rgba(254, 202, 202, 0.7)'; for (let x = 24; x < L - 10; x += 46) { ctx.beginPath(); ctx.moveTo(x, -10); ctx.lineTo(x + 14, 0); ctx.lineTo(x, 10); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  } else {
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.18)'; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.radius, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.42)'; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.radius * pct, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.radius, 0, Math.PI * 2); ctx.stroke();
+  }
+}
+// Hires see red ground after a short beat (they aren't psychic) and step out of it. Healers keep casting while they move.
+function dodgeVec(m) {
+  for (const tg of state.telegraphs) {
+    if (tg.duration - tg.timer < 0.08 || !tgHits(tg, m)) continue;
+    const seen = tg.seen || (tg.seen = {});
+    if (seen[m.id] == null) seen[m.id] = tg.timer + 0.22 + Math.random() * 0.3;
+    if (tg.timer < seen[m.id]) continue;
+    let vx, vy;
+    if (tg.shape === 'line') {
+      const lx = tg.x2 - tg.x, ly = tg.y2 - tg.y, L = Math.hypot(lx, ly) || 1, ux = lx / L, uy = ly / L, side = ((m.x - tg.x) * uy - (m.y - tg.y) * ux) >= 0 ? 1 : -1;
+      vx = uy * side; vy = -ux * side;
+    } else if (tg.shape === 'cone') {
+      const a = Math.atan2(m.y - tg.y, m.x - tg.x), da = Math.atan2(Math.sin(a - tg.ang), Math.cos(a - tg.ang)), side = da >= 0 ? 1 : -1;
+      vx = Math.cos(tg.ang + side * Math.PI / 2); vy = Math.sin(tg.ang + side * Math.PI / 2);
+    } else {
+      const dx = m.x - tg.x, dy = m.y - tg.y, d = Math.hypot(dx, dy);
+      if (d < 4) { const a = (m.id.length * 1.7) % (Math.PI * 2); vx = Math.cos(a); vy = Math.sin(a); } else { vx = dx / d; vy = dy / d; }
+    }
+    return { x: vx, y: vy };
+  }
+  return null;
+}
+function dodgeMove(m, v, dt) {
+  const sp = 215 * dt;
+  for (const rot of [0, Math.PI / 2, -Math.PI / 2, Math.PI]) {
+    const c = Math.cos(rot), sn = Math.sin(rot), vx = v.x * c - v.y * sn, vy = v.x * sn + v.y * c;
+    if (!blockedAt(m.x + vx * sp * 3, m.y + vy * sp * 3)) { moveEntity(m, vx * sp, vy * sp); m.animPhase += dt * 6; return; }
+  }
+}
+
+// ---- dungeon state (saved): difficulty, who is dead since the last reset, strongbox, clears, purple luck
+const mdDefaults = (d = {}) => ({ mode: d.mode === 'hard' ? 'hard' : 'normal', dead: d.dead || {}, chest: d.chest || 0,
+  clears: { normal: 0, hard: 0, ...(d.clears || {}) }, pity: { normal: 0, hard: 0, ...(d.pity || {}) }, hardOpen: !!d.hardOpen });
+const MD_SPAWNS = [   // id, name, kind, sprite, level (Normal; Hard is +4), tile x, tile y
+  ['stoker_0', 'Hollowforged Stoker', 'stoker', 'sprite_stoker', 10, 14, 21.6], ['stoker_1', 'Hollowforged Stoker', 'stoker', 'sprite_stoker', 10, 17.6, 27.6],
+  ['stoker_2', 'Hollowforged Stoker', 'stoker', 'sprite_stoker', 11, 12.4, 30.6],
+  ['rat_0', 'Coal Rat', 'rat', 'sprite_rat', 10, 18.6, 20.2], ['rat_1', 'Coal Rat', 'rat', 'sprite_rat', 10, 20, 24.6], ['rat_2', 'Coal Rat', 'rat', 'sprite_rat', 10, 16, 32],
+  ['shed_w0', 'Meridian Line Warden', 'warden', 'sprite_warden', 10, 33, 23.6], ['shed_w1', 'Meridian Line Warden', 'warden', 'sprite_warden', 11, 34, 28.6],
+  ['shed_h0', 'Hollowforged Laborer', 'hollow', 'sprite_hollow', 11, 38.4, 20.4],
+  ['hall_w0', 'Meridian Line Warden', 'warden', 'sprite_warden', 11, 61.6, 28.6], ['hall_t0', 'Meridian Cell Tech', 'celltech', 'sprite_celltech', 11, 63.6, 31.2],
+  ['hall_w1', 'Meridian Line Warden', 'warden', 'sprite_warden', 11, 78, 28.6], ['hall_t1', 'Meridian Cell Tech', 'celltech', 'sprite_celltech', 11, 76, 31.2],
+  ['bay_h0', 'Hollowforged Laborer', 'hollow', 'sprite_hollow', 11, 66, 44.2], ['bay_t0', 'Meridian Cell Tech', 'celltech', 'sprite_celltech', 11, 73.6, 44.6],
+  ['ch_w0', 'Meridian Line Warden', 'warden', 'sprite_warden', 11, 91.6, 30], ['ch_w1', 'Meridian Line Warden', 'warden', 'sprite_warden', 12, 93.6, 34]
+];
+const MD_BOSSES = [['oldnine', 'Old Nine', 11, 45, 25, 4.1], ['ivet', 'Cell-Matron Ivet', 11, 70, 22.4, 4.2], ['prest', 'Chief Engineer Prest', 12, 102.5, 22, 5.8]];   // last = HP vs a normal boss
+let mdAddSeq = 0, mdSoloWarnAt = -99;
+function spawnDepot() {
+  if (!state.depot) state.depot = mdDefaults();
+  state.enemies = state.enemies.filter(e => e.map !== 'millward');
+  const d = state.depot, hard = d.mode === 'hard', up = hard ? 4 : 0;
+  MD_SPAWNS.forEach(([id, name, kind, sprite, lv, x, y]) => {
+    const e = makeEnemy('md_' + id, 'millward', name, kind, sprite, lv + up, x, y, 'normal', 'hostile');
+    if (kind === 'warden') e.special = { name: 'Arc Lash', every: 9, dur: 2.2 };
+    if (kind === 'stoker' || kind === 'celltech') e.specialTimer = 2.5 + Math.random() * 3;
+    if (hard) { e.maxHp = e.hp = Math.round(e.maxHp * 1.15); e.damage = Math.round(e.damage * 1.12); }
+    e.hard = hard; e.respawnTimer = Infinity; state.enemies.push(e);
+  });
+  MD_BOSSES.forEach(([kind, name, lv, x, y, hpk]) => {
+    const e = makeEnemy('md_' + kind, 'millward', name, kind, 'sprite_' + kind, lv + up, x, y, 'boss', 'hostile');
+    e.maxHp = e.hp = Math.round(e.maxHp * hpk * (hard ? 1.3 : 1)); e.script = kind; e.leash = 20 * TILE; e.hard = hard;
+    if (hard) e.damage = Math.round(e.damage * 1.22);
+    e.respawnTimer = Infinity; mdBossReset(e); state.enemies.push(e);
+  });
+  state.enemies.forEach(e => { if (e.map === 'millward' && d.dead[e.id]) { e.alive = false; e.hp = 0; e.respawnTimer = Infinity; } });
+  indexEnemies();
+}
+const mdFresh = () => Object.keys(state.depot.dead).length === 0;
+function mdRoomOf(x, y) { for (const k in MD.rooms) { const r = MD.rooms[k]; if (x >= r.x1 * TILE && x <= r.x2 * TILE && y >= r.y1 * TILE && y <= r.y2 * TILE) return r; } return null; }
+function mdWalkable(x, y) {
+  const fy = y + 14;
+  for (const r of MD.walk) if (x > r.x1 * TILE + 10 && x < r.x2 * TILE - 10 && fy > r.y1 * TILE + 4 && fy < r.y2 * TILE - 2) return true;
+  return false;
+}
+const mdDoorShut = dr => { const b = enemyById[dr.boss]; return !!(b && b.alive && b.inCombat && !b.evading); };
+function mdBlocked(x, y) {
+  if (!mdWalkable(x, y)) return true;
+  const fy = y + 14;
+  for (const dr of MD.doors) if (x > dr.x1 * TILE - 6 && x < dr.x2 * TILE + 6 && fy > dr.y1 * TILE && fy < dr.y2 * TILE && mdDoorShut(dr)) return true;
+  return false;
+}
+function mdClearAdds(boss) {
+  const before = state.enemies.length;
+  state.enemies = state.enemies.filter(e => !(e.add && (!boss || e.boss === boss.id)));
+  if (state.enemies.length !== before) indexEnemies();
+}
+function mdBossReset(e) {
+  e.act = null; e.cast = null; e.ph = 1; e.phase2 = false;
+  if (e.script === 'oldnine') { e.t1 = 6; e.t2 = 12; }
+  else if (e.script === 'ivet') { e.t1 = 9; e.t2 = 5; }
+  else { e.t1 = 6; e.t3 = 2.5; e.t4 = 18; }
+  if (state.telegraphs) state.telegraphs = state.telegraphs.filter(t => t.owner !== e.id);
+  if (enemyById[e.id] === e) mdClearAdds(e);
+}
+// leaving, wiping or hearthing out: every fight in the depot stands down (cleared rooms stay cleared)
+function mdStandDown() {
+  for (const e of (enemiesByMap.millward || [])) {
+    if (!e.alive) continue;
+    e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.x = e.homeX; e.y = e.homeY;
+    if (e._scaled) { e.maxHp = Math.round(e.maxHp / e._scaled); e._scaled = 0; }
+    e.hp = e.maxHp; if (e.script) mdBossReset(e);
+  }
+  mdClearAdds();
+}
+const partyAlive = () => state.party.filter(m => m.hp > 0);
+const yell = (e, text, color = '#fca5a5') => spawnText(e.x, e.y - 60, text, color, 15);
+function mdClampToRoom(e, x, y, pad = 40) {
+  const r = mdRoomOf(e.homeX, e.homeY); if (!r) return { x, y };
+  return { x: Math.max(r.x1 * TILE + pad, Math.min(r.x2 * TILE - pad, x)), y: Math.max(r.y1 * TILE + pad, Math.min(r.y2 * TILE - pad, y)) };
+}
+function mdSpawnAdds(boss, kind, n) {
+  const alive = partyAlive();
+  for (let i = 0; i < n; i++) {
+    let x, y;
+    if (kind === 'drawcell') { x = MD.rig.x + (i % 2 ? 1 : -1) * (100 + Math.random() * 50); y = MD.rig.y + 34 + Math.random() * 24; }
+    else { const r = MD.racks[(i * 3 + 1) % MD.racks.length]; x = r[0] * TILE; y = (r[1] + 1.4) * TILE; }
+    const e = makeEnemy('md_add_' + (++mdAddSeq), 'millward', kind === 'drawcell' ? 'Ruptured Draw-Cell' : 'Meridian Cell Tech', kind, 'sprite_' + kind, boss.level - 1, x / TILE, y / TILE, 'normal', 'hostile');
+    e.add = true; e.boss = boss.id; e.hard = boss.hard; e.inCombat = true; e.respawnTimer = Infinity; e.specialTimer = 1.5;
+    if (kind === 'drawcell') { e.maxHp = e.hp = Math.round(e.maxHp * 0.5); e.damage = 0; }
+    if (alive.length) e.threat[rnd(alive).id] = 5;
+    state.enemies.push(e); burst(x, y, '#59e6ff', 14, { speed: 150 }); ring(x, y + 8, '#59e6ff', 6, 46, 0.4, 3);
+  }
+  indexEnemies();
+}
+
+// ---- boss scripts: return true when the boss is busy (winding up, charging, channelling) this frame
+const BOSS_AI = {
+  oldnine(e, dt, target) {
+    const H = e.hard, a = e.act;
+    if (a) {
+      a.t += dt;
+      if (a.kind === 'ramWind') { if (a.t >= a.dur) { e.act = { kind: 'ram', t: 0, x2: a.x2, y2: a.y2, hit: {} }; Sfx.play('hit_heavy'); } return true; }
+      if (a.kind === 'ram') {
+        const dx = a.x2 - e.x, dy = a.y2 - e.y, d = Math.hypot(dx, dy), sp = 660 * dt;
+        if (d <= sp || a.t > 1.6) { e.x = a.x2; e.y = a.y2; e.act = { kind: 'rest', t: 0, dur: H ? 0.7 : 1.1 }; burst(e.x, e.y + 12, '#a8a29e', 18, { speed: 130, glow: false, life: 0.6 }); shake(4, 0.18); Sfx.play('hit_heavy'); }
+        else { e.x += dx / d * sp; e.y += dy / d * sp; e.facing = dx > 0 ? 1 : -1; if (Math.random() < 0.7) burst(e.x - dx / d * 20, e.y + 16, '#78716c', 2, { speed: 50, glow: false, life: 0.45 }); }
+        for (const m of state.party) if (m.hp > 0 && !a.hit[m.id] && dist(m, e) < 46) { a.hit[m.id] = 1; damagePartyMember(m, e.damage * (H ? 2.8 : 2.5)); spawnText(m.x, m.y - 42, 'RAMMED!', '#f87171', 13); }
+        return true;
+      }
+      if (a.t >= a.dur) e.act = null;
+      return true;
+    }
+    const low = e.hp / e.maxHp < 0.5;
+    if (low && !e.phase2) { e.phase2 = true; yell(e, 'BOILER OVERPRESSURE!', '#fb923c'); Sfx.play('boss_phase'); burst(e.x, e.y - 30, '#e2e8f0', 20, { speed: 90, glow: false, vy: -40, life: 0.9, size: 5 }); }
+    e.t1 -= dt; e.t2 -= dt;
+    if (e.t1 <= 0) {
+      e.t1 = (low ? 6.5 : 9) * (H ? 0.82 : 1);
+      const ang = Math.atan2(target.y - e.y, target.x - e.x), dur = H ? 1.25 : 1.5;
+      const cone = an => tgPush({ shape: 'cone', x: e.x, y: e.y + 6, ang: an, arc: H ? 1.5 : 1.2, radius: 215, duration: dur, damage: e.damage * (H ? 2.3 : 2.1), owner: e.id });
+      cone(ang); if (low && H) cone(ang + Math.PI);
+      e.facing = Math.cos(ang) >= 0 ? 1 : -1; e.act = { kind: 'vent', t: 0, dur: dur + 0.2 };
+      yell(e, 'STEAM VENT!', '#fdba74'); return true;
+    }
+    if (e.t2 <= 0) {
+      e.t2 = H ? 11.5 : 14;
+      const alive = partyAlive(), top = getTopThreatMember(e), pick = alive.filter(m => m !== top), v = pick.length ? rnd(pick) : target;
+      // a straight charge that stops where it first meets the room wall
+      const ang = Math.atan2(v.y - e.y, v.x - e.x), ux = Math.cos(ang), uy = Math.sin(ang), r = mdRoomOf(e.homeX, e.homeY), pad = 40;
+      let L = 440;
+      if (r) {
+        if (ux > 0.001) L = Math.min(L, (r.x2 * TILE - pad - e.x) / ux); else if (ux < -0.001) L = Math.min(L, (r.x1 * TILE + pad - e.x) / ux);
+        if (uy > 0.001) L = Math.min(L, (r.y2 * TILE - pad - e.y) / uy); else if (uy < -0.001) L = Math.min(L, (r.y1 * TILE + pad - e.y) / uy);
+      }
+      if (L < 90) { e.t2 = 3; return false; }
+      const x2 = e.x + ux * L, y2 = e.y + uy * L, dur = H ? 1.35 : 1.7;
+      tgPush({ shape: 'line', x: e.x, y: e.y + 6, x2, y2: y2 + 6, width: 74, duration: dur, damage: 0, owner: e.id, silent: true });
+      e.act = { kind: 'ramWind', t: 0, dur, x2, y2 }; e.facing = ux >= 0 ? 1 : -1;
+      yell(e, `RAM → ${v.name.split(' ')[0]}!`, '#f87171'); return true;
+    }
+    return false;
+  },
+  ivet(e, dt, target) {
+    const H = e.hard;
+    if (e.act) { e.act.t += dt; if (e.act.t >= e.act.dur) e.act = null; return true; }
+    if (e.hp / e.maxHp < 0.4 && !e.phase2) { e.phase2 = true; yell(e, 'Techs! Get those racks back online!', '#7dd3fc'); Sfx.play('boss_phase'); mdSpawnAdds(e, 'celltech', H ? 2 : 1); }
+    e.t1 -= dt; e.t2 -= dt;
+    if (e.t1 <= 0) {
+      e.t1 = H ? 10 : 13;
+      e.cast = { name: 'Overcharge', timer: 0, duration: H ? 2.4 : 3.0, type: 'special', onDone: en => {
+        state.party.forEach(m => { if (m.hp > 0) damagePartyMember(m, en.damage * (H ? 2.0 : 1.8)); });
+        ring(en.x, en.y + 8, '#59e6ff', 20, 560, 0.6, 6); burst(en.x, en.y - 10, '#59e6ff', 30, { speed: 260, life: 0.5 }); shake(6, 0.25); Sfx.play('zap'); yell(en, 'OVERCHARGE!', '#67e8f9');
+      } };
+      return true;
+    }
+    if (e.t2 <= 0) {
+      e.t2 = H ? 8.5 : 11; const dur = H ? 1.6 : 1.9;
+      partyAlive().forEach(m => tgPush({ x: m.x, y: m.y + 8, radius: 64, duration: dur, damage: e.damage * (H ? 1.9 : 1.7), owner: e.id }));
+      e.act = { kind: 'arc', t: 0, dur: 0.6 }; yell(e, 'ARC FIELD!', '#7dd3fc'); Sfx.play('zap'); return true;
+    }
+    return false;
+  },
+  prest(e, dt, target) {
+    const H = e.hard, pct = e.hp / e.maxHp, ph = pct > 0.6 ? 1 : pct > 0.3 ? 2 : 3;
+    if (ph > (e.ph || 1)) {
+      e.ph = ph; Sfx.play('boss_phase'); shake(5, 0.3);
+      if (ph === 2) { yell(e, 'The cells are rupturing! Feed them to the engine!', '#67e8f9'); mdSpawnAdds(e, 'drawcell', H ? 3 : 2); e.t3 = 2.5; e.t4 = 18; }
+      else { yell(e, 'Overpressure! Faster! FASTER!', '#fb923c'); e.t1 = Math.min(e.t1, 2.5); e.t3 = Math.min(e.t3, 1.5); }
+    }
+    if (e.act) { e.act.t += dt; if (e.act.t >= e.act.dur) e.act = null; return true; }
+    e.t1 -= dt;
+    if (e.t1 <= 0) {
+      e.t1 = (ph === 1 ? 8 : ph === 2 ? 11 : 6.5) * (H ? 0.82 : 1);
+      e.cast = { name: 'Grid Discharge', timer: 0, duration: ph === 3 ? (H ? 1.6 : 1.9) : (H ? 2.2 : 2.6), type: 'special', onDone: en => {
+        state.party.forEach(m => { if (m.hp > 0) { damagePartyMember(m, en.damage * (H ? 1.75 : 1.55)); addFx({ type: 'line', x1: MD.rig.x, y1: MD.rig.y - 90, x2: m.x, y2: m.y - 10, color: '#59e6ff', dur: 0.35, width: 4 }); } });
+        burst(en.x, en.y - 20, '#59e6ff', 24, { speed: 220, life: 0.5 }); shake(5, 0.22); Sfx.play('zap'); yell(en, 'GRID DISCHARGE!', '#67e8f9');
+      } };
+      return true;
+    }
+    if (ph >= 2) {
+      e.t3 -= dt; e.t4 -= dt;
+      if (e.t3 <= 0) {
+        e.t3 = (ph === 2 ? 5 : 3.5) * (H ? 0.8 : 1);
+        const alive = partyAlive(), n = (ph === 2 ? 3 : 4) + (H ? 1 : 0), dur = H ? 1.5 : 1.8;
+        for (let i = 0; i < n && alive.length; i++) {
+          const m = alive[i % alive.length], far = i >= alive.length, a = Math.random() * Math.PI * 2, r = far ? 70 + Math.random() * 150 : Math.random() * 24;
+          const p = mdClampToRoom(e, m.x + Math.cos(a) * r, m.y + 8 + Math.sin(a) * r, 30);
+          tgPush({ x: p.x, y: p.y, radius: 72, duration: dur + i * 0.06, damage: e.damage * (H ? 1.9 : 1.7), owner: e.id });
+        }
+        e.act = { kind: 'rupture', t: 0, dur: 0.4 }; spawnText(MD.rig.x, MD.rig.y - 130, 'CELL RUPTURE!', '#67e8f9', 14); return true;
+      }
+      if (e.t4 <= 0) { e.t4 = H ? 15 : 18; mdSpawnAdds(e, 'drawcell', 2); yell(e, 'More cells! Feed the engine!', '#67e8f9'); }
+    }
+    return false;
+  }
+};
+
+// ---- loot: chances, not certainties. Named purple weapons per class (Normal & Hard), with a little bad-luck protection.
+const MD_PURPLE = {
+  normal: { vanguard: ['Prest’s Piston-Hammer', 'Warhammer'], arcanist: ['Depot Nine Draw-Staff', 'Staff'], mender: ['Signal-Lamp Censer', 'Censer'] },
+  hard:   { vanguard: ['Nine-Bore Piston Maul', 'Warhammer'], arcanist: ['Wellspring Rod of Depot Nine', 'Staff'], mender: ['Hearth-Refilled Censer', 'Censer'] }
+};
+const MD_DROP = { boss: { normal: 0.5, hard: 0.65 }, prestGear: { normal: 0.7, hard: 0.8 }, purple: { normal: 0.12, hard: 0.15 }, pity: 0.04 };
+const mdPurpleChance = mode => MD_DROP.purple[mode] + MD_DROP.pity * (state.depot.pity[mode] || 0);
+const mdItemLevel = hard => (hard ? 15 : 11) + (Math.random() < 0.5 ? 1 : 0);
+function mdGear(rarity, hard) { const cls = Math.random() < 0.6 ? getPlayer().cls : rnd(['vanguard', 'arcanist', 'mender']); return makeItem(cls, rnd(['weapon', 'armor', 'boots', 'ring']), rarity, mdItemLevel(hard)); }
+function mdBossLoot(e) {
+  const d = state.depot, mode = d.mode, hard = mode === 'hard';
+  if (e.kind !== 'prest') {
+    if (Math.random() < MD_DROP.boss[mode]) { const it = mdGear('rare', hard); if (lootDrop(it, e.x, e.y)) showToast(`🔷 ${e.name} dropped ${it.name}`); }
+    else { spawnText(e.x, e.y - 62, 'No loot this time', '#94a3b8', 12); showToast(`${e.name} is down. No loot this time.`); }
+    saveGame(false); return;
+  }
+  const g = earnGold(hard ? 150 : 90); state.tokens += hard ? 3 : 2;
+  const cell = () => ({ uid: 'jnk_' + Date.now() + '_' + Math.floor(Math.random() * 99999), name: 'Charged Draw-Cell', slot: 'junk', rarity: 'poor', level: e.level, value: hard ? 45 : 28, power: 0, hp: 0 });
+  state.bag.push(cell(), cell()); refreshBagBadge();
+  let got = null;
+  if (Math.random() < MD_DROP.prestGear[mode]) {
+    if (Math.random() < mdPurpleChance(mode)) {
+      const p = getPlayer(), [nm, type] = MD_PURPLE[mode][p.cls];
+      got = makeItem(p.cls, 'weapon', 'epic', hard ? 16 : 12, nm); got.type = type; got.power = Math.round(got.power * 1.08); got.named = true;
+    } else got = mdGear('rare', hard);
+  }
+  if (got && got.named) { d.pity[mode] = 0; state.bag.push(got); refreshBagBadge(); Sfx.play('upgrade'); spawnText(e.x, e.y - 70, `🟣 ${got.name}`, RARITY_COLOR.epic, 16); levelBeam(getPlayer(), true); }
+  else { d.pity[mode] = (d.pity[mode] || 0) + 1; if (got) lootDrop(got, e.x, e.y); }
+  d.clears[mode] = (d.clears[mode] || 0) + 1;
+  const firstNormal = !hard && !d.hardOpen; d.hardOpen = true;
+  showToast(got && got.named ? `🟣 ${got.name}! Prest’s named weapon is yours.` : `🏆 Depot Nine shut down! +${g.got}g, 2 Charged Draw-Cells${got ? ' · ' + got.name : ' · no gear this time'}`);
+  if (firstNormal) setTimeout(() => showToast('⚙️ Hard mode unlocked at the Dungeon Console (Lv 14–16).'), 2800);
+  saveGame(false);
+}
+function mdOpenChest() {
+  const d = state.depot, hard = d.mode === 'hard'; if (d.chest) return;
+  d.chest = 1; const g = earnGold(hard ? 60 : 35); state.potions += 1; Sfx.play('loot');
+  burst(MD.chest.x, MD.chest.y - 16, '#fbbf24', 18, { speed: 140 });
+  let note = `+${g.got}g, +1 potion`;
+  if (Math.random() < 0.6) { const it = mdGear(Math.random() < 0.35 ? 'rare' : 'uncommon', hard); if (lootDrop(it, MD.chest.x, MD.chest.y)) note += ` · ${it.name}`; }
+  showToast(`🧰 Meridian strongbox: ${note}`); saveGame(false);
+}
+
+// ---- the Dungeon Console (by the chute): difficulty + Reset Dungeon
+function openDepotConsole() { state.depotArmed = false; openModal('depotModal'); }
+function depotBusy() { return (enemiesByMap.millward || []).some(e => e.alive && e.inCombat); }
+function depotSetMode(m, force = false) {
+  const d = state.depot;
+  if (d.mode === m) return;
+  if (!force && !mdFresh()) { showToast('⚙️ Reset the dungeon first to switch difficulty.'); Sfx.play('ui_error'); return; }
+  if (!force && m === 'hard' && !d.hardOpen) { showToast('⚙️ Hard mode unlocks after your first Normal clear.'); Sfx.play('ui_error'); return; }
+  d.mode = m; if (force) { d.dead = {}; d.chest = 0; } spawnDepot(); state.telegraphs = []; Sfx.play('equip'); saveGame(false); renderDepotModal();
+  showToast(m === 'hard' ? '⚙️ Millward Depot set to HARD (Lv 14–16)' : '⚙️ Millward Depot set to Normal (Lv 10–12)');
+}
+function depotReset(fromDev = false) {
+  if (!fromDev && depotBusy()) { showToast('⚔️ Not while you’re fighting.'); Sfx.play('ui_error'); return; }
+  if (!fromDev && !state.depotArmed) { state.depotArmed = true; renderDepotModal(); return; }
+  state.depotArmed = false; const d = state.depot; d.dead = {}; d.chest = 0;
+  spawnDepot(); state.telegraphs = []; state.targetEnemyId = null; state.engagedId = null;
+  shake(3, 0.2); Sfx.play('teleport');
+  showToast(`🔄 Millward Depot reset (${d.mode === 'hard' ? 'Hard' : 'Normal'}): everything is back, loot re-rolled.`);
+  saveGame(false); renderDepotModal();
+}
+function depotCancel() { state.depotArmed = false; renderDepotModal(); }
+function renderDepotModal() {
+  const body = document.getElementById('depotBody'); if (!body || document.getElementById('depotModal').classList.contains('hidden')) return;
+  const d = state.depot, fresh = mdFresh(), busy = depotBusy(), mine = (enemiesByMap.millward || []).filter(e => !e.add);
+  const trash = mine.filter(e => e.tier !== 'boss'), down = trash.filter(e => d.dead[e.id]).length;
+  const bossRow = ([k, name]) => { const dead = d.dead['md_' + k]; return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border ${dead ? 'border-emerald-500/40' : 'border-slate-700'}"><span class="font-bold ${dead ? 'text-emerald-200' : 'text-slate-100'}">👑 ${name}</span><span class="text-[11px] font-bold ${dead ? 'text-emerald-300' : 'text-slate-400'}">${dead ? '✓ Defeated' : 'Standing'}</span></div>`; };
+  const modeBtn = (m, label, sub, lock) => `<button onclick="depotSetMode('${m}')" ${lock ? 'disabled' : ''} class="depot-mode flex-1 rounded-xl border-2 px-3 py-2 text-left ${d.mode === m ? (m === 'hard' ? 'border-rose-400 bg-rose-950/60' : 'border-cyan-400 bg-cyan-950/50') : 'border-slate-700 bg-slate-900/70'} ${lock ? 'opacity-50 cursor-not-allowed' : 'hover:border-slate-400'}">
+      <div class="font-extrabold text-sm ${m === 'hard' ? 'text-rose-200' : 'text-cyan-200'}">${d.mode === m ? '● ' : ''}${label}</div><div class="text-[10px] text-slate-400">${sub}</div></button>`;
+  const hardLock = !d.hardOpen, note = !d.hardOpen ? 'Hard unlocks after your first Normal clear.' : !fresh ? 'Reset the dungeon to switch difficulty.' : 'Pick a difficulty, then head east.';
+  const pc = Math.round(mdPurpleChance(d.mode) * 100), luck = d.pity[d.mode] || 0;
+  body.innerHTML = `
+    <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1.5">Difficulty</div>
+      <div class="flex gap-2">${modeBtn('normal', 'Normal', 'Lv 10–12 · item level 11–12', !fresh && d.mode !== 'normal')}${modeBtn('hard', 'Hard', 'Lv 14–16 · item level 15–16, better drops', hardLock || (!fresh && d.mode !== 'hard'))}</div>
+      <div class="text-[10px] text-slate-400 mt-1">${note}</div></div>
+    <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1.5">This run</div>
+      <div class="space-y-1">${MD_BOSSES.map(b => bossRow(b)).join('')}</div>
+      <div class="flex justify-between text-[11px] text-slate-300 mt-1.5 px-1"><span>Guards cleared: <b>${down}/${trash.length}</b></span><span>Strongbox: <b>${d.chest ? 'opened' : 'sealed'}</b></span></div></div>
+    <div class="rounded-xl bg-slate-900/60 border border-slate-700 px-3 py-2 text-[11px] text-slate-300 space-y-0.5">
+      <div>Clears: <b class="text-cyan-200">Normal ${d.clears.normal || 0}</b> · <b class="text-rose-200">Hard ${d.clears.hard || 0}</b></div>
+      <div>Prest’s named purple: <b class="text-purple-300">${pc}%</b> if he drops gear${luck ? ` <span class="text-slate-400">(+${luck * Math.round(MD_DROP.pity * 100)}% luck from ${luck} clear${luck > 1 ? 's' : ''} without it)</span>` : ''}</div>
+      <div class="text-slate-500">Bosses drop loot about half the time. Leaving keeps your progress; resetting brings everything back with new rolls.</div></div>
+    ${state.depotArmed ? `<div class="rounded-xl border-2 border-amber-400 bg-amber-950/50 p-3 space-y-2"><div class="font-bold text-amber-200 text-xs">Are you sure? Every guard and boss comes back, the strongbox re-seals, and all loot is re-rolled.</div>
+      <div class="flex gap-2"><button onclick="depotReset()" class="flex-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Yes, reset the dungeon</button><button onclick="depotCancel()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-xs">Cancel</button></div></div>`
+    : `<button onclick="depotReset()" ${busy ? 'disabled' : ''} class="w-full px-3 py-2.5 rounded-xl font-extrabold text-sm border-2 ${busy ? 'bg-slate-800 border-slate-700 text-slate-500 cursor-not-allowed' : 'bg-rose-900/70 hover:bg-rose-800 border-rose-400/70 text-rose-100'}">🔄 Reset Dungeon${busy ? ' (not while fighting)' : ''}</button>`}`;
 }
 
 // Graveyards: Ranger's Rest once discovered (when you fall in the woods), else Ironhearth's Shrine
 function partyWipe(prefix) {
   recalcPartyMaxStats(true);
+  if (state.mapId === 'millward') { mdStandDown(); transitionToMap('millward', MD.entry.x, MD.entry.y, `${prefix}: back at the bottom of the chute. Bosses reset; cleared rooms stay clear.`); return; }
   getMapEnemies().forEach(e => { e.inCombat = false; e.evading = false; e.cast = null; e.hp = e.maxHp; e.threat = {}; });
   if (state.mapId === 'hearthgate') transitionToMap('hearthgate', HG_INN_DOOR.x, HG_INN_DOOR.y + 50, `${prefix}: revived at the Coal-Lamp Canteen.`);
   else if (state.mapId === 'thornmere' && state.wayshrines.thornmere) transitionToMap('thornmere', TV_HEARTH.x, TV_HEARTH.y + 50, `${prefix} — revived at Thornmere Crossing.`);
@@ -3048,7 +3563,10 @@ function devHealAll() {
   state.party.forEach(m => { m.hp = m.maxHp; m.res = CLASS_DEFS[m.cls].resName === 'Rage' ? m.maxRes : m.maxRes; m.cooldowns.fill(0); });
   state.potionCd = 0; showToast('💚 Party healed & revived');
 }
+function devHealTarget() { const t = getTargetEnemy(); if (!t) { showToast('🎯 No target — Tab to pick one'); return; } t.hp = t.maxHp; showToast(`💚 ${t.name} back to full`); }
+function devDepotUnlockHard() { state.depot.hardOpen = true; saveGame(false); renderDevModal(); showToast('⚙️ Hard mode unlocked'); }
 function devResetEnemies() {
+  if (state.mapId === 'millward') { depotReset(true); return; }
   getMapEnemies().forEach(e => { e.alive = true; e.hp = e.maxHp; e.x = e.homeX; e.y = e.homeY; e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.burnTimer = 0; e.slowTimer = 0; e.stunTimer = 0; });
   state.telegraphs = []; state.targetEnemyId = null; showToast('🔄 Every enemy on this map respawned & reset');
 }
@@ -3105,6 +3623,10 @@ function renderDevModal() {
       <div class="grid grid-cols-3 gap-1.5">${btn('🪙 +100', 'devGold(100)')}${btn('🪙 +1000', 'devGold(1000)')}${btn('🧪 Potions', 'devPotions()')}
       ${btn('💚 Heal Party', 'devHealAll()')}${btn('🏠 Hearth Ready', 'devHearth()')}${btn('💀 Kill Target', 'devKillTarget()')}
       ${btn('🔄 Reset Enemies', 'devResetEnemies()')}</div>`) +
+    sec(`Millward Depot · ${state.depot.mode === 'hard' ? 'Hard' : 'Normal'} · ${Object.keys(state.depot.dead).length} down · clears ${state.depot.clears.normal}/${state.depot.clears.hard}`, `<div class="grid grid-cols-3 gap-1.5 mb-1.5">
+      ${btn('🔄 Reset Dungeon', 'depotReset(true); renderDevModal()')}${tg(state.depot.mode === 'normal', 'Normal', "depotSetMode('normal', true); renderDevModal()")}${tg(state.depot.mode === 'hard', 'Hard', "depotSetMode('hard', true); renderDevModal()")}
+      ${btn('🔓 Unlock Hard', 'devDepotUnlockHard()')}${btn('💚 Heal Target', 'devHealTarget()')}${btn('💀 Kill Target', 'devKillTarget()')}</div>
+      <div class="grid grid-cols-3 gap-1">${MAPS.millward.subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('millward', ${i})`)).join('')}${btn('⚙️ Console', `devTeleport('millward', MD.console.x, MD.console.y + 50); closeModals()`)}</div>`) +
     sec('Quests', (active.length ? active.map(id => `<div class="flex items-center gap-1 mb-1"><span class="flex-1 truncate text-slate-200">${QUEST_DEFS[id].title}${isQuestObjectivesDone(id) ? ' ✅' : ''}</span>
         ${btn('Complete', `devQuestDone('${id}')`)}${btn('Finish', `devQuestFinish('${id}')`)}${btn('Drop', `devQuestDrop('${id}')`, 'text-rose-300')}</div>`).join('') : '<div class="text-slate-500 mb-1">No active quests.</div>') +
       `<div class="flex items-center gap-1 mt-2">${btn('◀', 'devQuestStep(-1)')}<span class="flex-1 text-center truncate"><b class="text-amber-200">${qdef.title}</b> <span class="text-slate-400">Lv ${QUEST_LEVELS[qid] || '?'} · ${qState}</span></span>${btn('▶', 'devQuestStep(1)')}</div>
@@ -3200,6 +3722,17 @@ function updateEnemy(e, dt) {
   }
   if (e.stunTimer > 0) { e.stunTimer -= dt; return; }
   if (e.slowTimer > 0) e.slowTimer -= dt;
+  if (e.kind === 'drawcell') {   // crawls to Prest; if it reaches him it feeds him and pops
+    const b = enemyById[e.boss];
+    if (!b || !b.alive || !b.inCombat) { e.alive = false; e.hp = 0; return; }
+    const dx = b.x - e.x, dy = b.y - e.y, d = Math.hypot(dx, dy), sp = (e.slowTimer > 0 ? 30 : 56) * (e.hard ? 1.15 : 1) * dt;
+    if (d < 42) {
+      const amt = Math.round(b.maxHp * (e.hard ? 0.08 : 0.06)); b.hp = Math.min(b.maxHp, b.hp + amt);
+      spawnText(b.x, b.y - 52, `+${amt} · fed a draw-cell`, '#67e8f9', 14); const l = state.tgLog || (state.tgLog = {}); l.fed = (l.fed || 0) + 1; burst(b.x, b.y - 10, '#59e6ff', 20, { speed: 160 }); Sfx.play('zap');
+      e.alive = false; e.hp = 0; if (state.targetEnemyId === e.id) state.targetEnemyId = null; return;
+    }
+    e.x += dx / d * sp; e.y += dy / d * sp; e.facing = dx > 0 ? 1 : -1; e.animPhase += dt * 4; return;
+  }
 
   if (!e.inCombat) {
     // Only HOSTILE (Red) mobs aggro on proximity (~4.5 tiles = 144px)
@@ -3217,9 +3750,9 @@ function updateEnemy(e, dt) {
   }
 
   if (devOn('ghost')) { e.inCombat = false; e.evading = true; e.cast = null; e.threat = {}; return; }
-  // Trigger EVADE if pulled > 14 tiles (448px) from home
-  if (Math.hypot(e.x - e.homeX, e.y - e.homeY) > 14 * TILE) {
-    e.evading = true; e.inCombat = false; e.cast = null; e.threat = {};
+  // Trigger EVADE if pulled > 14 tiles (448px) from home (dungeon bosses: their whole room)
+  if (Math.hypot(e.x - e.homeX, e.y - e.homeY) > (e.leash || 14 * TILE)) {
+    e.evading = true; e.inCombat = false; e.cast = null; e.threat = {}; if (e.script) mdBossReset(e);
     spawnText(e.x, e.y - 34, 'EVADE', '#cbd5e1', 14);
     if (state.targetEnemyId === e.id) state.targetEnemyId = null;
     return;
@@ -3228,7 +3761,8 @@ function updateEnemy(e, dt) {
   if (e.cast) {
     e.cast.timer += dt;
     if (e.cast.timer >= e.cast.duration) {
-      if (e.cast.type === 'volley') {
+      if (e.cast.onDone) { e.cast.onDone(e); if (e.tier === 'boss') { const l = state.tgLog || (state.tgLog = {}); l.landed = (l.landed || 0) + 1; } }
+      else if (e.cast.type === 'volley') {
         const vr = e.tier === 'boss' ? 340 : 260;
         state.party.forEach(m => { if (m.hp > 0 && dist(e, m) < vr) damagePartyMember(m, e.damage * (e.tier === 'boss' ? 1.45 : 1.2)); });
         spawnText(e.x, e.y - 40, (e.cast.name || 'Blight Volley').toUpperCase() + '!', '#a3e635', 15); ring(e.x, e.y + 8, '#9be22e', 10, vr, 0.5, 5);
@@ -3244,11 +3778,12 @@ function updateEnemy(e, dt) {
   const target = getTopThreatMember(e);
   if (!target) { e.inCombat = false; return; }
 
-  if (e.tier === 'boss') {
+  if (e.script) { if (BOSS_AI[e.script](e, dt, target)) return; }
+  else if (e.tier === 'boss') {
     e.aoeTimer -= dt;
     if (e.aoeTimer <= 0) {
       e.aoeTimer = 9.5;
-      state.telegraphs.push({ x: target.x, y: target.y, radius: 95, timer: 0, duration: 2.2, damage: e.damage * 2.35 });
+      tgPush({ x: target.x, y: target.y, radius: 95, duration: 2.2, damage: e.damage * 2.35, owner: e.id });
       spawnText(e.x, e.y - 46, 'EARTHSHATTER — MOVE!', '#ef4444', 15);
     }
     e.specialTimer -= dt;
@@ -3259,6 +3794,26 @@ function updateEnemy(e, dt) {
   } else if (e.tier === 'rare') {
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) { e.specialTimer = 9; e.cast = { name: e.castName || 'Rending Howl', timer: 0, duration: e.castType === 'volley' ? 2.8 : 2.3, type: e.castType || 'strike' }; return; }
+  } else if (e.kind === 'stoker') {   // teaches red ground: a scoop of burning coal lands where you stand
+    e.specialTimer -= dt;
+    if (e.specialTimer <= 0) {
+      e.specialTimer = (e.hard ? 6 : 7.5) * (0.85 + Math.random() * 0.3); const v = rnd(partyAlive());
+      if (v) { tgPush({ x: v.x, y: v.y + 8, radius: 62, duration: e.hard ? 1.4 : 1.7, damage: e.damage * 1.8, owner: e.id }); spawnText(e.x, e.y - 36, 'COAL TOSS!', '#fdba74', 12); showTip('telegraph'); }
+    }
+  } else if (e.kind === 'celltech') {   // mends a hurt ally (bosses too) unless interrupted
+    e.specialTimer -= dt;
+    if (e.specialTimer <= 0) {
+      const hurt = getMapEnemies().filter(o => o.alive && o !== e && o.inCombat && o.kind !== 'drawcell' && o.hp < o.maxHp * 0.85 && dist(o, e) < 440).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+      if (hurt) {
+        e.specialTimer = e.hard ? 6.5 : 8;
+        e.cast = { name: 'Mend Cell', timer: 0, duration: e.hard ? 2.0 : 2.4, type: 'special', onDone: () => {
+          if (!hurt.alive) return; const amt = Math.round(hurt.maxHp * (hurt.tier === 'boss' ? 0.07 : 0.3)); hurt.hp = Math.min(hurt.maxHp, hurt.hp + amt);
+          spawnText(hurt.x, hurt.y - 46, `+${amt}`, '#4ade80', 14); burst(hurt.x, hurt.y, '#86efac', 12, { angle: -Math.PI / 2, spread: 1.2, speed: 70 }); Sfx.play('heal');
+        } };
+        return;
+      }
+      e.specialTimer = 1.5;
+    }
   } else if (e.special) {
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) { e.specialTimer = e.special.every * (0.8 + Math.random() * 0.4); e.cast = { name: e.special.name, timer: 0, duration: e.special.dur, type: 'strike' }; return; }
@@ -3267,8 +3822,9 @@ function updateEnemy(e, dt) {
   const d = dist(e, target);
   if (d > 42) {
     const sp = e.slowTimer > 0 ? 60 : 112;
-    const dx = ((target.x - e.x) / d) * sp * dt;
-    e.x += dx; e.y += ((target.y - e.y) / d) * sp * dt;
+    const dx = ((target.x - e.x) / d) * sp * dt, dy = ((target.y - e.y) / d) * sp * dt;
+    if (e.map === 'millward') { if (mdWalkable(e.x + dx, e.y)) e.x += dx; if (mdWalkable(e.x, e.y + dy)) e.y += dy; }
+    else { e.x += dx; e.y += dy; }
     if (Math.abs(dx) > 0.1) e.facing = dx > 0 ? 1 : -1;
   } else {
     e.attackTimer -= dt;
@@ -3358,8 +3914,9 @@ function renderThornmere(map) {
     ctx.fillStyle = 'rgba(212, 255, 122, 0.5)'; ctx.fillRect(x * TILE - r * 0.3 + Math.sin(state.time + x) * 6, y * TILE - 3, 6, 2);
   });
   ctx.textAlign = 'center';
-  // Millward Yard: signal hut, crates
+  // Millward Yard: signal hut, crates, and Osk's coal chute on the depot's west wall
   drawProp('prop_signalbox', TV_SIGNAL.x, TV_SIGNAL.y);
+  if (onCam(99.1 * TILE, 60 * TILE, 120)) drawProp('prop_chute', 99.1 * TILE, 60.9 * TILE, 1.5);
   // hub: brazier hearth (heals like Ranger's Rest campfire)
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(TV_HEARTH.x, TV_HEARTH.y, TV_HEARTH.r, 0, Math.PI * 2); ctx.fill();
@@ -3398,6 +3955,74 @@ function renderThornmere(map) {
     if (drawProp(t.r >= 27 ? 'prop_tree_l' : 'prop_tree_s', t.x, t.y + 24)) return;
     ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 5, t.y + 6, 10, 16); ctx.fillStyle = '#3f6212'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
   });
+}
+
+function renderMillward(map) {
+  ctx.fillStyle = '#0d0b0f'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
+  const R = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];
+  // north wall faces first (rooms and side corridors), then floors on top
+  [...Object.values(MD.rooms), MD.halls[0], MD.halls[1], MD.halls[3]].forEach(r => drawTiledArea('tile_depot_wall', r.x1 * TILE, (r.y1 - 1.5) * TILE, (r.x2 - r.x1) * TILE, 1.5 * TILE, '#4a2a22', 32));
+  const FLOOR = { bunker: 'tile_coal_floor', shed: 'tile_depot_floor', hall: 'tile_grate', bay: 'tile_depot_floor', chamber: 'tile_grate' };
+  for (const k in MD.rooms) drawTiledArea(FLOOR[k], ...R(MD.rooms[k]), k === 'hall' || k === 'chamber' ? '#141a24' : '#2c2326', 32);
+  MD.halls.forEach(h => drawTiledArea('tile_depot_floor', ...R(h), '#2c2326', 32));
+  // rails in from the chute side, across the turntable and on to the chamber
+  drawTiledArea('tile_rail', 21 * TILE, 24 * TILE, 68 * TILE, TILE, '#5a4a3a', 32);
+  // soft shadow along each room's south and side edges
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  for (const r of MD.walk) { const [x, y, w, h] = R(r); ctx.fillRect(x, y, w, 6); }
+  // turntable
+  const tt = MD.turntable;
+  if (onCam(tt.x, tt.y, 200)) {
+    ctx.strokeStyle = '#5a4030'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(tt.x, tt.y, tt.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = '#8a6a4a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tt.x, tt.y, tt.r - 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(90, 64, 48, 0.35)'; ctx.beginPath(); ctx.arc(tt.x, tt.y, tt.r - 8, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.textAlign = 'center';
+  // bunker: chute, console, coal
+  MD.piles.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE)) drawProp('prop_coalpile', x * TILE, y * TILE); });
+  drawProp('prop_chute', MD.chute.x, MD.chute.y + 20);
+  if (drawProp('prop_console', MD.console.x, MD.console.y + 6)) {
+    const g = 0.5 + Math.sin(state.time * 3) * 0.2; ctx.fillStyle = state.depot.mode === 'hard' ? `rgba(244, 63, 94, ${0.16 * g})` : `rgba(89, 230, 255, ${0.16 * g})`;
+    ctx.beginPath(); ctx.arc(MD.console.x, MD.console.y - 26, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#a5f3fc'; ctx.font = '800 10px Inter'; ctx.fillText(`DUNGEON CONSOLE · ${state.depot.mode === 'hard' ? 'HARD' : 'NORMAL'}`, MD.console.x, MD.console.y - 64);
+  }
+  // shed: parked engine
+  drawProp('prop_engine', MD.engine.x, MD.engine.y);
+  // hall: racks (emptied once you pull their cell) and the centre coil
+  MD.racks.forEach(([x, y], i) => drawProp(state.objectsUsed['cellrack_' + i] ? 'prop_cellrack_spent' : 'prop_cellrack', x * TILE, y * TILE));
+  MD.coils.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE - 40)) { drawProp('prop_coil', x * TILE, y * TILE); ctx.fillStyle = `rgba(89, 230, 255, ${0.12 + Math.sin(state.time * 5 + x) * 0.05})`; ctx.beginPath(); ctx.arc(x * TILE, y * TILE - 76, 18, 0, Math.PI * 2); ctx.fill(); } });
+  // bay: cages + strongbox
+  const freed = !!state.quests.completed.tvd_crew;
+  WORLD_OBJECTS.forEach(o => { if (o.kind === 'cage' && onCam(o.x, o.y)) drawProp(freed || state.objectsUsed[o.id] ? 'prop_cage_open' : 'prop_cage', o.x, o.y + 8); });
+  drawProp(state.depot.chest ? 'prop_depot_chest_open' : 'prop_depot_chest', MD.chest.x, MD.chest.y + 8);
+  // chamber: the Draw Engine (its hearth-glass pulses harder as Prest weakens)
+  if (onCam(MD.rig.x, MD.rig.y - 60, 300)) {
+    drawProp('prop_rig', MD.rig.x, MD.rig.y);
+    const pr = enemyById.md_prest, k = pr && pr.alive ? 1 + (1 - pr.hp / pr.maxHp) * 1.5 : 0.4;
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255, 176, 59, ${0.10 + Math.sin(state.time * 3 * k) * 0.05})`;
+    ctx.beginPath(); ctx.arc(MD.rig.x, MD.rig.y - 96, 46 + k * 6, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+  }
+  // hanging lamps
+  ctx.globalCompositeOperation = 'lighter';
+  MD.lamps.forEach(([x, y]) => { if (!onCam(x * TILE, y * TILE, 120)) return; const cx = x * TILE, cy = y * TILE + 24, g = ctx.createRadialGradient(cx, cy, 4, cx, cy, 96);
+    g.addColorStop(0, x > 55 ? 'rgba(89, 230, 255, 0.16)' : 'rgba(255, 190, 90, 0.2)'); g.addColorStop(1, 'rgba(0, 0, 0, 0)'); ctx.fillStyle = g; ctx.fillRect(cx - 96, cy - 96, 192, 192); });
+  ctx.globalCompositeOperation = 'source-over';
+  MD.lamps.forEach(([x, y]) => { if (!onCam(x * TILE, y * TILE)) return; const cyan = x > 55;
+    ctx.fillStyle = '#17111f'; ctx.fillRect(x * TILE - 1, y * TILE - 30, 2, 26); ctx.fillStyle = cyan ? '#59e6ff' : '#ffd36b'; ctx.fillRect(x * TILE - 4, y * TILE - 6, 8, 6); });
+  // sealed doorways while a boss fights
+  for (const dr of MD.doors) if (mdDoorShut(dr)) {
+    const x = dr.x1 * TILE, y = dr.y1 * TILE, w = (dr.x2 - dr.x1) * TILE, h = (dr.y2 - dr.y1) * TILE;
+    drawTiledArea('tile_gate_bars', x, y, w, h, '#24324a', 32);
+    ctx.fillStyle = `rgba(89, 230, 255, ${0.15 + Math.sin(state.time * 8) * 0.08})`; ctx.fillRect(x, y, w, h);
+  }
+  // Ivet pulls power from the racks while she channels Overcharge
+  const iv = enemyById.md_ivet;
+  if (iv && iv.alive && iv.cast && onCam(iv.x, iv.y, 300)) {
+    ctx.strokeStyle = '#59e6ff'; ctx.lineWidth = 2;
+    MD.racks.forEach(([x, y]) => { ctx.beginPath(); let px = x * TILE, py = y * TILE - 30; ctx.moveTo(px, py);
+      for (let i = 1; i <= 5; i++) { const t = i / 5; px = x * TILE + (iv.x - x * TILE) * t + (i < 5 ? (Math.random() - 0.5) * 22 : 0); py = (y * TILE - 30) + (iv.y - 20 - (y * TILE - 30)) * t + (i < 5 ? (Math.random() - 0.5) * 22 : 0); ctx.lineTo(px, py); }
+      ctx.stroke(); });
+  }
 }
 
 function renderMapTerrain() {
@@ -3517,6 +4142,8 @@ function renderMapTerrain() {
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('ARRIVAL PLATFORM', 42 * TILE, 12.6 * TILE);
   } else if (state.mapId === 'thornmere') {
     renderThornmere(map);
+  } else if (state.mapId === 'millward') {
+    renderMillward(map);
   } else {
     // Slagborn Hollow
     drawTiledArea('tile_dungeon_floor', 0, 0, map.w, map.h, '#1c1917', 32);
@@ -3642,12 +4269,7 @@ function render() {
   renderMapTerrain();
 
   // Telegraphs
-  state.telegraphs.forEach(tg => {
-    const pct = Math.min(1, tg.timer / tg.duration);
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.18)'; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.radius, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.42)'; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.radius * pct, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.radius, 0, Math.PI * 2); ctx.stroke();
-  });
+  state.telegraphs.forEach(drawTelegraph);
 
   // Nodes
   state.nodes.filter(n => n.map === state.mapId && n.respawn <= 0).forEach(n => {
@@ -3758,7 +4380,7 @@ function render() {
 function renderMinimap(c, w, h, full) {
   const map = MAPS[state.mapId];
   const sx = w / map.w, sy = h / map.h;
-  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : '#1c1917';
+  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' ? '#0d0b0f' : '#1c1917';
   c.fillRect(0, 0, w, h);
 
   const R = (r, col) => { c.fillStyle = col; c.fillRect(r.x1 * TILE * sx, r.y1 * TILE * sy, (r.x2 - r.x1) * TILE * sx, (r.y2 - r.y1) * TILE * sy); };
@@ -3816,13 +4438,24 @@ function renderMinimap(c, w, h, full) {
       c.fillText('North Meadow (Lv 6–7)', 24 * TILE * sx, 18 * TILE * sy); c.fillText('The Mill-Race (Lv 8–9)', 22 * TILE * sx, 35 * TILE * sy);
       c.fillText('Bramblewick Farms (Lv 7–9)', 26 * TILE * sx, 63 * TILE * sy); c.fillText('Seep Holding (Lv 10–11)', 68 * TILE * sx, 69 * TILE * sy);
       c.fillText('Millward Yard (Lv 10–11)', 102 * TILE * sx, 72 * TILE * sy); c.fillText('↑ Whispering Woods', 60 * TILE * sx, 3.5 * TILE * sy);
+      if (state.quests.completed.tv7_depot) { c.fillStyle = '#d8b4fe'; c.fillText('⛏ Coal Chute: Millward Depot', 98 * TILE * sx, 64.6 * TILE * sy); }
     }
+  }
+  if (state.mapId === 'millward') {
+    MD.walk.forEach(r => R(r, '#4a3a36')); R(MD.rooms.hall, '#26324a'); R(MD.rooms.chamber, '#26324a');
+    MD_SOLIDS.forEach(b => B(b, '#3a4a63'));
+    for (const e of (enemiesByMap.millward || [])) if (e.alive && e.tier === 'boss') { c.fillStyle = '#ef4444'; c.font = full ? '900 15px Inter' : '900 9px Inter'; c.textAlign = 'center'; c.fillText('☠', e.homeX * sx, e.homeY * sy + (full ? 5 : 3)); }
+    if (!state.depot.chest) { c.fillStyle = '#fbbf24'; c.fillRect(MD.chest.x * sx - 2, MD.chest.y * sy - 2, full ? 6 : 3, full ? 6 : 3); }
+    c.fillStyle = '#59e6ff'; c.fillRect(MD.console.x * sx - 2, MD.console.y * sy - 2, full ? 6 : 3, full ? 6 : 3);
+    if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
+      c.fillText('Coal Bunker', 12 * TILE * sx, 14.8 * TILE * sy); c.fillText('Engine Shed · Old Nine', 40 * TILE * sx, 10.8 * TILE * sy); c.fillText('Charging Hall · Ivet', 70 * TILE * sx, 10.8 * TILE * sy);
+      c.fillText('Storage Bay', 70 * TILE * sx, 51.4 * TILE * sy); c.fillText('Extraction Chamber · Prest', 102.5 * TILE * sx, 6.8 * TILE * sy); }
   }
   if (state.mapId === 'whispering_woods' && full) { c.fillStyle = '#d9f99d'; c.font = '700 12px Inter'; c.textAlign = 'center'; c.fillText(slideClear() ? 'To Thornmere Vale ↓' : 'Rockslide ↓', 68 * TILE * sx, 78 * TILE * sy); }
 
   // Portals
   PORTALS.filter(pt => pt.map === state.mapId).forEach(pt => {
-    c.fillStyle = pt.toMap === 'slagborn_hollow' ? '#a855f7' : '#38bdf8';
+    c.fillStyle = pt.toMap === 'slagborn_hollow' || pt.toMap === 'millward' ? '#a855f7' : '#38bdf8';
     c.beginPath(); c.arc(pt.x * sx, pt.y * sy, full ? 7 : 3, 0, Math.PI * 2); c.fill();
   });
 
@@ -3872,8 +4505,10 @@ const WORLD_ZONES = [   // big areas first so smaller ones sit on top for taps
   { id: 'glasswake',  name: 'Glasswake Isles',   lv: [32, 37], at: [2330, 960, 215, 255] },
   { id: 'stillheart', name: 'Stillheart',        lv: [37, 40], at: [2350, 280, 185, 225] },
   { id: 'furnace',    name: 'Furnace Reach',     lv: [12, 17], at: [1830, 390, 320, 195] },
-  { id: 'woods',      name: 'Whispering Woods',  lv: [1, 6],   at: [430, 620, 240, 175], maps: ['whispering_woods', 'slagborn_hollow'], shrine: 'rangers_rest', shrineName: "Ranger's Rest" },
-  { id: 'thornmere',  name: 'Thornmere Vale',    lv: [6, 12],  at: [650, 820, 330, 125], maps: ['thornmere'], shrine: 'thornmere', shrineName: 'Thornmere Crossing' },
+  { id: 'woods',      name: 'Whispering Woods',  lv: [1, 6],   at: [430, 620, 240, 175], maps: ['whispering_woods', 'slagborn_hollow'], shrine: 'rangers_rest', shrineName: "Ranger's Rest",
+    dungeon: { name: 'Slagborn Hollow', lv: 'Lv 6–8', map: 'slagborn_hollow', at: [330, 690] } },
+  { id: 'thornmere',  name: 'Thornmere Vale',    lv: [6, 12],  at: [650, 820, 330, 125], maps: ['thornmere', 'millward'], shrine: 'thornmere', shrineName: 'Thornmere Crossing',
+    dungeon: { name: 'Millward Depot', lv: 'Lv 10–12 · Hard 14–16', map: 'millward', at: [880, 885] } },
   { id: 'ashen',      name: 'Ashen Quarry',      lv: [15, 18], at: [1190, 935, 250, 160] },
   { id: 'coilwater',  name: 'Coilwater Delta',   lv: [6, 12],  at: [1760, 930, 225, 135] },
   { id: 'lantern',    name: 'Lanternfields',     lv: [1, 6],   at: [1610, 680, 215, 155] },
@@ -3960,6 +4595,9 @@ function layoutWorld() {
   box.innerHTML = WORLD_ZONES.map(z => {
     const w = z.rx * 2 * s * 0.72, h = z.ry * 2 * s * 0.72, l = (z.x - wv.x) * s - w / 2, tp = (z.y - wv.y) * s - h / 2, q = zoneQuestCount(z);
     return `<button data-zone="${z.id}" onclick="worldPick('${z.id}')" class="world-zone ${z.id === worldSel ? 'sel' : ''}" style="left:${l}px;top:${tp}px;width:${w}px;height:${h}px" aria-label="${z.name}">${q ? `<span class="world-q">!${q > 1 ? q : ''}</span>` : ''}</button>`;
+  }).join('') + WORLD_ZONES.filter(z => z.dungeon && zoneExplored(z)).map(z => {
+    const dx = (z.dungeon.at[0] * WK - wv.x) * s, dy = (z.dungeon.at[1] * WK - wv.y) * s;
+    return `<span class="world-dpin" style="left:${dx}px;top:${dy}px" title="${z.dungeon.name}">⚙</span>`;
   }).join('');
   drawWorld();
 }
@@ -3997,7 +4635,8 @@ function renderWorldCard() {
     travel = can ? `<button onclick="fastTravelWayshrine('${z.shrine}')" class="px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 border border-sky-400/60 text-sky-100 font-bold">🏮 Travel to ${z.shrineName}</button>`
       : `<span class="text-[11px] text-slate-400">🏮 ${z.shrineName} wayshrine${here ? '' : ' · travel from any wayshrine'}</span>`;
   }
-  el.innerHTML = `<div class="flex items-center gap-2 flex-wrap"><b class="text-amber-200 text-sm">${z.name}</b><span class="text-slate-300 font-bold">${lv}</span>${status}${q ? `<span class="chip bg-yellow-900/80 text-yellow-200">! ${q} active quest${q > 1 ? 's' : ''}</span>` : ''}</div>
+  const dg = z.dungeon && explored ? `<span class="chip bg-purple-900/80 text-purple-200">⚙ Dungeon: ${z.dungeon.name} (${z.dungeon.lv})${z.dungeon.map === 'millward' && state.depot.clears.normal + state.depot.clears.hard ? ` · cleared ×${state.depot.clears.normal + state.depot.clears.hard}` : ''}</span>` : '';
+  el.innerHTML = `<div class="flex items-center gap-2 flex-wrap"><b class="text-amber-200 text-sm">${z.name}</b><span class="text-slate-300 font-bold">${lv}</span>${status}${q ? `<span class="chip bg-yellow-900/80 text-yellow-200">! ${q} active quest${q > 1 ? 's' : ''}</span>` : ''}${dg}</div>
     <div class="flex items-center justify-between gap-2 mt-1 min-h-[30px]">${travel}</div>`;
 }
 const WAYSHRINE_MAP = { ironhearth: 'ironhearth', rangers_rest: 'whispering_woods', thornmere: 'thornmere' };
@@ -4098,7 +4737,7 @@ function updateHUD() {
     setW('playerCastBar', Math.min(100, (state.playerCast.timer / state.playerCast.duration) * 100));
   }
 
-  setTxt('zoneName', map.name);
+  setTxt('zoneName', state.mapId === 'millward' && state.depot.mode === 'hard' ? map.name + ' · Hard' : map.name);
   const zd = $id('zoneDot'); if (zd._bg !== map.dotColor) { zd._bg = map.dotColor; zd.style.background = map.dotColor; }
   setTxt('goldVal', state.gold); setTxt('dustVal', state.dust); setTxt('tokenVal', state.tokens);
 
@@ -4134,6 +4773,7 @@ function openModal(id) {
   if (id === 'talentModal') renderTalentModal();
   if (id === 'assetsModal') renderAssetGrid();
   if (id === 'questLogModal') renderQuestLogModal();
+  if (id === 'depotModal') renderDepotModal();
   if (id === 'zoneMapModal') { worldSel = null; wv.z = 1; wv.x = 0; wv.y = 0; setMapTab(mapTab); }
 }
 
@@ -4144,7 +4784,7 @@ function closeModals(clearQuestCtx = true, silent = false) {
   if (padFocus) { padFocus.classList.remove('nav-focus'); padFocus = null; }
   state.dismissArmed = null;
   if (clearQuestCtx) state.activeQuestModalCtx = null;
-  state.resetArmed = false; AssetManager.clearArmed = false;
+  state.resetArmed = false; state.depotArmed = false; AssetManager.clearArmed = false;
   const rb = document.getElementById('resetSaveBtn'); if (rb) rb.textContent = 'Reset Save';
   const cb = document.getElementById('clearAssetsBtn'); if (cb) cb.textContent = 'Clear All Custom Art';
 }
@@ -4442,7 +5082,8 @@ const TIPS = {
     touch: 'Tap the minimap for the zone map. Follow the yard road west through the gate.' },
   talents: { t: 'Talents unlocked', kb: 'You earn a talent point every level from now on. Press N to spend it.', pad: 'You earn a talent point every level from now on. Start → Talents to spend it.',
     touch: 'You earn a talent point every level from now on. Tap ✨ Talents to spend it.' },
-  done: { t: 'You’re ready', all: 'Marshal Thorne will send you down Lamplight Road. Tips can be switched off in Options.' }
+  done: { t: 'You’re ready', all: 'Marshal Thorne will send you down Lamplight Road. Tips can be switched off in Options.' },
+  telegraph: { t: 'Red ground: move!', all: 'Red shapes on the floor fill up, then hit everyone still standing in them. Step out before they fill. Your hires dodge too.' }
 };
 let tipTimer = 0;
 function showTip(key) {
@@ -4607,9 +5248,9 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.11.3'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.12.0'; }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.11.3', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.12.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -4639,4 +5280,4 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

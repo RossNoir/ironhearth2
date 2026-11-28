@@ -92,7 +92,6 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Enemies: `e.special` = interruptible cast for normal mobs (Wardens: Arc Lash, Plaugist: Blight Spit); rares take `castName`/`castType` (Mother Silt volley "Fallow Surge", Sorrel "Grid Discharge"); both named rares have 2× rare HP. `valeGear(slot, rarity, names)` makes class-scaled quest gear.
 - Art: `python3 scripts/art/gen_thornmere.py --preview`.
 - Fixed: repeatable quests paid half XP on their first turn-in (XP is now computed before marking complete).
-- Millward Depot (dungeon) is next (v0.11): tv7_depot ends with Osk clearing a coal chute.
 
 ## v0.10.1 calmer world, less on-screen noise
 - Hearthgate Yard Rats are neutral.
@@ -123,3 +122,16 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Top right: `#hudRail` (🎒 Bag with `bagBadge`, ☰ Menu with `menuDot` = unspent talent points) beside `#hudCol` (minimap 196×130, `#locPill` zone + currencies on two lines, gamepad pill, quest tracker). Everything else lives in the ☰ menu (`#menuModal` > `#menuPanel`, a dropdown positioned beside the rail; still a modal so Start/d-pad/B work; tapping outside closes it).
 - Quest tracker: tapping a quest calls `openQuestLog(qId)` (log opens with that quest first, outlined, scrolled into view); the 📜 header opens the log. The log now shows each quest's "where to go" hint.
 - Target frame `#targetFrameWrap` sits right of your party frame, same width (CSS handles normal/sm/compact), with `→ Name` aggro tag and HP; an interruptible cast adds a bar inside. The zone banner no longer moves for it.
+
+## v0.12.0 Millward Depot (dungeon, Lv 10–12 · Hard 14–16)
+- Map `millward` (120×52 tiles). Layout lives in `MD` (rooms, corridors `halls`, boss `doors`, prop spots). Everything outside `MD.walk` is solid (`mdBlocked` in `blockedAt`); a boss's doorways bar shut while it is in combat (`mdDoorShut`). Enemies in the depot don't cut through walls when chasing (`mdWalkable`). Art: `scripts/art/gen_millward.py`.
+- Entry: Osk's coal chute portal `tv_to_md` on the depot's west wall (locked until `tv7_depot` is done; warns once if you have fewer than 2 hires). Exit `md_to_tv`. Osk waits inside (`osk_depot`).
+- Quests: `tv8_chute` (Osk → Osk inside), `tv9_nine` (kill oldnine/ivet/prest → Reeve), `tvd_crew` (3 cages in the Storage Bay), `tvd_cells` (Sesh-Ri: 4 rack cells in the Charging Hall).
+- Run state `state.depot` (saved): `mode` normal/hard, `dead` (ids killed since last reset; they never respawn on their own), `chest`, `clears`, `pity`, `hardOpen` (after first Normal clear). `spawnDepot()` rebuilds the depot's enemies from `MD_SPAWNS`/`MD_BOSSES` (Hard = +4 levels, bosses ×1.3 HP ×1.22 dmg, trash ×1.15/×1.12).
+- Dungeon Console (`#depotModal`, `renderDepotModal`): pick Normal/Hard only while fresh (nothing killed since reset); Reset Dungeon needs a second tap to confirm and is blocked mid-fight. Dev Mode has a Millward section (reset, force mode, unlock hard, heal/kill target, room teleports).
+- Wipe rule: `partyWipe` in the depot → back at the chute, `mdStandDown()` resets live fights (bosses full HP, adds removed); cleared trash stays dead. Leaving the map mid-fight does the same.
+- Telegraphs: `tgPush({shape:'circle'|'cone'|'line', …, duration, damage, owner})`, drawn by `drawTelegraph`, resolved by `resolveTelegraph` (hit test `tgHits`). Hires step out after a 0.2–0.5 s beat (`dodgeVec`/`dodgeMove`) and keep healing while they move. Hires notice enemy casts after 0.4–1 s (bosses up to ~1.8 s) via `canKick`. Companions pushing into a wall corner for 1.2 s catch up to you (`cMove`).
+- Bosses (`BOSS_AI[e.script]`, return true while busy): Old Nine (Steam Vent cone, Ram line charge; <50% vents faster, Hard vents both ways), Ivet (Overcharge 3 s interruptible party hit, Arc Field circles under everyone; <40% calls Cell Tech adds), Prest (phases 60%/30%: Grid Discharge interruptible; ph2+ rupture circles and Ruptured Draw-Cell adds that crawl to him and heal 6%/8% if they arrive; ph3 faster). Enemy casts can carry `onDone`. New trash: Hollowforged Stoker (Coal Toss circle, teaches red ground via the `telegraph` tip), Cell Tech (Mend Cell, interruptible).
+- Loot (`MD_DROP`): Old Nine/Ivet 50% (Hard 65%) one blue; Prest always gold + tokens + 2 Charged Draw-Cells, 70% (Hard 80%) gear, of which 12% (Hard 15%) is the class's named purple weapon (`MD_PURPLE`) + 4% per clear without it (reset when it drops). Item level 11–12 / 15–16. Strongbox in the Storage Bay once per reset.
+- Tuning (probe `_depot.mjs`, party of 3 veterans, rare/uncommon gear): Normal Lv 11 ≈ 50 s / 50 s / 80–95 s, party dips to 30–55%; Hard Lv 15 ≈ 50 s / 55 s / 80–105 s, dips to 20–45%.
+- World map: Thornmere zone owns `millward`; zones with a `dungeon` get a ⚙ marker and a card chip. Music slot `dungeon_millward` (falls back to the Thornmere song until the file exists). New SFX: telegraph, steam, zap, boss_phase.

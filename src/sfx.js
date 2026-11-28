@@ -4,7 +4,7 @@
 let ac = null, master = null, volume = 0.7, muted = false, noiseBuf = null;
 const files = {};          // name -> HTMLAudioElement (when a real file exists)
 const lastAt = {};         // throttle per sound
-const GAP = { hit: 0.06, coin: 0.12, quest_progress: 0.15, heal: 0.12, ui_error: 0.3, ui_click: 0.05, enemy_cast: 0.4, hurt: 0.12, missile: 0.05, gather: 0.2, loot: 0.1 };
+const GAP = { telegraph: 0.25, zap: 0.15, steam: 0.3, hit: 0.06, coin: 0.12, quest_progress: 0.15, heal: 0.12, ui_error: 0.3, ui_click: 0.05, enemy_cast: 0.4, hurt: 0.12, missile: 0.05, gather: 0.2, loot: 0.1 };
 
 function ctx() {
   if (ac) return ac;
@@ -68,6 +68,10 @@ const R = {
   cast_start: () => tone(330, 0.3, { type: 'sine', vol: 0.07, to: 660, a: 0.05 }),
   enemy_cast: () => { tone(880, 0.12, { type: 'square', vol: 0.05 }); tone(660, 0.12, { type: 'square', vol: 0.05, at: 0.14 }); },
   interrupt: () => { noise(0.1, { vol: 0.18, type: 'highpass', f: 2500 }); tone(1400, 0.14, { type: 'square', vol: 0.07, to: 300 }); },
+  telegraph: () => { tone(196, 0.22, { type: 'sawtooth', vol: 0.05, to: 262, a: 0.04 }); tone(392, 0.18, { type: 'triangle', vol: 0.04, to: 523, at: 0.04 }); },
+  steam: () => noise(0.7, { vol: 0.2, type: 'highpass', f: 1800, to: 900, a: 0.02 }),
+  zap: () => { noise(0.18, { vol: 0.16, type: 'bandpass', f: 3000, q: 3 }); tone(90, 0.25, { type: 'square', vol: 0.08, to: 60 }); tone(1800, 0.12, { type: 'sawtooth', vol: 0.05, to: 600, at: 0.02 }); },
+  boss_phase: () => { tone(98, 0.8, { type: 'sawtooth', vol: 0.12, a: 0.05 }); tone(147, 0.8, { type: 'sawtooth', vol: 0.08, a: 0.05, at: 0.05 }); noise(0.6, { vol: 0.06, type: 'lowpass', f: 500 }); },
   // spells
   fireball: () => { noise(0.3, { vol: 0.16, type: 'bandpass', f: 600, to: 1800, q: 0.8 }); tone(90, 0.25, { type: 'sawtooth', vol: 0.05, to: 140 }); },
   fire_hit: () => { noise(0.35, { vol: 0.26, type: 'lowpass', f: 1400, to: 200 }); tone(80, 0.3, { type: 'sine', vol: 0.2, to: 40 }); },

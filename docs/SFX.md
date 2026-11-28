@@ -32,6 +32,10 @@ Keep them short (under ~1.5 s, except `level_up`, `teleport`, `meteor`) and norm
 | cast_start | You begin a cast |
 | enemy_cast | An enemy on screen starts casting (interrupt cue) |
 | interrupt | You interrupt a cast |
+| telegraph | Red ground appears (dodge cue) |
+| steam | Old Nine's Steam Vent goes off |
+| zap | Electric blasts: Overcharge, Arc Field, Grid Discharge, a draw-cell feeding Prest |
+| boss_phase | A boss changes phase |
 | fireball / fire_hit | Fireball launch / impact |
 | missile / arcane_hit | Arcane missile / impact |
 | frost | Frost Nova |

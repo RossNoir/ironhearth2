@@ -7,8 +7,11 @@ export const TRACKS = {
   zone_ironhearth: './assets/audio/zone_ironhearth.mp3',
   zone_woods: './assets/audio/zone_woods.mp3',
   zone_slagborn: './assets/audio/zone_slagborn.mp3',
-  zone_thornmere: './assets/audio/zone_thornmere.mp3'
+  zone_thornmere: './assets/audio/zone_thornmere.mp3',
+  dungeon_millward: './assets/audio/dungeon_millward.mp3'
 };
+// a slot with no file yet plays this instead
+const FALLBACK = { dungeon_millward: 'zone_thornmere' };
 let cur = null, curKey = null, want = null, volume = 0.7, muted = false;
 const fades = new Set();
 
@@ -29,6 +32,7 @@ export function play(key, ms = 1200) {
   stop(ms);
   const src = TRACKS[key]; if (!src) return;
   const el = new Audio(src); el.loop = true; el.volume = 0; el.preload = 'auto';
+  if (FALLBACK[key]) el.addEventListener('error', () => { if (cur === el) { cur = null; curKey = null; play(FALLBACK[key], ms); } }, { once: true });
   cur = el; curKey = key;
   el.play().then(() => fade(el, target(), ms)).catch(() => {}); // blocked until a user gesture: unlock() retries
 }
