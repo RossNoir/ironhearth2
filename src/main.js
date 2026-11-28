@@ -1777,6 +1777,7 @@ const TIERS = {
   seasoned: { name: 'Seasoned',  color: '#38bdf8', share: 0.14, fee: 30,  lvOff: 0,  mult: 0.88, weight: 36 },
   veteran:  { name: 'Veteran',   color: '#c084fc', share: 0.20, fee: 75,  lvOff: 0,  mult: 1.00, weight: 20 },
   elite:    { name: 'Elite',     color: '#f59e0b', share: 0.28, fee: 150, lvOff: 0,  mult: 1.14, weight: 10 },
+  wayfarer: { name: 'Wayfarer',  color: '#2dd4bf', share: 0.28, fee: 0,   lvOff: 0,  mult: 0.95, weight: 0 },   // v0.15: free, takes an Elite's cut
   loyal:    { name: 'Companion', color: '#94a3b8', share: 0,    fee: 0,   lvOff: 0,  mult: 1.00, weight: 0 },
   alt:      { name: 'Your Character', color: '#fbbf24', share: 0, fee: 0, lvOff: 0,  mult: 1.00, weight: 0 }
 };
@@ -1842,7 +1843,10 @@ const partyAura = k => state.party.reduce((a, p) => a + fx(p, k), 0);
 const specName = m => { const t = treeOf(m.cls, m.spec); return t ? t.name : ''; };
 const hirelings = () => state.party.filter(m => m.id !== 'main');
 const memberLevel = m => m.id === 'main' ? state.level : m.level;
-const partyShare = () => hirelings().reduce((a, m) => a + (m.share || 0), 0);
+// v0.15: however many cuts you carry, you always keep at least 40% (CUT_CAP is the most the party can take)
+const CUT_CAP = 0.6;
+const partyShareRaw = () => hirelings().reduce((a, m) => a + (m.share || 0), 0);
+const partyShare = () => Math.min(CUT_CAP, partyShareRaw());
 const hasGear = m => !!(m.equipment && (m.equipment.weapon || m.equipment.armor || m.equipment.boots || m.equipment.ring));
 
 // A hire's built-in gear = the average uncommon set (one level below) for their class, so every class keeps pace with you
@@ -2060,7 +2064,7 @@ function initNewGame(cls) {
   state.quests = { active: {}, completed: {} };
   state.inns = {}; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
   state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; talentVer++;
-  state.depot = mdDefaults();
+  state.depot = mdDefaults(); state.wf = {};
   state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= 1) state.known[i] = 1; });
   state.party = [createMember(cls, 5.5 * TILE, 18.5 * TILE)];
   // WoW-style starter kit: a worn weapon and chest for your class
@@ -2084,7 +2088,7 @@ function saveGame(showMsg = false) {
       freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, depot: state.depot, savedAt: Date.now(), restingAtInn: inTown(),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
-        share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y }))
+        share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y, wfUntil: m.wfUntil, wfWipes: m.wfWipes }))
     };
     if (state.character) { Profile.writeSave(state.character.id, payload); Profile.touchChar(state.character.id, { level: state.level, mapId: state.mapId, played: Date.now() }); }
     if (showMsg) showToast('💾 Game Saved Offline!');
@@ -2139,7 +2143,8 @@ function loadGame(data, cls) {
       (data.hirelings || []).forEach(h => {
         if (!CLASS_DEFS[h.cls]) return;
         const m = createMember(h.cls, h.x ?? main.x, h.y ?? main.y, { id: h.id, spec: treeOf(h.cls, h.spec) ? h.spec : defaultSpec(h.cls), name: h.name, look: h.look, tier: h.tier, level: h.level || 1, xp: h.xp || 0,
-          hpMul: h.hpMul || 1, powMul: h.powMul || 1, share: h.share || 0, earned: h.earned || 0, isAlt: !!h.isAlt, altId: h.altId || null, equipment: fill(h.equipment) });
+          hpMul: h.hpMul || 1, powMul: h.powMul || 1, share: h.share || 0, earned: h.earned || 0, isAlt: !!h.isAlt, altId: h.altId || null, equipment: fill(h.equipment),
+          wfUntil: h.wfUntil, wfWipes: h.wfWipes || 0 });
         state.party.push(m);
       });
     } else if (Array.isArray(data.party)) {
@@ -2721,12 +2726,12 @@ function tabTarget() {
   const player = getPlayer();
   let best = null, bestD = 460;
   getMapEnemies().forEach(e => {
-    if (!e.alive || e.evading) return;
+    if (!e.alive || e.evading || e.wfTag) return;
     const d = dist(player, e);
     if (d < bestD && e.id !== state.targetEnemyId) { bestD = d; best = e; }
   });
   if (!best) {
-    getMapEnemies().forEach(e => { if (e.alive && !e.evading && dist(player, e) < bestD) { bestD = dist(player, e); best = e; } });
+    getMapEnemies().forEach(e => { if (e.alive && !e.evading && !e.wfTag && dist(player, e) < bestD) { bestD = dist(player, e); best = e; } });
   }
   state.targetEnemyId = best ? best.id : null;
   if (state.engagedId && state.engagedId !== state.targetEnemyId) state.engagedId = null;
@@ -2777,6 +2782,11 @@ function handleEnemyDeath(enemy) {
   enemy.burnTimer = 0; enemy.burnDmg = 0; enemy.burnSrc = null; enemy.slowTimer = 0; enemy.stunTimer = 0; enemy.act = null;
   enemy.respawnTimer = enemy.tier === 'boss' ? 45 : enemy.tier === 'rare' ? 35 : 20;
   if (state.targetEnemyId === enemy.id) state.targetEnemyId = null;
+  if (enemy.wfTag) {   // a wayfarer's kill: no XP, gold, loot or quest credit for you
+    const w = wfById(enemy.wfTag); enemy.wfTag = null;
+    if (!enemy._wfKill) spawnText(enemy.x, enemy.y - 38, `Tagged by ${w ? w.name : 'another adventurer'}`, '#94a3b8', 12);
+    return;
+  }
   if (enemy.map === 'millward') {
     enemy.respawnTimer = Infinity;
     if (enemy.add) { const xa = gainXp(Math.round(mobXp(enemy.level) * 0.3), true); spawnText(enemy.x, enemy.y - 38, `+${xa} XP`, '#c084fc', 12); return; }
@@ -2856,10 +2866,10 @@ function gainXp(amount, fromKill = false) {
 
 // Gold earned is split with your hired adventurers (their cut is fractional, rounded fairly over time)
 function earnGold(amount) {
-  let cut = 0;
+  let cut = 0; const raw0 = partyShareRaw(), k = raw0 > CUT_CAP ? CUT_CAP / raw0 : 1;
   hirelings().forEach(m => {
     if (!m.share) return;
-    const raw = amount * m.share, c = Math.floor(raw) + (Math.random() < raw - Math.floor(raw) ? 1 : 0);
+    const raw = amount * m.share * k, c = Math.floor(raw) + (Math.random() < raw - Math.floor(raw) ? 1 : 0);
     m.earned = (m.earned || 0) + c; cut += c;
   });
   state.gold += amount - cut;
@@ -2869,7 +2879,7 @@ function earnGold(amount) {
 // Each drop has (total party share)% chance of being claimed by a hireling as their pay
 function lootDrop(item, x, y) {
   const hs = hirelings().filter(m => m.share > 0), total = hs.reduce((a, m) => a + m.share, 0);
-  if (hs.length && Math.random() < total) {
+  if (hs.length && Math.random() < Math.min(CUT_CAP, total)) {
     let r = Math.random() * total, who = hs[0];
     for (const m of hs) { r -= m.share; if (r <= 0) { who = m; break; } }
     who.earned = (who.earned || 0) + sellValue(item);
@@ -3083,6 +3093,9 @@ canvas.addEventListener('pointerdown', e => {
       else showToast(`Walk closer to ${npc.name} to talk!`);
       return;
     }
+  }
+  for (const w of wfList()) {
+    if (Math.hypot(w.x - wx, w.y - wy) < 30) { if (dist(player, w) < 135) inviteWayfarer(w.id); else showToast(`Walk closer to ${w.name} to invite them.`); return; }
   }
   for (const n of state.nodes.filter(n => n.map === state.mapId)) {
     if (n.respawn <= 0 && nodeAccess(n) && Math.hypot(n.x - wx, n.y - wy) < 32) {
@@ -3498,6 +3511,11 @@ function checkInteractables() {
     }
   }
 
+  // 1b. Wayfarers: walk up and invite them
+  for (const w of wfList()) {   // the closer of a wayfarer and an NPC wins the prompt
+    if (dist(p, w) < 60 && (!activeInteract || (activeInteract.type === 'npc' && dist(p, w) < dist(p, activeInteract.npc) - 8))) { activeInteract = { type: 'wayfarer', w, x: w.x, y: w.y, text: `[E / A] Invite: ${w.name} (Lv ${w.level} ${CLASS_DEFS[w.cls].name})`, pill: '[E / A] Invite', icon: '🤝' }; break; }
+  }
+
   // 2. Deepvein Shift Ledger (in Slagborn Hollow after Varek defeated)
   if (!activeInteract && state.mapId === 'slagborn_hollow' && state.varekDefeated && dist(p, SHIFT_LEDGER) < 64) {
     activeInteract = { type: 'ledger', x: SHIFT_LEDGER.x, y: SHIFT_LEDGER.y, text: '[E / A] Inspect Deepvein Shift Ledger', pill: '[E / A] Inspect Ledger', icon: '📖' };
@@ -3568,6 +3586,7 @@ function checkInteractables() {
 function triggerInteract() {
   if (!activeInteract) return;
   if (activeInteract.type === 'npc') openNpc(activeInteract.npc.id);
+  else if (activeInteract.type === 'wayfarer') inviteWayfarer(activeInteract.w.id);
   else if (activeInteract.type === 'object') useWorldObject(activeInteract.obj);
   else if (activeInteract.type === 'portal') {
     const pt = activeInteract.portal;
@@ -3762,6 +3781,9 @@ function update(dt) {
   }
 
   mapEnemies.forEach(e => updateEnemy(e, dt));
+  updateWayfarers(dt);
+  state.wfCheckT = (state.wfCheckT || 0) - dt; if (state.wfCheckT <= 0) { state.wfCheckT = 1; checkWayfarerParty(); }
+  state.party.forEach(m => { if (m.say && m.say.until < state.time) m.say = null; });
   state.nodes.forEach(n => { if (n.respawn > 0) n.respawn -= dt; });
 
   for (let i = state.delayed.length - 1; i >= 0; i--) {
@@ -4275,6 +4297,7 @@ function renderDepotModal() {
 
 // Graveyards: Ranger's Rest once discovered (when you fall in the woods), else Ironhearth's Shrine
 function partyWipe(prefix) {
+  hirelings().forEach(m => { if (m.tier === 'wayfarer') m.wfWipes = (m.wfWipes || 0) + 1; });
   recalcPartyMaxStats(true);
   if (state.mapId === 'millward') { mdStandDown(); transitionToMap('millward', MD.entry.x, MD.entry.y, `${prefix}: back at the bottom of the chute. Bosses reset; cleared rooms stay clear.`); return; }
   getMapEnemies().forEach(e => { e.inCombat = false; e.evading = false; e.cast = null; e.hp = e.maxHp; e.threat = {}; });
@@ -4433,12 +4456,17 @@ function renderDevModal() {
       ${btn('🔄 Reset Dungeon', 'depotReset(true); renderDevModal()')}${tg(state.depot.mode === 'normal', 'Normal', "depotSetMode('normal', true); renderDevModal()")}${tg(state.depot.mode === 'hard', 'Hard', "depotSetMode('hard', true); renderDevModal()")}
       ${btn('🔓 Unlock Hard', 'devDepotUnlockHard()')}${btn('💚 Heal Target', 'devHealTarget()')}${btn('💀 Kill Target', 'devKillTarget()')}</div>
       <div class="grid grid-cols-3 gap-1">${MAPS.millward.subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('millward', ${i})`)).join('')}${btn('⚙️ Console', `devTeleport('millward', MD.console.x, MD.console.y + 50); closeModals()`)}</div>`) +
+    sec('Wayfarers', `<div class="grid grid-cols-3 gap-1.5">${btn('🧭 Spawn Here', 'devWfSpawn()')}${btn('🤝 Spawn in Party', 'devWfJoin()')}${btn('⏩ Time Up', 'devWfExpire()')}</div>
+      <div class="text-[10px] text-slate-400 mt-1">${WF_ZONES[state.mapId] ? `On this map: ${wfList().map(w => `${w.name} L${w.level} (${w.mode})`).join(', ') || 'none'}` : 'None roam here (instance).'}</div>`) +
     sec('Quests', (active.length ? active.map(id => `<div class="flex items-center gap-1 mb-1"><span class="flex-1 truncate text-slate-200">${QUEST_DEFS[id].title}${isQuestObjectivesDone(id) ? ' ✅' : ''}</span>
         ${btn('Complete', `devQuestDone('${id}')`)}${btn('Finish', `devQuestFinish('${id}')`)}${btn('Drop', `devQuestDrop('${id}')`, 'text-rose-300')}</div>`).join('') : '<div class="text-slate-500 mb-1">No active quests.</div>') +
       `<div class="flex items-center gap-1 mt-2">${btn('◀', 'devQuestStep(-1)')}<span class="flex-1 text-center truncate"><b class="text-amber-200">${qdef.title}</b> <span class="text-slate-400">Lv ${QUEST_LEVELS[qid] || '?'} · ${qState}</span></span>${btn('▶', 'devQuestStep(1)')}</div>
       <div class="grid grid-cols-2 gap-1.5 mt-1.5">${btn('⏭ Skip story to here', 'devSkipTo()')}${btn('📜 Accept it', 'devAcceptPicked()')}</div>
       <div class="text-[10px] text-slate-500 mt-1">Skip marks every earlier quest done (no rewards) so this one is offered by its giver.</div>`);
 }
+function devWfSpawn() { if (!WF_ZONES[state.mapId]) { showToast('No wayfarers in instances.'); return; } wfEnsure(state.mapId, true); const p = getPlayer(), sp = wfFreeSpot(p.x, p.y, 50, 90), w = wfMake(state.mapId, sp.x, sp.y); w.level = state.level; state.wf[state.mapId].push(w); wfSay(w, WF_SAY.arrive); renderDevModal(); }
+function devWfJoin() { devWfSpawn(); const l = state.wf[state.mapId]; if (l && l.length) { const w = l[l.length - 1]; w.mode = 'rest'; inviteWayfarer(w.id); } renderDevModal(); }
+function devWfExpire() { hirelings().forEach(m => { if (m.tier === 'wayfarer') m.wfUntil = 0; }); wfList().forEach(w => { w.life = 0; }); showToast('🛠 Wayfarers: time is up for everyone.'); }
 function drawDevOverlay() {
   // world-space pass (inside camera transform)
   const solids = SOLIDS[state.mapId] || [];
@@ -4465,6 +4493,198 @@ function drawDevReadout() {
   const w = Math.max(...lines.map(l => ctx.measureText(l).width)) + 14, y0 = canvas.height - 150;
   ctx.fillStyle = 'rgba(2, 6, 23, 0.78)'; ctx.fillRect(8, y0, w, lines.length * 15 + 8);
   ctx.fillStyle = '#fdba74'; lines.forEach((l, i) => ctx.fillText(l, 15, y0 + 15 + i * 15));
+}
+
+// ==================== WAYFARERS (v0.15) ====================
+// Other adventurers on the road. A few roam each open map: they walk between hunting spots, fight their own pulls (a mob they've
+// tagged gives you nothing), rest at the hearth, and sometimes move on. Walk up and invite one: they join free for a while
+// (20–40 min), fight with the hire AI and take an Elite hire's cut (28%). Never inside instances unless you bring them in.
+const WF_ZONES = {
+  hearthgate:       { n: 1, lv: [1, 3],  hub: () => ({ x: HG_INN_DOOR.x, y: HG_INN_DOOR.y + 60 }) },
+  ironhearth:       { n: 2, lv: [1, 17], hub: () => ({ x: IH_SHRINE.x, y: IH_SHRINE.y + 70 }), town: true },
+  whispering_woods: { n: 3, lv: [1, 7],  hub: () => ({ x: WW_CAMPFIRE.x, y: WW_CAMPFIRE.y + 60 }) },
+  thornmere:        { n: 3, lv: [6, 12], hub: () => ({ x: TV_HEARTH.x, y: TV_HEARTH.y + 60 }) },
+  anvil_reaches:    { n: 3, lv: [12, 17], hub: () => ({ x: BH_HEARTH.x, y: BH_HEARTH.y + 60 }) }
+};
+const WF_LAST = ['Coalfoot', 'Ashby', 'Tallow', 'Wick', 'Brannock', 'Steadman', 'Quill', 'Harrow', 'Fenwick', 'Marrow', 'Lantry', 'Ostler', 'Pike', 'Rook', 'Sable', 'Thatch', 'Vane', 'Wren', 'Ember', 'Holloway'];
+const WF_SAY = {
+  join: ['Sure, let’s go!', 'Glad for the company.', 'Lead on.', 'Two blades beat one.', 'Finally, a group!'],
+  green: ['You’re a bit green for this road.', 'Come find me with a few more levels.'],
+  low: ['I’d only slow you down. Good luck though!', 'Bit out of my depth with you. Next time!'],
+  busy: ['Give me a sec!', 'Kinda busy here!'],
+  full: ['Your group’s full, friend.'],
+  time: ['That’s me for today. Good hunting!', 'Gotta head out. Thanks for the run!', 'I’m spent. Safe roads!'],
+  wipe: ['This group’s cursed. Good luck out there.', 'I’m out. Two wipes is my limit.'],
+  bye: ['Heading out. Good hunting!', 'Off to the next town.'],
+  arrive: ['Morning.', 'Busy road today.', 'Anyone seen the Reeve?']
+};
+let wfSeq = 0;
+const wfList = () => (state.wf && state.wf[state.mapId]) || EMPTY_ARR;
+const wfById = id => wfList().find(w => w.id === id);
+const isInstance = map => !WF_ZONES[map];
+function wfSay(o, lines, secs = 3.2) { o.say = { text: Array.isArray(lines) ? rnd(lines) : lines, until: state.time + secs }; }
+function wfPickLevel(z) {
+  const lv = state.level + Math.round(Math.random() * 6 - 3);
+  return Math.max(z.lv[0], Math.min(z.lv[1], lv));
+}
+function wfMake(map, x, y) {
+  const z = WF_ZONES[map], cls = rnd(['vanguard', 'arcanist', 'mender']);
+  const used = new Set([...state.party.map(m => m.name), ...((state.wf && state.wf[map]) || []).map(w => w.name)]);
+  let name = ''; for (let i = 0; i < 20 && (!name || used.has(name)); i++) name = rnd(HIRE_NAMES) + ' ' + rnd(WF_LAST);
+  return { id: 'wf_' + (++wfSeq) + '_' + Math.random().toString(36).slice(2, 6), wf: true, name, cls, look: randomLook(), level: wfPickLevel(z), map, x, y,
+    hp: 1, maxHp: 1, facing: 1, animPhase: Math.random() * 4, buffs: { aegis: 0, shield: 0 }, mode: 'rest', t: 2 + Math.random() * 6, dest: null, tgt: null,
+    atkT: 0, healCd: 0, potion: true, kills: 0, stuck: 0, stuckN: 0, life: 360 + Math.random() * 480, say: null };
+}
+function wfFreeSpot(cx, cy, r0 = 50, r1 = 150) {   // somewhere open, and not standing on an NPC or a door
+  const busy = [...QUEST_GIVERS.filter(n => n.map === state.mapId), ...Object.values(INNS).filter(i => i.map === state.mapId).map(i => i.door), ...VENDORS.filter(v => v.map === state.mapId).map(v => v.door)];
+  for (let i = 0; i < 30; i++) { const a = Math.random() * Math.PI * 2, r = r0 + Math.random() * (r1 - r0), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; if (!blockedAt(x, y) && !busy.some(q => Math.hypot(q.x - x, q.y - y) < 70)) return { x, y }; }
+  for (let i = 0; i < 24; i++) { const a = Math.random() * Math.PI * 2, r = r0 + Math.random() * (r1 - r0), x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; if (!blockedAt(x, y)) return { x, y }; }
+  return { x: cx, y: cy };
+}
+function wfEnsure(map, initial) {
+  const z = WF_ZONES[map]; if (!z) return;
+  if (!state.wf) state.wf = {};
+  const list = state.wf[map] || (state.wf[map] = []);
+  while (list.length < z.n && initial) { const h = z.hub(), sp = wfFreeSpot(h.x, h.y, 40, 220); list.push(wfMake(map, sp.x, sp.y)); }
+}
+function wfRelease(w) {   // a wayfarer leaving the map lets go of whatever it was fighting
+  getMapEnemies().forEach(e => { if (e.wfTag === w.id) { e.wfTag = null; e.evading = true; e.inCombat = false; e.threat = {}; } });
+}
+function wfHuntTarget(w) {
+  const p = getPlayer();
+  let best = null, bd = 18 * TILE;
+  for (const e of getMapEnemies()) {
+    if (!e.alive || e.evading || e.inCombat || e.wfTag || e.tier !== 'normal' || e.kind === 'dummy' || e.kind === 'saboteur' || e.id === w.lastTgt) continue;
+    if (e.level < w.level - 4 || e.level > w.level + 1) continue;
+    if (p && Math.hypot(p.x - e.x, p.y - e.y) < 200) continue;   // leave the mobs you're about to pull alone
+    const d = Math.hypot(e.x - w.x, e.y - w.y); if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function wfStep(w, tx, ty, sp, dt) {
+  const d = Math.hypot(tx - w.x, ty - w.y); if (d < 3) return true;
+  const dx = (tx - w.x) / d * Math.min(d, sp * dt), dy = (ty - w.y) / d * Math.min(d, sp * dt), x0 = w.x, y0 = w.y;
+  if (!blockedAt(w.x + dx, w.y)) w.x += dx; if (!blockedAt(w.x, w.y + dy)) w.y += dy;
+  if (Math.abs(dx) > 0.2) w.facing = dx > 0 ? 1 : -1;
+  w.animPhase += dt * 6;
+  if (Math.hypot(w.x - x0, w.y - y0) < sp * dt * 0.25) w.stuck += dt; else w.stuck = Math.max(0, w.stuck - dt);
+  return false;
+}
+function wfTakeHit(w, e) {
+  w.hp -= Math.max(0.025, 0.05 + 0.012 * (e.level - w.level)) * (e.kind === 'husk' ? 1.2 : 1);
+  if (onCam(w.x, w.y)) spawnText(w.x, w.y - 24, '-' + Math.max(1, Math.round(e.damage * 0.6)), '#94a3b8', 11);
+  if (w.hp < 0.35 && w.healCd <= 0 && (w.cls === 'mender' || w.potion)) {
+    if (w.cls === 'mender') w.healCd = 6; else w.potion = false;
+    w.hp = Math.min(1, w.hp + 0.45); if (onCam(w.x, w.y)) burst(w.x, w.y - 6, '#86efac', 8, { angle: -Math.PI / 2, spread: 1.2, speed: 70 });
+  }
+  w.hp = Math.max(0.08, w.hp);   // the road is kind to its regulars: they win their own fights
+}
+function wfKill(w, e) {
+  e._wfKill = true; handleEnemyDeath(e); e._wfKill = false;
+  w.tgt = null; w.lastTgt = e.id; w.kills++; w.potion = true;
+  w.mode = 'rest'; w.t = 3 + Math.random() * 4;
+}
+function updateWayfarers(dt) {
+  const z = WF_ZONES[state.mapId]; if (!z) return;
+  if (!state.wf || !state.wf[state.mapId]) wfEnsure(state.mapId, true);
+  const list = state.wf[state.mapId];
+  // refill: new faces arrive from the hub every couple of minutes
+  if (list.length < z.n) { state.wfRefill = (state.wfRefill || 90) - dt; if (state.wfRefill <= 0) { state.wfRefill = 70 + Math.random() * 80; const h = z.hub(), sp = wfFreeSpot(h.x, h.y, 60, 240); const w = wfMake(state.mapId, sp.x, sp.y); wfSay(w, WF_SAY.arrive); list.push(w); } }
+  for (let i = list.length - 1; i >= 0; i--) {
+    const w = list[i];
+    if (w.say && w.say.until < state.time) w.say = null;
+    if (w.healCd > 0) w.healCd -= dt;
+    w.life -= dt;
+    if (w.mode !== 'fight') w.hp = Math.min(1, w.hp + 0.06 * dt);
+    if (w.life <= 0 && w.mode !== 'fight') {   // moves on: vanishes once out of sight (with a goodbye if you're watching)
+      if (!onCam(w.x, w.y, 40)) { wfRelease(w); list.splice(i, 1); continue; }
+      if (!w.leaving) { w.leaving = true; wfSay(w, WF_SAY.bye); w.mode = 'walk'; const h = z.hub(); w.dest = { x: h.x + (Math.random() < 0.5 ? -1 : 1) * 900, y: h.y + 200 }; }
+    }
+    if (w.mode === 'rest') {
+      w.t -= dt; w.animPhase += dt * 1.8;
+      if (w.t <= 0) {
+        if (!z.town && !w.leaving && (w.kills % 5 !== 4 || w.restedAtHub)) {
+          const e = wfHuntTarget(w);
+          if (e) { w.tgt = e.id; w.mode = 'hunt'; w.restedAtHub = false; w.stuckN = 0; continue; }
+        }
+        // wander: back to the hub for a breather, or a stroll around town
+        const h = z.hub(), sp = wfFreeSpot(h.x, h.y, 30, z.town ? 420 : 160); w.dest = sp; w.mode = 'walk'; w.restedAtHub = true;
+      }
+    } else if (w.mode === 'walk') {
+      if (wfStep(w, w.dest.x, w.dest.y, 130, dt) || w.stuck > 1.2) { w.stuck = 0; w.mode = 'rest'; w.t = z.town ? 6 + Math.random() * 10 : 8 + Math.random() * 12; }
+    } else if (w.mode === 'hunt' || w.mode === 'fight') {
+      const e = getMapEnemies().find(q => q.id === w.tgt);
+      if (!e || !e.alive || e.evading || (e.inCombat && e.wfTag !== w.id) || (e.wfTag && e.wfTag !== w.id)) { w.tgt = null; w.mode = 'rest'; w.t = 1 + Math.random() * 2; continue; }
+      const reach = w.cls === 'vanguard' ? 44 : 165, d = Math.hypot(e.x - w.x, e.y - w.y);
+      if (d > reach) {
+        wfStep(w, e.x, e.y, 140, dt);
+        if (w.stuck > 1.2) { w.stuck = 0; w.stuckN++; w.lastTgt = e.id; if (e.wfTag === w.id) { e.wfTag = null; e.evading = true; } w.tgt = null; w.mode = 'rest'; w.t = 0.5;
+          if (w.stuckN >= 3 && !onCam(w.x, w.y, 80)) { const h = z.hub(), sp = wfFreeSpot(h.x, h.y, 40, 160); w.x = sp.x; w.y = sp.y; w.stuckN = 0; } }
+        continue;
+      }
+      if (w.mode === 'hunt') { w.mode = 'fight'; e.wfTag = w.id; w.atkT = 0.4; }
+      w.facing = e.x > w.x ? 1 : -1; w.animPhase += dt * 3;
+      w.atkT -= dt;
+      if (w.atkT <= 0) {
+        w.atkT = 1.4;
+        const hit = Math.max(1, Math.round(e.maxHp * (0.1 + Math.random() * 0.04) * Math.max(0.6, 1 + (w.level - e.level) * 0.08)));
+        e.hp -= hit;
+        if (onCam(e.x, e.y)) { spawnText(e.x + (Math.random() * 14 - 7), e.y - 24, String(hit), '#94a3b8', 11); burst(e.x, e.y, CLASS_DEFS[w.cls].color, 4, { speed: 80, life: 0.35 }); }
+        if (w.cls === 'mender' && w.hp < 0.6 && w.healCd <= 0) { w.healCd = 6; w.hp = Math.min(1, w.hp + 0.3); }
+        if (e.hp <= 0) wfKill(w, e);
+      }
+    }
+  }
+}
+// invite a wayfarer you're standing next to
+function inviteWayfarer(id) {
+  const list = (state.wf && state.wf[state.mapId]) || [], w = list.find(q => q.id === id); if (!w) return;
+  if (state.party.length >= MAX_PARTY) { wfSay(w, WF_SAY.full); showToast('Your party is full (5).'); return; }
+  if (w.mode === 'fight') { wfSay(w, WF_SAY.busy, 2); return; }
+  const diff = w.level - state.level;
+  if (diff > 4) { wfSay(w, WF_SAY.green); Sfx.play('ui_error'); return; }
+  if (diff < -4) { wfSay(w, WF_SAY.low); Sfx.play('ui_error'); return; }
+  wfRelease(w); list.splice(list.indexOf(w), 1);
+  const m = createMember(w.cls, w.x, w.y, { id: w.id, spec: rnd(TREES[w.cls]).id, name: w.name, look: w.look, tier: 'wayfarer', level: w.level,
+    hpMul: +(0.92 + Math.random() * 0.16).toFixed(2), powMul: +(0.92 + Math.random() * 0.16).toFixed(2), share: TIERS.wayfarer.share,
+    wfUntil: state.playTime + (20 + Math.random() * 20) * 60, wfWipes: 0 });
+  state.party.push(m); recalcPartyMaxStats(false); m.hp = getMemberStats(m).maxHp; partyFramesKey = '';
+  wfSay(m, WF_SAY.join); Sfx.play('hire');
+  showToast(`🤝 ${m.name} (Wayfarer, Lv ${m.level} ${CLASS_DEFS[m.cls].name}) joins you · free, takes 28% of gold & loot · stays a while`);
+  saveGame(false);
+}
+// a party wayfarer heads off: back into the world if you're on an open map
+function wayfarerLeave(m, why) {
+  state.party = state.party.filter(p => p !== m); partyFramesKey = '';
+  if (state.selectedAllyId === m.id) state.selectedAllyId = null;
+  if (WF_ZONES[state.mapId] && m.hp > 0) {
+    if (!state.wf) state.wf = {}; const list = state.wf[state.mapId] || (state.wf[state.mapId] = []);
+    const w = wfMake(state.mapId, m.x, m.y); Object.assign(w, { id: m.id, name: m.name, cls: m.cls, look: m.look, level: m.level, life: 90, mode: 'rest', t: 3 });
+    wfSay(w, WF_SAY[why] || WF_SAY.time, 4); list.push(w);
+  }
+  showToast(`👋 ${m.name} (Wayfarer) leaves the party${why === 'wipe' ? ' after one wipe too many' : why === 'dismiss' ? '' : ': their time on the road with you is up'}.`);
+  saveGame(false);
+}
+function checkWayfarerParty() {
+  if (isInstance(state.mapId)) return;   // never abandon you mid-dungeon
+  const fighting = getMapEnemies().some(e => e.alive && e.inCombat && !e.wfTag);
+  if (fighting) return;
+  for (const m of hirelings()) if (m.tier === 'wayfarer' && m.hp > 0 && ((m.wfWipes || 0) >= 2 || state.playTime > (m.wfUntil || 0))) wayfarerLeave(m, (m.wfWipes || 0) >= 2 ? 'wipe' : 'time');
+}
+function drawSayBubble(o) {
+  if (!o.say || o.say.until < state.time) return;
+  ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
+  const tw = ctx.measureText(o.say.text).width + 12, bx = o.x - tw / 2, by = o.y - 66;
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.fillRect(bx, by, tw, 17); ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, 16);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.beginPath(); ctx.moveTo(o.x - 4, by + 17); ctx.lineTo(o.x + 4, by + 17); ctx.lineTo(o.x, by + 22); ctx.fill();
+  ctx.fillStyle = '#e2e8f0'; ctx.fillText(o.say.text, o.x, by + 12);
+}
+function drawWayfarer(w) {
+  drawPartyMember(w);
+  ctx.fillStyle = '#5eead4'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center';
+  ctx.fillText(`Wayfarer · Lv ${w.level}`, w.x, w.y + 28);
+  if (w.mode === 'fight' && w.hp < 0.999) { ctx.fillStyle = 'rgba(2, 6, 23, 0.8)'; ctx.fillRect(w.x - 15, w.y - 44, 30, 4); ctx.fillStyle = '#2dd4bf'; ctx.fillRect(w.x - 15, w.y - 44, 30 * w.hp, 4); }
+  drawSayBubble(w);
 }
 
 // ==================== HEARTHSTONE ====================
@@ -4501,7 +4721,7 @@ function updateEnemy(e, dt) {
       e.alive = true; e.hp = e.maxHp; e.x = e.homeX; e.y = e.homeY;
       if (e._scaled) { e.maxHp = Math.round(e.maxHp / e._scaled); e._scaled = 0; }
       e.hp = e.maxHp; e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.calm = RESPAWN_CALM;
-      e.burnTimer = 0; e.burnDmg = 0; e.burnSrc = null; e.slowTimer = 0; e.stunTimer = 0;
+      e.burnTimer = 0; e.burnDmg = 0; e.burnSrc = null; e.slowTimer = 0; e.stunTimer = 0; e.wfTag = null;
     }
     return;
   }
@@ -4515,6 +4735,15 @@ function updateEnemy(e, dt) {
   if (e.cast && !e._castWas && onCam(e.x, e.y)) Sfx.play('enemy_cast');
   e._castWas = !!e.cast;
   if (e.kind === 'dummy') { e.inCombat = false; e.threat = {}; e.cast = null; e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.04 * dt); return; }
+  if (e.wfTag) {   // v0.15: fighting a wayfarer (not your fight)
+    const w = wfById(e.wfTag);
+    if (!w || w.mode !== 'fight' || Math.hypot(e.x - e.homeX, e.y - e.homeY) > 14 * TILE) { e.wfTag = null; e.evading = true; e.inCombat = false; e.threat = {}; return; }
+    e.inCombat = false; e.cast = null; e.threat = {};
+    const d = dist(e, w);
+    if (d > 40) { const sp = 100 * dt, dx = (w.x - e.x) / d * sp, dy = (w.y - e.y) / d * sp; if (!blockedAt(e.x + dx, e.y)) e.x += dx; if (!blockedAt(e.x, e.y + dy)) e.y += dy; if (Math.abs(dx) > 0.1) e.facing = dx > 0 ? 1 : -1; }
+    else { e.attackTimer -= dt; if (e.attackTimer <= 0) { e.attackTimer = 1.65; wfTakeHit(w, e); } }
+    return;
+  }
 
   // Classic WoW EVADE & Leash Return
   if (e.evading) {
@@ -5235,10 +5464,11 @@ function render() {
   for (const npc of QUEST_GIVERS) if (npc.map === state.mapId && onScreen(npc)) drawList.push({ y: npc.y, t: 0, o: npc });
   for (const e of getMapEnemies()) if (e.alive && onScreen(e)) drawList.push({ y: e.y, t: 1, o: e });
   for (const m of state.party) drawList.push({ y: m.y, t: 2, o: m });
+  for (const w of wfList()) if (onScreen(w)) drawList.push({ y: w.y, t: 4, o: w });
   const trees = TREE_SETS[state.mapId];
   if (trees) for (const t of trees) if (t.x > vx0 - 60 && t.x < vx1 + 60 && t.base > vy0 && t.base < vy1 + 140) drawList.push({ y: t.base - 14, t: 3, o: t });
   drawList.sort((a, b) => a.y - b.y);
-  for (const d of drawList) { if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else drawPartyMember(d.o); }
+  for (const d of drawList) { if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); drawSayBubble(d.o); } }
 
   if (activeInteract && !isAnyModalOpen()) {
     const px = activeInteract.x, py = activeInteract.y - 58;
@@ -5400,6 +5630,8 @@ function renderMinimap(c, w, h, full) {
     }
   });
 
+  // wayfarers on this map
+  c.fillStyle = '#2dd4bf'; for (const w of wfList()) c.fillRect(w.x * sx - (full ? 2.5 : 1), w.y * sy - (full ? 2.5 : 1), full ? 5 : 2, full ? 5 : 2);
   // Player dot
   const p = getPlayer();
   c.fillStyle = '#ffffff'; c.beginPath(); c.arc(p.x * sx, p.y * sy, full ? 6 : 3, 0, Math.PI * 2); c.fill();
@@ -5911,7 +6143,7 @@ function paintPortraits(root) {
 // ==================== PARTY MODAL ====================
 function renderPartyModal() {
   const share = Math.round(partyShare() * 100);
-  document.getElementById('partySummary').innerHTML = `Party <b>${state.party.length}/${MAX_PARTY}</b> · Hired cut <b class="text-amber-300">${share}%</b> of gold &amp; loot · Hire at <b>The Banked Ember</b> (Ironhearth) or <b>Ranger’s Rest Lodge</b>.`;
+  document.getElementById('partySummary').innerHTML = `Party <b>${state.party.length}/${MAX_PARTY}</b> · Party cut <b class="text-amber-300">${share}%</b> of gold &amp; loot${partyShareRaw() > CUT_CAP ? ' (capped: you always keep 40%)' : ''} · Hire at any inn, or invite a <b class="text-teal-300">Wayfarer</b> you meet on the road.`;
   document.getElementById('partyClassCards').innerHTML = state.party.map(m => {
     const def = CLASS_DEFS[m.cls], st = getMemberStats(m), t = TIERS[m.tier], isMain = m.id === 'main', armed = state.dismissArmed === m.id;
     return `<div class="bg-slate-900/80 border ${isMain ? 'border-amber-400' : 'border-slate-700'} rounded-xl p-2.5 flex gap-2.5 items-center">
@@ -5919,7 +6151,7 @@ function renderPartyModal() {
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5"><span class="font-extrabold text-sm truncate" style="color:${def.color}">${m.name}</span>${isMain ? '<span class="text-[10px] text-amber-300 font-bold">YOU</span>' : `<span class="text-[10px] font-bold" style="color:${t ? t.color : '#94a3b8'}">${t ? t.name : ''}</span>`}</div>
         <div class="text-[11px] text-slate-400">Lv ${memberLevel(m)} ${isMain ? '' : specName(m) + ' '}${def.name} · ${def.role} · ${st.maxHp} HP · ${Math.round(st.power)} Pwr</div>
-        ${isMain ? '' : `<div class="text-[10px] text-slate-400">${m.share ? `Takes <b class="text-amber-300">${Math.round(m.share * 100)}%</b> of gold &amp; loot · earned ${m.earned || 0}g` : m.isAlt ? 'Your own character · no cut' : 'Loyal companion · no cut'}</div>`}
+        ${isMain ? '' : `<div class="text-[10px] text-slate-400">${m.share ? `Takes <b class="text-amber-300">${Math.round(m.share * 100)}%</b> of gold &amp; loot · earned ${m.earned || 0}g${m.tier === 'wayfarer' ? ` · on the road with you ~${Math.max(1, Math.round(((m.wfUntil || 0) - state.playTime) / 60))} min more` : ''}` : m.isAlt ? 'Your own character · no cut' : 'Loyal companion · no cut'}</div>`}
       </div>
       ${isMain ? '' : `<button onclick="dismissMember('${m.id}')" class="text-[11px] px-2.5 py-1.5 rounded-lg font-bold ${armed ? 'bg-rose-600 text-white' : 'bg-slate-800 text-rose-300 border border-rose-700/50'}">${armed ? 'Confirm' : 'Dismiss'}</button>`}
     </div>`;
@@ -5932,6 +6164,7 @@ function renderPartyModal() {
 function dismissMember(id) {
   if (state.dismissArmed !== id) { state.dismissArmed = id; renderPartyModal(); return; }
   const m = state.party.find(p => p.id === id); if (!m || m.id === 'main') return;
+  if (m.tier === 'wayfarer') { state.dismissArmed = null; wayfarerLeave(m, 'dismiss'); renderPartyModal(); return; }
   state.party = state.party.filter(p => p.id !== id); state.dismissArmed = null;
   if (state.selectedAllyId === id) state.selectedAllyId = null;
   partyFramesKey = '';
@@ -6235,10 +6468,10 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 // ==================== STARTUP ====================
 applyHudMode();
 { const cm = navigator.userAgent.match(/Chrome\/(\d+)/), el = document.getElementById('uaInfo');
-  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.14.0`; };
+  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.15.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.14.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.15.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -6268,5 +6501,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
