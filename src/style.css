@@ -295,3 +295,11 @@ html.hud-compact #menuPanel { right: calc(0.5rem + 9.5rem + 0.375rem + 2.6rem + 
 /* the whole map fits the screen height: no scrolling to see Kaldera */
 #worldBox { width: min(100%, calc((96vh - 150px) * 1.792)); margin: 0 auto; }
 #zoneMapCanvas { width: min(100%, 680px, calc((96vh - 170px) * 1.545)); }
+
+/* v0.13: professions + Hearth Chest */
+.prof-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 8px; min-height: 0; max-height: min(330px, calc(96vh - 230px)); }
+.prof-cols > div:first-child { min-height: 0; }
+.prof-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(15, 23, 42, 0.8); border: 1px solid #334155; font-size: 12px; font-weight: 800; }
+.prof-row.sel { border-color: #c084fc; background: rgba(59, 7, 100, 0.45); }
+.prof-row.dim { opacity: 0.55; }
+.chest-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: min(260px, calc(96vh - 260px)); min-height: 120px; }

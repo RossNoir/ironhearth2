@@ -183,6 +183,27 @@
   </div>
 
   <!-- LORE / LEDGER MODAL (Deepvein Shift Ledger & Charter Stone) -->
+  <div id="profModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-2">
+    <div class="hud-panel rounded-2xl w-full max-w-3xl max-h-[96vh] flex flex-col overflow-hidden border-purple-400/50">
+      <div class="flex items-center justify-between px-4 py-2 bg-slate-900/90 border-b border-slate-700/80">
+        <h2 class="text-base font-extrabold text-purple-200">⚒ Profession</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="profBody" class="p-3 overflow-y-auto space-y-2 text-xs text-slate-200"></div>
+    </div>
+  </div>
+
+  <div id="chestModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-2">
+    <div class="hud-panel rounded-2xl w-full max-w-3xl max-h-[96vh] flex flex-col overflow-hidden border-amber-400/50">
+      <div class="flex items-center justify-between px-4 py-2 bg-slate-900/90 border-b border-slate-700/80">
+        <h2 class="text-base font-extrabold text-amber-200">🧰 Hearth Chest</h2>
+        <button onclick="openModal('innModal')" class="ml-auto mr-2 text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold">← Inn</button>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="chestBody" class="p-3 overflow-y-auto space-y-2 text-xs text-slate-200"></div>
+    </div>
+  </div>
+
   <div id="depotModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-3">
     <div class="hud-panel rounded-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden border-cyan-400/60">
       <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-700/80">
@@ -414,6 +435,7 @@
     <div id="menuPanel" class="hud-panel rounded-xl absolute flex flex-col p-1.5 gap-0.5">
       <button class="menu-row relative" onclick="openModal('talentModal')">✨ <span>Talents</span><span id="menuTalentBadge" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span></button>
       <button class="menu-row" onclick="openModal('partyModal')">🛡️ <span>Party</span></button>
+      <button class="menu-row" onclick="openProfession()">⚒ <span>Profession</span></button>
       <button class="menu-row" onclick="openQuestLog()">📜 <span>Quest Log</span></button>
       <button class="menu-row" onclick="openModal('zoneMapModal')">🗺️ <span>Map</span></button>
       <div class="menu-sep"></div>

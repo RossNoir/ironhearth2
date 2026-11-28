@@ -78,6 +78,8 @@ const ASSET_MANIFEST = [
   { key: 'npc_hesk',     category: 'npcs', label: 'Matron Hesk (Canteen)',   path: './assets/npcs/hesk.png',     sizeHint: '48×24' },
   { key: 'npc_reeve',  category: 'npcs', label: 'Reeve Maddock',     path: './assets/npcs/reeve.png', sizeHint: '48×24' },
   { key: 'npc_pell',   category: 'npcs', label: 'Pell Ashby',        path: './assets/npcs/pell.png',  sizeHint: '48×24' },
+  { key: 'npc_dunn',   category: 'npcs', label: 'Forgemaster Dunn',  path: './assets/npcs/dunn.png',  sizeHint: '48×24' },
+  { key: 'npc_ansel',  category: 'npcs', label: 'Shrinekeeper Ansel', path: './assets/npcs/ansel.png', sizeHint: '48×24' },
   { key: 'npc_osk',    category: 'npcs', label: 'Signalman Osk',     path: './assets/npcs/osk.png',   sizeHint: '48×24' },
   { key: 'npc_sesh',   category: 'npcs', label: 'Sesh-Ri (Hajat)',   path: './assets/npcs/sesh.png',  sizeHint: '48×24' },
   { key: 'npc_brask',  category: 'npcs', label: 'Sergeant Brask (Trainer)', path: './assets/npcs/brask.png', sizeHint: '48×24' },
@@ -439,6 +441,8 @@ const TV_TREES = [];
 // Woods side: the south branch runs on past Cinder Run to the rockslide (and the vale road beyond it)
 const WW_SLIDE = { x: 68 * TILE, y: 79.4 * TILE };
 const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.active.tv1_slide && state.quests.active.tv1_slide.progress.rubble >= 3));
+const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honeycomb', 'Vale Hearthbloom': 'valebloom', 'Blightcap': 'blightcap', 'Copper Vein': 'copper', 'Cinder Tin': 'tin',
+  'Iron Seam': 'iron', 'Deepvein Silver': 'silver', 'Ember Mote': 'ember', 'Waystone Glow': 'glow', 'Vale Mote': 'vale', 'Hearthglass Shard': 'hearthglass' };
 const DEV_SAFE = { thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 8 * TILE, y: 18 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
@@ -543,8 +547,20 @@ const QUEST_GIVERS = [
   {
     id: 'mira', map: 'ironhearth', name: 'Apothecary Mira', title: 'Forge Row Hearth-Alchemist',
     assetKey: 'npc_mira', icon: '🧪', color: '#34d399', accent: '#065f46',
-    x: 15.75 * TILE, y: 17.7 * TILE, kind: 'npc',
+    x: 15.75 * TILE, y: 17.7 * TILE, kind: 'npc', prof: 'herbalism',
     idleLine: 'Real Hearthbloom tinctures beat cartel cell-tonics every day of the week—and leave no Fallow behind.'
+  },
+  {
+    id: 'dunn', map: 'ironhearth', name: 'Forgemaster Dunn', title: 'Forge Row · Mining & Smithing',
+    assetKey: 'npc_dunn', icon: '⚒️', color: '#fbbf24', accent: '#7a3e2c',
+    x: 30.3 * TILE, y: 17.75 * TILE, kind: 'npc', prof: 'mining',
+    idleLine: 'Copper teaches patience, iron teaches respect. Cartel alloy teaches you to check your receipts.'
+  },
+  {
+    id: 'ansel', map: 'ironhearth', name: 'Shrinekeeper Ansel', title: 'Shrine Square · Essence & Hearthwright',
+    assetKey: 'npc_ansel', icon: '🔮', color: '#c084fc', accent: '#7a2a20',
+    x: 21.4 * TILE, y: 28.2 * TILE, kind: 'npc', prof: 'essence',
+    idleLine: 'Every shrine sheds a little warmth. Catch it before it fades, and it will hold a blade’s edge for a year.'
   },
   {
     id: 'board', map: 'ironhearth', name: 'Ironhearth Bounty Board', title: 'Repeatable Warrants & Contracts',
@@ -1282,7 +1298,7 @@ const state = {
   stance: 'ENGAGE', autoAttack: true, engagedId: null,
   inns: {}, hearth: { bind: 'ironhearth', cd: 0 }, playTime: 0, oocTimer: 0, rezTimer: 0, bagFilter: 'all',
   known: {}, talents: {}, respecs: 0, rested: 0, objectsUsed: {},
-  depot: null,
+  depot: null, prof: { id: null, skill: 1, tier: 0 }, mats: {}, elixir: null, ward: null, kits: 0,
   targetEnemyId: null,
   selectedAllyId: null,
   playerCast: null,
@@ -1388,7 +1404,7 @@ function getMemberStats(m) {
   const def = CLASS_DEFS[m.cls], lv = memberLevel(m);
   let bonusHp = 0, bonusPow = 0;
   if (m.id === 'main' || hasGear(m)) {
-    ['weapon', 'armor', 'boots', 'ring'].forEach(slot => { const it = m.equipment[slot]; if (it) { bonusHp += (it.hp || 0); bonusPow += (it.power || 0); } });
+    ['weapon', 'armor', 'boots', 'ring'].forEach(slot => { const it = m.equipment[slot]; if (it) { const st = itemStats(it); bonusHp += st.hp; bonusPow += st.power; } });
   } else {
     // hired adventurers bring their own kit: roughly an uncommon set for their level, scaled by tier and personal knack
     const t = TIERS[m.tier] || TIERS.seasoned, k = hireKit(m.cls, lv);
@@ -1398,7 +1414,9 @@ function getMemberStats(m) {
   let power = (def.basePower + (lv - 1) * def.powerPerLv + bonusPow) * (1 + fx(m, 'powerPct') + partyAura('partyPowPct'));
   if (m.buffs.shout > 0) power *= 1.25 + (m.shoutBonus || 0);
   if (m.buffs.rampage > 0) power *= 1.2;
-  return { maxHp: Math.round((def.baseHp + (lv - 1) * def.hpPerLv + bonusHp) * (1 + fx(m, 'hpPct') + partyAura('partyHpPct'))), power };
+  power *= 1 + gearEnch(m, 'pow') + (m.id === 'main' && buffOn('might') ? 0.10 : 0);
+  const hpK = 1 + gearEnch(m, 'hp') + (m.id === 'main' && buffOn('fortitude') ? 0.12 : 0);
+  return { maxHp: Math.round((def.baseHp + (lv - 1) * def.hpPerLv + bonusHp) * (1 + fx(m, 'hpPct') + partyAura('partyHpPct')) * hpK), power };
 }
 
 function recalcPartyMaxStats(fullHeal = false) {
@@ -1524,8 +1542,23 @@ function spawnWorldEntities() {
     { map: 'thornmere', tx: 18, ty: 16, type: 'herb', name: 'Vale Hearthbloom' }, { map: 'thornmere', tx: 38, ty: 9, type: 'herb', name: 'Vale Hearthbloom' },
     { map: 'thornmere', tx: 8, ty: 56, type: 'herb', name: 'Vale Hearthbloom' }, { map: 'thornmere', tx: 48, ty: 30, type: 'herb', name: 'Vale Hearthbloom' },
     { map: 'thornmere', tx: 86, ty: 28, type: 'ore', name: 'Iron Seam' }, { map: 'thornmere', tx: 112, ty: 12, type: 'ore', name: 'Iron Seam' },
-    { map: 'thornmere', tx: 116, ty: 76, type: 'ore', name: 'Iron Seam' }, { map: 'thornmere', tx: 50, ty: 80, type: 'ore', name: 'Iron Seam' }
-  ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, respawn: 0 }));
+    { map: 'thornmere', tx: 116, ty: 76, type: 'ore', name: 'Iron Seam' }, { map: 'thornmere', tx: 50, ty: 80, type: 'ore', name: 'Iron Seam' },
+    // v0.13 professions: more copper, new tin / silver / blightcap, and essence motes by shrines, lit waystones and hearths
+    { map: 'whispering_woods', tx: 60, ty: 30, type: 'ore', name: 'Copper Vein' }, { map: 'whispering_woods', tx: 48, ty: 60, type: 'ore', name: 'Copper Vein' },
+    { map: 'whispering_woods', tx: 24, ty: 76.6, type: 'ore', name: 'Cinder Tin' }, { map: 'whispering_woods', tx: 38, ty: 61, type: 'ore', name: 'Cinder Tin' },
+    { map: 'whispering_woods', tx: 60, ty: 80, type: 'ore', name: 'Cinder Tin' }, { map: 'whispering_woods', tx: 52, ty: 66.4, type: 'ore', name: 'Cinder Tin' },
+    { map: 'thornmere', tx: 44.6, ty: 53, type: 'herb', name: 'Blightcap' }, { map: 'thornmere', tx: 31, ty: 58.6, type: 'herb', name: 'Blightcap' },
+    { map: 'thornmere', tx: 8, ty: 76, type: 'herb', name: 'Blightcap' }, { map: 'thornmere', tx: 44, ty: 69, type: 'herb', name: 'Blightcap' },
+    { map: 'slagborn_hollow', tx: 30, ty: 8, type: 'ore', name: 'Deepvein Silver' }, { map: 'slagborn_hollow', tx: 40, ty: 28, type: 'ore', name: 'Deepvein Silver' },
+    { map: 'millward', tx: 20.4, ty: 30.6, type: 'ore', name: 'Deepvein Silver' }, { map: 'millward', tx: 114, ty: 36, type: 'ore', name: 'Deepvein Silver' },
+    { map: 'ironhearth', tx: 22.2, ty: 23.4, type: 'essence', name: 'Ember Mote' }, { map: 'ironhearth', tx: 26.6, ty: 24.6, type: 'essence', name: 'Ember Mote' },
+    { map: 'ironhearth', tx: 17.8, ty: 23.2, type: 'essence', name: 'Ember Mote' },
+    { map: 'whispering_woods', tx: 53.6, ty: 52.2, type: 'essence', name: 'Ember Mote' }, { map: 'whispering_woods', tx: 63.4, ty: 52.6, type: 'essence', name: 'Ember Mote' },
+    ...[0, 1, 7, 9, 12].map(i => ({ map: 'whispering_woods', tx: WW_WAYSTONES[i].x / TILE + 1.1, ty: WW_WAYSTONES[i].y / TILE + 1.3, type: 'essence', name: 'Waystone Glow' })),
+    { map: 'thornmere', tx: 66.8, ty: 30.6, type: 'essence', name: 'Vale Mote' }, { map: 'thornmere', tx: 54, ty: 32.4, type: 'essence', name: 'Vale Mote' },
+    { map: 'thornmere', tx: 63.8, ty: 16, type: 'essence', name: 'Vale Mote' }, { map: 'thornmere', tx: 56.6, ty: 29.2, type: 'essence', name: 'Vale Mote' },
+    { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }
+  ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0 }));
   spawnDepot();
 }
 
@@ -1535,7 +1568,7 @@ function initNewGame(cls) {
   state.level = 1; state.xp = 0; state.xpToNext = getXpForLevel(1);
   state.gold = 25; state.dust = 0; state.tokens = 0;
   state.potions = 2; state.potionCd = 0;
-  state.materials = { herb: 0, ore: 0, honey: 0 };
+  state.mats = {}; state.prof = profDefaults(null); state.elixir = null; state.ward = null; state.kits = 0;
   state.wayshrines = { ironhearth: true, rangers_rest: false, thornmere: false }; state.visited = {};
   state.varekDefeated = false;
   state.controlledId = 'main'; state.stance = 'ENGAGE'; state.autoAttack = true; state.engagedId = null;
@@ -1560,7 +1593,7 @@ function saveGame(showMsg = false) {
     const payload = {
       v: 2, mapId: state.mapId, level: state.level, xp: state.xp, xpToNext: state.xpToNext,
       gold: state.gold, dust: state.dust, tokens: state.tokens,
-      potions: state.potions, materials: state.materials,
+      potions: state.potions, mats: state.mats, prof: state.prof, elixir: state.elixir, ward: state.ward, kits: state.kits,
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
@@ -1582,7 +1615,9 @@ function loadGame(data, cls) {
     state.level = data.level || 1; state.xp = data.xp || 0; state.xpToNext = getXpForLevel(state.level);
     state.gold = data.gold ?? 25; state.dust = data.dust || 0; state.tokens = data.tokens || 0;
     state.potions = data.potions ?? 2;
-    if (data.materials) state.materials = { herb: data.materials.herb || 0, ore: data.materials.ore || 0, honey: data.materials.honey || 0 };
+    state.mats = data.mats || {};
+    if (data.materials && !data.mats) { addMat('hearthbloom', data.materials.herb || 0); addMat('copper', data.materials.ore || 0); addMat('honeycomb', data.materials.honey || 0); }   // pre-0.13 saves
+    state.prof = profDefaults(data.prof); state.elixir = data.elixir || null; state.ward = data.ward || null; state.kits = data.kits || 0;
     if (data.wayshrines) state.wayshrines = { ironhearth: true, rangers_rest: !!data.wayshrines.rangers_rest, thornmere: !!data.wayshrines.thornmere };
     state.varekDefeated = !!data.varekDefeated;
     if (data.aiOptions) state.aiOptions = { ...state.aiOptions, ...data.aiOptions };
@@ -1738,6 +1773,7 @@ function checkSubzoneBanner() {
       }
       updateQuestProgress('visit', 'ww_rangers');
     }
+    if (state.mapId === 'ironhearth' && !state.prof.id && state.level >= 2) showTip('profession');
     if (sz.id === 'tv_crossing' && !state.wayshrines.thornmere) {
       state.wayshrines.thornmere = true; showToast('🏮 Discovered Thornmere Crossing Wayshrine! Fast travel unlocked.'); saveGame(false);
     }
@@ -1773,6 +1809,11 @@ function _computeNpcQuestStatus(npcId) {
   for (const q of npcQuests) if (state.quests.active[q.id]) return { marker: '?', color: '#cbd5e1', questId: q.id, mode: 'progress' };
   const npc = QUEST_GIVERS.find(n => n.id === npcId);
   if (npc && npc.kind === 'trainer' && (trainable().length || talentPointsFree() > 0)) return { marker: '✚', color: '#4ade80', questId: null, mode: 'idle' };
+  if (npc && npc.prof) {
+    const pr = state.prof, next = PROF_TIERS[pr.tier + 1];
+    if (!pr.id && state.level >= 2) return { marker: '⚒', color: '#c084fc', questId: null, mode: 'idle' };
+    if (pr.id === npc.prof && next && state.level >= next.lv) return { marker: '⚒', color: '#c084fc', questId: null, mode: 'idle' };
+  }
   return { marker: null, color: null, questId: null, mode: 'idle' };
 }
 
@@ -1825,7 +1866,7 @@ function turnInQuest(qId) {
   if (r.gold) { const g = earnGold(r.gold); goldNote = g.cut ? ` (party cut −${g.cut}g)` : ''; }
   if (r.tokens) state.tokens += r.tokens;
   if (r.potions) state.potions += r.potions;
-  if (r.mats) { state.materials.herb += (r.mats.herb || 0); state.materials.ore += (r.mats.ore || 0); }
+  if (r.mats) { addMat('hearthbloom', r.mats.herb || 0); addMat('copper', r.mats.ore || 0); }
   let gearName = null;
   if (typeof r.gear === 'function') { const item = r.gear(); state.bag.push(item); gearName = item.name; refreshBagBadge(); }
   Sfx.play('quest_complete');
@@ -1842,6 +1883,7 @@ function openNpc(npcId) {
   const npc = QUEST_GIVERS.find(n => n.id === npcId);
   const mode = getNpcQuestStatus(npcId).mode;
   if (npc && npc.kind === 'trainer' && mode !== 'turnIn' && mode !== 'offer') { openTrainer(npcId); return; }
+  if (npc && npc.prof && mode !== 'turnIn' && mode !== 'offer') { openProfession(npc.prof); return; }
   openNpcQuestModal(npcId);
 }
 function openNpcQuestModal(npcId) {
@@ -2085,13 +2127,14 @@ const JUNK = { briarwolf: ['Burr-Matted Pelt', 'Thorn-Snagged Fang'], thornling:
   stoker: ['Clinker Lump', 'Scorched Firebox Grate'], celltech: ['Cracked Cell Gauge', 'Meridian Work Order'] };
 
 const itemClasses = it => it.slot === 'junk' ? [] : (it.classes || null);   // null = anyone (rings & pre-0.7 items)
-const canEquip = (it, cls) => { if (it.slot === 'junk') return false; const c = itemClasses(it); return !c || c.includes(cls); };
+const canEquip = (it, cls) => { if (it.slot === 'junk' || it.slot === 'use') return false; const c = itemClasses(it); return !c || c.includes(cls); };
 const CLASS_WEIGHT = { vanguard: [1.6, 0.34], arcanist: [2.4, 0.16], mender: [2.2, 0.2] };
-const itemScore = (it, cls) => { if (!it) return 0; const w = CLASS_WEIGHT[cls] || [2, 0.25]; return (it.power || 0) * w[0] + (it.hp || 0) * w[1]; };
+const itemScore = (it, cls) => { if (!it) return 0; const w = CLASS_WEIGHT[cls] || [2, 0.25], k = 1 + 0.08 * (it.temper || 0); return (it.power || 0) * k * w[0] + (it.hp || 0) * k * w[1]; };
 function upgradeDelta(it) { const p = getPlayer(); if (!p || !canEquip(it, p.cls)) return null; return Math.round(itemScore(it, p.cls) - itemScore(p.equipment[it.slot], p.cls)); }
-function sellValue(it) { if (it.slot === 'junk') return it.value || 2; return Math.max(1, Math.round((3 + (it.level || 1) * 2) * ([1, 1, 2, 4, 8][RARITY_ORDER[it.rarity] ?? 1]))); }
+function sellValue(it) { if (it.slot === 'junk' || it.slot === 'use') return it.value || 2; return Math.max(1, Math.round((3 + (it.level || 1) * 2) * ([1, 1, 2, 4, 8][RARITY_ORDER[it.rarity] ?? 1]))); }
 function itemTypeLabel(it) {
   if (it.slot === 'junk') return 'Junk · sell to a vendor';
+  if (it.slot === 'use') return 'Consumable · use from the bag';
   if (it.slot === 'ring') return 'Ring · any class';
   const c = itemClasses(it); if (!c) return (it.slot === 'weapon' ? 'Weapon' : it.slot === 'boots' ? 'Boots' : 'Chest') + ' · any class';
   return `${it.type || ARMOR_TYPE[c[0]]} ${it.slot === 'boots' ? 'Boots' : it.slot === 'armor' ? 'Chest' : ''} · ${c.map(k => CLASS_DEFS[k].name).join('/')}`.replace('  ', ' ');
@@ -2173,11 +2216,11 @@ const getPlayer = () => state.party[0];
 const EMPTY_ARR = [];
 let enemiesByMap = {}, enemyById = {};
 function indexEnemies() { enemiesByMap = {}; enemyById = {}; state.enemies.forEach(e => { (enemiesByMap[e.map] ||= []).push(e); enemyById[e.id] = e; }); }
-const NODE_ICON = { ore: '⛏️', herb: '🌿', honey: '🍯' };
+const NODE_ICON = { ore: '⛏️', herb: '🌿', honey: '🍯', essence: '✨' };
 const getMapEnemies = () => enemiesByMap[state.mapId] || EMPTY_ARR;
 const getTargetEnemy = () => { const e = enemyById[state.targetEnemyId]; return e && e.map === state.mapId && e.alive ? e : null; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const MODAL_IDS = ['depotModal', 'devModal', 'zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal'];
+const MODAL_IDS = ['profModal', 'chestModal', 'depotModal', 'devModal', 'zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal'];
 let MODAL_ELS = null;
 const isAnyModalOpen = () => { if (!MODAL_ELS) MODAL_ELS = MODAL_IDS.map(id => document.getElementById(id)); for (let i = 0; i < MODAL_ELS.length; i++) if (!MODAL_ELS[i].classList.contains('hidden')) return true; return false; };
 
@@ -2197,9 +2240,10 @@ function tabTarget() {
 }
 
 // ==================== COMBAT & SKILLS ====================
+const PARTY_DMG = 0.8;   // v0.13: everything you and your hires deal is 20% lower
 function dealDamage(attacker, enemy, amount, threatMult = 1.0, isCrit = false, color = '#ffffff') {
   if (!enemy || !enemy.alive || enemy.evading) return;
-  let amt = amount;
+  let amt = amount * (attacker && attacker.cls ? PARTY_DMG : 1);
   if (enemy.hp / enemy.maxHp < 0.3) amt *= 1 + fx(attacker, 'executePct');
   if (enemy.slowTimer > 0) amt *= 1 + fx(attacker, 'slowedDmgPct');
   const finalDmg = Math.max(1, Math.round(amt * (isCrit ? 1.6 : 1.0)));
@@ -2402,7 +2446,7 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
   if (skill.rageGain) caster.res = Math.min(caster.maxRes, caster.res + skill.rageGain * (1 + fx(caster, 'rageGenPct')));
   const cd = skill.cd * Math.max(0.4, 1 + fx(caster, 'cdPct:' + skill.id));
   caster.cooldowns[slotIdx] = cd; (caster.cdMax || (caster.cdMax = []))[slotIdx] = cd;
-  const stats = { ...getMemberStats(caster) }, isCrit = Math.random() < 0.18 + fx(caster, 'critPct');
+  const stats = { ...getMemberStats(caster) }, isCrit = Math.random() < 0.18 + fx(caster, 'critPct') + gearEnch(caster, 'crit');
   stats.power *= (1 + 0.2 * (rank - 1)) * (1 + fx(caster, 'dmgPct:' + skill.id));
   const stun = 2.2 + fx(caster, 'stunDur');
 
@@ -2548,7 +2592,7 @@ canvas.addEventListener('pointerdown', e => {
     }
   }
   for (const n of state.nodes.filter(n => n.map === state.mapId)) {
-    if (n.respawn <= 0 && Math.hypot(n.x - wx, n.y - wy) < 32) {
+    if (n.respawn <= 0 && nodeAccess(n) && Math.hypot(n.x - wx, n.y - wy) < 32) {
       if (dist(player, n) < 88) gatherNode(n);
       else showToast(`Move closer to gather ${n.name}`);
       return;
@@ -2687,17 +2731,244 @@ function pollGamepad() {
 }
 
 // ==================== INTERACTIONS & STANCE ====================
+// ==================== PROFESSIONS (v0.13) ====================
+// One per character. Learn at a trainer in Ironhearth; switching starts the new one from skill 1 (the old one is gone).
+// Skill 1–100 in four tiers, each unlocked at your trainer once you reach its character level. You gather only your own nodes
+// (any node a quest asks for is open to everyone while the quest is active). You craft standing next to your trainer.
+const PROFS = {
+  herbalism: { name: 'Herbalism', craft: 'Apothecary', icon: '🌿', trainer: 'mira', color: '#4ade80', blurb: 'Gather Hearthbloom and honey; brew potions, elixirs and field kits.' },
+  mining:    { name: 'Mining', craft: 'Smithing', icon: '⛏️', trainer: 'dunn', color: '#fbbf24', blurb: 'Mine copper, tin, iron and silver; temper gear and forge rings and weapons.' },
+  essence:   { name: 'Essence', craft: 'Hearthwright', icon: '🔮', trainer: 'ansel', color: '#c084fc', blurb: 'Catch motes at shrines and lit waystones, salvage gear for essence; enchant gear and craft wards.' }
+};
+const PROF_TIERS = [{ name: 'Novice', cap: 25, lv: 1, cost: 0 }, { name: 'Journeyman', cap: 50, lv: 6, cost: 40 }, { name: 'Expert', cap: 75, lv: 10, cost: 120 }, { name: 'Artisan', cap: 100, lv: 14, cost: 300 }];
+const MATS = {
+  hearthbloom: { name: 'Hearthbloom', icon: '🌿', prof: 'herbalism', skill: 1 }, honeycomb: { name: 'Wild Honeycomb', icon: '🍯', prof: 'herbalism', skill: 25 },
+  valebloom: { name: 'Vale Hearthbloom', icon: '🌼', prof: 'herbalism', skill: 50 }, blightcap: { name: 'Blightcap', icon: '🍄', prof: 'herbalism', skill: 75 },
+  copper: { name: 'Copper Ore', icon: '🟤', prof: 'mining', skill: 1 }, tin: { name: 'Cinder Tin', icon: '🔘', prof: 'mining', skill: 25 },
+  iron: { name: 'Iron Ore', icon: '⚙️', prof: 'mining', skill: 50 }, silver: { name: 'Deepvein Silver', icon: '🥈', prof: 'mining', skill: 75 },
+  ember: { name: 'Ember Mote', icon: '🔸', prof: 'essence', skill: 1 }, glow: { name: 'Waystone Glow', icon: '💡', prof: 'essence', skill: 25 },
+  vale: { name: 'Vale Mote', icon: '🔹', prof: 'essence', skill: 50 }, hearthglass: { name: 'Hearthglass Shard', icon: '💎', prof: 'essence', skill: 75 }
+};
+const MAT_COLOR = { herbalism: '74, 222, 128', mining: '245, 158, 11', essence: '192, 132, 252' };
+const profDefaults = p => ({ id: p && PROFS[p.id] ? p.id : null, skill: p && p.skill ? Math.max(1, Math.min(100, p.skill)) : 1, tier: p && p.tier ? Math.max(0, Math.min(3, p.tier)) : 0 });
+const profCap = () => PROF_TIERS[state.prof.tier].cap;
+const addMat = (id, n = 1) => { state.mats[id] = (state.mats[id] || 0) + n; };
+const haveMat = id => id === 'dust' ? state.dust : (state.mats[id] || 0);
+const matLabel = id => id === 'dust' ? '✨ Arcane Dust' : `${MATS[id].icon} ${MATS[id].name}`;
+// gear upgrades: one temper (Smithing) and one enchant (Hearthwright) per piece
+const ENCHANTS = {
+  ember:      { name: 'Ember',      slot: 'weapon', pow: 0.06, desc: '+6% Power' },
+  hearthfire: { name: 'Hearthfire', slot: 'weapon', pow: 0.12, desc: '+12% Power' },
+  warmth:     { name: 'Warmth',     slot: 'armor',  hp: 0.08,  desc: '+8% Health' },
+  waystride:  { name: 'Waystride',  slot: 'boots',  speed: 0.08, desc: '+8% move speed' },
+  kindling:   { name: 'Kindling',   slot: 'ring',   crit: 0.04, desc: '+4% critical chance' }
+};
+const TEMPER_STEP = 0.08;
+const itemStats = it => { const k = 1 + TEMPER_STEP * (it.temper || 0); return { power: (it.power || 0) * k, hp: (it.hp || 0) * k }; };
+const gearEnch = (m, key) => ['weapon', 'armor', 'boots', 'ring'].reduce((a, sl) => { const it = m && m.equipment && m.equipment[sl], e = it && it.ench && ENCHANTS[it.ench]; return a + (e && e[key] || 0); }, 0);
+const modsLabel = it => [it.temper ? `Temper ${'I'.repeat(it.temper)}` : '', it.ench && ENCHANTS[it.ench] ? `✦ ${ENCHANTS[it.ench].name} (${ENCHANTS[it.ench].desc})` : ''].filter(Boolean).join(' · ');
+// buffs from consumables (the drinker only); timers run on play time
+const BUFFS = {
+  might:     { name: 'Elixir of Might', kind: 'elixir', desc: '+10% Power', mins: 30 },
+  fortitude: { name: 'Elixir of Fortitude', kind: 'elixir', desc: '+12% Health', mins: 30 },
+  warding:   { name: 'Elixir of Warding', kind: 'elixir', desc: '−25% damage from red ground', mins: 30 },
+  ward:      { name: 'Hearth Ward', kind: 'ward', desc: '−10% damage taken', mins: 30 }
+};
+const buffOn = id => { const b = BUFFS[id], cur = b && (b.kind === 'ward' ? state.ward : state.elixir); return !!(cur && cur.id === id && cur.until > state.playTime); };
+const consumable = (use, rarity = 'uncommon') => ({ uid: 'use_' + Date.now() + '_' + Math.floor(Math.random() * 99999), name: BUFFS[use].name, slot: 'use', use, rarity, level: 1, value: 8, power: 0, hp: 0 });
+function useConsumable(uid) {
+  const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
+  const it = state.bag[idx], b = BUFFS[it.use]; if (!b) return;
+  const slot = b.kind === 'ward' ? 'ward' : 'elixir';
+  state[slot] = { id: it.use, until: state.playTime + b.mins * 60 };
+  state.bag.splice(idx, 1); state.bagSel = null; Sfx.play('potion'); levelBeam(getPlayer(), true);
+  showToast(`🧪 ${b.name}: ${b.desc} for ${b.mins} min${b.kind === 'elixir' ? ' (replaces any other elixir)' : ''}`);
+  recalcPartyMaxStats(false); renderBagModal(); saveGame(false);
+}
+// recipes: skill = level needed; mats; out = what it makes. target: 'temper1' | 'temper2' | 'enchant' (pick an item) · 'class' (pick who it's for)
+const RECIPES = [
+  { id: 'draught', prof: 'herbalism', name: 'Healing Draught', skill: 1, mats: { hearthbloom: 2 }, desc: '+1 Health Potion', make: () => { state.potions += 1; } },
+  { id: 'might', prof: 'herbalism', name: 'Elixir of Might', skill: 10, mats: { hearthbloom: 4 }, desc: 'Drink for +10% Power, 30 min', make: () => state.bag.push(consumable('might')) },
+  { id: 'fortitude', prof: 'herbalism', name: 'Elixir of Fortitude', skill: 30, mats: { honeycomb: 2, hearthbloom: 2 }, desc: 'Drink for +12% Health, 30 min', make: () => state.bag.push(consumable('fortitude')) },
+  { id: 'kit', prof: 'herbalism', name: 'Field Kit', skill: 40, mats: { honeycomb: 3, hearthbloom: 1 }, desc: 'Carried. When someone in your party falls mid-fight, it brings them back at 30% (once per fight)', make: () => { state.kits = (state.kits || 0) + 1; } },
+  { id: 'warding', prof: 'herbalism', name: 'Elixir of Warding', skill: 55, mats: { valebloom: 3 }, desc: 'Drink for −25% damage from red ground, 30 min', make: () => state.bag.push(consumable('warding')) },
+  { id: 'gdraught', prof: 'herbalism', name: 'Greater Healing Draught', skill: 75, mats: { blightcap: 2, valebloom: 1 }, desc: '+2 Health Potions', make: () => { state.potions += 2; } },
+  { id: 'copperband', prof: 'mining', name: 'Copper Band', skill: 1, mats: { copper: 4 }, desc: 'Uncommon ring (item level 5)', make: () => craftItem(null, 'ring', 'uncommon', 5, 'Copper Band') },
+  { id: 'temper1', prof: 'mining', name: 'Temper I', skill: 10, mats: { copper: 5 }, target: 'temper1', desc: 'A gear piece gets +8% to its stats (one temper per piece)' },
+  { id: 'tinsignet', prof: 'mining', name: 'Cinder Tin Signet', skill: 30, mats: { tin: 4, copper: 2 }, desc: 'Uncommon ring (item level 9)', make: () => craftItem(null, 'ring', 'uncommon', 9, 'Cinder Tin Signet') },
+  { id: 'ironbound', prof: 'mining', name: 'Iron-bound Weapon', skill: 50, mats: { iron: 6, tin: 2 }, target: 'class', desc: 'Rare weapon (item level 11) for the class you choose' },
+  { id: 'temper2', prof: 'mining', name: 'Temper II', skill: 60, mats: { iron: 4, tin: 2 }, target: 'temper2', desc: 'A Temper I piece goes to +16%' },
+  { id: 'silvercharm', prof: 'mining', name: 'Deepvein Silver Charm', skill: 80, mats: { silver: 4, iron: 2 }, desc: 'Rare ring (item level 14)', make: () => craftItem(null, 'ring', 'rare', 14, 'Deepvein Silver Charm') },
+  { id: 'e_ember', prof: 'essence', name: 'Enchant Weapon: Ember', skill: 1, mats: { ember: 3, dust: 2 }, target: 'enchant', ench: 'ember', desc: 'Weapon: +6% Power (one enchant per piece)' },
+  { id: 'ward', prof: 'essence', name: 'Hearth Ward', skill: 12, mats: { ember: 4 }, desc: 'Use for −10% damage taken, 30 min', make: () => state.bag.push(consumable('ward')) },
+  { id: 'e_warmth', prof: 'essence', name: 'Enchant Armor: Warmth', skill: 30, mats: { glow: 3, ember: 2 }, target: 'enchant', ench: 'warmth', desc: 'Chest: +8% Health' },
+  { id: 'e_waystride', prof: 'essence', name: 'Enchant Boots: Waystride', skill: 45, mats: { glow: 4 }, target: 'enchant', ench: 'waystride', desc: 'Boots: +8% move speed' },
+  { id: 'e_kindling', prof: 'essence', name: 'Enchant Ring: Kindling', skill: 60, mats: { vale: 4, dust: 4 }, target: 'enchant', ench: 'kindling', desc: 'Ring: +4% critical chance' },
+  { id: 'e_hearthfire', prof: 'essence', name: 'Enchant Weapon: Hearthfire', skill: 80, mats: { hearthglass: 2, vale: 3 }, target: 'enchant', ench: 'hearthfire', desc: 'Weapon: +12% Power (replaces Ember)' }
+];
+const IRONBOUND = { vanguard: ['Iron-bound Warhammer', 'Warhammer'], arcanist: ['Iron-bound Staff', 'Staff'], mender: ['Iron-bound Censer', 'Censer'] };
+function craftItem(cls, slot, rarity, level, name) {
+  const it = makeItem(cls || 'vanguard', slot, rarity, level, name); it.crafted = true; it.uid = 'crf_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
+  if (slot === 'ring') it.classes = null;
+  state.bag.push(it); refreshBagBadge(); return it;
+}
+// skill-ups: orange (within 10) always, yellow (10–19) 60%, green (20–34) 30%, grey never
+const skillColor = (skill, req) => { const d = skill - req; return d < 10 ? '#fb923c' : d < 20 ? '#facc15' : d < 35 ? '#4ade80' : '#94a3b8'; };
+function profSkillUp(req) {
+  const pr = state.prof; if (!pr.id) return;
+  const cap = profCap();
+  if (pr.skill >= cap) { if (state.time - (state._capToastAt || -99) > 30) { state._capToastAt = state.time; showToast(pr.tier < 3 ? `${PROFS[pr.id].icon} ${PROF_TIERS[pr.tier].name} cap (${cap}). Train ${PROF_TIERS[pr.tier + 1].name} with ${QUEST_GIVERS.find(n => n.id === PROFS[pr.id].trainer).name} at Lv ${PROF_TIERS[pr.tier + 1].lv}.` : `${PROFS[pr.id].icon} ${PROFS[pr.id].name} is maxed.`); } return; }
+  const d = pr.skill - req, ch = d < 10 ? 1 : d < 20 ? 0.6 : d < 35 ? 0.3 : 0;
+  if (Math.random() < ch) { pr.skill++; const p = getPlayer(); spawnText(p.x, p.y - 52, `${PROFS[pr.id].icon} ${PROFS[pr.id].name} ${pr.skill}`, PROFS[pr.id].color, 13); Sfx.play('quest_progress'); }
+}
+// gathering: your own profession's nodes, or any node a quest still needs
+function nodeQuestOpen(n) {
+  for (const id in state.quests.active) { const d = QUEST_DEFS[id], a = state.quests.active[id]; if (d && d.objectives.some(o => o.type === 'gather' && o.target === n.type && (a.progress[o.id] || 0) < o.required)) return true; }
+  return false;
+}
+function nodeAccess(n) {
+  const m = MATS[n.mat]; if (!m) return null;
+  if (state.prof.id === m.prof) return state.prof.skill >= m.skill ? 'yes' : nodeQuestOpen(n) ? 'quest' : 'low';
+  return nodeQuestOpen(n) ? 'quest' : null;
+}
+// crafting happens next to your trainer
+const trainerNpc = profId => QUEST_GIVERS.find(n => n.id === PROFS[profId].trainer);
+const nearTrainer = (profId = state.prof.id) => { if (!profId) return false; const t = trainerNpc(profId), p = getPlayer(); return !!(t && p && t.map === state.mapId && dist(p, t) < 130); };
+let profView = { sel: null, pick: null, trainerOf: null };
+function openProfession(trainerProf = null) { profView = { sel: null, pick: null, trainerOf: trainerProf }; state.profArmed = null; openModal('profModal'); }
+function chooseProf(id) {
+  if (!nearTrainer(id)) { showToast(`Learn ${PROFS[id].name} from ${trainerNpc(id).name} in Ironhearth.`); return; }
+  if (state.prof.id && state.prof.id !== id && state.profArmed !== id) { state.profArmed = id; renderProfModal(); return; }
+  state.prof = { id, skill: 1, tier: 0 }; state.profArmed = null; Sfx.play('learn'); levelBeam(getPlayer(), true);
+  showToast(`${PROFS[id].icon} You've learned ${PROFS[id].name} (Novice, skill 1/25). Your gathering spots now glow in the world and show as dots on the minimap.`);
+  questVersion++; saveGame(false); renderProfModal();
+}
+function trainProfTier() {
+  const pr = state.prof, next = PROF_TIERS[pr.tier + 1]; if (!pr.id || !next) return;
+  if (!nearTrainer()) { showToast(`Train with ${trainerNpc(pr.id).name} in Ironhearth.`); return; }
+  if (state.level < next.lv) { showToast(`${next.name} needs character level ${next.lv}.`); Sfx.play('ui_error'); return; }
+  if (state.gold < next.cost) { showToast(`${next.name} costs ${next.cost}g.`); Sfx.play('ui_error'); return; }
+  state.gold -= next.cost; pr.tier++; Sfx.play('learn'); levelBeam(getPlayer(), true);
+  showToast(`${PROFS[pr.id].icon} ${next.name} ${PROFS[pr.id].name}: skill cap now ${next.cap}, new recipes unlocked.`);
+  questVersion++; saveGame(false); renderProfModal();
+}
+const recipeKnown = r => r.prof === state.prof.id && r.skill <= profCap();
+const canAfford = r => Object.entries(r.mats).every(([k, n]) => haveMat(k) >= n);
+function spendMats(r) { for (const [k, n] of Object.entries(r.mats)) { if (k === 'dust') state.dust -= n; else state.mats[k] -= n; } }
+function craftTargets(r) {   // items you could temper/enchant: your equipped gear first, then the bag
+  const p = getPlayer(), out = [];
+  const ok = it => it && it.slot !== 'junk' && it.slot !== 'use' && (r.target === 'temper1' ? !it.temper : r.target === 'temper2' ? it.temper === 1 : ENCHANTS[r.ench].slot === it.slot && it.ench !== r.ench);
+  ['weapon', 'armor', 'boots', 'ring'].forEach(sl => { const it = p.equipment[sl]; if (ok(it)) out.push({ key: 'eq:' + sl, it, where: 'Equipped' }); });
+  state.bag.forEach(it => { if (ok(it)) out.push({ key: it.uid, it, where: 'Bag' }); });
+  return out;
+}
+function craftRecipe(id, arg) {
+  const r = RECIPES.find(x => x.id === id); if (!r) return;
+  if (!recipeKnown(r)) return;
+  if (!nearTrainer()) { showToast(`Craft next to ${trainerNpc(r.prof).name} in Ironhearth.`); Sfx.play('ui_error'); return; }
+  if (!canAfford(r)) { showToast('Not enough materials.'); Sfx.play('ui_error'); return; }
+  let made = r.name;
+  if (r.target === 'class') {
+    if (!arg) { profView.pick = r.id; renderProfModal(); return; }
+    const [nm, type] = IRONBOUND[arg]; const it = craftItem(arg, 'weapon', 'rare', 11, nm); it.type = type; made = nm;
+  } else if (r.target) {
+    if (!arg) { profView.pick = r.id; renderProfModal(); return; }
+    const p = getPlayer(), it = arg.startsWith('eq:') ? p.equipment[arg.slice(3)] : state.bag.find(i => i.uid === arg);
+    if (!it || !craftTargets(r).some(t => t.it === it)) return;
+    if (r.target === 'temper1') it.temper = 1; else if (r.target === 'temper2') it.temper = 2;
+    else { const had = it.ench && ENCHANTS[it.ench] ? ENCHANTS[it.ench].name : null; it.ench = r.ench; if (had) made += ` (replaced ${had})`; }
+    made += ` → ${it.name}`;
+  } else r.make();
+  spendMats(r); profSkillUp(r.skill); profView.pick = null;
+  Sfx.play('upgrade'); burst(getPlayer().x, getPlayer().y - 20, PROFS[r.prof].color, 14, { speed: 120 });
+  showToast(`${PROFS[r.prof].icon} Crafted ${made}`);
+  recalcPartyMaxStats(false); refreshBagBadge(); saveGame(false); renderProfModal();
+}
+function renderProfModal() {
+  const body = document.getElementById('profBody'); if (!body || document.getElementById('profModal').classList.contains('hidden')) return;
+  const pr = state.prof, p = getPlayer();
+  const trainerHere = Object.keys(PROFS).find(k => nearTrainer(k)) || null;
+  const card = id => {
+    const P = PROFS[id], t = trainerNpc(id), mine = pr.id === id, here = trainerHere === id, armed = state.profArmed === id;
+    const btn = mine ? '<span class="chip bg-emerald-900/80 text-emerald-200">Your profession</span>'
+      : here ? `<button onclick="chooseProf('${id}')" class="px-3 py-1.5 rounded-lg font-extrabold text-xs ${armed ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950'}">${armed ? `Yes: drop ${PROFS[pr.id].name} ${pr.skill}, start ${P.name} at 1` : pr.id ? `Switch to ${P.name}` : `Learn ${P.name}`}</button>`
+      : `<span class="text-[10px] text-slate-400">Learn from ${t.name}, Ironhearth</span>`;
+    return `<div class="rounded-xl border p-2.5 space-y-1" style="border-color:${P.color}66;background:rgba(15,23,42,.75)"><div class="flex items-center justify-between gap-2"><b class="text-sm" style="color:${P.color}">${P.icon} ${P.name} → ${P.craft}</b>${btn}</div><div class="text-[11px] text-slate-300">${P.blurb}</div></div>`;
+  };
+  if (!pr.id) {
+    body.innerHTML = `<div class="text-xs text-slate-300">Pick one profession. You'll only see and gather its nodes, and craft next to its trainer. You can switch later, but you start the new one from skill 1.</div>
+      <div class="space-y-2">${Object.keys(PROFS).map(card).join('')}</div>`;
+    return;
+  }
+  const P = PROFS[pr.id], cap = profCap(), tier = PROF_TIERS[pr.tier], next = PROF_TIERS[pr.tier + 1], atMine = trainerHere === pr.id;
+  const trainBtn = next ? (atMine ? `<button onclick="trainProfTier()" ${state.level < next.lv || state.gold < next.cost ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${state.level < next.lv || state.gold < next.cost ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-slate-950'}">Train ${next.name} (Lv ${next.lv}, ${next.cost}g)</button>`
+    : `<span class="text-[10px] text-slate-400">Next: ${next.name} at Lv ${next.lv} (${next.cost}g) from ${trainerNpc(pr.id).name}</span>`) : '<span class="text-[10px] text-emerald-300">Artisan: fully trained</span>';
+  const buffs = [state.elixir && state.elixir.until > state.playTime ? `${BUFFS[state.elixir.id].name} ${fmtTime(state.elixir.until - state.playTime)}` : '', state.ward && state.ward.until > state.playTime ? `Hearth Ward ${fmtTime(state.ward.until - state.playTime)}` : '', state.kits ? `🩹 Field Kits ×${state.kits}` : ''].filter(Boolean);
+  const pouch = Object.keys(MATS).filter(k => state.mats[k]).map(k => `<span class="chip bg-slate-800 text-slate-200">${MATS[k].icon} ${MATS[k].name} ×${state.mats[k]}</span>`).join('') || '<span class="text-[11px] text-slate-500">No materials yet.</span>';
+  const list = RECIPES.filter(r => r.prof === pr.id);
+  if (!profView.sel || !list.some(r => r.id === profView.sel)) profView.sel = (list.find(r => recipeKnown(r) && canAfford(r)) || list[0]).id;
+  const rows = list.map(r => {
+    const known = recipeKnown(r), afford = known && canAfford(r);
+    return `<button onclick="profSelect('${r.id}')" class="prof-row ${profView.sel === r.id ? 'sel' : ''} ${known ? '' : 'dim'}"><span class="truncate" style="color:${known ? skillColor(pr.skill, r.skill) : '#64748b'}">${r.name}</span><span class="text-[10px] font-mono ${afford ? 'text-emerald-300' : 'text-slate-500'}">${known ? (afford ? 'ready' : r.skill) : PROF_TIERS.find(t => t.cap >= r.skill).name}</span></button>`;
+  }).join('');
+  const r = list.find(x => x.id === profView.sel), known = recipeKnown(r);
+  const matsHtml = Object.entries(r.mats).map(([k, n]) => `<div class="flex justify-between text-[11px] ${haveMat(k) >= n ? 'text-slate-200' : 'text-rose-300'}"><span>${matLabel(k)}</span><span class="font-mono">${haveMat(k)}/${n}</span></div>`).join('');
+  let pick = '';
+  if (profView.pick === r.id && r.target === 'class') pick = `<div class="grid grid-cols-3 gap-1.5">${Object.keys(IRONBOUND).map(c => `<button onclick="craftRecipe('${r.id}', '${c}')" class="py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px] font-bold" style="color:${CLASS_DEFS[c].color}">${CLASS_DEFS[c].name}</button>`).join('')}</div>`;
+  else if (profView.pick === r.id) {
+    const ts = craftTargets(r);
+    pick = ts.length ? `<div class="space-y-1 max-h-40 overflow-y-auto">${ts.map(t => `<button onclick="craftRecipe('${r.id}', '${t.key}')" class="w-full text-left px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px]"><b style="color:${RARITY_COLOR[t.it.rarity]}">${t.it.name}</b> <span class="text-slate-400">· ${t.where}${modsLabel(t.it) ? ' · ' + modsLabel(t.it) : ''}</span></button>`).join('')}</div>`
+      : `<div class="text-[11px] text-slate-400">Nothing to use this on. ${r.target === 'temper2' ? 'Temper II needs a piece that already has Temper I.' : r.ench ? `Needs a ${ENCHANTS[r.ench].slot}.` : 'Every piece is already tempered.'}</div>`;
+  }
+  const canCraft = known && atMine && canAfford(r);
+  body.innerHTML = `
+    <div class="flex flex-wrap items-center gap-2 justify-between">
+      <div><b class="text-sm" style="color:${P.color}">${P.icon} ${P.name} → ${P.craft}</b> <span class="text-[11px] text-slate-400">${tier.name}</span></div>${trainBtn}</div>
+    <div class="h-2 rounded bg-slate-800 overflow-hidden"><div class="h-full" style="width:${pr.skill}%;background:${P.color}"></div></div>
+    <div class="flex justify-between text-[10px] text-slate-400 -mt-1"><span>Skill ${pr.skill} / ${cap}</span><span>${atMine ? '⚒ At your trainer: you can craft here' : `⚒ Craft next to ${trainerNpc(pr.id).name} (Ironhearth)`}</span></div>
+    <div class="prof-cols">
+      <div class="space-y-1 overflow-y-auto">${rows}</div>
+      <div class="rounded-xl bg-slate-900/70 border border-slate-700 p-2.5 space-y-1.5 flex flex-col">
+        <b class="text-[13px]" style="color:${known ? skillColor(pr.skill, r.skill) : '#94a3b8'}">${r.name}</b>
+        <div class="text-[11px] text-slate-300">${r.desc}</div>
+        <div class="text-[10px] text-slate-500">Needs skill ${r.skill}${known ? '' : ` · unlocks with ${PROF_TIERS.find(t => t.cap >= r.skill).name}`}</div>
+        <div class="space-y-0.5">${matsHtml}</div>
+        ${pick}
+        <button onclick="craftRecipe('${r.id}')" ${canCraft ? '' : 'disabled'} class="mt-auto py-2 rounded-xl font-extrabold text-xs ${canCraft ? 'bg-emerald-700 hover:bg-emerald-600 text-white' : 'bg-slate-800 text-slate-500'}">${!known ? 'Not learned yet' : !atMine ? 'Craft at your trainer' : !canAfford(r) ? 'Missing materials' : r.target ? (profView.pick === r.id ? 'Pick one above' : 'Craft… (pick a target)') : 'Craft'}</button>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-1">${pouch}</div>
+    ${buffs.length ? `<div class="text-[11px] text-sky-200">Active: ${buffs.join(' · ')}</div>` : ''}
+    ${trainerHere && trainerHere !== pr.id ? `<div class="pt-1 border-t border-slate-800">${card(trainerHere)}</div>` : ''}`;
+}
+function profSelect(id) { profView.sel = id; profView.pick = null; renderProfModal(); }
+// Essence: salvaging gear (and Prest's Charged Draw-Cells) also yields motes and shards
+function essenceFromSalvage(it) {
+  if (state.prof.id !== 'essence') return '';
+  const sk = state.prof.skill, got = {};
+  const add = (k, n) => { if (n > 0) { addMat(k, n); got[k] = (got[k] || 0) + n; } };
+  if (it.slot === 'junk') { if (it.name === 'Charged Draw-Cell') { add(sk >= 50 ? 'vale' : 'glow', 2); profSkillUp(45); } }
+  else if (it.rarity === 'epic') { add(sk >= 75 ? 'hearthglass' : 'vale', 2); profSkillUp(70); }
+  else if (it.rarity === 'rare') { add(sk >= 50 ? 'vale' : sk >= 25 ? 'glow' : 'ember', 2); if (sk >= 75 && Math.random() < 0.5) add('hearthglass', 1); profSkillUp(sk >= 50 ? 50 : 25); }
+  else if (it.rarity === 'uncommon') { add(sk >= 25 ? 'glow' : 'ember', 1); profSkillUp(sk >= 25 ? 25 : 1); }
+  else add('ember', 1);
+  return Object.entries(got).map(([k, n]) => ` +${n} ${MATS[k].name}`).join(',');
+}
+
 let activeInteract = null;
 const VENDORS = [{ map: 'ironhearth', door: IH_STORE_DOOR, name: 'Quartermaster' }, { map: 'thornmere', door: TV_STORE_DOOR, name: 'Crossing Store' }];
 // you can sell only standing at a vendor's door (open the bag there, or press the Sell prompt)
 const atVendor = () => { const p = getPlayer(); return !!p && VENDORS.some(v => v.map === state.mapId && Math.hypot(p.x - v.door.x, p.y - (v.door.y + 16)) < 70); };
 
 function gatherNode(n) {
-  n.respawn = 28; state.dust += 1; state.gold += 4;
-  state.materials[n.type] = (state.materials[n.type] || 0) + 1;
+  const acc = nodeAccess(n), m = MATS[n.mat]; if (!acc) return;
+  if (acc === 'low') { showToast(`${m.icon} ${n.name} needs ${PROFS[m.prof].name} ${m.skill} (you have ${state.prof.skill}).`); Sfx.play('ui_error'); return; }
+  n.respawn = 28; state.dust += 1; state.gold += 3;
+  let what = n.name;
+  if (acc === 'yes') { const amt = 1 + (state.prof.skill >= m.skill + 25 && Math.random() < 0.5 ? 1 : 0); addMat(n.mat, amt); what = `${amt} ${n.name}`; profSkillUp(m.skill); }
   Sfx.play('gather');
-  const got = gainXp(Math.round(mobXp(state.level) * 0.5)), col = n.type === 'ore' ? '#fbbf24' : n.type === 'honey' ? '#facc15' : '#4ade80';
-  spawnText(n.x, n.y - 22, `+1 ${n.name}  +${got} XP`, col, 13);
+  const got = gainXp(Math.round(mobXp(state.level) * 0.5)), col = `rgb(${MAT_COLOR[m.prof]})`;
+  spawnText(n.x, n.y - 22, `+${what}  +${got} XP`, col, 13);
   spawnParticles(n.x, n.y, col, 10);
   updateQuestProgress('gather', n.type);
 }
@@ -2710,7 +2981,7 @@ function checkInteractables() {
   for (const npc of QUEST_GIVERS.filter(n => n.map === state.mapId)) {
     if (dist(p, npc) < 72) {
       const st = getNpcQuestStatus(npc.id);
-      const verb = st.mode === 'turnIn' ? 'Turn In' : npc.kind === 'board' ? 'Inspect' : npc.kind === 'trainer' ? 'Train' : 'Talk';
+      const verb = st.mode === 'turnIn' ? 'Turn In' : npc.kind === 'board' ? 'Inspect' : npc.kind === 'trainer' ? 'Train' : npc.prof && st.mode !== 'offer' ? PROFS[npc.prof].name : 'Talk';
       activeInteract = { type: 'npc', npc, x: npc.x, y: npc.y, text: `[E / A] ${verb}: ${npc.name}`, pill: `[E / A] ${verb}`, icon: st.marker === '?' ? '🏆' : '💬' };
       break;
     }
@@ -2760,8 +3031,9 @@ function checkInteractables() {
   // 6. Gathering Nodes
   if (!activeInteract) {
     for (const n of state.nodes.filter(n => n.map === state.mapId)) {
-      if (n.respawn <= 0 && dist(p, n) < 60) {
-        activeInteract = { type: 'node', node: n, x: n.x, y: n.y, text: `[E / A] Gather ${n.name}`, pill: '[E / A] Gather', icon: NODE_ICON[n.type] || '🌿' };
+      const acc = n.respawn <= 0 && dist(p, n) < 60 ? nodeAccess(n) : null;
+      if (acc) {
+        activeInteract = { type: 'node', node: n, x: n.x, y: n.y, text: acc === 'low' ? `${n.name}: needs ${PROFS[MATS[n.mat].prof].name} ${MATS[n.mat].skill}` : `[E / A] Gather ${n.name}`, pill: acc === 'low' ? `🔒 ${PROFS[MATS[n.mat].prof].name} ${MATS[n.mat].skill}` : '[E / A] Gather', icon: MATS[n.mat].icon };
         break;
       }
     }
@@ -2866,6 +3138,7 @@ function damagePartyMember(m, rawDmg) {
   if (m.cls === 'vanguard') dmg *= 0.78;
   if (m.buffs.aegis > 0) dmg *= 0.5;
   if (m.buffs.shield > 0) dmg *= Math.max(0.3, 0.65 - (m.barrierBonus || 0));
+  if (m.id === 'main' && buffOn('ward')) dmg *= 0.9;
   const final = Math.max(1, Math.round(dmg));
   m.hp = Math.max(0, m.hp - final);
   if (m.cls === 'vanguard') m.res = Math.min(m.maxRes, m.res + 10 * (1 + fx(m, 'rageGenPct')));
@@ -2883,6 +3156,7 @@ function update(dt) {
   const player = getPlayer(), gp = pollGamepad(), map = MAPS[state.mapId];
   if (state.potionCd > 0) state.potionCd = Math.max(0, state.potionCd - dt);
   state.playTime += dt;
+  for (const k of ['elixir', 'ward']) if (state[k] && state[k].until <= state.playTime) { const b = BUFFS[state[k].id]; state[k] = null; recalcPartyMaxStats(false); if (b) showToast(`⌛ ${b.name} wore off`); }
   if (state.hearth.cd > 0) state.hearth.cd = Math.max(0, state.hearth.cd - dt);
 
   if (!isAnyModalOpen()) {
@@ -2894,7 +3168,7 @@ function update(dt) {
     const mag = Math.hypot(mx, my);
     if (mag > 0.05 && player.hp > 0) {
       if (state.playerCast) { state.playerCast = null; spawnText(player.x, player.y - 28, 'Cast Cancelled', '#94a3b8', 11); }
-      const speed = 185 * (devOn() ? dev().speed : 1);
+      const speed = 185 * (1 + gearEnch(player, 'speed')) * (devOn() ? dev().speed : 1);
       moveEntity(player, (mx / Math.max(1, mag)) * speed * dt, (my / Math.max(1, mag)) * speed * dt);
       player.animPhase += dt * 6;
     } else player.animPhase += dt * 1.8;
@@ -2950,6 +3224,11 @@ function update(dt) {
     } else if (m.hp > 0) updateCompanionAI(m, idx, dt);
   });
 
+  if (inCombat && state.kits > 0 && !state.kitUsed && state.party.some(m => m.hp > 0)) {
+    const down = state.party.find(m => m.hp <= 0);
+    if (down) { state.kitUsed = true; state.kits--; down.hp = Math.round(down.maxHp * 0.3); spawnText(down.x, down.y - 40, `🩹 FIELD KIT: ${down.name} is back up`, '#86efac', 14); healFx(down, true); Sfx.play('rez'); saveGame(false); }
+  }
+  if (!inCombat) state.kitUsed = false;
   if (devOn('god')) { state.potionCd = 0; state.party.forEach(m => { if (m.hp > 0) { m.hp = m.maxHp; m.res = m.maxRes; } if (m.id === 'main') m.cooldowns.fill(0); }); }
   state.oocTimer = inCombat ? 0 : state.oocTimer + dt;
   if (state.party.every(m => m.hp <= 0)) partyWipe('💀 Party defeated');
@@ -3143,7 +3422,7 @@ function resolveTelegraph(tg) {
   if (tg.shape === 'cone') { for (let i = 0; i < 18; i++) { const a = tg.ang + (Math.random() - 0.5) * tg.arc, r = Math.random() * tg.radius; burst(tg.x + Math.cos(a) * r, tg.y + Math.sin(a) * r, '#e2e8f0', 1, { speed: 50, life: 0.7, size: 5, glow: false, vy: -30 }); } Sfx.play('steam'); }
   else spawnParticles(tg.x, tg.y, '#ef4444', 24);
   const log = state.tgLog || (state.tgLog = {});
-  state.party.forEach(m => { if (m.hp > 0 && tgHits(tg, m)) { damagePartyMember(m, tg.damage); log[m.id === 'main' ? 'main' : 'hires'] = (log[m.id === 'main' ? 'main' : 'hires'] || 0) + 1; } });
+  state.party.forEach(m => { if (m.hp > 0 && tgHits(tg, m)) { damagePartyMember(m, tg.damage * (m.id === 'main' && buffOn('warding') ? 0.75 : 1)); log[m.id === 'main' ? 'main' : 'hires'] = (log[m.id === 'main' ? 'main' : 'hires'] || 0) + 1; } });
 }
 function drawTelegraph(tg) {
   const pct = Math.min(1, tg.timer / tg.duration), late = tg.duration - tg.timer < 0.3, edge = late && (state.time * 20 | 0) % 2 ? '#fecaca' : '#ef4444';
@@ -3567,6 +3846,9 @@ function devHealAll() {
   state.party.forEach(m => { m.hp = m.maxHp; m.res = CLASS_DEFS[m.cls].resName === 'Rage' ? m.maxRes : m.maxRes; m.cooldowns.fill(0); });
   state.potionCd = 0; showToast('💚 Party healed & revived');
 }
+function devProf(id) { state.prof = { id, skill: 1, tier: 0 }; questVersion++; saveGame(false); renderDevModal(); showToast(`⚒ Profession: ${PROFS[id].name}`); }
+function devProfSkill(n) { const pr = state.prof; if (!pr.id) return; pr.tier = Math.max(pr.tier, PROF_TIERS.findIndex(t => t.cap >= Math.min(100, pr.skill + n))); pr.skill = Math.min(100, pr.skill + n); saveGame(false); renderDevModal(); }
+function devProfMats() { if (!state.prof.id) return; Object.keys(MATS).forEach(k => { if (MATS[k].prof === state.prof.id) addMat(k, 10); }); state.dust += 10; saveGame(false); showToast('⚒ +10 of each of your materials, +10 dust'); renderDevModal(); }
 function devHealTarget() { const t = getTargetEnemy(); if (!t) { showToast('🎯 No target — Tab to pick one'); return; } t.hp = t.maxHp; showToast(`💚 ${t.name} back to full`); }
 function devDepotUnlockHard() { state.depot.hardOpen = true; saveGame(false); renderDevModal(); showToast('⚙️ Hard mode unlocked'); }
 function devResetEnemies() {
@@ -3627,6 +3909,11 @@ function renderDevModal() {
       <div class="grid grid-cols-3 gap-1.5">${btn('🪙 +100', 'devGold(100)')}${btn('🪙 +1000', 'devGold(1000)')}${btn('🧪 Potions', 'devPotions()')}
       ${btn('💚 Heal Party', 'devHealAll()')}${btn('🏠 Hearth Ready', 'devHearth()')}${btn('💀 Kill Target', 'devKillTarget()')}
       ${btn('🔄 Reset Enemies', 'devResetEnemies()')}</div>`) +
+    sec(`Profession · ${state.prof.id ? `${PROFS[state.prof.id].name} ${state.prof.skill}/${profCap()} (${PROF_TIERS[state.prof.tier].name})` : 'none'}`, `<div class="grid grid-cols-3 gap-1.5">
+      ${Object.keys(PROFS).map(k => tg(state.prof.id === k, PROFS[k].icon + ' ' + PROFS[k].name, `devProf('${k}')`)).join('')}
+      ${btn('+10 skill', 'devProfSkill(10)')}${btn('+25 skill', 'devProfSkill(25)')}${btn('📦 +10 mats', 'devProfMats()')}
+      ${btn('⚒ Trainer', "devTeleport('ironhearth', trainerNpc(state.prof.id || 'herbalism').x, trainerNpc(state.prof.id || 'herbalism').y + 50); closeModals()")}${btn('🧰 Chest', "state.currentInn = 'ironhearth'; openChest()")}${btn('⚒ Window', 'openProfession()')}</div>
+      <div class="text-[10px] text-slate-500 mt-1">+skill also trains the tier it reaches (ignores the level lock).</div>`) +
     sec(`Millward Depot · ${state.depot.mode === 'hard' ? 'Hard' : 'Normal'} · ${Object.keys(state.depot.dead).length} down · clears ${state.depot.clears.normal}/${state.depot.clears.hard}`, `<div class="grid grid-cols-3 gap-1.5 mb-1.5">
       ${btn('🔄 Reset Dungeon', 'depotReset(true); renderDevModal()')}${tg(state.depot.mode === 'normal', 'Normal', "depotSetMode('normal', true); renderDevModal()")}${tg(state.depot.mode === 'hard', 'Hard', "depotSetMode('hard', true); renderDevModal()")}
       ${btn('🔓 Unlock Hard', 'devDepotUnlockHard()')}${btn('💚 Heal Target', 'devHealTarget()')}${btn('💀 Kill Target', 'devKillTarget()')}</div>
@@ -4277,12 +4564,21 @@ function render() {
   state.telegraphs.forEach(drawTelegraph);
 
   // Nodes
-  state.nodes.filter(n => n.map === state.mapId && n.respawn <= 0).forEach(n => {
-    const glow = 0.6 + Math.sin(state.time * 4) * 0.3;
-    ctx.fillStyle = n.type === 'ore' ? `rgba(245, 158, 11, ${glow})` : n.type === 'honey' ? `rgba(250, 204, 21, ${glow})` : `rgba(74, 222, 128, ${glow})`;
-    ctx.beginPath(); ctx.arc(n.x, n.y, 13, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '14px Inter'; ctx.textAlign = 'center'; ctx.fillText(NODE_ICON[n.type] || '🌿', n.x, n.y + 5);
-  });
+  for (const n of state.nodes) {
+    if (n.map !== state.mapId || n.respawn > 0 || !onCam(n.x, n.y)) continue;
+    const acc = nodeAccess(n); if (!acc) continue;
+    const m = MATS[n.mat], low = acc === 'low', glow = low ? 0.25 : 0.6 + Math.sin(state.time * 4 + n.x) * 0.3;
+    if (n.type === 'essence') {
+      const fy = n.y - 6 + Math.sin(state.time * 2 + n.x) * 4;
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${MAT_COLOR.essence}, ${glow * 0.5})`; ctx.beginPath(); ctx.arc(n.x, fy, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = n.mat === 'ember' ? `rgba(255, 176, 59, ${glow})` : n.mat === 'hearthglass' ? `rgba(255, 224, 138, ${glow})` : `rgba(125, 211, 252, ${glow})`;
+      ctx.beginPath(); ctx.arc(n.x, fy, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+      if (!reducedFx() && Math.random() < 0.08) burst(n.x, fy, '#fde68a', 1, { speed: 20, life: 0.6, vy: -20, size: 2 });
+    } else {
+      ctx.fillStyle = `rgba(${MAT_COLOR[m.prof]}, ${glow})`; ctx.beginPath(); ctx.arc(n.x, n.y, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = low ? 0.5 : 1; ctx.font = '14px Inter'; ctx.textAlign = 'center'; ctx.fillText(m.icon, n.x, n.y + 5); ctx.globalAlpha = 1;
+    }
+  }
 
   // Quest objects
   for (const o of WORLD_OBJECTS) {
@@ -4464,6 +4760,12 @@ function renderMinimap(c, w, h, full) {
     c.beginPath(); c.arc(pt.x * sx, pt.y * sy, full ? 7 : 3, 0, Math.PI * 2); c.fill();
   });
 
+  // your gathering spots (and any a quest needs)
+  for (const n of state.nodes) {
+    if (n.map !== state.mapId || n.respawn > 0) continue;
+    const acc = nodeAccess(n); if (acc !== 'yes' && acc !== 'quest') continue;
+    c.fillStyle = `rgb(${MAT_COLOR[MATS[n.mat].prof]})`; c.fillRect(n.x * sx - (full ? 3 : 1.5), n.y * sy - (full ? 3 : 1.5), full ? 6 : 3, full ? 6 : 3);
+  }
   // Quest Giver markers (! / ?)
   QUEST_GIVERS.filter(n => n.map === state.mapId).forEach(npc => {
     const st = getNpcQuestStatus(npc.id);
@@ -4779,6 +5081,8 @@ function openModal(id) {
   if (id === 'assetsModal') renderAssetGrid();
   if (id === 'questLogModal') renderQuestLogModal();
   if (id === 'depotModal') renderDepotModal();
+  if (id === 'profModal') renderProfModal();
+  if (id === 'chestModal') renderChestModal();
   if (id === 'zoneMapModal') { worldSel = null; wv.z = 1; wv.x = 0; wv.y = 0; setMapTab(mapTab); }
 }
 
@@ -4789,12 +5093,12 @@ function closeModals(clearQuestCtx = true, silent = false) {
   if (padFocus) { padFocus.classList.remove('nav-focus'); padFocus = null; }
   state.dismissArmed = null;
   if (clearQuestCtx) state.activeQuestModalCtx = null;
-  state.resetArmed = false; state.depotArmed = false; AssetManager.clearArmed = false;
+  state.resetArmed = false; state.depotArmed = false; state.profArmed = null; AssetManager.clearArmed = false;
   const rb = document.getElementById('resetSaveBtn'); if (rb) rb.textContent = 'Reset Save';
   const cb = document.getElementById('clearAssetsBtn'); if (cb) cb.textContent = 'Clear All Custom Art';
 }
 
-const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '💍', junk: '🦴' };
+const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '💍', junk: '🦴', use: '🧪' };
 const inTown = () => state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 440);
 function refreshBagBadge() {
   const n = state.bag.filter(it => (upgradeDelta(it) || 0) > 0).length;
@@ -4813,6 +5117,7 @@ function setBagFilter(f) { state.bagFilter = f; renderBagModal(); }
 // Tap/A a tile to pick it; tap/A the picked tile again (or the Equip button) to equip.
 const RARITY_NAME = { poor: 'Junk', common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' };
 function bagSelect(key) {
+  const cit = state.bag.find(i => i.uid === key); if (cit && cit.slot === 'use' && state.bagSel === key) { useConsumable(key); return; }
   const p = getPlayer();
   if (state.bagSel === key && !key.startsWith('eq:')) { const it = state.bag.find(i => i.uid === key); if (it && canEquip(it, p.cls)) { equipItem(key); return; } }
   state.bagSel = key; Sfx.play('ui_click'); renderBagModal();
@@ -4841,7 +5146,7 @@ function renderBagModal() {
     <div class="text-[10px] text-slate-500 text-center">Wears ${ARMOR_TYPE[p.cls]} · ${def.role || ''}</div>
     <div class="mt-auto grid grid-cols-3 gap-1 text-[11px] font-bold text-slate-300 stat-box">
       <span title="Gold">🪙 ${state.gold}</span><span title="Potions">🧪 ${state.potions}</span><span title="Arcane Dust">✨ ${state.dust}</span>
-      <span title="Hearthbloom">🌿 ${state.materials.herb}</span><span title="Ore">⛏️ ${state.materials.ore}</span><span title="Tokens">💠 ${state.tokens}</span>
+      <span title="Field Kits">🩹 ${state.kits || 0}</span><span title="Profession" class="truncate">${state.prof.id ? `${PROFS[state.prof.id].icon} ${state.prof.skill}` : '⚒ —'}</span><span title="Tokens">💠 ${state.tokens}</span>
     </div>`;
   paintPortraits(document.getElementById('bagDoll'));
   // -- grid
@@ -4850,7 +5155,7 @@ function renderBagModal() {
   document.getElementById('sellJunkBtn').classList.toggle('hidden', !town);
   document.getElementById('bagTownNote').textContent = town ? '🪙 Vendor nearby: you can sell here.' : 'Sell at a vendor: the Quartermaster in Ironhearth or the Crossing Store in Thornmere.';
   const score = it => it.slot === 'junk' ? -1e6 : canEquip(it, p.cls) ? 1e5 + (upgradeDelta(it) || 0) * 10 + RARITY_ORDER[it.rarity] : RARITY_ORDER[it.rarity] * 10 + (it.level || 0);
-  const list = state.bag.filter(it => f === 'all' || (f === 'junk' ? it.slot === 'junk' : canEquip(it, p.cls))).sort((a, b) => score(b) - score(a));
+  const list = state.bag.filter(it => f === 'all' || (f === 'junk' ? it.slot === 'junk' : canEquip(it, p.cls) || it.slot === 'use')).sort((a, b) => score(b) - score(a));
   document.getElementById('bagCount').textContent = state.bag.length;
   if (!state.bagSel || (!state.bagSel.startsWith('eq:') && !state.bag.some(i => i.uid === state.bagSel))) state.bagSel = list.length ? list[0].uid : 'eq:weapon';
   const bl = document.getElementById('bagList');
@@ -4864,22 +5169,24 @@ function renderBagModal() {
   const eqKey = state.bagSel.startsWith('eq:') ? state.bagSel.slice(3) : null;
   const it = eqKey ? p.equipment[eqKey] : state.bag.find(i => i.uid === state.bagSel);
   if (!it) { det.innerHTML = `<div class="text-xs text-slate-500 m-auto text-center">${eqKey ? `Nothing in your ${eqKey} slot yet.<br>Pick a ${eqKey} from the backpack.` : 'Pick an item to see it here.'}</div>`; return; }
-  const usable = it.slot !== 'junk' && canEquip(it, p.cls), cur = !eqKey && it.slot !== 'junk' ? p.equipment[it.slot] : null, d = upgradeDelta(it);
+  const usable = it.slot !== 'junk' && canEquip(it, p.cls), cur = !eqKey && it.slot !== 'junk' && it.slot !== 'use' ? p.equipment[it.slot] : null, d = upgradeDelta(it);
   const kind = it.slot === 'junk' ? 'Junk · sell it to a vendor' : `${RARITY_NAME[it.rarity] || ''} ${itemTypeLabel(it)} · iLvl ${it.level}`;
-  const compare = eqKey ? `<div class="stat-box text-[11px] text-sky-300 font-bold">Equipped</div>`
+  const compare = (modsLabel(it) ? `<div class="text-[11px] font-bold text-purple-200">${modsLabel(it)}</div>` : '') + (eqKey ? `<div class="stat-box text-[11px] text-sky-300 font-bold">Equipped</div>`
+    : it.slot === 'use' ? `<div class="stat-box text-[11px] text-slate-300">${BUFFS[it.use] ? BUFFS[it.use].desc + ' for ' + BUFFS[it.use].mins + ' min' : ''}</div>`
     : it.slot === 'junk' ? '' : !usable ? `<div class="stat-box text-[11px] text-rose-300 font-bold">✕ ${def.name}s can't use this</div>`
     : `<div class="stat-box text-[11px] font-bold text-slate-400">vs equipped ${cur ? `<span style="color:${RARITY_COLOR[cur.rarity]}">${cur.name}</span><br><span class="text-slate-300">${statLine(cur)}</span>` : `<span class="text-slate-500">(empty slot)</span>`}
-        <div class="mt-1 text-[13px]">${d > 0 ? `<span class="text-emerald-400">▲${d} better overall</span>` : d < 0 ? `<span class="text-rose-400">▼${-d} worse overall</span>` : '<span class="text-slate-400">about the same</span>'}</div></div>`;
+        <div class="mt-1 text-[13px]">${d > 0 ? `<span class="text-emerald-400">▲${d} better overall</span>` : d < 0 ? `<span class="text-rose-400">▼${-d} worse overall</span>` : '<span class="text-slate-400">about the same</span>'}</div></div>`);
   det.innerHTML = `
     <div class="text-[15px] font-black leading-snug" style="color:${RARITY_COLOR[it.rarity]}">${it.name}</div>
     <div class="text-[11px] font-bold text-slate-400 -mt-1">${kind}</div>
-    ${it.slot !== 'junk' ? `<div class="text-sm font-extrabold text-slate-100">${statLine(it)}</div>` : ''}
+    ${it.slot !== 'junk' && it.slot !== 'use' ? `<div class="text-sm font-extrabold text-slate-100">${statLine(itemStats(it))}</div>` : ''}
     ${compare}
     <div class="mt-auto grid gap-1.5">
       ${usable && !eqKey ? `<button onclick="equipItem('${it.uid}')" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-sm">Equip <span class="text-[10px] font-bold opacity-80">(tap again / A)</span></button>` : ''}
+      ${it.slot === 'use' ? `<button onclick="useConsumable('${it.uid}')" class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-black text-sm">Use</button>` : ''}
       ${eqKey ? '' : `<div class="grid ${it.slot === 'junk' ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5">
         ${town ? `<button onclick="sellItem('${it.uid}')" class="py-2 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-100 font-extrabold text-xs">Sell ${sellValue(it)}g</button>` : `<button disabled class="py-2 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs">Sell at a vendor</button>`}
-        ${it.slot !== 'junk' ? `<button onclick="salvageItem('${it.uid}')" class="py-2 rounded-xl bg-purple-950 hover:bg-purple-900 text-purple-200 font-extrabold text-xs">✨ Salvage</button>` : ''}</div>`}
+        ${(it.slot !== 'junk' && it.slot !== 'use') || (state.prof.id === 'essence' && it.name === 'Charged Draw-Cell') ? `<button onclick="salvageItem('${it.uid}')" class="py-2 rounded-xl bg-purple-950 hover:bg-purple-900 text-purple-200 font-extrabold text-xs">✨ Salvage</button>` : ''}</div>`}
     </div>`;
 }
 function equipItem(uid) {
@@ -4908,12 +5215,58 @@ function sellAllJunk() {
 function salvageItem(uid) {
   state.bagSel = null;
   const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
-  const item = state.bag[idx], dustGain = item.rarity === 'epic' ? 12 : item.rarity === 'rare' ? 6 : item.rarity === 'uncommon' ? 3 : 1;
-  state.dust += dustGain; state.bag.splice(idx, 1); showToast(`✨ Salvaged for +${dustGain} Arcane Dust`); refreshBagBadge(); renderBagModal(); saveGame(false);
+  const item = state.bag[idx], dustGain = item.slot === 'junk' ? 0 : item.rarity === 'epic' ? 12 : item.rarity === 'rare' ? 6 : item.rarity === 'uncommon' ? 3 : 1;
+  if (item.slot === 'junk' && !(state.prof.id === 'essence' && item.name === 'Charged Draw-Cell')) return;
+  const ess = essenceFromSalvage(item);
+  state.dust += dustGain; state.bag.splice(idx, 1); showToast(`✨ Salvaged:${dustGain ? ` +${dustGain} Arcane Dust` : ''}${ess}`); refreshBagBadge(); renderBagModal(); saveGame(false);
 }
 function salvageAllCommon() {
-  let count = 0; state.bag = state.bag.filter(i => { if (i.rarity === 'common' && (upgradeDelta(i) || 0) <= 0) { count++; return false; } return true; });
+  let count = 0; state.bag = state.bag.filter(i => { if (i.rarity === 'common' && i.slot !== 'use' && (upgradeDelta(i) || 0) <= 0) { count++; essenceFromSalvage(i); return false; } return true; });
   if (count > 0) { state.dust += count; showToast(`✨ Salvaged ${count} common items`); renderBagModal(); saveGame(false); }
+}
+
+// ==================== HEARTH CHEST (v0.13) ====================
+// One chest per account, opened at any inn. Every character on the account shares it: items, materials, potions, field kits.
+const CHEST_MAX = 60;
+const chestKey = () => 'ironhearth_chest_' + ((Profile.activeAccount && Profile.activeAccount()) ? Profile.activeAccount().id : 'local');
+function chestLoad() { let c = {}; try { c = JSON.parse(localStorage.getItem(chestKey()) || '{}') || {}; } catch (_) {} return { items: c.items || [], mats: c.mats || {}, potions: c.potions || 0, kits: c.kits || 0 }; }
+function chestSave(c) { try { localStorage.setItem(chestKey(), JSON.stringify(c)); return true; } catch (_) { showToast('⚠️ Device storage is full: the chest could not be saved.'); return false; } }
+function openChest() { if (!state.currentInn) return; openModal('chestModal'); }
+function chestPut(uid) {
+  const c = chestLoad(), idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
+  if (c.items.length >= CHEST_MAX) { showToast(`🧰 The chest is full (${CHEST_MAX}).`); return; }
+  c.items.push(state.bag[idx]); if (!chestSave(c)) return;
+  state.bag.splice(idx, 1); Sfx.play('loot'); refreshBagBadge(); saveGame(false); renderChestModal();
+}
+function chestTake(uid) {
+  const c = chestLoad(), idx = c.items.findIndex(i => i.uid === uid); if (idx === -1) return;
+  const it = c.items.splice(idx, 1)[0]; if (!chestSave(c)) return;
+  state.bag.push(it); Sfx.play('loot'); refreshBagBadge(); saveGame(false); renderChestModal();
+}
+function chestMat(k, dir) {   // dir 1 = put all in, -1 = take all out
+  const c = chestLoad();
+  if (k === 'potions' || k === 'kits') { const mine = k === 'potions' ? state.potions : state.kits; if (dir > 0 ? mine < 1 : c[k] < 1) return; c[k] += dir; if (!chestSave(c)) return; if (k === 'potions') state.potions -= dir; else state.kits -= dir; }
+  else { const n = dir > 0 ? (state.mats[k] || 0) : (c.mats[k] || 0); if (!n) return; c.mats[k] = (c.mats[k] || 0) + dir * n; if (!c.mats[k]) delete c.mats[k]; if (!chestSave(c)) return; addMat(k, -dir * n); if (!state.mats[k]) delete state.mats[k]; }
+  Sfx.play('gather'); saveGame(false); renderChestModal();
+}
+function renderChestModal() {
+  const body = document.getElementById('chestBody'); if (!body || document.getElementById('chestModal').classList.contains('hidden')) return;
+  const c = chestLoad();
+  const tile = (it, fn) => `<button onclick="${fn}('${it.uid}')" class="bag-tile" style="border-color:${RARITY_COLOR[it.rarity]}" title="${it.name}${modsLabel(it) ? ' · ' + modsLabel(it) : ''}">${SLOT_ICON[it.slot] || '•'}<span class="lv">${it.slot === 'junk' || it.slot === 'use' ? '' : it.level}</span></button>`;
+  const keys = [...new Set([...Object.keys(state.mats).filter(k => state.mats[k]), ...Object.keys(c.mats)])];
+  const row = (label, mine, theirs, k) => `<div class="flex items-center gap-1.5 text-[11px]"><span class="flex-1 truncate">${label}</span><span class="font-mono w-8 text-right">${mine}</span>
+    <button onclick="chestMat('${k}', 1)" ${mine ? '' : 'disabled'} class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 font-bold">→</button><button onclick="chestMat('${k}', -1)" ${theirs ? '' : 'disabled'} class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600 font-bold">←</button><span class="font-mono w-8">${theirs}</span></div>`;
+  body.innerHTML = `
+    <div class="text-[11px] text-slate-400">Shared by every character on this account, at any inn. Tap an item to move it across. Materials and potions move with the arrows.</div>
+    <div class="chest-cols">
+      <div class="bag-col"><b class="text-[11px] uppercase tracking-wider text-slate-400">Your bag (${state.bag.length})</b><div class="bag-tiles">${state.bag.map(it => tile(it, 'chestPut')).join('') || '<div class="col-span-full text-[11px] text-slate-500">Empty</div>'}</div></div>
+      <div class="bag-col"><b class="text-[11px] uppercase tracking-wider text-amber-300">Hearth Chest (${c.items.length}/${CHEST_MAX})</b><div class="bag-tiles">${c.items.map(it => tile(it, 'chestTake')).join('') || '<div class="col-span-full text-[11px] text-slate-500">Empty</div>'}</div></div>
+    </div>
+    <div class="rounded-xl bg-slate-900/70 border border-slate-700 p-2 space-y-1">
+      <div class="flex text-[10px] text-slate-500 font-bold"><span class="flex-1">You → chest / ← take</span><span>you · chest</span></div>
+      ${row('🧪 Health Potions (one at a time)', state.potions, c.potions, 'potions')}${row('🩹 Field Kits (one at a time)', state.kits || 0, c.kits, 'kits')}
+      ${keys.map(k => row(matLabel(k), state.mats[k] || 0, c.mats[k] || 0, k)).join('')}
+    </div>`;
 }
 
 // ==================== PORTRAITS ====================
@@ -5017,7 +5370,7 @@ function renderInnModal() {
   document.getElementById('innBody').innerHTML = `
     <div class="flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2">
       <span>🪙 <b class="text-amber-300">${state.gold}g</b> · Party <b>${state.party.length}/${MAX_PARTY}</b> · Hired cut <b class="text-amber-300">${Math.round(partyShare() * 100)}%</b> · 🏠 Hearthstone bound here</span>
-      <span class="flex gap-1.5"><button onclick="openModal('partyModal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold">Manage Party</button>
+      <span class="flex gap-1.5"><button onclick="openChest()" class="px-2.5 py-1 rounded-lg bg-amber-800/80 text-amber-100 font-bold border border-amber-500/50">🧰 Hearth Chest</button><button onclick="openModal('partyModal')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-bold">Manage Party</button>
       <button onclick="buyRound()" ${state.gold < 5 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-amber-900/80 text-amber-100 font-bold border border-amber-600/50">🍺 Buy a Round (5g): new faces</button></span>
     </div>
     <div class="text-[11px] text-slate-400 italic">“${inn.keeper}: ${state.party.length === 1 ? 'Travelling alone? Lamplight Road eats the lonely. Pick a crew.' : 'Your lot looks thirsty. Pay ’em fair and they’ll stand by you.'}” · New adventurers drift in every ~${mins || 10} min.</div>
@@ -5088,6 +5441,7 @@ const TIPS = {
   talents: { t: 'Talents unlocked', kb: 'You earn a talent point every level from now on. Press N to spend it.', pad: 'You earn a talent point every level from now on. Start → Talents to spend it.',
     touch: 'You earn a talent point every level from now on. Tap ✨ Talents to spend it.' },
   done: { t: 'You’re ready', all: 'Marshal Thorne will send you down Lamplight Road. Tips can be switched off in Options.' },
+  profession: { t: 'Professions', all: 'Learn one in Ironhearth: Herbalism from Apothecary Mira, Mining from Forgemaster Dunn on Forge Row, Essence from Shrinekeeper Ansel by the shrine. Look for the purple ⚒.' },
   telegraph: { t: 'Red ground: move!', all: 'Red shapes on the floor fill up, then hit everyone still standing in them. Step out before they fill. Your hires dodge too.' }
 };
 let tipTimer = 0;
@@ -5254,10 +5608,10 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 // ==================== STARTUP ====================
 applyHudMode();
 { const cm = navigator.userAgent.match(/Chrome\/(\d+)/), el = document.getElementById('uaInfo');
-  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.12.1`; };
+  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.13.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.12.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.13.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -5287,4 +5641,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+  openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
