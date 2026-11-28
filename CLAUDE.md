@@ -151,3 +151,9 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Hearth Chest: account-wide (`localStorage ironhearth_chest_<account>`), opened from any inn (🧰 in the inn window). Items (60 max), materials, potions and field kits move between your characters.
 - Combat: everything you and your hires deal is ×0.8 (`PARTY_DMG` in `dealDamage`). Millward fights are ~20–25% longer (Normal Lv 11: ~55–66 s / 59–63 s / 99–108 s; Hard Lv 15: 66 / 71 / 114 s; no wipes with rare/uncommon gear). Early world mobs still die in 1–4 s to a full opener.
 - Dev Mode has a Profession section (set profession, +skill, +mats, go to trainer, open the chest).
+
+## v0.13.1 World scale
+- Buildings are drawn 20% bigger (`BSCALE` in `mkB`), grown around their old centre so doors, vendors and inn entrances keep their coordinates; collision follows. Ironhearth's Ember Street: house_1 moved to 3.6, house_0 to 18.2 to stop overlaps.
+- Hearthgate's train is 450×90 (exactly 3× its art), same track.
+- Trees (`TREE_SETS`: Whispering Woods, Thornmere, Ironhearth gardens) get a sprite and a scale (small 2.1–2.9×, large 2.4–3.5×, about 1.2–2.3 characters tall). `settleTrees()` (end of `spawnWorldEntities`) drops trees within ~2 tiles of nodes, quest objects, NPCs, portals, doors, shrines and hearths (and ~1 tile of enemy spawns), then adds solid trunks to `SOLIDS` (`tree: true`; Dev overlay outlines them green). Trees are drawn in the depth-sorted pass (`drawTree`), so walking north of one puts you behind its leaves; the canopy fades to 45% while a party member is behind it.
+- Probe `_scale.mjs`: no building overlaps, no NPC/door/node/object/portal/spawn inside a solid; a party walking 40 tiles through the woods never needed a catch-up teleport.

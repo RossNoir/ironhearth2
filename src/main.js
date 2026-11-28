@@ -326,11 +326,12 @@ const IH_WALLS = [
 const BSIZE = { prop_canteen: [128, 84], prop_shed_0: [96, 72], prop_shed_1: [96, 72], prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
   prop_tavern: [180, 104], prop_forge: [150, 96], prop_lodge: [140, 88], prop_mill: [148, 92], prop_cabin: [88, 72],
   prop_vale_inn: [152, 100], prop_barn: [128, 92], prop_depot: [256, 136] };
-const mkB = (key, tx, by, extra = {}) => { const [w, h] = BSIZE[key]; return { key, x: Math.round(tx * TILE), y: by * TILE - h, w, h, ...extra }; };
+const BSCALE = 1.2;   // v0.13.1: buildings drawn 20% bigger than their 2x art, grown around their centre (doors and bottoms stay put)
+const mkB = (key, tx, by, extra = {}) => { const [w0, h0] = BSIZE[key], w = Math.round(w0 * BSCALE), h = Math.round(h0 * BSCALE), cx = tx * TILE + w0 / 2; return { key, x: Math.round(cx - w / 2), y: by * TILE - h, w, h, ...extra }; };
 const IH_BUILDINGS = [
   // Ember Street (north side)
-  mkB('prop_house_1', 4, 17), mkB('prop_tavern', 7.5, 17, { label: 'THE BANKED EMBER · INN', color: '#fde68a' }),
-  mkB('prop_apothecary', 14, 17, { label: "MIRA'S APOTHECARY", color: '#99f6e4' }), mkB('prop_house_0', 17.5, 17),
+  mkB('prop_house_1', 3.6, 17), mkB('prop_tavern', 7.5, 17, { label: 'THE BANKED EMBER · INN', color: '#fde68a' }),
+  mkB('prop_apothecary', 14, 17, { label: "MIRA'S APOTHECARY", color: '#99f6e4' }), mkB('prop_house_0', 18.2, 17),
   mkB('prop_store', 24, 17, { label: 'QUARTERMASTER', color: '#fde68a' }), mkB('prop_forge', 28.5, 17, { label: 'FORGE ROW', color: '#fdba74' }),
   mkB('prop_house_2', 34, 17), mkB('prop_house_0', 37.5, 17), mkB('prop_house_1', 41, 17),
   // back lane (north homes)
@@ -376,7 +377,7 @@ const HG_WALLS = [
   { x: 0, y: 0, w: 56 * TILE, h: TILE }, { x: 0, y: 29 * TILE, w: 56 * TILE, h: TILE }, { x: 55 * TILE, y: 0, w: TILE, h: 30 * TILE },
   { x: 0, y: 0, w: TILE, h: 13 * TILE }, { x: 0, y: 16 * TILE, w: TILE, h: 14 * TILE }
 ];
-const HG_TRAIN = { x: 33 * TILE, y: 5 * TILE + 6 - 60, w: 300, h: 60 };
+const HG_TRAIN = { x: 33 * TILE, y: 5 * TILE + 6 - 90, w: 450, h: 90 };
 const HG_BUILDINGS = [
   mkB('prop_house_1', 6, 13), mkB('prop_canteen', 16, 13, { label: 'THE COAL-LAMP CANTEEN · INN', color: '#fde68a' }),
   mkB('prop_shed_0', 35, 24, { label: 'CARGO SHEDS', color: '#d6d3d1' }), mkB('prop_shed_1', 41, 24), mkB('prop_shed_0', 47, 24)
@@ -481,7 +482,7 @@ const SOLIDS = {
   thornmere: TV_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
     .concat([[0, 58], [62, 100], [104, 120]].map(([a, b]) => ({ x: a * TILE, y: TV_RIVER.y1 * TILE - 6, w: (b - a) * TILE, h: (TV_RIVER.y2 - TV_RIVER.y1) * TILE - 4 })))
     .concat(TV_PYLONS.map(p => ({ x: p.x - 14, y: p.y - 10, w: 28, h: 10 }))),
-  hearthgate: HG_WALLS.concat(HG_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })), [{ x: HG_TRAIN.x, y: HG_TRAIN.y + 20, w: HG_TRAIN.w, h: HG_TRAIN.h - 20 }])
+  hearthgate: HG_WALLS.concat(HG_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })), [{ x: HG_TRAIN.x, y: HG_TRAIN.y + 30, w: HG_TRAIN.w, h: HG_TRAIN.h - 30 }])
 };
 const INNS = {
   // band = local talent level range (hires never exceed its top, nor your level); mix = odds of Green/Seasoned/Veteran/Elite
@@ -532,6 +533,46 @@ const PORTALS = [
     locked: () => !state.quests.completed.tv7_depot, lockedLabel: 'Coal chute: jammed solid', lockedMsg: '⛏️ The coal chute is jammed with clinker. Reeve Maddock wants you to look at the depot doors first, then find Signalman Osk.' },
   { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: 97.2 * TILE, toY: 62.6 * TILE, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' }
 ];
+
+
+// ---------------- TREES (v0.13.1) ----------------
+// Each tree: sprite (small/large) and a scale, so the woods mix saplings and old giants (about 1.2–2.3 characters tall).
+// The trunk is solid; the canopy is drawn in depth order, so walking north of a tree puts you behind its leaves.
+const TREE_SETS = { whispering_woods: WW_TREES, thornmere: TV_TREES, ironhearth: IH_GARDEN_TREES };
+(function sizeTrees() {
+  for (const k in TREE_SETS) TREE_SETS[k].forEach(t => {
+    const h = Math.abs(Math.sin(t.x * 12.9898 + t.y * 78.233) * 43758.5453) % 1;
+    t.big = k !== 'ironhearth' && (t.r || 22) >= 27;
+    t.s = t.big ? 2.4 + h * 1.1 : 2.1 + h * 0.8;
+    t.base = t.y + 24;
+  });
+})();
+const SOLIDS_BASE = {};
+// called after spawning: drop any tree that would trap a node, quest object, NPC, portal, door or enemy spawn, then make the trunks solid
+function settleTrees() {
+  for (const map in TREE_SETS) {
+    const list = TREE_SETS[map], keep = [];
+    const pts = [...state.nodes.filter(n => n.map === map),
+      ...WORLD_OBJECTS.filter(o => o.map === map), ...QUEST_GIVERS.filter(n => n.map === map), ...PORTALS.filter(p => p.map === map),
+      ...Object.values(INNS).filter(i => i.map === map).map(i => i.door), ...VENDORS.filter(v => v.map === map).map(v => v.door),
+      ...[IH_WAYSHRINE, WW_WAYSHRINE, TV_WAYSHRINE, WW_CAMPFIRE, TV_HEARTH].filter(w => !w.map || w.map === map)];
+    const homes = state.enemies.filter(e => e.map === map);
+    for (const t of list) if (!pts.some(p => p && Math.hypot(p.x - t.x, p.y - t.base) < 62) && !homes.some(e => Math.hypot(e.homeX - t.x, e.homeY + 14 - t.base) < 34)) keep.push(t);
+    list.length = 0; keep.forEach(t => list.push(t));
+    if (!SOLIDS_BASE[map]) SOLIDS_BASE[map] = (SOLIDS[map] || []).slice();
+    SOLIDS[map] = SOLIDS_BASE[map].concat(list.map(t => { const w = Math.round(6 * t.s) - 2; return { x: t.x - w / 2, y: t.base - 12, w, h: 12, tree: true }; }));
+  }
+}
+function drawTree(t) {
+  // you (or a party member) behind the leaves: the canopy fades so you never lose your character
+  const hw = (t.big ? 14 : 11) * t.s, top = t.base - (t.big ? 32 : 26) * t.s;
+  const hid = state.party.some(m => m.hp > 0 && m.y < t.base - 10 && m.y + 14 > top && Math.abs(m.x - t.x) < hw);
+  if (hid) ctx.globalAlpha = 0.45;
+  const ok = drawProp(t.big ? 'prop_tree_l' : 'prop_tree_s', t.x, t.base, t.s);
+  ctx.globalAlpha = 1; if (ok) return;
+  ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 2.5 * t.s, t.base - 9 * t.s, 5 * t.s, 9 * t.s);
+  ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(t.x, t.base - 16 * t.s, 10 * t.s, 0, Math.PI * 2); ctx.fill();
+}
 
 // Deepvein Shift Ledger (spawns in Slagborn Hollow after Foreman Varek falls)
 const SHIFT_LEDGER = { map: 'slagborn_hollow', x: 36 * TILE, y: 15 * TILE, r: 28 };
@@ -1560,6 +1601,7 @@ function spawnWorldEntities() {
     { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }
   ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0 }));
   spawnDepot();
+  settleTrees();
 }
 
 function initNewGame(cls) {
@@ -3928,7 +3970,8 @@ function drawDevOverlay() {
   // world-space pass (inside camera transform)
   const solids = SOLIDS[state.mapId] || [];
   ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(248, 113, 113, 0.9)'; ctx.fillStyle = 'rgba(248, 113, 113, 0.12)';
-  for (const r of solids) if (onCam(r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w, r.h))) { ctx.fillRect(r.x, r.y, r.w, r.h); ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w, r.h); }
+  for (const r of solids) if (onCam(r.x + r.w / 2, r.y + r.h / 2, Math.max(r.w, r.h))) {
+    if (r.tree) { ctx.strokeStyle = 'rgba(134, 239, 172, 0.8)'; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w, r.h); ctx.strokeStyle = 'rgba(248, 113, 113, 0.9)'; continue; } ctx.fillRect(r.x, r.y, r.w, r.h); ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w, r.h); }
   ctx.font = '700 10px monospace'; ctx.textAlign = 'center';
   for (const e of getMapEnemies()) {
     if (!onCam(e.homeX, e.homeY, 460)) continue;
@@ -4242,11 +4285,6 @@ function renderThornmere(map) {
   ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
   ctx.fillText('NORTH TO WHISPERING WOODS', 60 * TILE, 3.4 * TILE);
   if (onCam(66 * TILE, 50 * TILE)) ctx.fillText('SEEP HOLDING · KEEP OUT · MERIDIAN GRID', 68 * TILE, 49.2 * TILE);
-  TV_TREES.forEach(t => {
-    if (!onCam(t.x, t.y, 40)) return;
-    if (drawProp(t.r >= 27 ? 'prop_tree_l' : 'prop_tree_s', t.x, t.y + 24)) return;
-    ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 5, t.y + 6, 10, 16); ctx.fillStyle = '#3f6212'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
-  });
 }
 
 function renderMillward(map) {
@@ -4345,7 +4383,7 @@ function renderMapTerrain() {
       ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 34, ty + 26, 10, 16);
     });
     ctx.fillStyle = '#fde68a'; ctx.fillText('EAST GATE · RAIL YARD', 45.4 * TILE, 14.2 * TILE);
-    IH_GARDEN_TREES.forEach(t => { if (onCam(t.x, t.y)) drawProp('prop_tree_s', t.x, t.y + 20); });
+
     IH_BUILDINGS.forEach(drawBuilding);
 
     // Healing Shrine
@@ -4404,12 +4442,7 @@ function renderMapTerrain() {
       if (!slideClear()) { drawProp('prop_rubble', WW_SLIDE.x, WW_SLIDE.y + 22); ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('ROCKSLIDE · RAIL CREW AT WORK', WW_SLIDE.x, WW_SLIDE.y - 62); }
       else { drawProp('prop_rubble', WW_SLIDE.x - 120, WW_SLIDE.y + 18, 1.2); drawProp('prop_rubble', WW_SLIDE.x + 124, WW_SLIDE.y + 14, 1.1); ctx.fillStyle = '#d9f99d'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('THE VALE ROAD → THORNMERE', WW_SLIDE.x, WW_SLIDE.y - 34); }
     }
-    WW_TREES.forEach(t => {
-      if (!onCam(t.x, t.y, 40)) return;
-      if (drawProp(t.r >= 27 ? 'prop_tree_l' : 'prop_tree_s', t.x, t.y + 24)) return;
-      ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 5, t.y + 6, 10, 16);
-      ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill();
-    });
+
   } else if (state.mapId === 'hearthgate') {
     drawTiledArea('tile_gravel', 0, 0, map.w, map.h, '#3d3a3a', 32);
     HG_TRACKS.forEach(ty => drawTiledArea('tile_rail', 0, ty * TILE, map.w, TILE, '#5a4a3a', 32));
@@ -4427,7 +4460,7 @@ function renderMapTerrain() {
     const tr = AssetManager.get('prop_train');
     if (tr) ctx.drawImage(tr, HG_TRAIN.x, HG_TRAIN.y, HG_TRAIN.w, HG_TRAIN.h); else { ctx.fillStyle = '#2f3a52'; ctx.fillRect(HG_TRAIN.x, HG_TRAIN.y + 10, HG_TRAIN.w, HG_TRAIN.h - 10); }
     const steam = (state.time * 18) % 40;
-    ctx.fillStyle = 'rgba(226, 232, 240, 0.25)'; ctx.beginPath(); ctx.arc(HG_TRAIN.x + 22, HG_TRAIN.y - 6 - steam, 10 + steam * 0.3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.25)'; ctx.beginPath(); ctx.arc(HG_TRAIN.x + 33, HG_TRAIN.y - 6 - steam, 14 + steam * 0.4, 0, Math.PI * 2); ctx.fill();
     HG_BUILDINGS.forEach(drawBuilding);
     drawProp('prop_signalbox', HG_SIGNAL.x, HG_SIGNAL.y);
     HG_LAMPS.forEach(l => { if (onCam(l.x, l.y) && drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = 'rgba(255, 190, 90, 0.1)'; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); } });
@@ -4628,8 +4661,10 @@ function render() {
   for (const npc of QUEST_GIVERS) if (npc.map === state.mapId && onScreen(npc)) drawList.push({ y: npc.y, t: 0, o: npc });
   for (const e of getMapEnemies()) if (e.alive && onScreen(e)) drawList.push({ y: e.y, t: 1, o: e });
   for (const m of state.party) drawList.push({ y: m.y, t: 2, o: m });
+  const trees = TREE_SETS[state.mapId];
+  if (trees) for (const t of trees) if (t.x > vx0 - 60 && t.x < vx1 + 60 && t.base > vy0 && t.base < vy1 + 140) drawList.push({ y: t.base - 14, t: 3, o: t });
   drawList.sort((a, b) => a.y - b.y);
-  for (const d of drawList) { if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else drawPartyMember(d.o); }
+  for (const d of drawList) { if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else drawPartyMember(d.o); }
 
   if (activeInteract && !isAnyModalOpen()) {
     const px = activeInteract.x, py = activeInteract.y - 58;
@@ -5608,10 +5643,10 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 // ==================== STARTUP ====================
 applyHudMode();
 { const cm = navigator.userAgent.match(/Chrome\/(\d+)/), el = document.getElementById('uaInfo');
-  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.13.0`; };
+  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.13.1`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.13.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.13.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -5641,5 +5676,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
