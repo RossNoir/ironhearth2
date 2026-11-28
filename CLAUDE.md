@@ -75,3 +75,21 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Tips: `TIPS` + `showTip(key)` (one-time, input-aware: kb/pad/touch via `lastInput`), stored in `settings.tipsSeen`; toggle/reset in Options.
 - Gamepad Start now opens the ☰ menu (Bag, Map, Talents… reachable with the D-pad).
 - Zone music: `ZONE_MUSIC` (map → track) + `TRACKS` in src/music.js; `playZoneMusic()` on map change. File list in docs/MUSIC.md.
+
+## v0.9.1 sound & spell effects
+- SFX: `src/sfx.js` — every sound is a small Web Audio synth recipe in `R` (no files needed). Call `Sfx.play('name')`; per-sound throttle in `GAP`. Real files override recipes: drop `src/sfx/<name>.mp3|ogg|wav` and rebuild (`import.meta.glob`, no runtime 404s). Sound list in docs/SFX.md. Volume = `settings.sfxVol` (Options slider).
+- VFX: `burst(x, y, color, n, opts)` (additive glowing particles; `spawnParticles` now wraps it) and `state.fx` shapes via `addFx` / `ring()` — ring, beam, column, slash, line, meteor. `castFx(caster, skillId, target)` runs at the end of `useSkill` and owns each ability's look + sound; `impactFx(pr)` for projectiles (`pr.kind`: fire/arcane/holy/bolt). Casting runes under the player and casting enemies; frost/burn tints on enemies; shield bubbles on party.
+- Meteor now falls for 0.5 s before it lands (damage is in the fx's `onHit`).
+- Level-up: `levelBeam(member, small)` — big golden pillar for you, small one for hirelings, rezzes, trainer ranks and hearth arrival.
+- Screen shake: only on YOUR crits (`shake()`), off switch `settings.shake`. `settings.effects = 'reduced'` cuts particles ~60% and caps at 160 (Options).
+- Old WebView: effects only use `globalCompositeOperation = 'lighter'`, gradients, arc/ellipse — no ctx.filter.
+
+## v0.10.0 Dev Mode & Thornmere Vale
+- Dev Mode (`settings.dev`, device-wide): toggle in Options, ` key, or Select+Start. While on: orange DEV strip (left edge) with one-tap Noclip/Ghost; panel = `devModal` (`renderDevModal`). `devOn(k)` gates: ghost (no aggro, no damage, enemies evade), god (no damage, full res, no cooldowns), noclip (player ignores SOLIDS in `moveEntity`), speed, overlay (`drawDevOverlay` world pass + `drawDevReadout` screen pass). Actions: `devUnstuck` (nearest open ground via `devFindOpen`), `devZoneStart`/`devSafePoint` (+`DEV_SAFE`), `devTeleport`/`devTpSub`, `devSetLevel` (sets known skills to max rank for the level, resets talents if over), quest tools incl. `devSkipTo` (marks earlier QUEST_ORDER entries done, no rewards). Keys: C noclip, Shift+` panel; pad: R3 noclip, L3 panel. Select alone = Hearthstone on release.
+- Thornmere Vale: map `thornmere` (120×84), constants `TV_*` (roads, river + `TV_BRIDGES`, fields, Seep, yard, pylons, buildings), drawn by `renderThornmere()`. River is solid except the two bridges. Hub = Thornmere Crossing (inn `INNS.thornmere`, store in `VENDORS`, `TV_HEARTH` heals like the Woods campfire and counts as town, wayshrine `state.wayshrines.thornmere`).
+- Entry: Woods south road now runs to the rockslide (`WW_SLIDE`); portal `ww_to_tv` has `locked()` until `slideClear()` (tv1_slide boulders shifted). Portals can now carry `locked/lockedLabel/lockedMsg`.
+- 17 quests `tv*` (Reeve story, Pell farms, Sesh-Ri assay/recharge secret, Osk yard, notice-post bounties); new inspect kinds rubble, meter, crop, manifest, sluice, cellcrate, pylon, drum, relay, gate. Route check (all quests + ~0.6 incidental kills per required kill): Lv 7.3 → 12.0.
+- Enemies: `e.special` = interruptible cast for normal mobs (Wardens: Arc Lash, Plaugist: Blight Spit); rares take `castName`/`castType` (Mother Silt volley "Fallow Surge", Sorrel "Grid Discharge"); both named rares have 2× rare HP. `valeGear(slot, rarity, names)` makes class-scaled quest gear.
+- Art: `python3 scripts/art/gen_thornmere.py --preview`.
+- Fixed: repeatable quests paid half XP on their first turn-in (XP is now computed before marking complete).
+- Millward Depot (dungeon) is next (v0.11): tv7_depot ends with Osk clearing a coal chute.

@@ -122,6 +122,13 @@
     </div>
   </div>
 
+  <!-- DEV MODE STRIP (only while Dev Mode is on) -->
+  <div id="devHud" class="hidden fixed left-2 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-1 pointer-events-auto">
+    <button onclick="openModal('devModal')" class="hud-panel rounded-lg px-2 py-1 text-[11px] font-black text-orange-300 border-orange-500/80" title="Dev panel [Shift+`]">🛠 DEV</button>
+    <button id="devNoclipBtn" onclick="devToggleNoclip()" class="dev-chip hud-panel rounded-lg px-2 py-1 text-[11px] font-bold" title="Noclip [C / R3]">🧱 Noclip</button>
+    <button id="devGhostBtn" onclick="devSet('ghost')" class="dev-chip hud-panel rounded-lg px-2 py-1 text-[11px] font-bold" title="Ghost: nothing aggroes">👻 Ghost</button>
+  </div>
+
   <!-- CONTEXTUAL INTERACT PROMPT -->
   <button id="interactBtn" onclick="triggerInteract()" class="hidden fixed bottom-28 sm:bottom-32 left-1/2 -translate-x-1/2 z-30 hud-panel border-amber-400/80 bg-amber-950/90 hover:bg-amber-900 active:scale-95 text-amber-100 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold shadow-xl flex items-center gap-2">
     <span id="interactIcon">💬</span>
@@ -407,15 +414,34 @@
           <div class="flex items-center justify-between"><b class="text-sky-300 text-sm">🎵 Music Volume</b><span id="musicVolLabel" class="font-mono text-slate-300">70%</span></div>
           <input id="musicVolSlider" type="range" min="0" max="1" step="0.05" class="w-full accent-sky-400" oninput="setMusicVol(this.value)" />
         </div>
+        <div class="bg-slate-900/70 rounded-xl p-3 border border-slate-700/70 space-y-1.5">
+          <div class="flex items-center justify-between"><b class="text-emerald-300 text-sm">🔊 Sound Effects</b><span id="sfxVolLabel" class="font-mono text-slate-300">70%</span></div>
+          <input id="sfxVolSlider" type="range" min="0" max="1" step="0.05" class="w-full accent-emerald-400" onchange="setSfxVol(this.value)" />
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="cycleHudMode()" class="py-2 rounded-lg bg-slate-800 font-bold"><span id="hudModeLabel">HUD: Auto</span></button>
           <button onclick="toggleTouchControls()" class="py-2 rounded-lg bg-slate-800 font-bold">🕹️ Touch Stick</button>
+          <button id="shakeToggle" onclick="toggleShake()" class="py-2 rounded-lg bg-slate-800 font-bold">📳 Crit Shake: On</button>
+          <button id="effectsToggle" onclick="toggleEffects()" class="py-2 rounded-lg bg-slate-800 font-bold">✨ Effects: Full</button>
           <button id="tipsToggle" onclick="setTipsEnabled(settings.tips === false)" class="py-2 rounded-lg bg-slate-800 font-bold">💡 Tips: On</button>
           <button onclick="resetTips()" class="py-2 rounded-lg bg-slate-800 font-bold">💡 Show Tips Again</button>
+          <button id="devToggle" onclick="toggleDevMode(); renderOptionsModal()" class="py-2 rounded-lg bg-slate-800 font-bold text-orange-300">🛠 Dev Mode: Off</button>
           <button onclick="returnToTitle()" class="py-2 rounded-lg bg-slate-800 font-bold">🏠 Title Screen</button>
           <button id="resetSaveBtn" onclick="handleResetSave()" class="py-2 rounded-lg bg-rose-950/80 text-rose-300 border border-rose-700/60 font-bold">Reset Save</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- DEV MODE PANEL -->
+  <div id="devModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
+    <div class="hud-panel rounded-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden border-orange-500/60">
+      <div class="flex items-center justify-between px-4 py-2 border-b border-slate-700/70">
+        <h2 class="text-base font-extrabold text-orange-300">🛠 Game Dev Mode</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="devBody" class="p-3 overflow-y-auto space-y-2 text-xs"></div>
+      <div class="px-3 py-1.5 border-t border-slate-800 text-[10px] text-slate-500">Keys: ` toggle · Shift+` panel · C noclip &nbsp;|&nbsp; Pad: Select+Start toggle · L3 panel · R3 noclip</div>
     </div>
   </div>
 
@@ -437,6 +463,7 @@
         <button class="menu-tile" onclick="saveGame(true); closeModals()"><b>💾</b>Save</button>
         <button class="menu-tile" onclick="openModal('assetsModal')"><b>🎨</b>Art</button>
         <button class="menu-tile" onclick="returnToTitle()"><b>🏠</b>Title</button>
+        <button id="menuDevTile" class="menu-tile hidden" onclick="openModal('devModal')"><b>🛠</b>Dev</button>
       </div>
       <div id="uaInfo" class="px-3 pb-2 text-[10px] text-slate-500 text-center"></div>
     </div>

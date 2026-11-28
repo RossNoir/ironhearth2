@@ -6,7 +6,8 @@ export const TRACKS = {
   zone_hearthgate: './assets/audio/zone_hearthgate.mp3',
   zone_ironhearth: './assets/audio/zone_ironhearth.mp3',
   zone_woods: './assets/audio/zone_woods.mp3',
-  zone_slagborn: './assets/audio/zone_slagborn.mp3'
+  zone_slagborn: './assets/audio/zone_slagborn.mp3',
+  zone_thornmere: './assets/audio/zone_thornmere.mp3'
 };
 let cur = null, curKey = null, want = null, volume = 0.7, muted = false;
 const fades = new Set();

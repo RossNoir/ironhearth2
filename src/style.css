@@ -221,3 +221,9 @@ video.t-bg { image-rendering: pixelated; }
 .t-tut { display: flex; flex-direction: column; align-items: flex-start; width: 100%; margin: 4px 0 8px; padding: 6px 10px; border-radius: 10px; border: 2px solid #334155; background: #111a2e; color: #cbd5e1; font-weight: 800; font-size: 13px; text-align: left; cursor: pointer; }
 .t-tut span { font-size: 10px; font-weight: 600; color: #94a3b8; }
 .t-tut.on { border-color: #fbbf24; color: #fde68a; }
+
+/* Dev Mode */
+.dev-btn { padding: 0.35rem 0.5rem; border-radius: 0.5rem; background: rgba(30, 41, 59, 0.95); font-weight: 700; border: 1px solid rgba(71, 85, 105, 0.6); }
+.dev-btn:active { transform: scale(0.96); }
+.dev-btn.dev-on, .dev-chip.dev-on { background: rgba(234, 88, 12, 0.85); color: #fff; border-color: #fdba74; }
+.dev-chip { color: #cbd5e1; }

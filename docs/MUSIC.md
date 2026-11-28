@@ -11,8 +11,9 @@ A missing file just stays silent, so tracks can arrive in any order. Songs cross
 | `zone_ironhearth.mp3` | Ironhearth | Warm frontier capital, acoustic and brass |
 | `zone_woods.mp3` | Whispering Woods | Exploration, pastoral with a hint of unease |
 | `zone_slagborn.mp3` | Slagborn Hollow (dungeon) | Industrial cave, dread |
+| `zone_thornmere.mp3` | Thornmere Vale (and later Millward Depot) | Pastoral farm valley gone sour: folk fiddle over a low electrical hum |
 
-Later, as the zones are built: `zone_thornmere.mp3`, `zone_anvil_reaches.mp3`, `zone_ashen_quarry.mp3`,
+Later, as the zones are built: `zone_anvil_reaches.mp3`, `zone_ashen_quarry.mp3`,
 `zone_drowned_basin.mp3`, `zone_halcyon.mp3`. Other dungeons use their zone's song.
 
 Idea: one main Ironhearth melody arranged by tech level. Acoustic for the yard, Ironhearth and the woods;
