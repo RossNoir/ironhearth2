@@ -4051,6 +4051,7 @@ function updateHUD() {
 
   const tgt = getTargetEnemy();
   setHidden('targetFrameWrap', !tgt);
+  { const zb = $id('subzoneBanner'), top = tgt ? '86px' : '4px'; if (zb._top !== top) { zb._top = top; zb.style.top = top; } }   // zone banner never covers the target frame
   if (tgt) {
     setCls('targetFrame', 'hud-panel rounded-xl px-3 py-2 ' + (tgt.tier === 'boss' ? 'elite-gold' : tgt.tier === 'rare' ? 'elite-silver' : ''));
     setTxt('targetName', (tgt.tier === 'boss' ? '👑 ' : tgt.tier === 'rare' ? '⭐ ' : '') + tgt.name);
@@ -4137,43 +4138,81 @@ function deltaBadge(it, p) {
   return `<span class="px-1.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">= Same</span>`;
 }
 function setBagFilter(f) { state.bagFilter = f; renderBagModal(); }
+// Bag = paper doll (left) · icon grid sorted upgrades-first (middle) · details + compare for the picked item (right).
+// Tap/A a tile to pick it; tap/A the picked tile again (or the Equip button) to equip.
+const RARITY_NAME = { poor: 'Junk', common: 'Common', uncommon: 'Uncommon', rare: 'Rare', epic: 'Epic' };
+function bagSelect(key) {
+  const p = getPlayer();
+  if (state.bagSel === key && !key.startsWith('eq:')) { const it = state.bag.find(i => i.uid === key); if (it && canEquip(it, p.cls)) { equipItem(key); return; } }
+  state.bagSel = key; Sfx.play('ui_click'); renderBagModal();
+}
+function bagDeltaHtml(it) {
+  const d = upgradeDelta(it);
+  return d == null ? '' : d > 0 ? `<span style="color:#4ade80">▲${d}</span>` : d < 0 ? `<span style="color:#f87171">▼${-d}</span>` : '<span style="color:#94a3b8">=</span>';
+}
+const statLine = it => it ? [it.power ? `+${it.power} Power` : '', it.hp ? `+${it.hp} HP` : ''].filter(Boolean).join(' · ') : '';
 function renderBagModal() {
   const p = getPlayer(), s = getMemberStats(p), def = CLASS_DEFS[p.cls], town = inTown();
-  document.getElementById('bagGold').textContent = state.gold; document.getElementById('bagPotions').textContent = state.potions;
-  document.getElementById('bagHerb').textContent = state.materials.herb; document.getElementById('bagOre').textContent = state.materials.ore;
-  document.getElementById('bagDust').textContent = state.dust; document.getElementById('bagTokens').textContent = state.tokens;
-  const slotRow = (key, label) => {
-    const it = p.equipment[key];
-    return `<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-slate-950/60 border border-slate-800 text-[11px]">
-      <span class="truncate">${SLOT_ICON[key]} <span class="${it ? 'rarity-' + it.rarity : 'text-slate-500'}">${it ? it.name : label}</span></span>
-      <span class="font-mono text-slate-400 shrink-0">${it ? `${it.power ? '+' + it.power + ' Pwr ' : ''}${it.hp ? '+' + it.hp + ' HP' : ''}` : ''}</span></div>`;
+  // -- paper doll
+  const slot = k => {
+    const it = p.equipment[k], key = 'eq:' + k;
+    return `<button onclick="bagSelect('${key}')" class="doll-slot ${state.bagSel === key ? 'bag-tile sel' : ''}" style="border-color:${it ? RARITY_COLOR[it.rarity] : '#334155'}" title="${it ? it.name : 'Empty ' + k}">
+      <span style="${it ? '' : 'opacity:.3'}">${SLOT_ICON[k]}</span><span class="lv">${it ? 'iLvl ' + it.level : k}</span></button>`;
   };
-  document.getElementById('equippedGrid').innerHTML = `<div class="bg-slate-900/80 border border-slate-700/70 rounded-xl p-2.5 space-y-1">
-    <div class="flex items-center justify-between text-xs font-bold"><span style="color:${def.color}">${p.name} · ${def.name}</span>
-      <span class="text-slate-300 font-mono">${s.maxHp} HP · ${Math.round(s.power)} Power · wears ${ARMOR_TYPE[p.cls]}</span></div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1">${slotRow('weapon', 'No weapon')}${slotRow('armor', 'No chest')}${slotRow('boots', 'No boots')}${slotRow('ring', 'No ring')}</div></div>`;
+  const who = p.name && p.name !== def.name ? `${p.name} · ${def.name}` : def.name;
+  document.getElementById('bagDoll').innerHTML = `
+    <div class="text-center text-[13px] font-extrabold" style="color:${def.color}">${who} · Lv ${state.level}</div>
+    <div class="doll">${slot('weapon')}<div class="doll-hero">${portraitHtml(p.cls, p.look || null, 88)}</div>${slot('ring')}${slot('armor')}${slot('boots')}</div>
+    <div class="grid grid-cols-2 gap-1.5">
+      <div class="stat-box"><div class="text-[10px] font-bold text-slate-500">HEALTH</div><div class="text-base font-black text-emerald-400">${s.maxHp}</div></div>
+      <div class="stat-box"><div class="text-[10px] font-bold text-slate-500">POWER</div><div class="text-base font-black text-amber-400">${Math.round(s.power)}</div></div>
+    </div>
+    <div class="text-[10px] text-slate-500 text-center">Wears ${ARMOR_TYPE[p.cls]} · ${def.role || ''}</div>
+    <div class="mt-auto grid grid-cols-3 gap-1 text-[11px] font-bold text-slate-300 stat-box">
+      <span title="Gold">🪙 ${state.gold}</span><span title="Potions">🧪 ${state.potions}</span><span title="Arcane Dust">✨ ${state.dust}</span>
+      <span title="Hearthbloom">🌿 ${state.materials.herb}</span><span title="Ore">⛏️ ${state.materials.ore}</span><span title="Tokens">💠 ${state.tokens}</span>
+    </div>`;
+  paintPortraits(document.getElementById('bagDoll'));
+  // -- grid
   const f = state.bagFilter || 'all';
   ['all', 'usable', 'junk'].forEach(k => { const b = document.getElementById('bagTab_' + k); if (b) b.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (k === f ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'); });
   document.getElementById('sellJunkBtn').classList.toggle('hidden', !town);
-  document.getElementById('bagTownNote').textContent = town ? '🪙 Vendor nearby: you can sell here.' : 'Sell gear and junk in a town (Ironhearth or Ranger’s Rest).';
+  document.getElementById('bagTownNote').textContent = town ? '🪙 Vendor nearby: you can sell here.' : 'Sell in a town: Ironhearth, Ranger’s Rest or Thornmere Crossing.';
   const score = it => it.slot === 'junk' ? -1e6 : canEquip(it, p.cls) ? 1e5 + (upgradeDelta(it) || 0) * 10 + RARITY_ORDER[it.rarity] : RARITY_ORDER[it.rarity] * 10 + (it.level || 0);
   const list = state.bag.filter(it => f === 'all' || (f === 'junk' ? it.slot === 'junk' : canEquip(it, p.cls))).sort((a, b) => score(b) - score(a));
   document.getElementById('bagCount').textContent = state.bag.length;
+  if (!state.bagSel || (!state.bagSel.startsWith('eq:') && !state.bag.some(i => i.uid === state.bagSel))) state.bagSel = list.length ? list[0].uid : 'eq:weapon';
   const bl = document.getElementById('bagList');
-  if (!list.length) { bl.innerHTML = `<div class="col-span-full text-center text-xs text-slate-500 py-6">${state.bag.length ? 'Nothing in this filter.' : 'Backpack is empty.'}</div>`; return; }
-  bl.innerHTML = list.map(item => {
-    const usable = canEquip(item, p.cls), d = upgradeDelta(item);
-    return `<div class="bg-slate-900/80 border rounded-xl p-2.5 text-xs flex flex-col justify-between gap-1.5 rarity-${item.rarity} ${d > 0 ? 'upgrade-glow' : ''} ${!usable && item.slot !== 'junk' ? 'opacity-70' : ''}">
-      <div><div class="flex items-start justify-between gap-1"><span class="font-bold">${SLOT_ICON[item.slot] || '•'} ${item.name}</span>${deltaBadge(item, p)}</div>
-        <div class="text-[10px] mt-0.5 ${usable || item.slot === 'junk' ? 'text-slate-400' : 'text-rose-300'}">${itemTypeLabel(item)}</div>
-        ${item.slot !== 'junk' ? `<div class="text-[11px] text-slate-200 mt-0.5">${item.power ? `+${item.power} Power ` : ''}${item.hp ? `+${item.hp} HP` : ''} · iLvl ${item.level}</div>` : ''}</div>
-      <div class="flex flex-wrap gap-1">
-        ${usable ? `<button onclick="equipItem('${item.uid}')" class="text-[10px] bg-emerald-800 hover:bg-emerald-700 text-white px-2.5 py-1 rounded font-bold">Equip</button>` : ''}
-        ${town ? `<button onclick="sellItem('${item.uid}')" class="text-[10px] bg-amber-900/80 hover:bg-amber-800 text-amber-100 px-2 py-1 rounded border border-amber-600/50">Sell ${sellValue(item)}g</button>` : ''}
-        ${item.slot !== 'junk' ? `<button onclick="salvageItem('${item.uid}')" class="text-[10px] bg-purple-950/80 hover:bg-purple-900 text-purple-200 px-2 py-1 rounded border border-purple-600/50 ml-auto">✨ Salvage</button>` : ''}</div></div>`;
-  }).join('');
+  bl.innerHTML = list.length ? list.map(it => {
+    const usable = it.slot === 'junk' || canEquip(it, p.cls);
+    return `<button onclick="bagSelect('${it.uid}')" class="bag-tile ${state.bagSel === it.uid ? 'sel' : ''} ${usable ? '' : 'dim'} ${upgradeDelta(it) > 0 ? 'upgrade-glow' : ''}" style="border-color:${RARITY_COLOR[it.rarity]}" title="${it.name}">
+      ${SLOT_ICON[it.slot] || '•'}<span class="d">${bagDeltaHtml(it)}</span><span class="lv">${it.slot === 'junk' ? '' : it.level}</span></button>`;
+  }).join('') : `<div class="col-span-full text-center text-xs text-slate-500 py-6">${state.bag.length ? 'Nothing in this filter.' : 'Backpack is empty.'}</div>`;
+  // -- details
+  const det = document.getElementById('bagDetail');
+  const eqKey = state.bagSel.startsWith('eq:') ? state.bagSel.slice(3) : null;
+  const it = eqKey ? p.equipment[eqKey] : state.bag.find(i => i.uid === state.bagSel);
+  if (!it) { det.innerHTML = `<div class="text-xs text-slate-500 m-auto text-center">${eqKey ? `Nothing in your ${eqKey} slot yet.<br>Pick a ${eqKey} from the backpack.` : 'Pick an item to see it here.'}</div>`; return; }
+  const usable = it.slot !== 'junk' && canEquip(it, p.cls), cur = !eqKey && it.slot !== 'junk' ? p.equipment[it.slot] : null, d = upgradeDelta(it);
+  const kind = it.slot === 'junk' ? 'Junk · sell it to a vendor' : `${RARITY_NAME[it.rarity] || ''} ${itemTypeLabel(it)} · iLvl ${it.level}`;
+  const compare = eqKey ? `<div class="stat-box text-[11px] text-sky-300 font-bold">Equipped</div>`
+    : it.slot === 'junk' ? '' : !usable ? `<div class="stat-box text-[11px] text-rose-300 font-bold">✕ ${def.name}s can't use this</div>`
+    : `<div class="stat-box text-[11px] font-bold text-slate-400">vs equipped ${cur ? `<span style="color:${RARITY_COLOR[cur.rarity]}">${cur.name}</span><br><span class="text-slate-300">${statLine(cur)}</span>` : `<span class="text-slate-500">(empty slot)</span>`}
+        <div class="mt-1 text-[13px]">${d > 0 ? `<span class="text-emerald-400">▲${d} better overall</span>` : d < 0 ? `<span class="text-rose-400">▼${-d} worse overall</span>` : '<span class="text-slate-400">about the same</span>'}</div></div>`;
+  det.innerHTML = `
+    <div class="text-[15px] font-black leading-snug" style="color:${RARITY_COLOR[it.rarity]}">${it.name}</div>
+    <div class="text-[11px] font-bold text-slate-400 -mt-1">${kind}</div>
+    ${it.slot !== 'junk' ? `<div class="text-sm font-extrabold text-slate-100">${statLine(it)}</div>` : ''}
+    ${compare}
+    <div class="mt-auto grid gap-1.5">
+      ${usable && !eqKey ? `<button onclick="equipItem('${it.uid}')" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-sm">Equip <span class="text-[10px] font-bold opacity-80">(tap again / A)</span></button>` : ''}
+      ${eqKey ? '' : `<div class="grid ${it.slot === 'junk' ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5">
+        ${town ? `<button onclick="sellItem('${it.uid}')" class="py-2 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-100 font-extrabold text-xs">Sell ${sellValue(it)}g</button>` : `<button disabled class="py-2 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs">Sell in town</button>`}
+        ${it.slot !== 'junk' ? `<button onclick="salvageItem('${it.uid}')" class="py-2 rounded-xl bg-purple-950 hover:bg-purple-900 text-purple-200 font-extrabold text-xs">✨ Salvage</button>` : ''}</div>`}
+    </div>`;
 }
 function equipItem(uid) {
+  state.bagSel = null;
   const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
   const item = state.bag[idx], m = getPlayer();
   if (!canEquip(item, m.cls)) { showToast(`✕ ${CLASS_DEFS[m.cls].name}s can't use ${item.type || 'that'}.`); return; }
@@ -4183,6 +4222,7 @@ function equipItem(uid) {
   recalcPartyMaxStats(false); refreshBagBadge(); renderBagModal(); saveGame(false);
 }
 function sellItem(uid) {
+  state.bagSel = null;
   if (!inTown()) { showToast('Find a vendor in town to sell.'); return; }
   const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
   const v = sellValue(state.bag[idx]); state.gold += v; state.bag.splice(idx, 1); Sfx.play('sell');
@@ -4195,6 +4235,7 @@ function sellAllJunk() {
   if (n) { state.gold += total; Sfx.play('sell'); showToast(`🪙 Sold ${n} junk item${n > 1 ? 's' : ''} for ${total}g`); renderBagModal(); saveGame(false); }
 }
 function salvageItem(uid) {
+  state.bagSel = null;
   const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
   const item = state.bag[idx], dustGain = item.rarity === 'epic' ? 12 : item.rarity === 'rare' ? 6 : item.rarity === 'uncommon' ? 3 : 1;
   state.dust += dustGain; state.bag.splice(idx, 1); showToast(`✨ Salvaged for +${dustGain} Arcane Dust`); refreshBagBadge(); renderBagModal(); saveGame(false);
@@ -4540,9 +4581,9 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.11.0'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.11.1'; }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.11.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.11.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -4572,4 +4613,4 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud();
-Object.assign(window, { worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

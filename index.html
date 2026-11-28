@@ -45,73 +45,70 @@
 
   <!-- SUBZONE DISCOVERY BANNER -->
   <div id="subzoneBanner" class="fixed top-1 left-1/2 -translate-x-1/2 z-30 pointer-events-none opacity-0 -translate-y-2 text-center">
-    <div class="px-4 py-1 rounded-xl bg-slate-950/80 border border-amber-400/40 shadow-xl flex items-baseline gap-2 whitespace-nowrap">
+    <div class="px-5 py-1 rounded-xl bg-slate-950/80 border border-amber-400/40 shadow-xl flex flex-col items-center whitespace-nowrap leading-tight">
       <div id="subzoneTitle" class="text-sm sm:text-base font-black tracking-wide text-amber-200">Whispering Woods</div>
-      <div id="subzoneSub" class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest text-slate-300">Open Hearth Territory</div>
+      <div id="subzoneSub" class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-widest text-slate-300 mt-0.5">Open Hearth Territory</div>
     </div>
   </div>
 
-  <!-- TOP-RIGHT: Zone, Currencies, Buttons, Minimap & Collapsible Quest Tracker -->
-  <div class="fixed top-2 right-2 z-20 flex flex-col items-end gap-1.5 pointer-events-auto max-w-[54vw] sm:max-w-xs">
-    <!-- Zone & Currencies -->
-    <div class="hud-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-xs">
-      <div class="flex items-center gap-1.5">
-        <span id="zoneDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-        <span id="zoneName" class="font-bold text-slate-100 truncate">Ironhearth</span>
+  <!-- TOP-RIGHT: minimap in the corner; zone pill + buttons to its left; quest tracker under the minimap -->
+  <div class="fixed top-2 right-2 z-20 flex flex-col items-end gap-1.5 pointer-events-auto">
+    <div class="flex items-start gap-1.5">
+      <div class="flex flex-col items-end gap-1.5 max-w-[40vw] sm:max-w-[300px]">
+        <!-- Zone & Currencies -->
+        <div class="hud-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span id="zoneDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="zoneName" class="font-bold text-slate-100 truncate">Ironhearth</span>
+          </div>
+          <div class="h-3.5 w-px bg-slate-700"></div>
+          <div class="flex items-center gap-1.5 font-mono text-[11px]">
+            <span class="text-amber-400" title="Gold">🪙<span id="goldVal">0</span></span>
+            <span class="text-purple-400" title="Arcane Dust">✨<span id="dustVal">0</span></span>
+            <span class="text-sky-400" title="Dungeon Tokens">💠<span id="tokenVal">0</span></span>
+          </div>
+        </div>
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-1 flex-wrap justify-end">
+          <button onclick="openModal('questLogModal')" class="hud-panel hover:bg-amber-900/50 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 border-amber-500/40 flex items-center gap-1" title="Quest Log">
+            📜 <span class="hidden sm:inline">Quests</span>
+          </button>
+          <button onclick="openModal('bagModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1 relative" title="Bag & Equipment [B]">
+            🎒 <span class="hidden sm:inline">Bag</span><span id="bagBadge" class="hidden up-badge">▲0</span>
+          </button>
+          <button onclick="openModal('talentModal')" class="btn-extra hud-panel hover:bg-violet-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-violet-300 border-violet-500/40 flex items-center gap-1 relative" title="Talents [N]">
+            ✨ <span class="hidden sm:inline">Talents</span><span id="talentBadge" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span>
+          </button>
+          <button onclick="openModal('partyModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Party & AI Gambits">
+            🛡️ <span class="hidden sm:inline">Party</span>
+          </button>
+          <button onclick="openModal('assetsModal')" class="btn-extra hud-panel hover:bg-indigo-900/70 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-300 border-indigo-500/40 flex items-center gap-1" title="Sprite & Icon Asset Manager">
+            🎨
+          </button>
+          <button onclick="openModal('optionsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Options (XP rate, HUD, joystick)">
+            ⚙️
+          </button>
+          <button onclick="openModal('controlsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Controls & Help">
+            ❓
+          </button>
+          <button onclick="saveGame(true)" class="btn-extra hud-panel hover:bg-emerald-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300" title="Save Offline">
+            💾
+          </button>
+          <button onclick="openModal('menuModal')" class="compact-only hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold items-center relative" title="Menu">
+            ☰<span id="menuBadge" class="hidden up-badge">▲0</span>
+          </button>
+        </div>
+        <!-- Gamepad status pill -->
+        <div id="gamepadBadge" class="hidden hud-panel rounded-lg px-2 py-0.5 text-[10px] font-semibold text-emerald-300 border-emerald-500/40">
+          🎮 Gamepad Connected
+        </div>
       </div>
-      <div class="h-3.5 w-px bg-slate-700"></div>
-      <div class="flex items-center gap-1.5 font-mono text-[11px]">
-        <span class="text-amber-400" title="Gold">🪙<span id="goldVal">0</span></span>
-        <span class="text-purple-400" title="Arcane Dust">✨<span id="dustVal">0</span></span>
-        <span class="text-sky-400" title="Dungeon Tokens">💠<span id="tokenVal">0</span></span>
-      </div>
+        <!-- CORNER MINIMAP (Tap or press [M] for full Zone Map) -->
+        <div id="minimapWrap" onclick="openModal('zoneMapModal')" class="hud-panel rounded-xl p-1 cursor-pointer hover:border-amber-400/70 transition relative group" title="Map & Kaldera [M]">
+          <canvas id="minimapCanvas" width="144" height="96" class="rounded-lg block bg-slate-950"></canvas>
+          <div class="absolute bottom-1.5 right-2 text-[9px] font-mono font-bold bg-slate-950/80 px-1 rounded text-amber-300">[M]</div>
+        </div>
     </div>
-
-    <!-- Action Buttons -->
-    <div class="flex items-center gap-1 flex-wrap justify-end">
-      <button onclick="openModal('zoneMapModal')" class="hud-panel hover:bg-emerald-900/50 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300 border-emerald-500/40 flex items-center gap-1" title="Zone Map [M]">
-        🗺️ <span class="hidden sm:inline">Map</span>
-      </button>
-      <button onclick="openModal('questLogModal')" class="hud-panel hover:bg-amber-900/50 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 border-amber-500/40 flex items-center gap-1" title="Quest Log">
-        📜 <span class="hidden sm:inline">Quests</span>
-      </button>
-      <button onclick="openModal('bagModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1 relative" title="Bag & Equipment [B]">
-        🎒 <span class="hidden sm:inline">Bag</span><span id="bagBadge" class="hidden up-badge">▲0</span>
-      </button>
-      <button onclick="openModal('talentModal')" class="btn-extra hud-panel hover:bg-violet-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-violet-300 border-violet-500/40 flex items-center gap-1 relative" title="Talents [N]">
-        ✨ <span class="hidden sm:inline">Talents</span><span id="talentBadge" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span>
-      </button>
-      <button onclick="openModal('partyModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Party & AI Gambits">
-        🛡️ <span class="hidden sm:inline">Party</span>
-      </button>
-      <button onclick="openModal('assetsModal')" class="btn-extra hud-panel hover:bg-indigo-900/70 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-300 border-indigo-500/40 flex items-center gap-1" title="Sprite & Icon Asset Manager">
-        🎨
-      </button>
-      <button onclick="openModal('optionsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Options (XP rate, HUD, joystick)">
-        ⚙️
-      </button>
-      <button onclick="openModal('controlsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Controls & Help">
-        ❓
-      </button>
-      <button onclick="saveGame(true)" class="btn-extra hud-panel hover:bg-emerald-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300" title="Save Offline">
-        💾
-      </button>
-      <button onclick="openModal('menuModal')" class="compact-only hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold items-center relative" title="Menu">
-        ☰<span id="menuBadge" class="hidden up-badge">▲0</span>
-      </button>
-    </div>
-
-    <!-- Gamepad status pill -->
-    <div id="gamepadBadge" class="hidden hud-panel rounded-lg px-2 py-0.5 text-[10px] font-semibold text-emerald-300 border-emerald-500/40">
-      🎮 Gamepad Connected
-    </div>
-
-    <!-- CORNER MINIMAP (Tap or press [M] for full Zone Map) -->
-    <div id="minimapWrap" onclick="openModal('zoneMapModal')" class="hud-panel rounded-xl p-1 cursor-pointer hover:border-amber-400/70 transition relative group" title="Click or press [M] for Full Zone Map">
-      <canvas id="minimapCanvas" width="144" height="96" class="rounded-lg block bg-slate-950"></canvas>
-      <div class="absolute bottom-1.5 right-2 text-[9px] font-mono font-bold bg-slate-950/80 px-1 rounded text-amber-300">[M]</div>
-    </div>
-
     <!-- LIVE COLLAPSIBLE HUD QUEST TRACKER -->
     <div id="questTrackerWrap" class="hud-panel rounded-xl w-48 sm:w-60 overflow-hidden border-amber-500/30">
       <button onclick="toggleQuestTracker()" class="w-full flex items-center justify-between px-2.5 py-1.5 bg-slate-900/70 hover:bg-slate-800/80 text-[11px] font-extrabold text-amber-300 tracking-wide">
@@ -136,7 +133,7 @@
   </div>
 
   <!-- BOTTOM HUD: Player Cast Bar, Stance, Potion, 6-Slot Hotbar, Target & XP Bar -->
-  <div class="fixed bottom-0 left-0 right-0 z-20 flex flex-col items-center pointer-events-none pb-1.5 px-2">
+  <div class="fixed bottom-0 left-0 right-0 z-20 flex flex-col items-center pointer-events-none px-2">
     <!-- Player Cast Bar -->
     <div id="playerCastWrap" class="hidden w-52 sm:w-64 mb-1.5 hud-panel rounded-lg px-2 py-1 border-sky-400/60">
       <div class="flex justify-between text-[10px] font-bold text-sky-200 mb-0.5">
@@ -148,7 +145,8 @@
       </div>
     </div>
 
-    <div class="flex items-end gap-1.5 sm:gap-2 pointer-events-auto mb-1.5 max-w-full overflow-x-auto">
+    <div id="actionConsole" class="pointer-events-auto max-w-full">
+    <div class="flex items-end gap-1.5 sm:gap-2 px-2 pt-1.5 pb-1 max-w-full overflow-x-auto">
       <!-- Stance Toggle -->
       <button id="stanceBtn" onclick="toggleStance()" class="hud-panel rounded-xl px-2 py-1.5 h-12 sm:h-15 flex flex-col items-center justify-center min-w-[56px] sm:min-w-[70px] border-emerald-500/60 hover:bg-slate-800 active:scale-95 transition shrink-0">
         <span id="stanceIcon" class="text-sm sm:text-base leading-none">⚔️</span>
@@ -173,7 +171,7 @@
       </button>
 
       <!-- 6-Slot Cooldown Hotbar -->
-      <div id="hotbar" class="hud-panel rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5 shrink-0"></div>
+      <div id="hotbar" class="flex items-center gap-1 sm:gap-1.5 shrink-0"></div>
 
       <!-- Quick Tab-Target Button -->
       <button onclick="tabTarget()" class="hud-panel rounded-xl px-2 py-1.5 h-12 sm:h-15 flex flex-col items-center justify-center min-w-[48px] sm:min-w-[60px] hover:bg-slate-800 active:scale-95 transition shrink-0">
@@ -183,11 +181,12 @@
       </button>
     </div>
 
-    <!-- Bottom Edge XP Bar -->
-    <div class="w-full max-w-2xl h-3.5 bg-slate-950/90 rounded-full border border-slate-700/80 overflow-hidden relative pointer-events-auto">
+    <!-- XP bar = the console's bottom edge -->
+    <div id="consoleXp" class="w-full h-3.5 overflow-hidden relative">
       <div id="xpBar" class="h-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-purple-400 transition-all duration-200" style="width: 0%"></div>
       <div id="restedBar" class="absolute top-0 h-full bg-sky-400/40" style="left: 0; width: 0"></div>
       <span id="xpText" class="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-bold text-white drop-shadow">Level 1 — 0 / 250 XP</span>
+    </div>
     </div>
   </div>
 
@@ -296,38 +295,29 @@
   </div>
 
   <!-- BAG & EQUIPMENT MODAL -->
-  <div id="bagModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
-    <div class="hud-panel rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/70">
+  <div id="bagModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-2">
+    <div class="hud-panel rounded-2xl w-full flex flex-col overflow-hidden" style="max-width: 1180px; max-height: 96vh;">
+      <div class="flex items-center justify-between px-4 py-2 border-b border-slate-700/70">
         <h2 class="text-base font-extrabold text-amber-300 flex items-center gap-2">🎒 Bag &amp; Character</h2>
         <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
-      <div class="p-3 overflow-y-auto space-y-3">
-        <div class="bg-slate-900/75 border border-slate-700/70 rounded-xl px-3 py-1.5 flex flex-wrap items-center gap-3 text-xs font-mono">
-          <span class="text-amber-400">🪙 <b id="bagGold">0</b></span>
-          <span class="text-rose-300">🧪 <b id="bagPotions">0</b></span>
-          <span class="text-emerald-300">🌿 <b id="bagHerb">0</b></span>
-          <span class="text-orange-300">⛏️ <b id="bagOre">0</b></span>
-          <span class="text-purple-300">✨ <b id="bagDust">0</b></span>
-          <span class="text-sky-300">💠 <b id="bagTokens">0</b></span>
-        </div>
-        <div id="equippedGrid"></div>
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <div class="flex items-center gap-1.5">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Backpack (<span id="bagCount">0</span>)</h3>
-              <button id="bagTab_all" onclick="setBagFilter('all')">All</button>
-              <button id="bagTab_usable" onclick="setBagFilter('usable')">Usable</button>
-              <button id="bagTab_junk" onclick="setBagFilter('junk')">Junk</button>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <button id="sellJunkBtn" onclick="sellAllJunk()" class="text-[11px] bg-amber-900/70 hover:bg-amber-800 text-amber-100 px-2.5 py-1 rounded-lg border border-amber-500/40 font-semibold">🪙 Sell All Junk</button>
+      <div class="bag-layout p-2.5">
+        <div id="bagDoll" class="bag-col"></div>
+        <div class="bag-col">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <b class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mr-1">Backpack <span id="bagCount">0</span></b>
+            <button id="bagTab_all" onclick="setBagFilter('all')">All</button>
+            <button id="bagTab_usable" onclick="setBagFilter('usable')">Usable</button>
+            <button id="bagTab_junk" onclick="setBagFilter('junk')">Junk</button>
+            <span class="ml-auto flex gap-1.5">
+              <button id="sellJunkBtn" onclick="sellAllJunk()" class="text-[11px] bg-amber-900/70 hover:bg-amber-800 text-amber-100 px-2.5 py-1 rounded-lg border border-amber-500/40 font-semibold">🪙 Sell Junk</button>
               <button onclick="salvageAllCommon()" class="text-[11px] bg-purple-900/70 hover:bg-purple-800 text-purple-200 px-2.5 py-1 rounded-lg border border-purple-500/40 font-semibold">✨ Salvage Commons</button>
-            </div>
+            </span>
           </div>
-          <div id="bagTownNote" class="text-[10px] text-slate-500 mb-1.5"></div>
-          <div id="bagList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <div id="bagTownNote" class="text-[10px] text-slate-500"></div>
+          <div id="bagList" class="bag-tiles"></div>
         </div>
+        <div id="bagDetail" class="bag-col"></div>
       </div>
     </div>
   </div>

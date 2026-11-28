@@ -107,3 +107,9 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Rares & bosses: +50% max HP per extra living party member while in combat (`e._scaled`), undone when combat ends or on respawn.
 - World map: map window has tabs 🧭 Zone / 🌍 Kaldera (`setMapTab`). Image `public/assets/ui/world_map.jpg` (1600×893, from Ross's painting). Zones in `WORLD_ZONES` (ellipses in the original 2576×1438 painting's pixels; `maps` links built zones to game maps). Explored = any linked map in `state.visited` (saved; inferred from completed quests for older saves). Unexplored/unbuilt zones are drawn darker; explored ones are revealed with a feathered mask (`buildWorldComposite`). Pin = current zone; `!N` badges = active quests whose giver/turn-in or objects are there. Pan (drag), pinch/wheel/± zoom. Pad: d-pad hops zone centres (`worldHop`), A travel, X/Y zoom, L1/R1 tabs; keyboard arrows/Enter/±.
 - Wayshrine rule now enforced: `fastTravelWayshrine` only works when the map was opened from a wayshrine (`mapFromShrine`) or in Dev Mode. Opening at a shrine shows the Kaldera tab with Travel buttons.
+
+## v0.11.1 HUD & Bag layout
+- Bottom: one centre console `#actionConsole` flush to the screen edge (stance, potion, Home, `#hotbar`, TGT), XP bar `#consoleXp` is its bottom edge; cast bar floats above it.
+- Top right: minimap `#minimapWrap` in the corner (tap = map window); zone/gold pill + buttons sit to its left; quest tracker under it. The separate Map button is gone (compact-mode menu keeps its Map tile).
+- Zone banner `#subzoneBanner`: bold name with the description centred underneath; its `top` follows the target frame every HUD update.
+- Bag = paper doll `#bagDoll` | icon grid `#bagList` (upgrades first) | details `#bagDetail`. `state.bagSel` = item uid or `eq:<slot>`; `bagSelect()` picks, picking the same usable item again equips. Defaults to the top upgrade. CSS: `.bag-layout`, `.bag-tile`, `.doll*` in style.css.
