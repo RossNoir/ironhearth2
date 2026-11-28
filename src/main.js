@@ -128,6 +128,60 @@ const ASSET_MANIFEST = [
   { key: 'prop_rig',         category: 'props', label: 'The Draw Engine',     path: './assets/props/rig.png',         sizeHint: '120×62' },
   { key: 'prop_cage',        category: 'props', label: 'Cell-Locked Cage',    path: './assets/props/cage.png',        sizeHint: '24×30' },
   { key: 'prop_cage_open',   category: 'props', label: 'Cage (opened)',       path: './assets/props/cage_open.png',   sizeHint: '24×30' },
+  // v0.14 Anvil Reaches
+  { key: 'tile_rock',     category: 'tiles', label: 'Mountain Rock',       path: './assets/tiles/rock.png',     sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_scree',    category: 'tiles', label: 'Scree',               path: './assets/tiles/scree.png',    sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_snow',     category: 'tiles', label: 'Snow',                path: './assets/tiles/snow.png',     sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_slag',     category: 'tiles', label: 'Slag Crust',          path: './assets/tiles/slag.png',     sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_haulroad', category: 'tiles', label: 'Ore Road',            path: './assets/tiles/haulroad.png', sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_cliff',    category: 'tiles', label: 'Cliff Face',          path: './assets/tiles/cliff.png',    sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_scrap',    category: 'tiles', label: 'Scrapfield Ground',   path: './assets/tiles/scrap.png',    sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_bh_flag',  category: 'tiles', label: 'Brasshollow Flagstones', path: './assets/tiles/bh_flag.png', sizeHint: '16×16 (or 64×16)' },
+  { key: 'prop_bh_inn',    category: 'props', label: 'The Paid-Up Pick (inn)', path: './assets/props/bh_inn.png',   sizeHint: '76×50' },
+  { key: 'prop_bh_store',  category: 'props', label: 'Brasshollow Provisions', path: './assets/props/bh_store.png', sizeHint: '56×42' },
+  { key: 'prop_bh_hall',   category: 'props', label: "Free Miners' Hall",      path: './assets/props/bh_hall.png',  sizeHint: '64×48' },
+  { key: 'prop_bh_house_0', category: 'props', label: 'Brasshollow House',     path: './assets/props/bh_house_0.png', sizeHint: '48×40' },
+  { key: 'prop_bh_house_1', category: 'props', label: 'Brasshollow House (2)', path: './assets/props/bh_house_1.png', sizeHint: '48×40' },
+  { key: 'prop_st_office', category: 'props', label: 'Deepvein Debt Office',   path: './assets/props/st_office.png', sizeHint: '80×52' },
+  { key: 'prop_st_bunk',   category: 'props', label: 'Company Bunkhouse',      path: './assets/props/st_bunk.png',   sizeHint: '60×36' },
+  { key: 'prop_headframe', category: 'props', label: 'Mine Headframe',         path: './assets/props/headframe.png', sizeHint: '44×66' },
+  { key: 'prop_headframe_sealed', category: 'props', label: 'Shaft Nine Headframe (sealed)', path: './assets/props/headframe_sealed.png', sizeHint: '44×66' },
+  { key: 'prop_smelter',   category: 'props', label: 'Smelter Stack',          path: './assets/props/smelter.png',   sizeHint: '30×58' },
+  { key: 'prop_orecart',   category: 'props', label: 'Ore Cart',               path: './assets/props/orecart.png',   sizeHint: '20×16' },
+  { key: 'prop_orecart_empty', category: 'props', label: 'Ore Cart (dumped)',  path: './assets/props/orecart_empty.png', sizeHint: '20×16' },
+  { key: 'prop_slagheap',  category: 'props', label: 'Slag Heap',              path: './assets/props/slagheap.png',  sizeHint: '40×18' },
+  { key: 'prop_scrapheap', category: 'props', label: 'Golem Scrap Heap',       path: './assets/props/scrapheap.png', sizeHint: '36×22' },
+  { key: 'prop_pine_s',    category: 'props', label: 'Pine (small)',           path: './assets/props/pine_small.png', sizeHint: '16×28' },
+  { key: 'prop_pine_l',    category: 'props', label: 'Pine (large)',           path: './assets/props/pine_large.png', sizeHint: '22×38' },
+  { key: 'prop_pine_snow', category: 'props', label: 'Pine (snowy)',           path: './assets/props/pine_snow.png',  sizeHint: '22×38' },
+  { key: 'prop_boulder',   category: 'props', label: 'Boulder',                path: './assets/props/boulder.png',   sizeHint: '24×16' },
+  { key: 'prop_lift',      category: 'props', label: 'Shaft Nine Cage Lift',   path: './assets/props/lift.png',      sizeHint: '30×34' },
+  { key: 'prop_tallydesk', category: 'props', label: 'Tally Desk',             path: './assets/props/tallydesk.png', sizeHint: '22×18' },
+  { key: 'prop_noticepost', category: 'props', label: 'Debt Notice Post',      path: './assets/props/noticepost.png', sizeHint: '14×24' },
+  { key: 'prop_anvil',     category: 'props', label: 'Anvil',                  path: './assets/props/anvil.png',     sizeHint: '16×12' },
+  { key: 'sprite_cragram',   category: 'sprites', label: 'Crag Ram',               path: './assets/sprites/cragram.png',   sizeHint: '48×24' },
+  { key: 'sprite_foreguard', category: 'sprites', label: "Foremen's Guard",        path: './assets/sprites/foreguard.png', sizeHint: '48×24' },
+  { key: 'sprite_sentry',    category: 'sprites', label: 'Shaft Nine Sentry',      path: './assets/sprites/sentry.png',    sizeHint: '48×24' },
+  { key: 'sprite_tallyman',  category: 'sprites', label: 'Deepvein Tallyman',      path: './assets/sprites/tallyman.png',  sizeHint: '48×24' },
+  { key: 'sprite_smelter',   category: 'sprites', label: 'Hollowforged Smelter',   path: './assets/sprites/smelter.png',   sizeHint: '48×24' },
+  { key: 'sprite_slaghound', category: 'sprites', label: 'Slag Hound',             path: './assets/sprites/slaghound.png', sizeHint: '48×24' },
+  { key: 'sprite_husk',      category: 'sprites', label: 'Firstforged Husk',       path: './assets/sprites/husk.png',      sizeHint: '48×24' },
+  { key: 'sprite_stalker',   category: 'sprites', label: 'Greyspine Stalker',      path: './assets/sprites/stalker.png',   sizeHint: '48×24' },
+  { key: 'sprite_crane',     category: 'sprites', label: 'Tallymaster Crane (Rare)', path: './assets/sprites/crane.png',   sizeHint: '56×28' },
+  { key: 'sprite_scrapking', category: 'sprites', label: 'The Scrapheap King (Rare)', path: './assets/sprites/scrapking.png', sizeHint: '56×28' },
+  { key: 'sprite_whitemane', category: 'sprites', label: 'Old Whitemane (Rare)',   path: './assets/sprites/whitemane.png', sizeHint: '56×28' },
+  { key: 'npc_hild',   category: 'npcs', label: 'Forewoman Hild Torin', path: './assets/npcs/hild.png',   sizeHint: '48×24' },
+  { key: 'npc_brin',   category: 'npcs', label: 'Brin Torin',           path: './assets/npcs/brin.png',   sizeHint: '48×24' },
+  { key: 'npc_ketta',  category: 'npcs', label: 'Drillwarden Ketta (Trainer)', path: './assets/npcs/ketta.png', sizeHint: '48×24' },
+  { key: 'npc_mott',   category: 'npcs', label: 'Quiet Mott',           path: './assets/npcs/mott.png',   sizeHint: '48×24' },
+  { key: 'npc_slagg',  category: 'npcs', label: 'Slagg (Firstforged)',  path: './assets/npcs/slagg.png',  sizeHint: '48×24' },
+  { key: 'npc_debtminer', category: 'npcs', label: 'Debt-Miner',        path: './assets/npcs/debtminer.png', sizeHint: '48×24' },
+  { key: 'npc_abra',   category: 'npcs', label: 'Hedgewife Abra (Herbalism)', path: './assets/npcs/abra.png',   sizeHint: '48×24' },
+  { key: 'npc_tobin',  category: 'npcs', label: 'Quarryman Tobin (Mining)',   path: './assets/npcs/tobin.png',  sizeHint: '48×24' },
+  { key: 'npc_iselle', category: 'npcs', label: 'Lampwright Iselle (Essence)', path: './assets/npcs/iselle.png', sizeHint: '48×24' },
+  { key: 'npc_venn',   category: 'npcs', label: 'Crag-Herbalist Venn (Herbalism)', path: './assets/npcs/venn.png', sizeHint: '48×24' },
+  { key: 'npc_durra',  category: 'npcs', label: 'Seam-Boss Durra (Mining)',   path: './assets/npcs/durra.png',  sizeHint: '48×24' },
+  { key: 'npc_maelis', category: 'npcs', label: 'Forge-Sister Maelis (Essence)', path: './assets/npcs/maelis.png', sizeHint: '48×24' },
   { key: 'prop_depot_chest', category: 'props', label: 'Meridian Strongbox',  path: './assets/props/depot_chest.png', sizeHint: '22×18' },
   { key: 'prop_depot_chest_open', category: 'props', label: 'Strongbox (opened)', path: './assets/props/depot_chest_open.png', sizeHint: '22×18' },
   { key: 'sprite_stoker',    category: 'sprites', label: 'Hollowforged Stoker', path: './assets/sprites/stoker.png',  sizeHint: '48×24' },
@@ -295,6 +349,19 @@ const MAPS = {
       { id: 'sh_shaft', name: 'Slagborn Hollow',   sub: 'Collapsed Side-Shaft',       x1: 0, y1: 0, x2: 26*TILE, y2: 36*TILE }
     ]
   },
+  anvil_reaches: {
+    id: 'anvil_reaches', name: 'Anvil Reaches', subtitle: 'Deepvein Mining Country (Lv 12–17)',
+    cols: 120, rows: 90, w: 120 * TILE, h: 90 * TILE, dotColor: '#fb923c',
+    subzones: [
+      { id: 'ar_brass',     name: 'Brasshollow',         sub: "Free Miners' Town · Inn, Store & Wayshrine", x1: 12 * TILE, y1: 56 * TILE, x2: 46 * TILE, y2: 80 * TILE },
+      { id: 'ar_shaft',     name: 'Shaft Nine',          sub: 'Sealed Deepvein Shaft Head (Lv 17)',      x1: 50 * TILE, y1: 0, x2: 70 * TILE, y2: 15 * TILE },
+      { id: 'ar_station',   name: 'Station Nine',        sub: 'Deepvein Company Town (Lv 13–15)',        x1: 42 * TILE, y1: 26 * TILE, x2: 82 * TILE, y2: 50 * TILE },
+      { id: 'ar_slag',      name: 'The Slag Terraces',   sub: 'Hollowforged Smelters (Lv 14–16)',        x1: 0, y1: 26 * TILE, x2: 42 * TILE, y2: 50 * TILE },
+      { id: 'ar_scrap',     name: 'The Scrapfield',      sub: 'Firstforged Graveyard (Lv 15–16)',        x1: 82 * TILE, y1: 26 * TILE, x2: 120 * TILE, y2: 50 * TILE },
+      { id: 'ar_foothills', name: 'Greyspine Foothills', sub: 'Snowline & Stalker Country (Lv 16–17)',   x1: 0, y1: 0, x2: 120 * TILE, y2: 26 * TILE },
+      { id: 'ar_road',      name: 'The Ore Road',        sub: 'Deepvein Haul Road (Lv 12–13)',           x1: 0, y1: 0, x2: 120 * TILE, y2: 90 * TILE }
+    ]
+  },
   millward: {
     id: 'millward', name: 'Millward Depot', subtitle: 'Dungeon (Lv 10–12 · Hard 14–16)', dungeon: true,
     cols: 120, rows: 52, w: 120 * TILE, h: 52 * TILE, dotColor: '#59e6ff',
@@ -315,17 +382,19 @@ const IH_LANE_N  = { x1: 4,  y1: 10, x2: 44, y2: 12 };   // back lane (north hom
 const IH_LANE_S  = { x1: 4,  y1: 30, x2: 44, y2: 32 };   // Lantern Row (south homes)
 const IH_ALLEY   = { x1: 21, y1: 12, x2: 23, y2: 17 };   // alley: back lane <-> Ember Street
 const IH_PLAZA   = { x1: 16, y1: 20, x2: 32, y2: 30 };   // Shrine Square (opens onto Ember Street & Lantern Row)
-const IH_ROADS   = [IH_STREET, IH_LANE_N, IH_LANE_S, IH_ALLEY];
+const IH_NORTH   = { x1: 21, y1: 0,  x2: 24, y2: 10 };   // v0.14: North Gate road up to the Ore Road
+const IH_ROADS   = [IH_STREET, IH_LANE_N, IH_LANE_S, IH_ALLEY, IH_NORTH];
 const IH_GARDENS = [{ x1: 4, y1: 21, x2: 14, y2: 27 }, { x1: 34, y1: 21, x2: 44, y2: 27 }];
 const IH_GARDEN_TREES = [[6, 23.5], [9.5, 26], [12.5, 23], [36, 23.5], [39.5, 26], [42.5, 23]].map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
 const IH_WALLS = [
-  { x: 0, y: 0, w: 48 * TILE, h: 2 * TILE }, { x: 0, y: 34 * TILE, w: 48 * TILE, h: 2 * TILE },
+  { x: 0, y: 0, w: 21 * TILE, h: 2 * TILE }, { x: 24 * TILE, y: 0, w: 24 * TILE, h: 2 * TILE }, { x: 0, y: 34 * TILE, w: 48 * TILE, h: 2 * TILE },
   { x: 46 * TILE, y: 0, w: 2 * TILE, h: 17 * TILE }, { x: 46 * TILE, y: 20 * TILE, w: 2 * TILE, h: 16 * TILE },
   { x: 0, y: 0, w: 2 * TILE, h: 17 * TILE }, { x: 0, y: 20 * TILE, w: 2 * TILE, h: 16 * TILE }
 ];
 const BSIZE = { prop_canteen: [128, 84], prop_shed_0: [96, 72], prop_shed_1: [96, 72], prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
   prop_tavern: [180, 104], prop_forge: [150, 96], prop_lodge: [140, 88], prop_mill: [148, 92], prop_cabin: [88, 72],
-  prop_vale_inn: [152, 100], prop_barn: [128, 92], prop_depot: [256, 136] };
+  prop_vale_inn: [152, 100], prop_barn: [128, 92], prop_depot: [256, 136],
+  prop_bh_inn: [152, 100], prop_bh_store: [112, 84], prop_bh_hall: [128, 96], prop_bh_house_0: [96, 80], prop_bh_house_1: [96, 80], prop_st_office: [160, 104], prop_st_bunk: [120, 72] };
 const BSCALE = 1.2;   // v0.13.1: buildings drawn 20% bigger than their 2x art, grown around their centre (doors and bottoms stay put)
 const mkB = (key, tx, by, extra = {}) => { const [w0, h0] = BSIZE[key], w = Math.round(w0 * BSCALE), h = Math.round(h0 * BSCALE), cx = tx * TILE + w0 / 2; return { key, x: Math.round(cx - w / 2), y: by * TILE - h, w, h, ...extra }; };
 const IH_BUILDINGS = [
@@ -443,8 +512,9 @@ const TV_TREES = [];
 const WW_SLIDE = { x: 68 * TILE, y: 79.4 * TILE };
 const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.active.tv1_slide && state.quests.active.tv1_slide.progress.rubble >= 3));
 const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honeycomb', 'Vale Hearthbloom': 'valebloom', 'Blightcap': 'blightcap', 'Copper Vein': 'copper', 'Cinder Tin': 'tin',
-  'Iron Seam': 'iron', 'Deepvein Silver': 'silver', 'Ember Mote': 'ember', 'Waystone Glow': 'glow', 'Vale Mote': 'vale', 'Hearthglass Shard': 'hearthglass' };
-const DEV_SAFE = { thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 8 * TILE, y: 18 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+  'Iron Seam': 'iron', 'Deepvein Silver': 'silver', 'Ember Mote': 'ember', 'Waystone Glow': 'glow', 'Vale Mote': 'vale', 'Hearthglass Shard': 'hearthglass',
+  'Crag Sage': 'cragsage', 'Slagsteel Seam': 'slagsteel', 'Forge Mote': 'forgemote' };
+const DEV_SAFE = { anvil_reaches: { x: 32.5 * TILE, y: 73.6 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 8 * TILE, y: 18 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
 // Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
@@ -473,12 +543,78 @@ const MD_SOLIDS = [{ x: MD.engine.x - 92, y: MD.engine.y - 50, w: 184, h: 46 }, 
   .concat(MD.racks.map(([x, y]) => ({ x: x * TILE - 26, y: y * TILE - 30, w: 52, h: 30 })))
   .concat(MD.coils.map(([x, y]) => ({ x: x * TILE - 12, y: y * TILE - 18, w: 24, h: 18 })));
 
+// ---------------- ANVIL REACHES (v0.14 · Lv 12–17, tile coords) ----------------
+// Deepvein mining country north of Ironhearth. The Ore Road climbs from the North Gate (south edge) past Brasshollow (free
+// miners' town, south-west) through a cliff cut to Station Nine (company town, centre); the Slag Terraces lie west, the Scrapfield
+// east, and a second cliff band rises to the Greyspine Foothills and the sealed head of Shaft Nine.
+const AR_ROADS = [
+  { x1: 57, y1: 8, x2: 62, y2: 90 },     // the Ore Road: North Gate -> Brasshollow turn -> Station Nine -> Shaft Nine
+  { x1: 43, y1: 68, x2: 57, y2: 71 },    // Brasshollow road
+  { x1: 14, y1: 41, x2: 18, y2: 73 },    // Brasshollow north path, up through the west cliff cut
+  { x1: 14, y1: 70, x2: 22, y2: 73 },
+  { x1: 14, y1: 38, x2: 102, y2: 41 },   // Station Nine street: west to the Terraces, east to the Scrapfield
+  { x1: 98, y1: 18, x2: 102, y2: 38 },   // Scrapfield climb
+  { x1: 18, y1: 18, x2: 22, y2: 38 },    // Terraces climb
+  { x1: 18, y1: 18, x2: 102, y2: 21 }    // foothill trail
+];
+const AR_CLIFFS = [   // cliff bands: solid rock faces with cuts where the roads climb
+  { y1: 24.2, y2: 26.4, gaps: [[17, 23], [56, 63], [97, 103]] },
+  { y1: 50.6, y2: 52.8, gaps: [[12, 20], [56, 63]] }
+];
+AR_CLIFFS.forEach(c => { c.segs = []; let x = 0; c.gaps.forEach(([a, b]) => { if (a > x) c.segs.push([x, a]); x = b; }); if (x < 120) c.segs.push([x, 120]); });
+const AR_SNOW = { x1: 0, y1: 0, x2: 120, y2: 9 };
+const AR_SLAG = { x1: 1, y1: 27, x2: 40, y2: 49 };
+const AR_STATION = { x1: 43, y1: 27, x2: 81, y2: 50 };
+const AR_SCRAP = { x1: 84, y1: 27, x2: 119, y2: 50 };
+const BH_SQUARE = { x1: 22, y1: 66, x2: 43, y2: 77 };
+const AR_BUILDINGS = [
+  mkB('prop_bh_house_0', 17.5, 66), mkB('prop_bh_inn', 22, 66, { label: 'THE PAID-UP PICK · INN', color: '#fde68a' }),
+  mkB('prop_bh_hall', 28.6, 66, { label: "FREE MINERS' HALL", color: '#fdba74' }), mkB('prop_bh_store', 34.4, 66, { label: 'BRASSHOLLOW PROVISIONS', color: '#fde68a' }),
+  mkB('prop_bh_house_1', 39.4, 66),
+  mkB('prop_st_bunk', 44, 38), mkB('prop_st_bunk', 49, 38), mkB('prop_st_office', 63.5, 38, { label: 'DEEPVEIN DEBT OFFICE · STATION NINE', color: '#fca5a5' }), mkB('prop_st_bunk', 70.5, 38)
+];
+const BH_INN_DOOR = { x: 22 * TILE + 76, y: 66 * TILE + 18 };
+const BH_STORE_DOOR = { x: 34.4 * TILE + 56, y: 66 * TILE + 18 };
+const BH_HEARTH = { x: 32.5 * TILE, y: 71.4 * TILE, r: 58 };
+const BH_WAYSHRINE = { x: 24.6 * TILE, y: 70.4 * TILE, r: 30, map: 'anvil_reaches', name: 'Brasshollow Wayshrine' };
+const AR_ENTRY = { x: 59.5 * TILE, y: 86.2 * TILE };
+const AR_LAMPS = [[23, 76.6], [42, 76.6], [23, 67.6], [42, 67.6], [47, 71.6], [53, 71.6], [56.4, 66], [62.6, 66], [56.4, 80], [62.6, 80],
+  [56.4, 41.6], [62.6, 41.6], [56.4, 36.6], [62.6, 36.6], [17.2, 52.4], [13.2, 52.4]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
+const AR_SMELTERS = [[6, 31.2], [15, 29.6], [28, 31.2], [9, 42.4], [24, 44.4], [35, 34]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
+const AR_HEAPS = [[19, 33], [4, 46], [31.4, 43.6], [37, 47.4]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
+const AR_SCRAPS = [[88, 31], [96, 34], [106, 30], [114, 36], [92, 46], [110, 47], [102, 44], [117, 29.4]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
+const AR_POOLS = [[11, 36, 40], [20, 47.4, 34], [33, 29, 30], [3, 40, 26]];
+const AR_CARTS_DECOR = [[47, 46.7], [53, 46.7], [68, 46.7], [74, 46.7]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
+const AR_HEADFRAME = { x: 77.6 * TILE, y: 38 * TILE };
+const AR_SHAFT = { x: 59.5 * TILE, y: 6.6 * TILE };
+const AR_BOULDERS = [[70, 62], [86, 58], [102, 66], [94, 78], [110, 84], [76, 84], [46, 86], [34, 84], [8, 62], [6, 80], [40, 58], [80, 30], [44, 22], [72, 22], [88, 12], [12, 6], [108, 22], [30, 14]]
+  .map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
+const AR_TREES = [];
+(function seedPines() {
+  let sd = 9091; const rand = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
+  const inR = (tx, ty, r, m = 0) => tx >= r.x1 - m && tx <= r.x2 + m && ty >= r.y1 - m && ty <= r.y2 + m;
+  for (let i = 0; i < 300; i++) {
+    const tx = 2 + Math.floor(rand() * 116), ty = 2 + Math.floor(rand() * 85), r = 22 + Math.floor(rand() * 10);
+    if (AR_ROADS.some(q => inR(tx, ty, q, 2)) || inR(tx, ty, { x1: 10, y1: 54, x2: 46, y2: 80 }) || inR(tx, ty, AR_STATION, 1) || inR(tx, ty, AR_SLAG, 1) || inR(tx, ty, AR_SCRAP, 1)) continue;
+    if (AR_CLIFFS.some(c => ty >= c.y1 - 2 && ty <= c.y2 + 1) || inR(tx, ty, { x1: 50, y1: 0, x2: 70, y2: 15 })) continue;
+    if (ty > 54 && tx > 64 && rand() < 0.55) continue;   // the ram pastures stay open
+    AR_TREES.push({ x: tx * TILE, y: ty * TILE, r, snow: ty < 11 });
+  }
+})();
+const AR_SOLIDS = AR_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
+  .concat(...AR_CLIFFS.map(c => c.segs.map(([a, b]) => ({ x: a * TILE, y: c.y1 * TILE + 6, w: (b - a) * TILE, h: (c.y2 - c.y1) * TILE - 10 }))))
+  .concat(AR_SMELTERS.map(p => ({ x: p.x - 26, y: p.y - 22, w: 52, h: 22 })))
+  .concat([{ x: AR_HEADFRAME.x - 36, y: AR_HEADFRAME.y - 20, w: 72, h: 20 }, { x: AR_SHAFT.x - 38, y: AR_SHAFT.y - 22, w: 76, h: 22 }]);
+const northGateOpen = () => !!state.quests.completed.tv9_nine;
+const AR_TOUGH = { hp: 3.2, dmg: 1.45, rareHp: 1.75 };   // Anvil Reaches enemies vs the base formula (rares: on top of their usual double health)
+
 const RR_INN_DOOR = { x: 56 * TILE + 70, y: 43 * TILE + 18 };
 const SOLIDS = {
   ironhearth: IH_WALLS.concat(IH_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))),
   whispering_woods: WW_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })),
   slagborn_hollow: [],
   millward: MD_SOLIDS,
+  anvil_reaches: AR_SOLIDS,
   thornmere: TV_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
     .concat([[0, 58], [62, 100], [104, 120]].map(([a, b]) => ({ x: a * TILE, y: TV_RIVER.y1 * TILE - 6, w: (b - a) * TILE, h: (TV_RIVER.y2 - TV_RIVER.y1) * TILE - 4 })))
     .concat(TV_PYLONS.map(p => ({ x: p.x - 14, y: p.y - 10, w: 28, h: 10 }))),
@@ -489,7 +625,8 @@ const INNS = {
   ironhearth:   { id: 'ironhearth',   name: 'The Banked Ember', map: 'ironhearth',       door: IH_INN_DOOR, keeper: 'Innkeep Bramwell', band: [1, 20], mix: [15, 40, 30, 15], blurb: 'The capital draws the best blades in Kaldera.' },
   hearthgate:   { id: 'hearthgate', name: 'The Coal-Lamp Canteen', map: 'hearthgate', door: HG_INN_DOOR, keeper: 'Matron Hesk', band: [1, 4], mix: [55, 40, 5, 0], blurb: 'Rail hands and farm kids looking for their first job.' },
   rangers_rest: { id: 'rangers_rest', name: "Ranger's Rest Lodge", map: 'whispering_woods', door: RR_INN_DOOR, keeper: 'Warden Ilse', band: [1, 7], mix: [35, 45, 18, 2], blurb: 'Woodsfolk and wardens between patrols.' },
-  thornmere:    { id: 'thornmere', name: 'The Millrace Inn', map: 'thornmere', door: TV_INN_DOOR, keeper: 'Widow Fenn', band: [6, 12], mix: [25, 45, 24, 6], blurb: 'Vale militia and caravan guards, hardened by the Grid.' }
+  thornmere:    { id: 'thornmere', name: 'The Millrace Inn', map: 'thornmere', door: TV_INN_DOOR, keeper: 'Widow Fenn', band: [6, 12], mix: [25, 45, 24, 6], blurb: 'Vale militia and caravan guards, hardened by the Grid.' },
+  brasshollow:  { id: 'brasshollow', name: 'The Paid-Up Pick', map: 'anvil_reaches', door: BH_INN_DOOR, keeper: 'Innkeep Dorrit Vane', band: [10, 17], mix: [15, 42, 33, 10], blurb: 'Free miners and Open Hearth smiths who know every switchback on the mountain.' }
 };
 
 // Hand-lit Waystones along Lamplight Road
@@ -531,19 +668,24 @@ const PORTALS = [
   { id: 'sh_to_ww', map: 'slagborn_hollow',  x: 4 * TILE,   y: 18 * TILE, r: 36, toMap: 'whispering_woods', toX: 21 * TILE,  toY: 72 * TILE, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' },
   { id: 'tv_to_md', map: 'thornmere', x: 99.1 * TILE, y: 61.6 * TILE, r: 30, toMap: 'millward', toX: MD.entry.x, toY: MD.entry.y, label: '[E / A] Drop down the coal chute: Millward Depot (Lv 10–12 · party of 3)', pill: '[E / A] Coal Chute', icon: '⛏️', dungeon: true,
     locked: () => !state.quests.completed.tv7_depot, lockedLabel: 'Coal chute: jammed solid', lockedMsg: '⛏️ The coal chute is jammed with clinker. Reeve Maddock wants you to look at the depot doors first, then find Signalman Osk.' },
-  { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: 97.2 * TILE, toY: 62.6 * TILE, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' }
+  { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: 97.2 * TILE, toY: 62.6 * TILE, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' },
+  // v0.14 Anvil Reaches: the North Gate at the top of Ironhearth's alley
+  { id: 'ih_to_ar', map: 'ironhearth', x: 22.5 * TILE, y: 1.5 * TILE, r: 36, toMap: 'anvil_reaches', toX: AR_ENTRY.x, toY: AR_ENTRY.y, label: '[E / A] North Gate: the Ore Road to the Anvil Reaches (Lv 12–17)', pill: '[E / A] Anvil Reaches', icon: '⛰️',
+    locked: () => !northGateOpen(), lockedLabel: 'North Gate: barred by the Gatewall watch', lockedMsg: '🚧 The North Gate stays barred. The watch opens it for nobody without the Reeve of Thornmere’s word, and he wants Millward dealt with first.' },
+  { id: 'ar_to_ih', map: 'anvil_reaches', x: 59.5 * TILE, y: 88.7 * TILE, r: 36, toMap: 'ironhearth', toX: 22.5 * TILE, toY: 4.2 * TILE, label: '[E / A] South through the North Gate to Ironhearth', pill: '[E / A] Ironhearth', icon: '🏰' }
 ];
 
 
 // ---------------- TREES (v0.13.1) ----------------
 // Each tree: sprite (small/large) and a scale, so the woods mix saplings and old giants (about 1.2–2.3 characters tall).
 // The trunk is solid; the canopy is drawn in depth order, so walking north of a tree puts you behind its leaves.
-const TREE_SETS = { whispering_woods: WW_TREES, thornmere: TV_TREES, ironhearth: IH_GARDEN_TREES };
+const TREE_SETS = { whispering_woods: WW_TREES, thornmere: TV_TREES, ironhearth: IH_GARDEN_TREES, anvil_reaches: AR_TREES };
 (function sizeTrees() {
   for (const k in TREE_SETS) TREE_SETS[k].forEach(t => {
     const h = Math.abs(Math.sin(t.x * 12.9898 + t.y * 78.233) * 43758.5453) % 1;
     t.big = k !== 'ironhearth' && (t.r || 22) >= 27;
     t.s = t.big ? 2.4 + h * 1.1 : 2.1 + h * 0.8;
+    if (k === 'anvil_reaches') { t.pine = true; t.s = t.big ? 2.0 + h * 0.8 : 1.9 + h * 0.7; }   // pines: tall and narrow
     t.base = t.y + 24;
   });
 })();
@@ -555,7 +697,7 @@ function settleTrees() {
     const pts = [...state.nodes.filter(n => n.map === map),
       ...WORLD_OBJECTS.filter(o => o.map === map), ...QUEST_GIVERS.filter(n => n.map === map), ...PORTALS.filter(p => p.map === map),
       ...Object.values(INNS).filter(i => i.map === map).map(i => i.door), ...VENDORS.filter(v => v.map === map).map(v => v.door),
-      ...[IH_WAYSHRINE, WW_WAYSHRINE, TV_WAYSHRINE, WW_CAMPFIRE, TV_HEARTH].filter(w => !w.map || w.map === map)];
+      ...[IH_WAYSHRINE, WW_WAYSHRINE, TV_WAYSHRINE, WW_CAMPFIRE, TV_HEARTH, BH_WAYSHRINE, BH_HEARTH].filter(w => !w.map || w.map === map)];
     const homes = state.enemies.filter(e => e.map === map);
     for (const t of list) if (!pts.some(p => p && Math.hypot(p.x - t.x, p.y - t.base) < 62) && !homes.some(e => Math.hypot(e.homeX - t.x, e.homeY + 14 - t.base) < 34)) keep.push(t);
     list.length = 0; keep.forEach(t => list.push(t));
@@ -565,10 +707,10 @@ function settleTrees() {
 }
 function drawTree(t) {
   // you (or a party member) behind the leaves: the canopy fades so you never lose your character
-  const hw = (t.big ? 14 : 11) * t.s, top = t.base - (t.big ? 32 : 26) * t.s;
+  const hw = (t.pine ? (t.big ? 11 : 8) : t.big ? 14 : 11) * t.s, top = t.base - (t.pine ? (t.big ? 38 : 28) : t.big ? 32 : 26) * t.s;
   const hid = state.party.some(m => m.hp > 0 && m.y < t.base - 10 && m.y + 14 > top && Math.abs(m.x - t.x) < hw);
   if (hid) ctx.globalAlpha = 0.45;
-  const ok = drawProp(t.big ? 'prop_tree_l' : 'prop_tree_s', t.x, t.base, t.s);
+  const ok = drawProp(t.pine ? (t.snow && t.big ? 'prop_pine_snow' : t.big ? 'prop_pine_l' : 'prop_pine_s') : t.big ? 'prop_tree_l' : 'prop_tree_s', t.x, t.base, t.s);
   ctx.globalAlpha = 1; if (ok) return;
   ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 2.5 * t.s, t.base - 9 * t.s, 5 * t.s, 9 * t.s);
   ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(t.x, t.base - 16 * t.s, 10 * t.s, 0, Math.PI * 2); ctx.fill();
@@ -664,6 +806,32 @@ const QUEST_GIVERS = [
     x: 29.2 * TILE, y: 65.2 * TILE, kind: 'npc', idleLine: 'Four generations on this land and it\'s never once tried to eat us. Until now.' },
   { id: 'osk', map: 'thornmere', name: 'Signalman Osk', title: 'Millward Depot (in hiding)', assetKey: 'npc_osk', icon: '🚦', color: '#f87171', accent: '#1e3a8a',
     x: 86.6 * TILE, y: 50.4 * TILE, kind: 'npc', idleLine: 'Twenty years I signalled trains into that shed. Now I count Wardens.' },
+  // ---- v0.14 profession trainers in the smaller towns (craft next to any trainer of your profession)
+  { id: 'abra', map: 'thornmere', name: 'Hedgewife Abra', title: 'Thornmere · Herbalism & Apothecary', assetKey: 'npc_abra', icon: '🌿', color: '#4ade80', accent: '#3f6a2e',
+    x: 56.2 * TILE, y: 30.8 * TILE, kind: 'npc', prof: 'herbalism', idleLine: 'Mira taught me the Hearthbloom. The Blightcap I taught myself, the hard way.' },
+  { id: 'tobin', map: 'thornmere', name: 'Quarryman Tobin', title: 'Thornmere · Mining & Smithing', assetKey: 'npc_tobin', icon: '⛏️', color: '#fbbf24', accent: '#5a4a3a',
+    x: 66.8 * TILE, y: 31.0 * TILE, kind: 'npc', prof: 'mining', idleLine: 'Iron in the ridge, silver under the depot. Meridian only ever wanted the cells.' },
+  { id: 'iselle', map: 'thornmere', name: 'Lampwright Iselle', title: 'Thornmere · Essence & Hearthwright', assetKey: 'npc_iselle', icon: '🔮', color: '#c084fc', accent: '#3a4a6a',
+    x: 61.0 * TILE, y: 30.8 * TILE, kind: 'npc', prof: 'essence', idleLine: 'Vale motes drift off the hearth like sparks off a forge. Catch them before the Grid does.' },
+  // ---- v0.14 Anvil Reaches
+  { id: 'hild', map: 'anvil_reaches', name: 'Forewoman Hild Torin', title: "Brasshollow · Free Miners' Hall", assetKey: 'npc_hild', icon: '⛏️', color: '#fb923c', accent: '#3f8f5a',
+    x: 30.6 * TILE, y: 68.2 * TILE, kind: 'npc', idleLine: 'My brother went down Shaft Nine with five others and the cartel wrote them off as yield loss. I never signed that.' },
+  { id: 'brin', map: 'anvil_reaches', name: 'Brin Torin', title: 'Lookout · Slag Terraces', assetKey: 'npc_brin', icon: '🔭', color: '#fdba74', accent: '#6a5a3e',
+    x: 20.2 * TILE, y: 49.2 * TILE, kind: 'npc', idleLine: 'Aunt Hild says I watch. So I watch. Smelters pour every forty breaths. Hounds come running when they do.' },
+  { id: 'mott', map: 'anvil_reaches', name: 'Quiet Mott', title: 'Debt-Miner · Station Nine', assetKey: 'npc_mott', icon: '🏷️', color: '#cbd5e1', accent: '#5a5048',
+    x: 44.6 * TILE, y: 48 * TILE, kind: 'npc', idleLine: 'Tag four-four-one. Owe them eleven years. Talk low.' },
+  { id: 'slagg', map: 'anvil_reaches', name: 'Slagg', title: 'Firstforged · The Scrapfield', assetKey: 'npc_slagg', icon: '🔥', color: '#fbbf24', accent: '#6a4426',
+    x: 86.4 * TILE, y: 44.4 * TILE, kind: 'npc', idleLine: 'I WAS BUILT TO HOLD A DOOR. THEY TOLD ME TO HOLD IT SHUT. I STILL REMEMBER WHO WAS ON THE OTHER SIDE.' },
+  { id: 'ketta', map: 'anvil_reaches', name: 'Drillwarden Ketta', title: 'Brasshollow · Trainer', assetKey: 'npc_ketta', icon: '🔨', color: '#86efac', accent: '#14532d',
+    x: 41.4 * TILE, y: 73.6 * TILE, kind: 'trainer', idleLine: 'Kova sends me her worst. I send them back up the mountain. Most of them come down again.' },
+  { id: 'bhboard', map: 'anvil_reaches', name: 'Brasshollow Notice Stone', title: "The Free Miners' Warrants", assetKey: 'npc_board', icon: '📋', color: '#38bdf8', accent: '#1e3a8a',
+    x: 39.8 * TILE, y: 68.8 * TILE, kind: 'board', idleLine: 'Carved, not pinned: the wind up here takes paper. Bounties, a lost goat, a wedding.' },
+  { id: 'venn', map: 'anvil_reaches', name: 'Crag-Herbalist Venn', title: 'Brasshollow · Herbalism & Apothecary', assetKey: 'npc_venn', icon: '🌿', color: '#4ade80', accent: '#5a4a3a',
+    x: 25.6 * TILE, y: 75.4 * TILE, kind: 'npc', prof: 'herbalism', idleLine: 'Crag Sage grows where nothing else will. Bitter as a foreman, and twice as useful.' },
+  { id: 'durra', map: 'anvil_reaches', name: 'Seam-Boss Durra', title: 'Brasshollow · Mining & Smithing', assetKey: 'npc_durra', icon: '⛏️', color: '#fbbf24', accent: '#6a4a3a',
+    x: 31.6 * TILE, y: 75.6 * TILE, kind: 'npc', prof: 'mining', idleLine: 'Slagsteel is what you get when the smelters run too hot. The cartel calls it waste. I call it the best blade metal in Kaldera.' },
+  { id: 'maelis', map: 'anvil_reaches', name: 'Forge-Sister Maelis', title: 'Brasshollow · Essence & Hearthwright', assetKey: 'npc_maelis', icon: '🔮', color: '#c084fc', accent: '#6a241c',
+    x: 37.6 * TILE, y: 75.4 * TILE, kind: 'npc', prof: 'essence', idleLine: 'A forge mote is a hearth’s spark that forgot to go out. They gather where the smelters breathe.' },
   { id: 'osk_depot', map: 'millward', name: 'Signalman Osk', title: 'Coal Bunker · Millward Depot', assetKey: 'npc_osk', icon: '🚦', color: '#f87171', accent: '#1e3a8a',
     x: 5.4 * TILE, y: 28.4 * TILE, kind: 'npc', idleLine: 'That console by the chute is my old lever frame. Throw the big red one and the whole shed starts over. Don’t ask how.' }
 ];
@@ -1211,12 +1379,241 @@ Object.assign(QUEST_DEFS, {
     rewards: { gold: 70, tokens: 1, potions: 1, mats: null, gear: null }
   }
 });
+// ---------------- v0.14: Anvil Reaches (Lv 12-17) ----------------
+// Story: Depot Nine and Shaft Nine are two halves of one cartel deal. Deepvein sealed six miners in Shaft Nine to work the last deep
+// vein in secret; Meridian's draw-cells and a Halcyon buyer pay for it. Chains: Hild (story) · Mott (Station Nine) · Brin (terraces) ·
+// Slagg (the sealing) · the notice stone. Ends at the sealed head of Shaft Nine (dungeon next update).
+const reachGear = (slot, rarity, names) => () => {
+  const cls = getPlayer().cls, it = makeItem(cls, slot, rarity, Math.max(12, state.level), typeof names === 'string' ? names : names[cls]);
+  it.uid = 'q_' + Date.now() + '_' + Math.floor(Math.random() * 999); if (slot === 'ring') it.classes = null; return it;
+};
+Object.assign(QUEST_DEFS, {
+  ar1_road: {
+    id: 'ar1_road', title: 'The Ore Road', giverId: 'reeve', turnInId: 'hild', type: 'story', repeatable: false, prereq: 'tv9_nine',
+    objectives: [{ id: 'brass', type: 'visit', target: 'ar_brass', label: 'Reach Brasshollow (North Gate, Ironhearth)', required: 1 }],
+    dialogue: {
+      offer: 'Read this. Prest’s orders: "Depot Nine output to the Shaft Nine account. Halcyon buyer confirmed." Depot Nine is our shed. Shaft Nine is Deepvein’s, up in the Anvil Reaches. Whatever they’re building, Millward was only half of it. Take the North Gate out of Ironhearth and find Forewoman Hild Torin in Brasshollow. If anyone knows what’s down Shaft Nine, it’s her.',
+      progress: 'The North Gate is at the top of the alley behind Ember Street in Ironhearth. Follow the Ore Road north and take the west turn to Brasshollow.',
+      turnIn: 'Maddock sent you? With Prest’s papers? ...Sit down. That shaft took my brother. Deepvein says the Shaft Nine crew died in a collapse. The cartel never closed a shaft that was still making money.'
+    },
+    rewards: { gold: 60, tokens: 1, potions: 1, mats: null, gear: null }
+  },
+  ar2_convoy: {
+    id: 'ar2_convoy', title: 'Ore on the Road', giverId: 'hild', type: 'story', repeatable: false, prereq: 'ar1_road',
+    objectives: [
+      { id: 'cart', type: 'inspect', target: 'cart', label: 'Deepvein ore carts dumped (Ore Road)', required: 3 },
+      { id: 'guard', type: 'kill', target: 'foreguard', label: "Foremen's Guard driven off", required: 6 }
+    ],
+    dialogue: {
+      offer: 'Every cart that comes down the Ore Road carries ore from a "closed" shaft. Dump three of them on the shoulder and look at what spills out. The Foremen’s Guard will object. Object back.',
+      progress: 'The convoys stop along the Ore Road between the North Gate and the cliff cut. Tip the carts; deal with their guards.',
+      turnIn: 'Deep silver. You only get that colour below the ninth level. They are working Shaft Nine, and they are lying about it.'
+    },
+    rewards: { gold: 70, tokens: 0, potions: 1, mats: null, gear: reachGear('boots', 'uncommon', { vanguard: 'Ore Road Greaves', arcanist: 'Switchback Slippers', mender: 'Haul-Track Boots' }) }
+  },
+  ar_rams: {
+    id: 'ar_rams', title: 'Warrant: Crag Rams', giverId: 'bhboard', type: 'bounty', repeatable: false, prereq: 'ar1_road',
+    objectives: [{ id: 'ram', type: 'kill', target: 'cragram', label: 'Crag Rams culled in the pastures', required: 6 }],
+    dialogue: {
+      offer: 'NOTICE: The rams have learned the convoys carry salt licks. They’ve learned to charge the carts. They’ve learned to charge us. Cull six in the pastures east of the Ore Road. The town pays in coin and mutton.',
+      progress: 'Crag Rams graze the open pastures east of the Ore Road. They won’t start the fight.',
+      turnIn: 'Six fewer horns on the road. Dorrit at the Pick says the mutton’s on her.'
+    },
+    rewards: { gold: 55, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  ar_infirmary: {
+    id: 'ar_infirmary', title: 'Notice: Infirmary Stock', giverId: 'bhboard', type: 'bounty', repeatable: false, prereq: 'ar1_road',
+    objectives: [{ id: 'herb', type: 'gather', target: 'herb', label: 'Herbs gathered (Crag Sage on the heights, Hearthbloom in the pastures)', required: 5 }],
+    dialogue: {
+      offer: 'NOTICE: Every miner who walks off Station Nine walks in coughing. The infirmary needs herbs: Crag Sage on the high ground, Hearthbloom in the low pastures. Anyone may pick them for this.',
+      progress: 'Crag Sage grows in the Greyspine Foothills and the eastern pastures; Hearthbloom in the pastures off the Ore Road. While this notice is open you can pick them whatever your profession.',
+      turnIn: 'Venn will have it steeped by nightfall. The coughing will quiet. Some of it.'
+    },
+    rewards: { gold: 50, tokens: 0, potions: 2, mats: null, gear: null }
+  },
+  ar3_station: {
+    id: 'ar3_station', title: 'Station Nine', giverId: 'hild', turnInId: 'mott', type: 'story', repeatable: false, prereq: 'ar2_convoy',
+    objectives: [
+      { id: 'station', type: 'visit', target: 'ar_station', label: 'Reach Station Nine (north up the Ore Road)', required: 1 },
+      { id: 'notice', type: 'inspect', target: 'notice', label: 'Debt notices read on Station Nine street', required: 3 }
+    ],
+    dialogue: {
+      offer: 'Station Nine sits on top of the cliff cut. Company town: company store, company scrip, company debt. Read their notice posts, then find a man called Mott. Tag four-four-one. He sends word down to us when he can.',
+      progress: 'Take the Ore Road north through the cliff cut. Read three notice posts on the street, then look for Mott at the west end, behind the bunkhouses.',
+      turnIn: '...You read the notices? Then you know. "Shaft Nine: crew lost in collapse. Debts transferred to next of kin." They moved six men’s debt onto their families and kept the men.'
+    },
+    rewards: { gold: 70, tokens: 0, potions: 0, mats: null, gear: null }
+  },
+  ar4_scrip: {
+    id: 'ar4_scrip', title: 'Paper Chains', giverId: 'mott', type: 'story', repeatable: false, prereq: 'ar3_station',
+    objectives: [
+      { id: 'desk', type: 'inspect', target: 'desk', label: 'Tally desks burned (outside the Debt Office)', required: 4 },
+      { id: 'tally', type: 'kill', target: 'tallyman', label: 'Tallymen stopped', required: 5 }
+    ],
+    dialogue: {
+      offer: 'Every name in this town is in a book on a tally desk outside the Debt Office. Burn the books and nobody knows who owes what. Mind the Tallymen. Their Debt Lash hurts like the real thing. Stop them reading and it stops.',
+      progress: 'The tally desks stand in front of the Debt Office, east of the Ore Road. Interrupt a Tallyman’s Debt Lash if you can.',
+      turnIn: 'Smell that? Eleven years of my life going up like kindling. They’ll rewrite it. But not tonight.'
+    },
+    rewards: { gold: 80, tokens: 0, potions: 1, mats: null, gear: reachGear('weapon', 'uncommon', { vanguard: 'Tally-Breaker Axe', arcanist: 'Burnt-Ledger Wand', mender: 'Scrip-Ash Censer' }) }
+  },
+  ar_halcyon: {
+    id: 'ar_halcyon', title: 'Halcyon’s Signature', giverId: 'mott', turnInId: 'sesh', type: 'story', repeatable: false, prereq: 'ar4_scrip',
+    objectives: [{ id: 'contract', type: 'inspect', target: 'contract', label: 'The Halcyon contract taken (Debt Office strongbox)', required: 1 }],
+    dialogue: {
+      offer: 'In the fire, one book didn’t burn. Cartel paper, wax seal, a sun on it. Halcyon. It’s locked in the strongbox by the office door. Take it to someone who can read cartel ink. Not me. I just mine.',
+      progress: 'The strongbox sits beside the Debt Office door. Take the contract to Sesh-Ri in Thornmere Crossing.',
+      turnIn: 'A Compact seal. Halcyon buys "deep-vein hearth ore, delivered charged". Charged, from Meridian’s cells. Deepvein digs it, Meridian fills it from your hearths, Halcyon buys it. Three cartels, one contract. I will make copies. Many copies.'
+    },
+    rewards: { gold: 90, tokens: 1, potions: 0, mats: null, gear: null }
+  },
+  ar5_escape: {
+    id: 'ar5_escape', title: 'The Night Shift', giverId: 'mott', type: 'story', repeatable: false, prereq: 'ar4_scrip',
+    objectives: [
+      { id: 'bunk', type: 'inspect', target: 'bunk', label: 'Debt-miners woken and sent down to Brasshollow', required: 4 },
+      { id: 'guard', type: 'kill', target: 'foreguard', label: "Foremen's Guard kept busy", required: 5 }
+    ],
+    dialogue: {
+      offer: 'Books are ash. Nobody can prove who owes. So tonight, anyone who wants to walk out, walks. Knock on the bunkhouse doors and the pit cage, tell them Brasshollow will have them, and keep the Guard looking at you.',
+      progress: 'Bunkhouses line the north side of Station Nine street; the pit cage is under the headframe at the east end.',
+      turnIn: 'Forty-one of them on the Ore Road by moonrise. Hild will feed them. I’m staying. Somebody has to tell the next shift.'
+    },
+    rewards: { gold: 90, tokens: 1, potions: 1, mats: null, gear: reachGear('armor', 'uncommon', { vanguard: 'Night-Shift Cuirass', arcanist: 'Lamp-Black Robe', mender: 'Bunkhouse Jerkin' }) }
+  },
+  ar_bounty2: {
+    id: 'ar_bounty2', title: "Warrant: Foremen's Guard", giverId: 'bhboard', type: 'bounty', repeatable: true, prereq: 'ar3_station',
+    objectives: [{ id: 'guard', type: 'kill', target: 'foreguard', label: "Foremen's Guard discouraged", required: 8 }],
+    dialogue: {
+      offer: "WARRANT (Free Miners' Hall): The Foremen's Guard are stopping our carts as well as theirs. Discourage eight, on the Ore Road or in Station Nine. Repeatable.",
+      progress: "The Foremen's Guard ride the Ore Road convoys and hold Station Nine.",
+      turnIn: 'Eight. The Hall pays, and the carters drink to you.'
+    },
+    rewards: { gold: 70, tokens: 0, potions: 0, mats: null, gear: null }
+  },
+  ar_crane: {
+    id: 'ar_crane', title: 'Tallymaster Crane', giverId: 'mott', type: 'story', repeatable: false, prereq: 'ar5_escape', dungeon: true,
+    objectives: [{ id: 'crane', type: 'kill', target: 'crane', label: 'Tallymaster Crane defeated (Debt Office steps)', required: 1 }],
+    dialogue: {
+      offer: 'Crane runs the office. He wrote "acceptable yield loss" in the Shaft Nine ledger. He stands on the office steps every evening and reads the day’s debts aloud. Bring your crew. His Foreclosure will put a fighter on the ground.',
+      progress: 'Tallymaster Crane holds the street in front of the Debt Office. Interrupt his Foreclosure.',
+      turnIn: 'He kept a little book in his coat. Every name he ever "wrote down". Hild should have it.'
+    },
+    rewards: { gold: 110, tokens: 1, potions: 1, mats: null, gear: reachGear('ring', 'rare', 'Tallymaster’s Signet') }
+  },
+  ar6_terraces: {
+    id: 'ar6_terraces', title: 'Slag and Smoke', giverId: 'hild', turnInId: 'brin', type: 'story', repeatable: false, prereq: 'ar5_escape',
+    objectives: [
+      { id: 'smelter', type: 'kill', target: 'smelter', label: 'Hollowforged Smelters stilled', required: 5 },
+      { id: 'hound', type: 'kill', target: 'slaghound', label: 'Slag Hounds put down', required: 4 }
+    ],
+    dialogue: {
+      offer: 'The silver from Shaft Nine has to be smelted somewhere. The Slag Terraces, west of Station Nine. Deepvein runs them with Hollowforged that pour slag like rain. Step out of the glowing ground. Then find my nephew Brin at the terraces’ south end. He’s been counting.',
+      progress: 'The Slag Terraces are west along Station Nine street, or up the path from Brasshollow. Smelters pour burning slag where you stand: move.',
+      turnIn: 'You came through the terraces? Without a burn? Aunt Hild said you would. Listen: every forty breaths they pour, and the stacks run day and night. They’re smelting more than any open shaft could feed.'
+    },
+    rewards: { gold: 80, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  ar7_stacks: {
+    id: 'ar7_stacks', title: 'Choke the Stacks', giverId: 'brin', type: 'story', repeatable: false, prereq: 'ar6_terraces',
+    objectives: [
+      { id: 'stack', type: 'inspect', target: 'stack', label: 'Smelter dampers jammed', required: 3 },
+      { id: 'smelter', type: 'kill', target: 'smelter', label: 'Smelters stilled', required: 4 }
+    ],
+    dialogue: {
+      offer: 'Every stack has a damper lever at its foot. Jam three shut and the furnaces choke for a week. The silver stops moving. Deepvein will have to come and look, and then we’ll know who comes.',
+      progress: 'The damper levers are at the foot of the smelter stacks across the Slag Terraces.',
+      turnIn: 'Three stacks dark! Look at the smoke: just the one now. ...Aunt Hild will say I shouldn’t have cheered.'
+    },
+    rewards: { gold: 90, tokens: 1, potions: 0, mats: null, gear: reachGear('weapon', 'rare', { vanguard: 'Damper-Bar Maul', arcanist: 'Stack-Iron Rod', mender: 'Smoke-Choke Censer' }) }
+  },
+  ar_bounty3: {
+    id: 'ar_bounty3', title: 'Warrant: Slag Hounds', giverId: 'brin', type: 'bounty', repeatable: true, prereq: 'ar6_terraces',
+    objectives: [{ id: 'hound', type: 'kill', target: 'slaghound', label: 'Slag Hounds put down', required: 6 }],
+    dialogue: {
+      offer: 'The hounds come down the path to Brasshollow at night now. Put down six and I’ll sleep. Brin’s warrant, Hild’s coin. Repeatable.',
+      progress: 'Slag Hounds run the Slag Terraces.',
+      turnIn: 'Quiet tonight. Thank you.'
+    },
+    rewards: { gold: 70, tokens: 0, potions: 0, mats: null, gear: null }
+  },
+  ar9_scrap: {
+    id: 'ar9_scrap', title: 'The Scrapfield', giverId: 'hild', turnInId: 'slagg', type: 'story', repeatable: false, prereq: 'ar6_terraces',
+    objectives: [
+      { id: 'scrap', type: 'visit', target: 'ar_scrap', label: 'Reach the Scrapfield (east along Station Nine street)', required: 1 },
+      { id: 'husk', type: 'kill', target: 'husk', label: 'Firstforged Husks laid to rest', required: 6 }
+    ],
+    dialogue: {
+      offer: 'East of Station Nine, Deepvein dumps the old Firstforged when the cartel swaps them for Hollowforged. Most are dead iron. Some still walk, and remember nothing but anger. Brin swears one of them talks. If it saw Shaft Nine sealed, I need to hear it.',
+      progress: 'Follow Station Nine street east to the Scrapfield. The husks are slow and hit hard. The one who talks waits by the road at the Scrapfield’s west edge.',
+      turnIn: 'YOU HAVE THE TORIN LOOK. TALL AS A DOOR AND TWICE AS STUBBORN. ...NO. YOU ARE NOT A TORIN. BUT SHE SENT YOU. I AM SLAGG. I HELD THE DOOR OF SHAFT NINE.'
+    },
+    rewards: { gold: 80, tokens: 0, potions: 1, mats: null, gear: null }
+  },
+  ar11_cores: {
+    id: 'ar11_cores', title: 'Memory Cores', giverId: 'slagg', type: 'story', repeatable: false, prereq: 'ar9_scrap',
+    objectives: [{ id: 'core', type: 'inspect', target: 'core', label: 'Memory cores pulled from the scrap heaps', required: 4 }],
+    dialogue: {
+      offer: 'MY MEMORY IS HOLES. THE OTHERS WHO STOOD WITH ME AT THE DOOR ARE IN THE HEAPS. THEIR CORES STILL HOLD WHAT THEY SAW. BRING ME FOUR. I WILL LISTEN TO THEM AND TELL YOU THE NIGHT OF THE SEALING.',
+      progress: 'The memory cores glow inside the scrap heaps across the Scrapfield.',
+      turnIn: 'THEY SAY IT TOGETHER NOW. "SIX DOWN. LOWER THE CAGE. CHAIN IT. SEND FOOD ON THE ROPE. THE VEIN COMES UP, THE FOOD GOES DOWN." THE CREW WAS NOT KILLED. THEY WERE KEPT.'
+    },
+    rewards: { gold: 90, tokens: 1, potions: 1, mats: null, gear: null }
+  },
+  ar_king: {
+    id: 'ar_king', title: 'The Scrapheap King', giverId: 'slagg', type: 'story', repeatable: false, prereq: 'ar11_cores', dungeon: true,
+    objectives: [{ id: 'king', type: 'kill', target: 'scrapking', label: 'The Scrapheap King laid to rest', required: 1 }],
+    dialogue: {
+      offer: 'ONE OF US BUILT HIMSELF FROM THE OTHERS. HE WEARS A DOZEN OF MY BROTHERS AND HEARS ALL OF THEM SCREAMING. AT THE FAR END OF THE FIELD. PUT HIM DOWN. BRING FRIENDS. HIS SCRAP STORM HITS EVERYONE NEAR.',
+      progress: 'The Scrapheap King stands at the north-east end of the Scrapfield. Spread out when he calls his Scrap Storm.',
+      turnIn: 'QUIET. THEY ARE QUIET NOW. THANK YOU.'
+    },
+    rewards: { gold: 120, tokens: 1, potions: 1, mats: null, gear: reachGear('armor', 'rare', { vanguard: 'King-Scrap Bulwark', arcanist: 'Verdigris Vestments', mender: 'Rivet-Stitched Jerkin' }) }
+  },
+  ar12_sealing: {
+    id: 'ar12_sealing', title: 'The Sealing', giverId: 'slagg', turnInId: 'hild', type: 'story', repeatable: false, prereq: 'ar11_cores',
+    objectives: [
+      { id: 'foot', type: 'visit', target: 'ar_foothills', label: 'Climb to the Greyspine Foothills', required: 1 },
+      { id: 'stalker', type: 'kill', target: 'stalker', label: 'Greyspine Stalkers driven off the trail', required: 6 }
+    ],
+    dialogue: {
+      offer: 'THE FOOD STILL GOES DOWN THE ROPE. THEY STILL LIVE. TELL THE TORIN WOMAN. THE TRAIL TO THE SHAFT HEAD RUNS THROUGH THE FOOTHILLS, AND THE STALKERS HAVE LEARNED THAT PEOPLE CARRY FOOD UP IT. CLEAR IT. THEN GO TO HER.',
+      progress: 'Climb the cliff cuts north of Station Nine, the Terraces or the Scrapfield to the Greyspine Foothills. Stalkers pounce on whoever looks weakest: keep your healer close to your tank.',
+      turnIn: 'Alive. Kept. Fed on a rope like pit ponies. ...Thank you for telling me plainly. Now I know what to do.'
+    },
+    rewards: { gold: 100, tokens: 1, potions: 1, mats: null, gear: reachGear('boots', 'rare', { vanguard: 'Snowline Sabatons', arcanist: 'Greyspine Slippers', mender: 'Stalker-Hide Boots' }) }
+  },
+  ar_white: {
+    id: 'ar_white', title: 'Warrant: Old Whitemane', giverId: 'bhboard', type: 'bounty', repeatable: false, prereq: 'ar12_sealing', dungeon: true,
+    objectives: [{ id: 'white', type: 'kill', target: 'whitemane', label: 'Old Whitemane brought down', required: 1 }],
+    dialogue: {
+      offer: 'WARRANT (every family in Brasshollow, signed): Old Whitemane has taken two goats, a mule, and Pellam Grue’s good boots with Pellam still in them. She hunts the snowline west of the shaft head. Bring a full crew. Her roar brings the snow down.',
+      progress: 'Old Whitemane prowls the snowfields in the north-west of the Greyspine Foothills.',
+      turnIn: 'The whole town will want to touch that pelt. Let them. Then it goes on the Hall wall.'
+    },
+    rewards: { gold: 120, tokens: 1, potions: 1, mats: null, gear: reachGear('ring', 'rare', 'Whitemane Fang Ring') }
+  },
+  ar13_shafthead: {
+    id: 'ar13_shafthead', title: 'The Head of Shaft Nine', giverId: 'hild', type: 'story', repeatable: false, prereq: 'ar12_sealing',
+    objectives: [
+      { id: 'shaft', type: 'visit', target: 'ar_shaft', label: 'Reach the Shaft Nine head (top of the Ore Road)', required: 1 },
+      { id: 'lift', type: 'inspect', target: 'lift', label: 'The cage lift examined', required: 1 }
+    ],
+    dialogue: {
+      offer: 'The Ore Road ends at the Shaft Nine head, above the foothills. Deepvein keeps sentries on it. Get past them, look at that cage lift, and tell me exactly how it’s chained. When we go down, I want to go down knowing.',
+      progress: 'Follow the Ore Road north through Station Nine and the foothill cut to the top. The cage lift is under the headframe.',
+      turnIn: 'Cartel chain, a Deepvein seal, and the winding gear jammed with a spike. We will need smiths, rope, and a crew who doesn’t scare. ...I have the first two. When the lift is ready, Shaft Nine opens. We bring them up.'
+    },
+    rewards: { gold: 140, tokens: 2, potions: 2, mats: null, gear: reachGear('weapon', 'rare', { vanguard: 'Torin Family Pick', arcanist: 'Headframe Lantern-Staff', mender: 'Lift-Cage Censer' }) }
+  }
+});
 ['hg1_rats', 'hg2_dummies', 'hg3_counter', 'hg4_saboteur', 'hg5_gear', 'hg6_crew', 'hg7_gatewall'].forEach((id, i) => { QUEST_DEFS[id].level = i < 2 ? 1 : 2; });
 // Quest level drives its XP: 18% of that level's XP bar (29% for dungeon/boss quests), less if you outlevel it.
 const QUEST_LEVELS = { q0_trainer: 1, q1_lamplight: 1, q2_hearthbloom: 2, q_waystones: 2, q_boars: 3, q3_surveyors: 3, q_stakes: 3,
   q8_hollis: 4, q4_cinder: 4, q_crates: 5, q_trail: 5, q5_grimfang: 5, q_guards: 6, q_scrip: 6, q6_varek: 7, q7_ledger: 7, q_thornmere: 7,
   tv1_slide: 7, tv2_power: 7, tv_b1: 7, tv_bounty1: 7, tv3_osk: 8, tv_b2: 8, tv4_manifest: 9, tv_b3: 9, tv_c1: 9, tv5_seep: 10, tv_c2: 10, tv_bounty2: 10,
-  tv_b4: 10, tv_seep2: 11, tv6_sorrel: 11, tv_c3: 11, tv7_depot: 11, tv8_chute: 11, tvd_cells: 11, tvd_crew: 11, tv9_nine: 12 };
+  tv_b4: 10, tv_seep2: 11, tv6_sorrel: 11, tv_c3: 11, tv7_depot: 11, tv8_chute: 11, tvd_cells: 11, tvd_crew: 11, tv9_nine: 12,
+  ar1_road: 12, ar2_convoy: 12, ar_rams: 12, ar_infirmary: 12, ar3_station: 13, ar4_scrip: 13, ar_halcyon: 13, ar_bounty2: 14, ar5_escape: 14,
+  ar6_terraces: 14, ar7_stacks: 15, ar_bounty3: 15, ar_crane: 15, ar9_scrap: 15, ar11_cores: 15, ar_king: 16, ar12_sealing: 16, ar_white: 16, ar13_shafthead: 17 };
 ['q6_varek', 'q7_ledger', 'q5_grimfang', 'tv_b4', 'tv6_sorrel', 'tv9_nine', 'tvd_cells', 'tvd_crew'].forEach(id => { QUEST_DEFS[id].dungeon = true; });
 for (const id in QUEST_LEVELS) QUEST_DEFS[id].level = QUEST_LEVELS[id];
 function questXp(q) {
@@ -1227,7 +1624,9 @@ function questXp(q) {
 const QUEST_ORDER = ['hg1_rats', 'hg2_dummies', 'hg3_counter', 'hg4_saboteur', 'hg5_gear', 'hg6_crew', 'hg7_gatewall', 'q0_trainer', 'q1_lamplight', 'q2_hearthbloom', 'q_waystones', 'q_boars', 'q3_surveyors', 'q_stakes', 'q8_hollis', 'q4_cinder',
   'q_crates', 'q_trail', 'q5_grimfang', 'q_guards', 'q_scrip', 'q6_varek', 'q7_ledger', 'q_thornmere',
   'tv1_slide', 'tv2_power', 'tv_b1', 'tv_bounty1', 'tv3_osk', 'tv_b2', 'tv4_manifest', 'tv_c1', 'tv_b3', 'tv5_seep', 'tv_c2', 'tv_bounty2', 'tv_b4', 'tv_seep2', 'tv6_sorrel', 'tv_c3', 'tv7_depot',
-  'tv8_chute', 'tvd_cells', 'tvd_crew', 'tv9_nine'];
+  'tv8_chute', 'tvd_cells', 'tvd_crew', 'tv9_nine',
+  'ar1_road', 'ar2_convoy', 'ar_rams', 'ar_infirmary', 'ar3_station', 'ar4_scrip', 'ar_halcyon', 'ar5_escape', 'ar_bounty2', 'ar_crane', 'ar6_terraces',
+  'ar7_stacks', 'ar_bounty3', 'ar9_scrap', 'ar11_cores', 'ar_king', 'ar12_sealing', 'ar_white', 'ar13_shafthead'];
 
 // ---------------- interactable world objects for quests ----------------
 const DARK_WAYSTONES = [2, 3, 5, 6];   // indexes into WW_WAYSTONES
@@ -1250,7 +1649,16 @@ const WORLD_OBJECTS = [
   { id: 'gate', map: 'thornmere', kind: 'gate', quest: 'tv7_depot', verb: 'Examine the Doors', icon: '🚪', x: 104 * TILE, y: 60.6 * TILE },
   // v0.12 Millward Depot
   ...[[64, 46.6], [70, 47.8], [76, 46.6]].map(([x, y], i) => ({ id: 'cage_' + i, map: 'millward', kind: 'cage', quest: 'tvd_crew', verb: 'Short the Cell-Lock', icon: '🔓', x: x * TILE, y: y * TILE })),
-  ...MD.racks.map(([x, y], i) => ({ id: 'cellrack_' + i, map: 'millward', kind: 'cellrack', quest: 'tvd_cells', verb: 'Pull a Charged Cell', icon: '🔋', x: x * TILE, y: (y + 0.7) * TILE }))
+  ...MD.racks.map(([x, y], i) => ({ id: 'cellrack_' + i, map: 'millward', kind: 'cellrack', quest: 'tvd_cells', verb: 'Pull a Charged Cell', icon: '🔋', x: x * TILE, y: (y + 0.7) * TILE })),
+  // v0.14 Anvil Reaches
+  ...[[64.4, 82.2], [55, 76.4], [64.6, 60.4]].map(([x, y], i) => ({ id: 'cart_' + i, map: 'anvil_reaches', kind: 'cart', quest: 'ar2_convoy', verb: 'Dump the Ore Cart', icon: '⛏️', x: x * TILE, y: y * TILE })),
+  ...[[46.6, 42.6], [53.8, 42.6], [76.8, 42.6]].map(([x, y], i) => ({ id: 'notice_' + i, map: 'anvil_reaches', kind: 'notice', quest: 'ar3_station', verb: 'Read the Notices', icon: '📄', x: x * TILE, y: y * TILE })),
+  ...[[63.6, 43.4], [66.6, 43.4], [69.6, 43.4], [72.6, 43.4]].map(([x, y], i) => ({ id: 'desk_' + i, map: 'anvil_reaches', kind: 'desk', quest: 'ar4_scrip', verb: 'Burn the Tally Book', icon: '🔥', x: x * TILE, y: y * TILE })),
+  { id: 'contract', map: 'anvil_reaches', kind: 'contract', quest: 'ar_halcyon', verb: 'Open the Strongbox', icon: '🧰', x: 68.8 * TILE, y: 38.8 * TILE },
+  ...[[45.9, 38.7], [50.9, 38.7], [72.4, 38.7], [77.6, 38.9]].map(([x, y], i) => ({ id: 'bunk_' + i, map: 'anvil_reaches', kind: 'bunk', quest: 'ar5_escape', verb: i === 3 ? 'Call Down the Pit' : 'Knock on the Bunkhouse', icon: '✊', x: x * TILE, y: y * TILE })),
+  ...[0, 2, 4].map(i => ({ id: 'stack_' + i, map: 'anvil_reaches', kind: 'stack', quest: 'ar7_stacks', verb: 'Jam the Damper', icon: '🔧', x: AR_SMELTERS[i].x + 30, y: AR_SMELTERS[i].y + 6 })),
+  ...[1, 3, 4, 6].map(i => ({ id: 'core_' + i, map: 'anvil_reaches', kind: 'core', quest: 'ar11_cores', verb: 'Pull a Memory Core', icon: '🔶', x: AR_SCRAPS[i].x + 26, y: AR_SCRAPS[i].y + 8 })),
+  { id: 'lift', map: 'anvil_reaches', kind: 'lift', quest: 'ar13_shafthead', verb: 'Examine the Cage Lift', icon: '⛓️', x: AR_SHAFT.x, y: AR_SHAFT.y + 30 }
 ];
 WORLD_OBJECTS.forEach(o => { if (o.kind === 'waystone') { o.x = WW_WAYSTONES[o.ref].x; o.y = WW_WAYSTONES[o.ref].y; } });
 const waystoneDark = i => DARK_WAYSTONES.includes(i) && !state.objectsUsed['ws_' + i];
@@ -1267,12 +1675,17 @@ function useWorldObject(o) {
   const msg = { waystone: 'Waystone relit', stake: 'Stake pulled', crate: 'Crate searched: spent cells', spring: 'The water glows Fallow-green', scrip: 'Strongbox opened: Deepvein scrip',
     rubble: 'Boulder shifted', meter: 'Lock-box smashed: the lamps flare', crop: 'Stalk cut: green rot in the head', manifest: '"Spent cells, Grade C"', sluice: 'The sluice runs Fallow-green',
     cellcrate: 'Crate logged: MERIDIAN · SPENT', pylon: 'The glass shows blue', drum: 'Drum sealed with glass-wax', relay: 'Master cell: warm to the touch', gate: 'Cell-locked Meridian seals',
-    cage: 'Lock shorted: a signalman stumbles free', cellrack: 'Charged cell pulled: still warm' }[o.kind];
+    cage: 'Lock shorted: a signalman stumbles free', cellrack: 'Charged cell pulled: still warm',
+    cart: 'Cart dumped: deep silver spills out', notice: '"Debts transferred to next of kin"', desk: 'Tally book burning', contract: 'A Compact seal: a sun in wax',
+    bunk: 'A debt-miner slips out toward Brasshollow', stack: 'Damper jammed: the furnace chokes', core: 'Memory core: still warm, still whispering', lift: 'Cartel chain, a Deepvein seal, a spike in the gear' }[o.kind];
   if (o.kind === 'cage' || o.kind === 'cellrack') burst(o.x, o.y - 20, '#59e6ff', 16, { speed: 150 });
   if (o.kind === 'rubble') { shake(3, 0.2); burst(o.x, o.y, '#a8a29e', 18, { speed: 140, glow: false, grav: 260, angle: -Math.PI / 2, spread: 2.4 }); }
   if (o.kind === 'meter' || o.kind === 'relay') burst(o.x, o.y - 10, '#59e6ff', 16, { speed: 160 });
   spawnText(o.x, o.y - 30, msg, '#fef3c7', 12);
-  if (o.kind === 'crate' || o.kind === 'scrip' || o.kind === 'manifest' || o.kind === 'cellcrate') { const g = earnGold(o.kind === 'scrip' ? 6 : o.kind === 'crate' ? 3 : 7); spawnText(o.x, o.y - 46, `+${g.got}g`, '#fbbf24', 11); }
+  if (o.kind === 'desk' || o.kind === 'stack') burst(o.x, o.y - 14, '#fb923c', 16, { speed: 130, angle: -Math.PI / 2, spread: 1.4 });
+  if (o.kind === 'core') burst(o.x, o.y - 10, '#ffb03b', 14, { speed: 110 });
+  if (o.kind === 'cart' || o.kind === 'lift') shake(2, 0.15);
+  if (o.kind === 'crate' || o.kind === 'scrip' || o.kind === 'manifest' || o.kind === 'cellcrate' || o.kind === 'cart' || o.kind === 'contract') { const g = earnGold(o.kind === 'scrip' ? 6 : o.kind === 'crate' ? 3 : 7); spawnText(o.x, o.y - 46, `+${g.got}g`, '#fbbf24', 11); }
   updateQuestProgress('inspect', o.kind);
 }
 
@@ -1455,8 +1868,8 @@ function getMemberStats(m) {
   let power = (def.basePower + (lv - 1) * def.powerPerLv + bonusPow) * (1 + fx(m, 'powerPct') + partyAura('partyPowPct'));
   if (m.buffs.shout > 0) power *= 1.25 + (m.shoutBonus || 0);
   if (m.buffs.rampage > 0) power *= 1.2;
-  power *= 1 + gearEnch(m, 'pow') + (m.id === 'main' && buffOn('might') ? 0.10 : 0);
-  const hpK = 1 + gearEnch(m, 'hp') + (m.id === 'main' && buffOn('fortitude') ? 0.12 : 0);
+  power *= 1 + gearEnch(m, 'pow') + (m.id === 'main' && buffOn('might') ? 0.10 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0);
+  const hpK = 1 + gearEnch(m, 'hp') + (m.id === 'main' && buffOn('fortitude') ? 0.12 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0);
   return { maxHp: Math.round((def.baseHp + (lv - 1) * def.hpPerLv + bonusHp) * (1 + fx(m, 'hpPct') + partyAura('partyHpPct')) * hpK), power };
 }
 
@@ -1555,6 +1968,27 @@ function spawnWorldEntities() {
   [V('rare_silt', 'Mother Silt', 'silt', 'sprite_silt', 11, 71, 71, 'rare', 'hostile', { castName: 'Fallow Surge', castType: 'volley' }),
    V('rare_sorrel', 'Line-Captain Sorrel', 'sorrel', 'sprite_sorrel', 11, 104, 63.6, 'rare', 'hostile', { castName: 'Grid Discharge' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
 
+  // ---- ANVIL REACHES (Lv 12-17) ----
+  // the Reaches hit harder than the vale: a real step up at Lv 12 (see AR_TOUGH)
+  const A = (id, name, kind, sprite, lv, tx, ty, tier, disp, extra) => { const e = makeEnemy(id, 'anvil_reaches', name, kind, sprite, lv, tx, ty, tier, disp); if (extra) Object.assign(e, extra);
+    e.maxHp = e.hp = Math.round(e.maxHp * AR_TOUGH.hp * (tier === 'rare' ? AR_TOUGH.rareHp : 1)); e.damage = Math.round(e.damage * AR_TOUGH.dmg);
+    if (tier === 'normal' && (e.special || kind === 'smelter' || kind === 'stalker')) e.firstSpecial = 2.5;   // their trick comes early in the fight
+    state.enemies.push(e); return e; };
+  const PICK = { special: { name: 'Pick Swing', every: 10, dur: 2.0 } }, DEBT = { special: { name: 'Debt Lash', every: 8, dur: 2.4 } };
+  [[70, 60], [78, 66], [88, 62], [96, 70], [106, 64], [112, 74], [84, 80], [100, 84], [72, 76], [92, 56], [44, 84], [30, 86]].forEach(([x, y], i) => A(`ar_ram_${i}`, 'Crag Ram', 'cragram', 'sprite_cragram', 12 + (i % 2), x, y, 'normal', 'neutral'));
+  [[64.8, 80.2], [55.4, 77.6], [64, 72.6], [55.2, 62], [64, 57.6], [54.4, 56]].forEach(([x, y], i) => A(`ar_convoy_${i}`, "Foremen's Guard", 'foreguard', 'sprite_foreguard', 12 + (i % 2), x, y, 'normal', 'hostile', PICK));
+  [[52, 40.4], [66, 41.6], [75, 40.4], [51.4, 44.4], [71, 48], [60, 33]].forEach(([x, y], i) => A(`ar_guard_${i}`, "Foremen's Guard", 'foreguard', 'sprite_foreguard', 13 + (i % 3), x, y, 'normal', 'hostile', PICK));
+  [[55, 44.4], [62, 47.4], [64, 45], [78, 45], [58.4, 40.6], [50.2, 41]].forEach(([x, y], i) => A(`ar_tally_${i}`, 'Deepvein Tallyman', 'tallyman', 'sprite_tallyman', 13 + (i % 3), x, y, 'normal', 'hostile', DEBT));
+  [[8, 34.6], [17, 32.2], [26, 34.6], [12, 45.4], [27, 46.6], [36, 30.6], [31.6, 30]].forEach(([x, y], i) => A(`ar_smelt_${i}`, 'Hollowforged Smelter', 'smelter', 'sprite_smelter', 14 + (i % 3), x, y, 'normal', 'hostile'));
+  [[4, 37.6], [11, 39.6], [20, 35.6], [31, 36], [33.6, 44.2], [37, 41.6], [6, 28.6], [23, 29]].forEach(([x, y], i) => A(`ar_hound_${i}`, 'Slag Hound', 'slaghound', 'sprite_slaghound', 14 + (i % 2), x, y, 'normal', 'hostile'));
+  [[92, 30], [100, 31], [110, 33.6], [117, 41], [96, 47.6], [106, 41.6], [113, 47.4], [104, 35]].forEach(([x, y], i) => { const e = A(`ar_husk_${i}`, 'Firstforged Husk', 'husk', 'sprite_husk', 15 + (i % 2), x, y, 'normal', 'hostile'); e.maxHp = e.hp = Math.round(e.maxHp * 1.25); });
+  [[10, 14], [26, 12], [38, 16], [46, 6], [74, 14], [84, 8], [94, 15], [110, 12], [116, 20], [6, 21]].forEach(([x, y], i) => A(`ar_stalk_${i}`, 'Greyspine Stalker', 'stalker', 'sprite_stalker', 16 + (i % 2), x, y, 'normal', 'hostile'));
+  [[54, 10.4], [65, 10.4], [60, 14]].forEach(([x, y], i) => A(`ar_sentry_${i}`, 'Shaft Nine Sentry', 'foreguard', 'sprite_sentry', 17, x, y, 'normal', 'hostile', PICK));
+  // named rares: double health like Thornmere's, so they're worth bringing your crew for
+  [A('rare_crane', 'Tallymaster Crane', 'crane', 'sprite_crane', 15, 66.2, 40.6, 'rare', 'hostile', { castName: 'Foreclosure' }),
+   A('rare_scrapking', 'The Scrapheap King', 'scrapking', 'sprite_scrapking', 16, 112, 30.4, 'rare', 'hostile', { castName: 'Scrap Storm', castType: 'volley' }),
+   A('rare_whitemane', 'Old Whitemane', 'whitemane', 'sprite_whitemane', 17, 28, 5, 'rare', 'hostile', { castName: 'Avalanche Roar', castType: 'volley', pounce: true })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+
   // ---- SLAGBORN HOLLOW (Lv 6-8 Dungeon) ----
   [[15,14],[15,22],[22,18],[24,13],[24,23]].forEach(([tx, ty], i) => {
     state.enemies.push(makeEnemy(`sh_guard_${i}`, 'slagborn_hollow', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 6, tx, ty, 'normal', 'hostile'));
@@ -1598,7 +2032,15 @@ function spawnWorldEntities() {
     ...[0, 1, 7, 9, 12].map(i => ({ map: 'whispering_woods', tx: WW_WAYSTONES[i].x / TILE + 1.1, ty: WW_WAYSTONES[i].y / TILE + 1.3, type: 'essence', name: 'Waystone Glow' })),
     { map: 'thornmere', tx: 66.8, ty: 30.6, type: 'essence', name: 'Vale Mote' }, { map: 'thornmere', tx: 54, ty: 32.4, type: 'essence', name: 'Vale Mote' },
     { map: 'thornmere', tx: 63.8, ty: 16, type: 'essence', name: 'Vale Mote' }, { map: 'thornmere', tx: 56.6, ty: 29.2, type: 'essence', name: 'Vale Mote' },
-    { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }
+    { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' },
+    // v0.14 Anvil Reaches: Crag Sage, iron and silver seams, slagsteel on the terraces, forge motes at the smelters
+    ...[[14, 20], [44, 13], [80, 17], [106, 6], [32, 22], [88, 70], [104, 80], [74, 64]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'herb', name: 'Crag Sage' })),
+    ...[[90, 86], [110, 58]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'herb', name: 'Vale Hearthbloom' })),
+    ...[[68, 86], [48, 78], [80, 72], [50, 60]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'ore', name: 'Iron Seam' })),
+    ...[[116, 29], [89, 48.6], [108, 48.6], [79, 44]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'ore', name: 'Deepvein Silver' })),
+    ...[[3, 36], [12, 48], [33, 47.6], [38.6, 28.6]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'ore', name: 'Slagsteel Seam' })),
+    ...[[8.2, 30.2], [17.4, 28.6], [11.2, 41.6], [37.2, 33]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'essence', name: 'Forge Mote' })),
+    { map: 'anvil_reaches', tx: 34.6, ty: 72.6, type: 'essence', name: 'Ember Mote' }, { map: 'anvil_reaches', tx: 30.2, ty: 73, type: 'essence', name: 'Ember Mote' }
   ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0 }));
   spawnDepot();
   settleTrees();
@@ -1611,7 +2053,7 @@ function initNewGame(cls) {
   state.gold = 25; state.dust = 0; state.tokens = 0;
   state.potions = 2; state.potionCd = 0;
   state.mats = {}; state.prof = profDefaults(null); state.elixir = null; state.ward = null; state.kits = 0;
-  state.wayshrines = { ironhearth: true, rangers_rest: false, thornmere: false }; state.visited = {};
+  state.wayshrines = { ironhearth: true, rangers_rest: false, thornmere: false, brasshollow: false }; state.visited = {};
   state.varekDefeated = false;
   state.controlledId = 'main'; state.stance = 'ENGAGE'; state.autoAttack = true; state.engagedId = null;
   state.bag = []; state.playerCast = null; state.selectedAllyId = null;
@@ -1660,7 +2102,7 @@ function loadGame(data, cls) {
     state.mats = data.mats || {};
     if (data.materials && !data.mats) { addMat('hearthbloom', data.materials.herb || 0); addMat('copper', data.materials.ore || 0); addMat('honeycomb', data.materials.honey || 0); }   // pre-0.13 saves
     state.prof = profDefaults(data.prof); state.elixir = data.elixir || null; state.ward = data.ward || null; state.kits = data.kits || 0;
-    if (data.wayshrines) state.wayshrines = { ironhearth: true, rangers_rest: !!data.wayshrines.rangers_rest, thornmere: !!data.wayshrines.thornmere };
+    if (data.wayshrines) state.wayshrines = { ironhearth: true, rangers_rest: !!data.wayshrines.rangers_rest, thornmere: !!data.wayshrines.thornmere, brasshollow: !!data.wayshrines.brasshollow };
     state.varekDefeated = !!data.varekDefeated;
     if (data.aiOptions) state.aiOptions = { ...state.aiOptions, ...data.aiOptions };
     state.autoAttack = data.autoAttack !== false; state.stance = 'ENGAGE'; state.engagedId = null;
@@ -1718,7 +2160,7 @@ function loadGame(data, cls) {
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 let restedGain = 0;
-const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', thornmere: 'zone_thornmere', millward: 'dungeon_millward' };
+const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', thornmere: 'zone_thornmere', millward: 'dungeon_millward', anvil_reaches: 'zone_anvil_reaches' };
 function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); Music.play(ZONE_MUSIC[state.mapId], 2000); }
 const defaultSpec = cls => cls === 'vanguard' ? 'bulwark' : cls === 'mender' ? 'dawn' : 'ember';
 function applyIdentity(meta) {
@@ -1782,6 +2224,9 @@ function fastTravelWayshrine(dest) {
   } else if (dest === 'thornmere' && state.wayshrines.thornmere) {
     closeModals();
     transitionToMap('thornmere', TV_WAYSHRINE.x, TV_WAYSHRINE.y + 42);
+  } else if (dest === 'brasshollow' && state.wayshrines.brasshollow) {
+    closeModals();
+    transitionToMap('anvil_reaches', BH_WAYSHRINE.x, BH_WAYSHRINE.y + 42);
   } else if (dest === 'rangers_rest' && state.wayshrines.rangers_rest) {
     closeModals();
     transitionToMap('whispering_woods', WW_WAYSHRINE.x, WW_WAYSHRINE.y + 42);
@@ -1818,6 +2263,9 @@ function checkSubzoneBanner() {
     if (state.mapId === 'ironhearth' && !state.prof.id && state.level >= 2) showTip('profession');
     if (sz.id === 'tv_crossing' && !state.wayshrines.thornmere) {
       state.wayshrines.thornmere = true; showToast('🏮 Discovered Thornmere Crossing Wayshrine! Fast travel unlocked.'); saveGame(false);
+    }
+    if (sz.id === 'ar_brass' && !state.wayshrines.brasshollow) {
+      state.wayshrines.brasshollow = true; showToast('🏮 Discovered Brasshollow Wayshrine! Fast travel unlocked.'); saveGame(false);
     }
   }
 }
@@ -2166,7 +2614,10 @@ const SUFFIXES = [{ n: ' of the Bear', hp: 1.25, pw: 0.85 }, { n: ' of the Eagle
 const JUNK = { briarwolf: ['Burr-Matted Pelt', 'Thorn-Snagged Fang'], thornling: ['Rotted Wheat-Head', 'Walking Stalk'], warden: ['Meridian Warden Badge', 'Spent Baton Cell'], hollow: ['Hollowforged Rivet', 'Dim Labor Cell'],
   plaugist: ['Scavenged Scrap', 'Sealed Jar of Growth'], mireboar: ['Mire-Caked Bristle', 'Greened Tusk'], wolf: ['Matted Wolf Pelt', 'Chipped Wolf Fang'], grimfang: ['Fallow-Stained Pelt'], boar: ['Coarse Boar Bristle', 'Cracked Tusk'], bramble: ['Thorny Hide', 'Briar-Snagged Tusk'],
   surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'], shaftguard: ['Foreman’s Guard Badge', 'Cooled Slag Chunk'], rat: ['Rat Tail', 'Gnawed Rail Ticket'], saboteur: ['Blasting Cap', 'Fuse Coil'],
-  stoker: ['Clinker Lump', 'Scorched Firebox Grate'], celltech: ['Cracked Cell Gauge', 'Meridian Work Order'] };
+  stoker: ['Clinker Lump', 'Scorched Firebox Grate'], celltech: ['Cracked Cell Gauge', 'Meridian Work Order'],
+  cragram: ['Coarse Ram Fleece', 'Chipped Ram Horn'], foreguard: ["Foreman's Lamp Wick", 'Deepvein Duty Tag'], tallyman: ['Blotted Tally Sheet', 'Bent Pince-Nez'],
+  smelter: ['Cooled Slag Bead', 'Cracked Ladle Lip'], slaghound: ['Scorched Fang', 'Clinker-Matted Hide'], husk: ['Verdigris Plate', 'Firstforged Rivet'],
+  stalker: ['Spotted Greyspine Pelt', 'Stalker Claw'], crane: ['Tallymaster’s Seal'], scrapking: ['Crown of Rebar'], whitemane: ['Frost-White Mane'] };
 
 const itemClasses = it => it.slot === 'junk' ? [] : (it.classes || null);   // null = anyone (rings & pre-0.7 items)
 const canEquip = (it, cls) => { if (it.slot === 'junk' || it.slot === 'use') return false; const c = itemClasses(it); return !c || c.includes(cls); };
@@ -2778,10 +3229,11 @@ function pollGamepad() {
 // Skill 1–100 in four tiers, each unlocked at your trainer once you reach its character level. You gather only your own nodes
 // (any node a quest asks for is open to everyone while the quest is active). You craft standing next to your trainer.
 const PROFS = {
-  herbalism: { name: 'Herbalism', craft: 'Apothecary', icon: '🌿', trainer: 'mira', color: '#4ade80', blurb: 'Gather Hearthbloom and honey; brew potions, elixirs and field kits.' },
-  mining:    { name: 'Mining', craft: 'Smithing', icon: '⛏️', trainer: 'dunn', color: '#fbbf24', blurb: 'Mine copper, tin, iron and silver; temper gear and forge rings and weapons.' },
-  essence:   { name: 'Essence', craft: 'Hearthwright', icon: '🔮', trainer: 'ansel', color: '#c084fc', blurb: 'Catch motes at shrines and lit waystones, salvage gear for essence; enchant gear and craft wards.' }
+  herbalism: { name: 'Herbalism', craft: 'Apothecary', icon: '🌿', trainer: 'mira', trainers: ['mira', 'abra', 'venn'], color: '#4ade80', blurb: 'Gather Hearthbloom and honey; brew potions, elixirs and field kits.' },
+  mining:    { name: 'Mining', craft: 'Smithing', icon: '⛏️', trainer: 'dunn', trainers: ['dunn', 'tobin', 'durra'], color: '#fbbf24', blurb: 'Mine copper, tin, iron and silver; temper gear and forge rings and weapons.' },
+  essence:   { name: 'Essence', craft: 'Hearthwright', icon: '🔮', trainer: 'ansel', trainers: ['ansel', 'iselle', 'maelis'], color: '#c084fc', blurb: 'Catch motes at shrines and lit waystones, salvage gear for essence; enchant gear and craft wards.' }
 };
+const TRAINER_TOWNS = 'Ironhearth, Thornmere Crossing or Brasshollow';
 const PROF_TIERS = [{ name: 'Novice', cap: 25, lv: 1, cost: 0 }, { name: 'Journeyman', cap: 50, lv: 6, cost: 40 }, { name: 'Expert', cap: 75, lv: 10, cost: 120 }, { name: 'Artisan', cap: 100, lv: 14, cost: 300 }];
 const MATS = {
   hearthbloom: { name: 'Hearthbloom', icon: '🌿', prof: 'herbalism', skill: 1 }, honeycomb: { name: 'Wild Honeycomb', icon: '🍯', prof: 'herbalism', skill: 25 },
@@ -2789,7 +3241,10 @@ const MATS = {
   copper: { name: 'Copper Ore', icon: '🟤', prof: 'mining', skill: 1 }, tin: { name: 'Cinder Tin', icon: '🔘', prof: 'mining', skill: 25 },
   iron: { name: 'Iron Ore', icon: '⚙️', prof: 'mining', skill: 50 }, silver: { name: 'Deepvein Silver', icon: '🥈', prof: 'mining', skill: 75 },
   ember: { name: 'Ember Mote', icon: '🔸', prof: 'essence', skill: 1 }, glow: { name: 'Waystone Glow', icon: '💡', prof: 'essence', skill: 25 },
-  vale: { name: 'Vale Mote', icon: '🔹', prof: 'essence', skill: 50 }, hearthglass: { name: 'Hearthglass Shard', icon: '💎', prof: 'essence', skill: 75 }
+  vale: { name: 'Vale Mote', icon: '🔹', prof: 'essence', skill: 50 }, hearthglass: { name: 'Hearthglass Shard', icon: '💎', prof: 'essence', skill: 75 },
+  // v0.14 Anvil Reaches: Artisan-tier materials (Artisan unlocks at Lv 14)
+  cragsage: { name: 'Crag Sage', icon: '🌱', prof: 'herbalism', skill: 85 }, slagsteel: { name: 'Slagsteel Ore', icon: '🔩', prof: 'mining', skill: 85 },
+  forgemote: { name: 'Forge Mote', icon: '🔥', prof: 'essence', skill: 85 }
 };
 const MAT_COLOR = { herbalism: '74, 222, 128', mining: '245, 158, 11', essence: '192, 132, 252' };
 const profDefaults = p => ({ id: p && PROFS[p.id] ? p.id : null, skill: p && p.skill ? Math.max(1, Math.min(100, p.skill)) : 1, tier: p && p.tier ? Math.max(0, Math.min(3, p.tier)) : 0 });
@@ -2803,7 +3258,8 @@ const ENCHANTS = {
   hearthfire: { name: 'Hearthfire', slot: 'weapon', pow: 0.12, desc: '+12% Power' },
   warmth:     { name: 'Warmth',     slot: 'armor',  hp: 0.08,  desc: '+8% Health' },
   waystride:  { name: 'Waystride',  slot: 'boots',  speed: 0.08, desc: '+8% move speed' },
-  kindling:   { name: 'Kindling',   slot: 'ring',   crit: 0.04, desc: '+4% critical chance' }
+  kindling:   { name: 'Kindling',   slot: 'ring',   crit: 0.04, desc: '+4% critical chance' },
+  forgeheart: { name: 'Forgeheart', slot: 'armor',  hp: 0.14,  desc: '+14% Health' }
 };
 const TEMPER_STEP = 0.08;
 const itemStats = it => { const k = 1 + TEMPER_STEP * (it.temper || 0); return { power: (it.power || 0) * k, hp: (it.hp || 0) * k }; };
@@ -2814,7 +3270,9 @@ const BUFFS = {
   might:     { name: 'Elixir of Might', kind: 'elixir', desc: '+10% Power', mins: 30 },
   fortitude: { name: 'Elixir of Fortitude', kind: 'elixir', desc: '+12% Health', mins: 30 },
   warding:   { name: 'Elixir of Warding', kind: 'elixir', desc: '−25% damage from red ground', mins: 30 },
-  ward:      { name: 'Hearth Ward', kind: 'ward', desc: '−10% damage taken', mins: 30 }
+  ward:      { name: 'Hearth Ward', kind: 'ward', desc: '−10% damage taken', mins: 30 },
+  crag:      { name: 'Elixir of the Crag', kind: 'elixir', desc: '+8% Power and +8% Health', mins: 30 },
+  gward:     { name: 'Greater Hearth Ward', kind: 'ward', desc: '−15% damage taken', mins: 30 }
 };
 const buffOn = id => { const b = BUFFS[id], cur = b && (b.kind === 'ward' ? state.ward : state.elixir); return !!(cur && cur.id === id && cur.until > state.playTime); };
 const consumable = (use, rarity = 'uncommon') => ({ uid: 'use_' + Date.now() + '_' + Math.floor(Math.random() * 99999), name: BUFFS[use].name, slot: 'use', use, rarity, level: 1, value: 8, power: 0, hp: 0 });
@@ -2846,9 +3304,17 @@ const RECIPES = [
   { id: 'e_warmth', prof: 'essence', name: 'Enchant Armor: Warmth', skill: 30, mats: { glow: 3, ember: 2 }, target: 'enchant', ench: 'warmth', desc: 'Chest: +8% Health' },
   { id: 'e_waystride', prof: 'essence', name: 'Enchant Boots: Waystride', skill: 45, mats: { glow: 4 }, target: 'enchant', ench: 'waystride', desc: 'Boots: +8% move speed' },
   { id: 'e_kindling', prof: 'essence', name: 'Enchant Ring: Kindling', skill: 60, mats: { vale: 4, dust: 4 }, target: 'enchant', ench: 'kindling', desc: 'Ring: +4% critical chance' },
-  { id: 'e_hearthfire', prof: 'essence', name: 'Enchant Weapon: Hearthfire', skill: 80, mats: { hearthglass: 2, vale: 3 }, target: 'enchant', ench: 'hearthfire', desc: 'Weapon: +12% Power (replaces Ember)' }
+  { id: 'e_hearthfire', prof: 'essence', name: 'Enchant Weapon: Hearthfire', skill: 80, mats: { hearthglass: 2, vale: 3 }, target: 'enchant', ench: 'hearthfire', desc: 'Weapon: +12% Power (replaces Ember)' },
+  // v0.14 Artisan recipes (Anvil Reaches materials)
+  { id: 'crag', prof: 'herbalism', name: 'Elixir of the Crag', skill: 85, mats: { cragsage: 3, valebloom: 2 }, desc: 'Drink for +8% Power and +8% Health, 30 min', make: () => state.bag.push(consumable('crag', 'rare')) },
+  { id: 'hdraught', prof: 'herbalism', name: 'Highland Draught', skill: 95, mats: { cragsage: 2, blightcap: 2 }, desc: '+3 Health Potions', make: () => { state.potions += 3; } },
+  { id: 'slagblade', prof: 'mining', name: 'Slagsteel Weapon', skill: 85, mats: { slagsteel: 6, silver: 2 }, target: 'class', forge: 'slagsteel', desc: 'Rare weapon (item level 15) for the class you choose' },
+  { id: 'temper3', prof: 'mining', name: 'Temper III', skill: 95, mats: { slagsteel: 4, silver: 2 }, target: 'temper3', desc: 'A Temper II piece goes to +24%' },
+  { id: 'e_forgeheart', prof: 'essence', name: 'Enchant Armor: Forgeheart', skill: 85, mats: { forgemote: 3, vale: 2 }, target: 'enchant', ench: 'forgeheart', desc: 'Chest: +14% Health (replaces Warmth)' },
+  { id: 'gward', prof: 'essence', name: 'Greater Hearth Ward', skill: 95, mats: { forgemote: 3, hearthglass: 1 }, desc: 'Use for −15% damage taken, 30 min', make: () => state.bag.push(consumable('gward', 'rare')) }
 ];
 const IRONBOUND = { vanguard: ['Iron-bound Warhammer', 'Warhammer'], arcanist: ['Iron-bound Staff', 'Staff'], mender: ['Iron-bound Censer', 'Censer'] };
+const FORGED = { ironbound: { names: IRONBOUND, level: 11 }, slagsteel: { names: { vanguard: ['Slagsteel Maul', 'Warhammer'], arcanist: ['Slagsteel Rod', 'Staff'], mender: ['Slagsteel Censer', 'Censer'] }, level: 15 } };
 function craftItem(cls, slot, rarity, level, name) {
   const it = makeItem(cls || 'vanguard', slot, rarity, level, name); it.crafted = true; it.uid = 'crf_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
   if (slot === 'ring') it.classes = null;
@@ -2859,7 +3325,7 @@ const skillColor = (skill, req) => { const d = skill - req; return d < 10 ? '#fb
 function profSkillUp(req) {
   const pr = state.prof; if (!pr.id) return;
   const cap = profCap();
-  if (pr.skill >= cap) { if (state.time - (state._capToastAt || -99) > 30) { state._capToastAt = state.time; showToast(pr.tier < 3 ? `${PROFS[pr.id].icon} ${PROF_TIERS[pr.tier].name} cap (${cap}). Train ${PROF_TIERS[pr.tier + 1].name} with ${QUEST_GIVERS.find(n => n.id === PROFS[pr.id].trainer).name} at Lv ${PROF_TIERS[pr.tier + 1].lv}.` : `${PROFS[pr.id].icon} ${PROFS[pr.id].name} is maxed.`); } return; }
+  if (pr.skill >= cap) { if (state.time - (state._capToastAt || -99) > 30) { state._capToastAt = state.time; showToast(pr.tier < 3 ? `${PROFS[pr.id].icon} ${PROF_TIERS[pr.tier].name} cap (${cap}). Train ${PROF_TIERS[pr.tier + 1].name} with any ${PROFS[pr.id].name} trainer at Lv ${PROF_TIERS[pr.tier + 1].lv}.` : `${PROFS[pr.id].icon} ${PROFS[pr.id].name} is maxed.`); } return; }
   const d = pr.skill - req, ch = d < 10 ? 1 : d < 20 ? 0.6 : d < 35 ? 0.3 : 0;
   if (Math.random() < ch) { pr.skill++; const p = getPlayer(); spawnText(p.x, p.y - 52, `${PROFS[pr.id].icon} ${PROFS[pr.id].name} ${pr.skill}`, PROFS[pr.id].color, 13); Sfx.play('quest_progress'); }
 }
@@ -2874,12 +3340,15 @@ function nodeAccess(n) {
   return nodeQuestOpen(n) ? 'quest' : null;
 }
 // crafting happens next to your trainer
-const trainerNpc = profId => QUEST_GIVERS.find(n => n.id === PROFS[profId].trainer);
-const nearTrainer = (profId = state.prof.id) => { if (!profId) return false; const t = trainerNpc(profId), p = getPlayer(); return !!(t && p && t.map === state.mapId && dist(p, t) < 130); };
+// every profession has a trainer in Ironhearth, Thornmere Crossing and Brasshollow; trainerNpc() gives the one nearest you (or Ironhearth's)
+const trainerNpc = profId => { const p = getPlayer(), list = PROFS[profId].trainers.map(id => QUEST_GIVERS.find(n => n.id === id)).filter(Boolean);
+  const here = p && list.filter(t => t.map === state.mapId).sort((a, b) => dist(p, a) - dist(p, b))[0]; return here || list[0]; };
+const trainerDist = profId => { const t = trainerNpc(profId), p = getPlayer(); return t && p && t.map === state.mapId ? dist(p, t) : Infinity; };
+const nearTrainer = (profId = state.prof.id) => !!profId && trainerDist(profId) < 130;
 let profView = { sel: null, pick: null, trainerOf: null };
 function openProfession(trainerProf = null) { profView = { sel: null, pick: null, trainerOf: trainerProf }; state.profArmed = null; openModal('profModal'); }
 function chooseProf(id) {
-  if (!nearTrainer(id)) { showToast(`Learn ${PROFS[id].name} from ${trainerNpc(id).name} in Ironhearth.`); return; }
+  if (!nearTrainer(id)) { showToast(`Learn ${PROFS[id].name} from its trainer in ${TRAINER_TOWNS}.`); return; }
   if (state.prof.id && state.prof.id !== id && state.profArmed !== id) { state.profArmed = id; renderProfModal(); return; }
   state.prof = { id, skill: 1, tier: 0 }; state.profArmed = null; Sfx.play('learn'); levelBeam(getPlayer(), true);
   showToast(`${PROFS[id].icon} You've learned ${PROFS[id].name} (Novice, skill 1/25). Your gathering spots now glow in the world and show as dots on the minimap.`);
@@ -2887,7 +3356,7 @@ function chooseProf(id) {
 }
 function trainProfTier() {
   const pr = state.prof, next = PROF_TIERS[pr.tier + 1]; if (!pr.id || !next) return;
-  if (!nearTrainer()) { showToast(`Train with ${trainerNpc(pr.id).name} in Ironhearth.`); return; }
+  if (!nearTrainer()) { showToast(`Train with a ${PROFS[pr.id].name} trainer (${TRAINER_TOWNS}).`); return; }
   if (state.level < next.lv) { showToast(`${next.name} needs character level ${next.lv}.`); Sfx.play('ui_error'); return; }
   if (state.gold < next.cost) { showToast(`${next.name} costs ${next.cost}g.`); Sfx.play('ui_error'); return; }
   state.gold -= next.cost; pr.tier++; Sfx.play('learn'); levelBeam(getPlayer(), true);
@@ -2899,7 +3368,7 @@ const canAfford = r => Object.entries(r.mats).every(([k, n]) => haveMat(k) >= n)
 function spendMats(r) { for (const [k, n] of Object.entries(r.mats)) { if (k === 'dust') state.dust -= n; else state.mats[k] -= n; } }
 function craftTargets(r) {   // items you could temper/enchant: your equipped gear first, then the bag
   const p = getPlayer(), out = [];
-  const ok = it => it && it.slot !== 'junk' && it.slot !== 'use' && (r.target === 'temper1' ? !it.temper : r.target === 'temper2' ? it.temper === 1 : ENCHANTS[r.ench].slot === it.slot && it.ench !== r.ench);
+  const ok = it => it && it.slot !== 'junk' && it.slot !== 'use' && (r.target === 'temper1' ? !it.temper : r.target === 'temper2' ? it.temper === 1 : r.target === 'temper3' ? it.temper === 2 : ENCHANTS[r.ench].slot === it.slot && it.ench !== r.ench);
   ['weapon', 'armor', 'boots', 'ring'].forEach(sl => { const it = p.equipment[sl]; if (ok(it)) out.push({ key: 'eq:' + sl, it, where: 'Equipped' }); });
   state.bag.forEach(it => { if (ok(it)) out.push({ key: it.uid, it, where: 'Bag' }); });
   return out;
@@ -2907,17 +3376,17 @@ function craftTargets(r) {   // items you could temper/enchant: your equipped ge
 function craftRecipe(id, arg) {
   const r = RECIPES.find(x => x.id === id); if (!r) return;
   if (!recipeKnown(r)) return;
-  if (!nearTrainer()) { showToast(`Craft next to ${trainerNpc(r.prof).name} in Ironhearth.`); Sfx.play('ui_error'); return; }
+  if (!nearTrainer()) { showToast(`Craft next to a ${PROFS[r.prof].name} trainer (${TRAINER_TOWNS}).`); Sfx.play('ui_error'); return; }
   if (!canAfford(r)) { showToast('Not enough materials.'); Sfx.play('ui_error'); return; }
   let made = r.name;
   if (r.target === 'class') {
     if (!arg) { profView.pick = r.id; renderProfModal(); return; }
-    const [nm, type] = IRONBOUND[arg]; const it = craftItem(arg, 'weapon', 'rare', 11, nm); it.type = type; made = nm;
+    const fg = FORGED[r.forge || 'ironbound'], [nm, type] = fg.names[arg]; const it = craftItem(arg, 'weapon', 'rare', fg.level, nm); it.type = type; made = nm;
   } else if (r.target) {
     if (!arg) { profView.pick = r.id; renderProfModal(); return; }
     const p = getPlayer(), it = arg.startsWith('eq:') ? p.equipment[arg.slice(3)] : state.bag.find(i => i.uid === arg);
     if (!it || !craftTargets(r).some(t => t.it === it)) return;
-    if (r.target === 'temper1') it.temper = 1; else if (r.target === 'temper2') it.temper = 2;
+    if (r.target === 'temper1') it.temper = 1; else if (r.target === 'temper2') it.temper = 2; else if (r.target === 'temper3') it.temper = 3;
     else { const had = it.ench && ENCHANTS[it.ench] ? ENCHANTS[it.ench].name : null; it.ench = r.ench; if (had) made += ` (replaced ${had})`; }
     made += ` → ${it.name}`;
   } else r.make();
@@ -2929,12 +3398,12 @@ function craftRecipe(id, arg) {
 function renderProfModal() {
   const body = document.getElementById('profBody'); if (!body || document.getElementById('profModal').classList.contains('hidden')) return;
   const pr = state.prof, p = getPlayer();
-  const trainerHere = Object.keys(PROFS).find(k => nearTrainer(k)) || null;
+  const trainerHere = Object.keys(PROFS).filter(k => nearTrainer(k)).sort((a, b) => trainerDist(a) - trainerDist(b))[0] || null;
   const card = id => {
     const P = PROFS[id], t = trainerNpc(id), mine = pr.id === id, here = trainerHere === id, armed = state.profArmed === id;
     const btn = mine ? '<span class="chip bg-emerald-900/80 text-emerald-200">Your profession</span>'
       : here ? `<button onclick="chooseProf('${id}')" class="px-3 py-1.5 rounded-lg font-extrabold text-xs ${armed ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950'}">${armed ? `Yes: drop ${PROFS[pr.id].name} ${pr.skill}, start ${P.name} at 1` : pr.id ? `Switch to ${P.name}` : `Learn ${P.name}`}</button>`
-      : `<span class="text-[10px] text-slate-400">Learn from ${t.name}, Ironhearth</span>`;
+      : `<span class="text-[10px] text-slate-400">Learn from ${t.map === state.mapId ? t.name : `a ${P.name} trainer: ${TRAINER_TOWNS}`}</span>`;
     return `<div class="rounded-xl border p-2.5 space-y-1" style="border-color:${P.color}66;background:rgba(15,23,42,.75)"><div class="flex items-center justify-between gap-2"><b class="text-sm" style="color:${P.color}">${P.icon} ${P.name} → ${P.craft}</b>${btn}</div><div class="text-[11px] text-slate-300">${P.blurb}</div></div>`;
   };
   if (!pr.id) {
@@ -2944,7 +3413,7 @@ function renderProfModal() {
   }
   const P = PROFS[pr.id], cap = profCap(), tier = PROF_TIERS[pr.tier], next = PROF_TIERS[pr.tier + 1], atMine = trainerHere === pr.id;
   const trainBtn = next ? (atMine ? `<button onclick="trainProfTier()" ${state.level < next.lv || state.gold < next.cost ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${state.level < next.lv || state.gold < next.cost ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-slate-950'}">Train ${next.name} (Lv ${next.lv}, ${next.cost}g)</button>`
-    : `<span class="text-[10px] text-slate-400">Next: ${next.name} at Lv ${next.lv} (${next.cost}g) from ${trainerNpc(pr.id).name}</span>`) : '<span class="text-[10px] text-emerald-300">Artisan: fully trained</span>';
+    : `<span class="text-[10px] text-slate-400">Next: ${next.name} at Lv ${next.lv} (${next.cost}g) from any ${P.name} trainer</span>`) : '<span class="text-[10px] text-emerald-300">Artisan: fully trained</span>';
   const buffs = [state.elixir && state.elixir.until > state.playTime ? `${BUFFS[state.elixir.id].name} ${fmtTime(state.elixir.until - state.playTime)}` : '', state.ward && state.ward.until > state.playTime ? `Hearth Ward ${fmtTime(state.ward.until - state.playTime)}` : '', state.kits ? `🩹 Field Kits ×${state.kits}` : ''].filter(Boolean);
   const pouch = Object.keys(MATS).filter(k => state.mats[k]).map(k => `<span class="chip bg-slate-800 text-slate-200">${MATS[k].icon} ${MATS[k].name} ×${state.mats[k]}</span>`).join('') || '<span class="text-[11px] text-slate-500">No materials yet.</span>';
   const list = RECIPES.filter(r => r.prof === pr.id);
@@ -2960,14 +3429,14 @@ function renderProfModal() {
   else if (profView.pick === r.id) {
     const ts = craftTargets(r);
     pick = ts.length ? `<div class="space-y-1 max-h-40 overflow-y-auto">${ts.map(t => `<button onclick="craftRecipe('${r.id}', '${t.key}')" class="w-full text-left px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-[11px]"><b style="color:${RARITY_COLOR[t.it.rarity]}">${t.it.name}</b> <span class="text-slate-400">· ${t.where}${modsLabel(t.it) ? ' · ' + modsLabel(t.it) : ''}</span></button>`).join('')}</div>`
-      : `<div class="text-[11px] text-slate-400">Nothing to use this on. ${r.target === 'temper2' ? 'Temper II needs a piece that already has Temper I.' : r.ench ? `Needs a ${ENCHANTS[r.ench].slot}.` : 'Every piece is already tempered.'}</div>`;
+      : `<div class="text-[11px] text-slate-400">Nothing to use this on. ${r.target === 'temper2' ? 'Temper II needs a piece that already has Temper I.' : r.target === 'temper3' ? 'Temper III needs a piece that already has Temper II.' : r.ench ? `Needs a ${ENCHANTS[r.ench].slot}.` : 'Every piece is already tempered.'}</div>`;
   }
   const canCraft = known && atMine && canAfford(r);
   body.innerHTML = `
     <div class="flex flex-wrap items-center gap-2 justify-between">
       <div><b class="text-sm" style="color:${P.color}">${P.icon} ${P.name} → ${P.craft}</b> <span class="text-[11px] text-slate-400">${tier.name}</span></div>${trainBtn}</div>
     <div class="h-2 rounded bg-slate-800 overflow-hidden"><div class="h-full" style="width:${pr.skill}%;background:${P.color}"></div></div>
-    <div class="flex justify-between text-[10px] text-slate-400 -mt-1"><span>Skill ${pr.skill} / ${cap}</span><span>${atMine ? '⚒ At your trainer: you can craft here' : `⚒ Craft next to ${trainerNpc(pr.id).name} (Ironhearth)`}</span></div>
+    <div class="flex justify-between text-[10px] text-slate-400 -mt-1"><span>Skill ${pr.skill} / ${cap}</span><span>${atMine ? '⚒ At your trainer: you can craft here' : `⚒ Craft next to a ${P.name} trainer (${TRAINER_TOWNS})`}</span></div>
     <div class="prof-cols">
       <div class="space-y-1 overflow-y-auto">${rows}</div>
       <div class="rounded-xl bg-slate-900/70 border border-slate-700 p-2.5 space-y-1.5 flex flex-col">
@@ -2990,7 +3459,7 @@ function essenceFromSalvage(it) {
   const sk = state.prof.skill, got = {};
   const add = (k, n) => { if (n > 0) { addMat(k, n); got[k] = (got[k] || 0) + n; } };
   if (it.slot === 'junk') { if (it.name === 'Charged Draw-Cell') { add(sk >= 50 ? 'vale' : 'glow', 2); profSkillUp(45); } }
-  else if (it.rarity === 'epic') { add(sk >= 75 ? 'hearthglass' : 'vale', 2); profSkillUp(70); }
+  else if (it.rarity === 'epic') { add(sk >= 75 ? 'hearthglass' : 'vale', 2); if (sk >= 85) add('forgemote', 1); profSkillUp(70); }
   else if (it.rarity === 'rare') { add(sk >= 50 ? 'vale' : sk >= 25 ? 'glow' : 'ember', 2); if (sk >= 75 && Math.random() < 0.5) add('hearthglass', 1); profSkillUp(sk >= 50 ? 50 : 25); }
   else if (it.rarity === 'uncommon') { add(sk >= 25 ? 'glow' : 'ember', 1); profSkillUp(sk >= 25 ? 25 : 1); }
   else add('ember', 1);
@@ -2998,7 +3467,7 @@ function essenceFromSalvage(it) {
 }
 
 let activeInteract = null;
-const VENDORS = [{ map: 'ironhearth', door: IH_STORE_DOOR, name: 'Quartermaster' }, { map: 'thornmere', door: TV_STORE_DOOR, name: 'Crossing Store' }];
+const VENDORS = [{ map: 'ironhearth', door: IH_STORE_DOOR, name: 'Quartermaster' }, { map: 'thornmere', door: TV_STORE_DOOR, name: 'Crossing Store' }, { map: 'anvil_reaches', door: BH_STORE_DOOR, name: 'Brasshollow Provisions' }];
 // you can sell only standing at a vendor's door (open the bag there, or press the Sell prompt)
 const atVendor = () => { const p = getPlayer(); return !!p && VENDORS.some(v => v.map === state.mapId && Math.hypot(p.x - v.door.x, p.y - (v.door.y + 16)) < 70); };
 
@@ -3041,6 +3510,8 @@ function checkInteractables() {
     activeInteract = { type: 'wayshrine', x: WW_WAYSHRINE.x, y: WW_WAYSHRINE.y, text: "[E / A] Wayshrine Fast Travel", pill: '[E / A] Wayshrine', icon: '🏮' };
   } else if (!activeInteract && state.mapId === 'thornmere' && dist(p, TV_WAYSHRINE) < 64) {
     activeInteract = { type: 'wayshrine', x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y, text: "[E / A] Wayshrine Fast Travel", pill: '[E / A] Wayshrine', icon: '🏮' };
+  } else if (!activeInteract && state.mapId === 'anvil_reaches' && dist(p, BH_WAYSHRINE) < 64) {
+    activeInteract = { type: 'wayshrine', x: BH_WAYSHRINE.x, y: BH_WAYSHRINE.y, text: "[E / A] Wayshrine Fast Travel", pill: '[E / A] Wayshrine', icon: '🏮' };
   }
 
   // 3b. Millward Depot: the Dungeon Console and the strongbox
@@ -3181,6 +3652,7 @@ function damagePartyMember(m, rawDmg) {
   if (m.buffs.aegis > 0) dmg *= 0.5;
   if (m.buffs.shield > 0) dmg *= Math.max(0.3, 0.65 - (m.barrierBonus || 0));
   if (m.id === 'main' && buffOn('ward')) dmg *= 0.9;
+  if (m.id === 'main' && buffOn('gward')) dmg *= 0.85;
   const final = Math.max(1, Math.round(dmg));
   m.hp = Math.max(0, m.hp - final);
   if (m.cls === 'vanguard') m.res = Math.min(m.maxRes, m.res + 10 * (1 + fx(m, 'rageGenPct')));
@@ -3240,7 +3712,7 @@ function update(dt) {
     }
 
     const nearShrine = state.mapId === 'ironhearth' && dist(m, IH_SHRINE) < IH_SHRINE.r + 22;
-    const nearCamp = !inCombat && ((state.mapId === 'whispering_woods' && dist(m, WW_CAMPFIRE) < WW_CAMPFIRE.r + 24) || (state.mapId === 'thornmere' && dist(m, TV_HEARTH) < TV_HEARTH.r + 24));
+    const nearCamp = !inCombat && ((state.mapId === 'whispering_woods' && dist(m, WW_CAMPFIRE) < WW_CAMPFIRE.r + 24) || (state.mapId === 'thornmere' && dist(m, TV_HEARTH) < TV_HEARTH.r + 24) || (state.mapId === 'anvil_reaches' && dist(m, BH_HEARTH) < BH_HEARTH.r + 24));
     if (nearShrine || nearCamp) {
       m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.55 * dt);
       if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 45 * dt * (1 + fx(m, 'manaRegenPct')));
@@ -3808,6 +4280,7 @@ function partyWipe(prefix) {
   getMapEnemies().forEach(e => { e.inCombat = false; e.evading = false; e.cast = null; e.hp = e.maxHp; e.threat = {}; });
   if (state.mapId === 'hearthgate') transitionToMap('hearthgate', HG_INN_DOOR.x, HG_INN_DOOR.y + 50, `${prefix}: revived at the Coal-Lamp Canteen.`);
   else if (state.mapId === 'thornmere' && state.wayshrines.thornmere) transitionToMap('thornmere', TV_HEARTH.x, TV_HEARTH.y + 50, `${prefix} — revived at Thornmere Crossing.`);
+  else if (state.mapId === 'anvil_reaches') transitionToMap('anvil_reaches', BH_HEARTH.x, BH_HEARTH.y + 50, `${prefix} — revived at Brasshollow.`);
   else if ((state.mapId === 'whispering_woods' || state.mapId === 'thornmere') && state.wayshrines.rangers_rest) transitionToMap('whispering_woods', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 60, `${prefix} — revived at Ranger's Rest.`);
   else transitionToMap('ironhearth', IH_SHRINE.x, IH_SHRINE.y + 60, `${prefix} — revived at Ironhearth Shrine.`);
 }
@@ -3954,7 +4427,7 @@ function renderDevModal() {
     sec(`Profession · ${state.prof.id ? `${PROFS[state.prof.id].name} ${state.prof.skill}/${profCap()} (${PROF_TIERS[state.prof.tier].name})` : 'none'}`, `<div class="grid grid-cols-3 gap-1.5">
       ${Object.keys(PROFS).map(k => tg(state.prof.id === k, PROFS[k].icon + ' ' + PROFS[k].name, `devProf('${k}')`)).join('')}
       ${btn('+10 skill', 'devProfSkill(10)')}${btn('+25 skill', 'devProfSkill(25)')}${btn('📦 +10 mats', 'devProfMats()')}
-      ${btn('⚒ Trainer', "devTeleport('ironhearth', trainerNpc(state.prof.id || 'herbalism').x, trainerNpc(state.prof.id || 'herbalism').y + 50); closeModals()")}${btn('🧰 Chest', "state.currentInn = 'ironhearth'; openChest()")}${btn('⚒ Window', 'openProfession()')}</div>
+      ${btn('⚒ Trainer', "devTeleport('ironhearth', QUEST_GIVERS.find(n => n.id === PROFS[state.prof.id || 'herbalism'].trainer).x, QUEST_GIVERS.find(n => n.id === PROFS[state.prof.id || 'herbalism'].trainer).y + 50); closeModals()")}${btn('🧰 Chest', "state.currentInn = 'ironhearth'; openChest()")}${btn('⚒ Window', 'openProfession()')}</div>
       <div class="text-[10px] text-slate-500 mt-1">+skill also trains the tier it reaches (ignores the level lock).</div>`) +
     sec(`Millward Depot · ${state.depot.mode === 'hard' ? 'Hard' : 'Normal'} · ${Object.keys(state.depot.dead).length} down · clears ${state.depot.clears.normal}/${state.depot.clears.hard}`, `<div class="grid grid-cols-3 gap-1.5 mb-1.5">
       ${btn('🔄 Reset Dungeon', 'depotReset(true); renderDevModal()')}${tg(state.depot.mode === 'normal', 'Normal', "depotSetMode('normal', true); renderDevModal()")}${tg(state.depot.mode === 'hard', 'Hard', "depotSetMode('hard', true); renderDevModal()")}
@@ -4010,6 +4483,14 @@ function finishHearth() {
 }
 const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
+function stalkerPounce(e, v) {
+  const a = Math.atan2(v.y - e.y, v.x - e.x), fx0 = e.x, fy0 = e.y;
+  e.x = v.x - Math.cos(a) * 30; e.y = v.y - Math.sin(a) * 30; e.facing = Math.cos(a) > 0 ? 1 : -1;
+  damagePartyMember(v, e.damage * (e.tier === 'rare' ? 1.6 : 1.45));
+  const l = state.tgLog || (state.tgLog = {}); l.pounce = (l.pounce || 0) + 1;
+  spawnText(e.x, e.y - 36, 'POUNCE!', '#e2e8f0', 13); burst(fx0, fy0 + 10, '#cbd5e1', 10, { speed: 90, glow: false, life: 0.5 }); shake(2, 0.15);
+  showTip('pounce');
+}
 const RESPAWN_CLEAR = 10 * TILE, RESPAWN_CALM = 6;   // respawns wait for you to leave, then stay calm briefly
 function updateEnemy(e, dt) {
   if (!e.alive) {
@@ -4030,6 +4511,7 @@ function updateEnemy(e, dt) {
     else if (!e.inCombat && e._scaled) { e.maxHp = Math.round(e.maxHp / e._scaled); e.hp = Math.min(e.maxHp, Math.round(e.hp / e._scaled)); e._scaled = 0; }
   }
   e.animPhase += dt * 2.5;
+  if (e.firstSpecial) { if (e.inCombat && !e._fought) { e._fought = true; e.specialTimer = e.firstSpecial + Math.random() * 2; } else if (!e.inCombat) e._fought = false; }
   if (e.cast && !e._castWas && onCam(e.x, e.y)) Sfx.play('enemy_cast');
   e._castWas = !!e.cast;
   if (e.kind === 'dummy') { e.inCombat = false; e.threat = {}; e.cast = null; e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.04 * dt); return; }
@@ -4127,6 +4609,7 @@ function updateEnemy(e, dt) {
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) { e.specialTimer = 5.5; e.cast = { name: 'Blasting Charge', timer: 0, duration: 3.2, type: 'strike' }; showTip('interrupt'); return; }
   } else if (e.tier === 'rare') {
+    if (e.pounce) { e.aoeTimer = (e.aoeTimer > 50 ? 6 : e.aoeTimer) - dt; if (e.aoeTimer <= 0) { e.aoeTimer = 12; const v = partyAlive().sort((a, b) => dist(b, e) - dist(a, e))[0]; if (v && dist(v, e) > 70) { stalkerPounce(e, v); return; } } }
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) { e.specialTimer = 9; e.cast = { name: e.castName || 'Rending Howl', timer: 0, duration: e.castType === 'volley' ? 2.8 : 2.3, type: e.castType || 'strike' }; return; }
   } else if (e.kind === 'stoker') {   // teaches red ground: a scoop of burning coal lands where you stand
@@ -4134,6 +4617,19 @@ function updateEnemy(e, dt) {
     if (e.specialTimer <= 0) {
       e.specialTimer = (e.hard ? 6 : 7.5) * (0.85 + Math.random() * 0.3); const v = rnd(partyAlive());
       if (v) { tgPush({ x: v.x, y: v.y + 8, radius: 62, duration: e.hard ? 1.4 : 1.7, damage: e.damage * 1.8, owner: e.id }); spawnText(e.x, e.y - 36, 'COAL TOSS!', '#fdba74', 12); showTip('telegraph'); }
+    }
+  } else if (e.kind === 'smelter') {   // pours a ladle of slag where someone stands: step off the red ground
+    e.specialTimer -= dt;
+    if (e.specialTimer <= 0) {
+      e.specialTimer = 7 * (0.85 + Math.random() * 0.3); const v = rnd(partyAlive());
+      if (v) { tgPush({ x: v.x, y: v.y + 8, radius: 64, duration: 1.7, damage: e.damage * 1.9, owner: e.id }); spawnText(e.x, e.y - 36, 'SLAG POUR!', '#fb923c', 12); showTip('telegraph'); }
+    }
+  } else if (e.kind === 'stalker') {   // leaps on whoever stands furthest back (usually your healer), then the tank has to pull it off
+    e.specialTimer -= dt;
+    if (e.specialTimer <= 0) {
+      e.specialTimer = 10 * (0.85 + Math.random() * 0.3);
+      const v = partyAlive().sort((a, b) => dist(b, e) - dist(a, e))[0];
+      if (v && dist(v, e) > 70 && dist(v, e) < 340) { stalkerPounce(e, v); return; }
     }
   } else if (e.kind === 'celltech') {   // mends a hurt ally (bosses too) unless interrupted
     e.specialTimer -= dt;
@@ -4159,6 +4655,7 @@ function updateEnemy(e, dt) {
     const sp = e.slowTimer > 0 ? 60 : 112;
     const dx = ((target.x - e.x) / d) * sp * dt, dy = ((target.y - e.y) / d) * sp * dt;
     if (e.map === 'millward') { if (mdWalkable(e.x + dx, e.y)) e.x += dx; if (mdWalkable(e.x, e.y + dy)) e.y += dy; }
+    else if (e.map === 'anvil_reaches' && e.map === state.mapId) { if (!blockedAt(e.x + dx, e.y)) e.x += dx; if (!blockedAt(e.x, e.y + dy)) e.y += dy; }
     else { e.x += dx; e.y += dy; }
     if (Math.abs(dx) > 0.1) e.facing = dx > 0 ? 1 : -1;
   } else {
@@ -4287,6 +4784,66 @@ function renderThornmere(map) {
   if (onCam(66 * TILE, 50 * TILE)) ctx.fillText('SEEP HOLDING · KEEP OUT · MERIDIAN GRID', 68 * TILE, 49.2 * TILE);
 }
 
+function renderAnvil(map) {
+  drawTiledArea('tile_rock', 0, 0, map.w, map.h, '#5c574f', 32);
+  drawTiledArea('tile_scree', 0, 9 * TILE, map.w, 15 * TILE, '#76705f', 32);
+  drawTiledArea('tile_snow', ...T2(AR_SNOW), '#dfe6ee', 32);
+  if (onCam(state.camera.x + 10, 9 * TILE, 80)) { ctx.fillStyle = 'rgba(223, 230, 238, 0.85)'; for (let x = Math.floor(state.camera.x / 48) * 48; x < state.camera.x + canvas.width + 48; x += 48) { const h = 8 + ((x / 48) % 3) * 7; ctx.fillRect(x, 9 * TILE, 30, h); ctx.fillRect(x + 30, 9 * TILE, 18, h * 0.5); } }
+  drawTiledArea('tile_slag', ...T2(AR_SLAG), '#2a2220', 32);
+  drawTiledArea('tile_gravel', ...T2(AR_STATION), '#3d3a3a', 32);
+  drawTiledArea('tile_scrap', ...T2(AR_SCRAP), '#4e4238', 32);
+  drawTiledArea('tile_rail', AR_STATION.x1 * TILE, 46 * TILE, (AR_STATION.x2 - AR_STATION.x1) * TILE, TILE, '#5a4a3a', 32);
+  AR_ROADS.forEach(r => drawTiledArea('tile_haulroad', ...T2(r), '#6a6255', 32));
+  drawTiledArea('tile_bh_flag', ...T2(BH_SQUARE), '#55555e', 32);
+  // slag pools glow and breathe
+  const gp = 0.6 + Math.sin(state.time * 2.2) * 0.2;
+  AR_POOLS.forEach(([x, y, r]) => {
+    if (!onCam(x * TILE, y * TILE, r + 20)) return;
+    ctx.fillStyle = `rgba(255, 122, 42, ${0.28 * gp})`; ctx.beginPath(); ctx.ellipse(x * TILE, y * TILE, r, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(168, 50, 26, 0.9)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 192, 74, 0.55)'; ctx.fillRect(x * TILE - r * 0.3 + Math.sin(state.time + x) * 6, y * TILE - 2, 7, 2);
+  });
+  // cliff bands: a lit lip, the rock face, a shadow at the foot; cuts where the roads climb
+  AR_CLIFFS.forEach(c => c.segs.forEach(([a, b]) => {
+    const x = a * TILE, w = (b - a) * TILE, y = c.y1 * TILE, h = (c.y2 - c.y1) * TILE;
+    if (!onCam(x + w / 2, y + h / 2, w / 2 + 80)) return;
+    drawTiledArea('tile_cliff', x, y, w, h, '#4a443c', 32);
+    ctx.fillStyle = 'rgba(140, 133, 115, 0.9)'; ctx.fillRect(x, y - 3, w, 4);
+    ctx.fillStyle = 'rgba(20, 16, 12, 0.35)'; ctx.fillRect(x, y + h, w, 8);
+    ctx.fillStyle = '#3a352f'; ctx.fillRect(x, y, 4, h); ctx.fillRect(x + w - 4, y, 4, h);
+  }));
+  AR_BOULDERS.forEach(b => { if (onCam(b.x, b.y)) drawProp('prop_boulder', b.x, b.y); });
+  AR_HEAPS.forEach(h => { if (onCam(h.x, h.y)) drawProp('prop_slagheap', h.x, h.y); });
+  AR_SCRAPS.forEach(h => { if (onCam(h.x, h.y)) drawProp('prop_scrapheap', h.x, h.y); });
+  AR_CARTS_DECOR.forEach(c => { if (onCam(c.x, c.y)) drawProp('prop_orecart', c.x, c.y); });
+  // Brasshollow hearth (heals like the other town hearths) and wayshrine
+  const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
+  ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(BH_HEARTH.x, BH_HEARTH.y, BH_HEARTH.r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#3a3940'; ctx.fillRect(BH_HEARTH.x - 14, BH_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#c9a24a'; ctx.fillRect(BH_HEARTH.x - 16, BH_HEARTH.y - 4, 32, 4);
+  ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', BH_HEARTH.x, BH_HEARTH.y);
+  ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('BRASSHOLLOW HEARTH', BH_HEARTH.x, BH_HEARTH.y + 26);
+  drawWayshrineObj(BH_WAYSHRINE.x, BH_WAYSHRINE.y, state.wayshrines.brasshollow);
+  drawProp('prop_anvil', 29.6 * TILE, 76.2 * TILE);
+  AR_BUILDINGS.forEach(b => { if (onCam(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h))) drawBuilding(b); });
+  if (onCam(AR_HEADFRAME.x, AR_HEADFRAME.y - 60, 120)) drawProp('prop_headframe', AR_HEADFRAME.x, AR_HEADFRAME.y + 2);
+  if (onCam(AR_SHAFT.x, AR_SHAFT.y - 60, 140)) {
+    drawProp('prop_headframe_sealed', AR_SHAFT.x, AR_SHAFT.y + 2, 2.4);
+    ctx.fillStyle = '#fca5a5'; ctx.font = '800 10px Inter'; ctx.fillText('SHAFT NINE · SEALED BY DEEPVEIN', AR_SHAFT.x, AR_SHAFT.y - 168);
+  }
+  AR_SMELTERS.forEach((p, i) => {
+    if (!onCam(p.x, p.y - 50, 90)) return;
+    const jam = state.objectsUsed['stack_' + i];
+    drawProp('prop_smelter', p.x, p.y + 2);
+    if (!jam) { const k = (state.time * 14 + i * 9) % 50; ctx.fillStyle = `rgba(90, 85, 82, ${0.45 - k / 120})`; ctx.beginPath(); ctx.arc(p.x + Math.sin(state.time + i) * 6, p.y - 116 - k, 10 + k * 0.35, 0, Math.PI * 2); ctx.fill(); }
+  });
+  AR_LAMPS.forEach(l => { if (onCam(l.x, l.y) && drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = 'rgba(255, 190, 90, 0.1)'; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); } });
+  ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
+  ctx.fillText('SOUTH TO IRONHEARTH · NORTH GATE', 59.5 * TILE, 87.2 * TILE);
+  if (onCam(60 * TILE, 53.6 * TILE)) ctx.fillText('STATION NINE ↑ · DEEPVEIN COMPANY LAND', 59.5 * TILE, 54.4 * TILE);
+  if (onCam(16 * TILE, 53.6 * TILE)) ctx.fillText('SLAG TERRACES ↑', 16 * TILE, 54.2 * TILE);
+  if (onCam(50 * TILE, 69 * TILE)) ctx.fillText('← BRASSHOLLOW', 50 * TILE, 67.6 * TILE);
+}
+
 function renderMillward(map) {
   ctx.fillStyle = '#0d0b0f'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
   const R = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];
@@ -4383,6 +4940,13 @@ function renderMapTerrain() {
       ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 34, ty + 26, 10, 16);
     });
     ctx.fillStyle = '#fde68a'; ctx.fillText('EAST GATE · RAIL YARD', 45.4 * TILE, 14.2 * TILE);
+    // v0.14 North Gate: two squat towers over the alley road, barred until the Reeve's word comes
+    [19.2, 24].forEach(tx => {
+      ctx.fillStyle = '#323a50'; ctx.fillRect(tx * TILE, 0, 1.8 * TILE, 2.6 * TILE); ctx.fillStyle = '#58627f'; ctx.fillRect(tx * TILE, 2.6 * TILE - 4, 1.8 * TILE, 4);
+      ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx * TILE + 23, 1.1 * TILE, 10, 14); ctx.fillStyle = '#ffe08a'; ctx.fillRect(tx * TILE + 25, 1.1 * TILE + 3, 6, 8);
+    });
+    if (!northGateOpen()) { ctx.fillStyle = '#3b2418'; for (let i = 0; i < 5; i++) ctx.fillRect(21 * TILE + 6 + i * 19, 0, 6, 2.2 * TILE); ctx.fillStyle = '#7d5232'; ctx.fillRect(21 * TILE, 0.8 * TILE, 3 * TILE, 6); }
+    ctx.fillStyle = '#fde68a'; ctx.fillText(northGateOpen() ? 'NORTH GATE · THE ORE ROAD' : 'NORTH GATE · BARRED', 22.5 * TILE, 3.3 * TILE);
 
     IH_BUILDINGS.forEach(drawBuilding);
 
@@ -4469,6 +5033,8 @@ function renderMapTerrain() {
     renderThornmere(map);
   } else if (state.mapId === 'millward') {
     renderMillward(map);
+  } else if (state.mapId === 'anvil_reaches') {
+    renderAnvil(map);
   } else {
     // Slagborn Hollow
     drawTiledArea('tile_dungeon_floor', 0, 0, map.w, map.h, '#1c1917', 32);
@@ -4604,7 +5170,7 @@ function render() {
     if (n.type === 'essence') {
       const fy = n.y - 6 + Math.sin(state.time * 2 + n.x) * 4;
       ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${MAT_COLOR.essence}, ${glow * 0.5})`; ctx.beginPath(); ctx.arc(n.x, fy, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = n.mat === 'ember' ? `rgba(255, 176, 59, ${glow})` : n.mat === 'hearthglass' ? `rgba(255, 224, 138, ${glow})` : `rgba(125, 211, 252, ${glow})`;
+      ctx.fillStyle = n.mat === 'ember' ? `rgba(255, 176, 59, ${glow})` : n.mat === 'hearthglass' ? `rgba(255, 224, 138, ${glow})` : n.mat === 'forgemote' ? `rgba(255, 122, 42, ${glow})` : `rgba(125, 211, 252, ${glow})`;
       ctx.beginPath(); ctx.arc(n.x, fy, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
       if (!reducedFx() && Math.random() < 0.08) burst(n.x, fy, '#fde68a', 1, { speed: 20, life: 0.6, vy: -20, size: 2 });
     } else {
@@ -4631,6 +5197,14 @@ function render() {
     }
     else if (o.kind === 'sluice') { ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x - 14, o.y - 22, 28, 6); ctx.fillRect(o.x - 14, o.y - 22, 5, 26); ctx.fillRect(o.x + 9, o.y - 22, 5, 26); ctx.fillStyle = used ? 'rgba(155, 226, 46, 0.8)' : '#2a5a78'; ctx.fillRect(o.x - 9, o.y - 16, 18, 20); }
     else if (o.kind === 'drum') { if (used) { ctx.fillStyle = 'rgba(159, 214, 234, 0.6)'; ctx.fillRect(o.x - 12, o.y - 22, 24, 4); } }
+    else if (o.kind === 'cart') { drawProp(used ? 'prop_orecart_empty' : 'prop_orecart', o.x, o.y + 4); if (used) { ctx.fillStyle = '#9a9384'; ctx.fillRect(o.x + 16, o.y - 2, 10, 5); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x + 22, o.y - 4, 4, 3); } }
+    else if (o.kind === 'notice') drawProp('prop_noticepost', o.x, o.y + 4);
+    else if (o.kind === 'desk') { drawProp('prop_tallydesk', o.x, o.y + 4); if (used) { const f = 0.6 + Math.sin(state.time * 9 + o.x) * 0.3; ctx.fillStyle = `rgba(255, 122, 42, ${f})`; ctx.fillRect(o.x - 12, o.y - 26, 10, 8); ctx.fillStyle = 'rgba(255, 192, 74, 0.8)'; ctx.fillRect(o.x - 9, o.y - 30, 4, 5); } }
+    else if (o.kind === 'contract') { ctx.fillStyle = used ? '#27272a' : '#3a3940'; ctx.fillRect(o.x - 12, o.y - 16, 24, 18); ctx.fillStyle = '#8a2a22'; ctx.fillRect(o.x - 12, o.y - 10, 24, 3); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 3, o.y - 13, 6, 6); }
+    else if (o.kind === 'bunk' && used) { const f = (state.time * 0.8 + o.x) % 1; ctx.globalAlpha = 1 - f; drawSpriteOrFallback('npc_debtminer', o.x - 10 + f * 30, o.y + 8 + f * 30, 48, 48, 1, state.time * 3, () => {}); ctx.globalAlpha = 1; }
+    else if (o.kind === 'stack') { ctx.fillStyle = '#3a3940'; ctx.fillRect(o.x - 3, o.y - 26, 6, 26); ctx.fillStyle = used ? '#6a6e78' : '#c9a24a'; ctx.save(); ctx.translate(o.x, o.y - 24); ctx.rotate(used ? 1.2 : -0.5); ctx.fillRect(-2, -16, 4, 16); ctx.restore(); }
+    else if (o.kind === 'core') { if (!used) { const f = 0.55 + Math.sin(state.time * 3 + o.x) * 0.3; ctx.fillStyle = `rgba(255, 176, 59, ${f})`; ctx.beginPath(); ctx.arc(o.x, o.y - 8, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffe08a'; ctx.fillRect(o.x - 2, o.y - 10, 4, 4); } }
+    else if (o.kind === 'lift') drawProp('prop_lift', o.x, o.y + 6);
     else if (o.kind === 'relay') { ctx.fillStyle = '#24324a'; ctx.fillRect(o.x - 18, o.y - 34, 36, 36); ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 15, o.y - 31, 30, 30); ctx.fillStyle = used ? '#475569' : '#59e6ff'; ctx.fillRect(o.x - 6, o.y - 24, 12, 14); }
     if (usable) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', o.x, o.y - 34 + Math.sin(state.time * 4 + o.x) * 3); }
   }
@@ -4716,7 +5290,7 @@ function render() {
 function renderMinimap(c, w, h, full) {
   const map = MAPS[state.mapId];
   const sx = w / map.w, sy = h / map.h;
-  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' ? '#0d0b0f' : '#1c1917';
+  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' ? '#0d0b0f' : state.mapId === 'anvil_reaches' ? '#57524a' : '#1c1917';
   c.fillRect(0, 0, w, h);
 
   const R = (r, col) => { c.fillStyle = col; c.fillRect(r.x1 * TILE * sx, r.y1 * TILE * sy, (r.x2 - r.x1) * TILE * sx, (r.y2 - r.y1) * TILE * sy); };
@@ -4759,6 +5333,7 @@ function renderMinimap(c, w, h, full) {
     c.fillText('Shrine Square', 24 * TILE * sx, 29 * TILE * sy);
     c.fillText('Lantern Row', 10 * TILE * sx, 33.3 * TILE * sy);
     c.fillText('Rail Yard →', 43 * TILE * sx, 23 * TILE * sy);
+    c.fillText(northGateOpen() ? '↑ North Gate' : '↑ North Gate (barred)', 22.5 * TILE * sx, 4.6 * TILE * sy);
   }
 
   if (state.mapId === 'thornmere') {
@@ -4775,6 +5350,21 @@ function renderMinimap(c, w, h, full) {
       c.fillText('Bramblewick Farms (Lv 7–9)', 26 * TILE * sx, 63 * TILE * sy); c.fillText('Seep Holding (Lv 10–11)', 68 * TILE * sx, 69 * TILE * sy);
       c.fillText('Millward Yard (Lv 10–11)', 102 * TILE * sx, 72 * TILE * sy); c.fillText('↑ Whispering Woods', 60 * TILE * sx, 3.5 * TILE * sy);
       if (state.quests.completed.tv7_depot) { c.fillStyle = '#d8b4fe'; c.fillText('⛏ Coal Chute: Millward Depot', 98 * TILE * sx, 64.6 * TILE * sy); }
+    }
+  }
+  if (state.mapId === 'anvil_reaches') {
+    R({ x1: 0, y1: 9, x2: 120, y2: 24 }, '#6c6656'); R(AR_SNOW, '#d3dce6'); R(AR_SLAG, '#2e2522'); R(AR_STATION, '#4a4646'); R(AR_SCRAP, '#5a4a3e');
+    AR_ROADS.forEach(r => R(r, '#857b68')); R(BH_SQUARE, '#6a6a74');
+    AR_CLIFFS.forEach(cl => cl.segs.forEach(([a, b]) => R({ x1: a, y1: cl.y1, x2: b, y2: cl.y2 }, '#2e2a25')));
+    AR_BUILDINGS.forEach(b => B(b, b.key === 'prop_st_office' ? '#8a2a22' : b.key === 'prop_st_bunk' ? '#5a5e68' : '#a0603a'));
+    c.fillStyle = '#fb923c'; AR_SMELTERS.forEach(p => c.fillRect(p.x * sx - 1, p.y * sy - 1, full ? 4 : 2, full ? 4 : 2));
+    c.fillStyle = '#fca5a5'; c.fillRect(AR_SHAFT.x * sx - 2, AR_SHAFT.y * sy - 2, full ? 6 : 3, full ? 6 : 3);
+    if (full) {
+      c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
+      c.fillText('Brasshollow', 32 * TILE * sx, 64 * TILE * sy); c.fillText('The Ore Road (Lv 12–13)', 78 * TILE * sx, 76 * TILE * sy);
+      c.fillText('Station Nine (Lv 13–15)', 62 * TILE * sx, 31 * TILE * sy); c.fillText('Slag Terraces (Lv 14–16)', 20 * TILE * sx, 27.6 * TILE * sy);
+      c.fillText('The Scrapfield (Lv 15–16)', 101 * TILE * sx, 27.6 * TILE * sy); c.fillText('Greyspine Foothills (Lv 16–17)', 90 * TILE * sx, 4 * TILE * sy);
+      c.fillStyle = '#fca5a5'; c.fillText('Shaft Nine (sealed)', 59.5 * TILE * sx, 2.4 * TILE * sy); c.fillStyle = '#e2e8f0'; c.fillText('↓ Ironhearth', 59.5 * TILE * sx, 89 * TILE * sy);
     }
   }
   if (state.mapId === 'millward') {
@@ -4830,6 +5420,7 @@ function renderZoneMapModal() {
         ${state.wayshrines.rangers_rest ? "Ranger's Rest (Unlocked)" : "Ranger's Rest (Undiscovered)"}
       </button>
       ${state.wayshrines.thornmere || state.quests.completed.q_thornmere ? `<button onclick="fastTravelWayshrine('thornmere')" ${state.wayshrines.thornmere ? '' : 'disabled'} class="px-3 py-1 rounded-lg font-bold border ${state.wayshrines.thornmere ? 'bg-slate-800 hover:bg-lime-900 border-lime-400/50 text-lime-200' : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'}">${state.wayshrines.thornmere ? 'Thornmere Crossing' : 'Thornmere Crossing (Undiscovered)'}</button>` : ''}
+      ${state.wayshrines.brasshollow || state.quests.completed.tv9_nine ? `<button onclick="fastTravelWayshrine('brasshollow')" ${state.wayshrines.brasshollow ? '' : 'disabled'} class="px-3 py-1 rounded-lg font-bold border ${state.wayshrines.brasshollow ? 'bg-slate-800 hover:bg-orange-900 border-orange-400/50 text-orange-200' : 'bg-slate-900 border-slate-700 text-slate-500 cursor-not-allowed'}">${state.wayshrines.brasshollow ? 'Brasshollow' : 'Brasshollow (Undiscovered)'}</button>` : ''}
     </div>`;
 }
 
@@ -4839,7 +5430,7 @@ function renderZoneMapModal() {
 const WORLD_W = 1600, WORLD_H = 893, WK = WORLD_W / 2576;
 const WORLD_ZONES = [   // big areas first so smaller ones sit on top for taps
   { id: 'rimewall',   name: 'Rimewall Fjords',   lv: [22, 27], at: [1290, 180, 460, 125] },
-  { id: 'anvil',      name: 'Anvil Reaches',     lv: [12, 17], at: [600, 330, 390, 185] },
+  { id: 'anvil',      name: 'Anvil Reaches',     lv: [12, 17], at: [600, 330, 390, 185], maps: ['anvil_reaches'], shrine: 'brasshollow', shrineName: 'Brasshollow' },
   { id: 'greyspine',  name: 'Greyspine Heights', lv: [20, 24], at: [1300, 640, 200, 320] },
   { id: 'sunscar',    name: 'Sunscar Deep',      lv: [25, 30], at: [420, 1180, 400, 225] },
   { id: 'fallow',     name: 'Fallowmarch',       lv: [28, 33], at: [1650, 1240, 320, 155] },
@@ -4981,7 +5572,7 @@ function renderWorldCard() {
   el.innerHTML = `<div class="flex items-center gap-2 flex-wrap"><b class="text-amber-200 text-sm">${z.name}</b><span class="text-slate-300 font-bold">${lv}</span>${status}${q ? `<span class="chip bg-yellow-900/80 text-yellow-200">! ${q} active quest${q > 1 ? 's' : ''}</span>` : ''}${dg}</div>
     <div class="flex items-center justify-between gap-2 mt-1 min-h-[30px]">${travel}</div>`;
 }
-const WAYSHRINE_MAP = { ironhearth: 'ironhearth', rangers_rest: 'whispering_woods', thornmere: 'thornmere' };
+const WAYSHRINE_MAP = { ironhearth: 'ironhearth', rangers_rest: 'whispering_woods', thornmere: 'thornmere', brasshollow: 'anvil_reaches' };
 function setMapTab(tab) {
   mapTab = tab;
   document.getElementById('mapTabZone').classList.toggle('tab-on', tab === 'zone'); document.getElementById('mapTabWorld').classList.toggle('tab-on', tab === 'world');
@@ -5134,7 +5725,7 @@ function closeModals(clearQuestCtx = true, silent = false) {
 }
 
 const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '💍', junk: '🦴', use: '🧪' };
-const inTown = () => state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 440);
+const inTown = () => state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 440) || (state.mapId === 'anvil_reaches' && dist(getPlayer(), BH_HEARTH) < 440);
 function refreshBagBadge() {
   const n = state.bag.filter(it => (upgradeDelta(it) || 0) > 0).length;
   ['bagBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });
@@ -5476,7 +6067,8 @@ const TIPS = {
   talents: { t: 'Talents unlocked', kb: 'You earn a talent point every level from now on. Press N to spend it.', pad: 'You earn a talent point every level from now on. Start → Talents to spend it.',
     touch: 'You earn a talent point every level from now on. Tap ✨ Talents to spend it.' },
   done: { t: 'You’re ready', all: 'Marshal Thorne will send you down Lamplight Road. Tips can be switched off in Options.' },
-  profession: { t: 'Professions', all: 'Learn one in Ironhearth: Herbalism from Apothecary Mira, Mining from Forgemaster Dunn on Forge Row, Essence from Shrinekeeper Ansel by the shrine. Look for the purple ⚒.' },
+  profession: { t: 'Professions', all: 'Learn one in Ironhearth: Herbalism from Apothecary Mira, Mining from Forgemaster Dunn on Forge Row, Essence from Shrinekeeper Ansel by the shrine. Thornmere Crossing and Brasshollow have trainers too. Look for the purple ⚒.' },
+  pounce: { t: 'Pounce!', all: 'Stalkers leap on whoever stands furthest back, often your healer. Keep your party close to your tank, and taunt or hit the stalker off them.' },
   telegraph: { t: 'Red ground: move!', all: 'Red shapes on the floor fill up, then hit everyone still standing in them. Step out before they fill. Your hires dodge too.' }
 };
 let tipTimer = 0;
@@ -5643,10 +6235,10 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 // ==================== STARTUP ====================
 applyHudMode();
 { const cm = navigator.userAgent.match(/Chrome\/(\d+)/), el = document.getElementById('uaInfo');
-  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.13.1`; };
+  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.14.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.13.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.14.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -5676,5 +6268,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
