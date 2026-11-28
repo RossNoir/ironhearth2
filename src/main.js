@@ -1163,7 +1163,7 @@ const QUEST_LEVELS = { q0_trainer: 1, q1_lamplight: 1, q2_hearthbloom: 2, q_ways
 ['q6_varek', 'q7_ledger', 'q5_grimfang', 'tv_b4', 'tv6_sorrel', 'tv9_nine', 'tvd_cells', 'tvd_crew'].forEach(id => { QUEST_DEFS[id].dungeon = true; });
 for (const id in QUEST_LEVELS) QUEST_DEFS[id].level = QUEST_LEVELS[id];
 function questXp(q) {
-  const lv = q.level || 1, base = getXpForLevel(lv) * (q.tutorial ? (lv === 1 ? 0.5 : 0.35) : q.dungeon ? 0.29 : 0.18) * (q.id === 'q0_trainer' ? 0.5 : 1);
+  const lv = q.level || 1, base = getXpForLevel(lv) * (q.tutorial ? (lv === 1 ? 0.25 : 0.13) : q.dungeon ? 0.29 : 0.18) * (q.id === 'q0_trainer' ? 0.5 : 1);
   const over = state.level - lv;
   return Math.round(base * (over >= 5 ? 0.2 : over >= 3 ? 0.5 : 1) * (q.repeatable && state.quests.completed[q.id] ? 0.5 : 1));
 }
@@ -1459,14 +1459,14 @@ function spawnWorldEntities() {
   // Hearthgate Rail Yard (starting zone)
   [[36, 19], [42, 19.5], [49, 19], [38, 27], [45, 27.5], [52, 27]].forEach(([tx, ty], i) => {
     const e = makeEnemy(`hg_rat_${i}`, 'hearthgate', 'Yard Rat', 'rat', 'sprite_rat', 1, tx, ty, 'normal', 'neutral');
-    e.maxHp = e.hp = 46; e.damage = 5; state.enemies.push(e);
+    e.maxHp = e.hp = 75; e.damage = 7; state.enemies.push(e);
   });
   [[19, 21], [23, 21], [27, 21]].forEach(([tx, ty], i) => {
     const e = makeEnemy(`hg_dummy_${i}`, 'hearthgate', 'Straw Training Dummy', 'dummy', 'sprite_dummy', 1, tx, ty, 'normal', 'neutral');
     e.maxHp = e.hp = 600; e.damage = 0; state.enemies.push(e);
   });
   { const e = makeEnemy('hg_saboteur', 'hearthgate', 'Slagborn Saboteur', 'saboteur', 'sprite_slagborn', 2, 14, 10, 'normal', 'neutral');
-    e.maxHp = e.hp = 150; e.damage = 9; e.specialTimer = 2.5; state.enemies.push(e); }
+    e.maxHp = e.hp = 460; e.damage = 12; e.specialTimer = 2.5; state.enemies.push(e); }
 
   // Hollis's Hollow (Southeast, Lv 3) — Bramble Boars are a recoloured boar: same body, new palette
   [[90,64],[101,65],[105,60],[93,69],[100,71],[88,59]].forEach(([tx, ty], i) => {
@@ -2236,7 +2236,8 @@ function healAlly(caster, ally, amount, quiet = false) {
 function handleEnemyDeath(enemy) {
   Sfx.play('enemy_die');
   burst(enemy.x, enemy.y + 8, '#a8a29e', 14, { speed: 90, life: 0.6, glow: false, angle: -Math.PI / 2, spread: 2.8, drag: 2 });
-  enemy.alive = false; enemy.hp = 0; enemy.inCombat = false; enemy.cast = null; enemy.evading = false;
+  enemy.alive = false; enemy.hp = 0; enemy.inCombat = false; enemy.cast = null; enemy.evading = false; enemy.threat = {};
+  enemy.burnTimer = 0; enemy.burnDmg = 0; enemy.burnSrc = null; enemy.slowTimer = 0; enemy.stunTimer = 0; enemy.act = null;
   enemy.respawnTimer = enemy.tier === 'boss' ? 45 : enemy.tier === 'rare' ? 35 : 20;
   if (state.targetEnemyId === enemy.id) state.targetEnemyId = null;
   if (enemy.map === 'millward') {
@@ -2688,6 +2689,8 @@ function pollGamepad() {
 // ==================== INTERACTIONS & STANCE ====================
 let activeInteract = null;
 const VENDORS = [{ map: 'ironhearth', door: IH_STORE_DOOR, name: 'Quartermaster' }, { map: 'thornmere', door: TV_STORE_DOOR, name: 'Crossing Store' }];
+// you can sell only standing at a vendor's door (open the bag there, or press the Sell prompt)
+const atVendor = () => { const p = getPlayer(); return !!p && VENDORS.some(v => v.map === state.mapId && Math.hypot(p.x - v.door.x, p.y - (v.door.y + 16)) < 70); };
 
 function gatherNode(n) {
   n.respawn = 28; state.dust += 1; state.gold += 4;
@@ -3470,8 +3473,9 @@ function renderDepotModal() {
     <div class="rounded-xl bg-slate-900/60 border border-slate-700 px-3 py-2 text-[11px] text-slate-300 space-y-0.5">
       <div>Clears: <b class="text-cyan-200">Normal ${d.clears.normal || 0}</b> · <b class="text-rose-200">Hard ${d.clears.hard || 0}</b></div>
       <div>Prest’s named purple: <b class="text-purple-300">${pc}%</b> if he drops gear${luck ? ` <span class="text-slate-400">(+${luck * Math.round(MD_DROP.pity * 100)}% luck from ${luck} clear${luck > 1 ? 's' : ''} without it)</span>` : ''}</div>
-      <div class="text-slate-500">Bosses drop loot about half the time. Leaving keeps your progress; resetting brings everything back with new rolls.</div></div>
-    ${state.depotArmed ? `<div class="rounded-xl border-2 border-amber-400 bg-amber-950/50 p-3 space-y-2"><div class="font-bold text-amber-200 text-xs">Are you sure? Every guard and boss comes back, the strongbox re-seals, and all loot is re-rolled.</div>
+      <div class="text-slate-500">Bosses drop loot about half the time. Leaving keeps your progress; resetting brings everything back with new rolls.</div></div>`;
+  // the reset button sits in a footer that never scrolls away (short screens like the RP3)
+  document.getElementById('depotFoot').innerHTML = `${state.depotArmed ? `<div class="rounded-xl border-2 border-amber-400 bg-amber-950/50 p-3 space-y-2"><div class="font-bold text-amber-200 text-xs">Are you sure? Every guard and boss comes back, the strongbox re-seals, and all loot is re-rolled.</div>
       <div class="flex gap-2"><button onclick="depotReset()" class="flex-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Yes, reset the dungeon</button><button onclick="depotCancel()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-xs">Cancel</button></div></div>`
     : `<button onclick="depotReset()" ${busy ? 'disabled' : ''} class="w-full px-3 py-2.5 rounded-xl font-extrabold text-sm border-2 ${busy ? 'bg-slate-800 border-slate-700 text-slate-500 cursor-not-allowed' : 'bg-rose-900/70 hover:bg-rose-800 border-rose-400/70 text-rose-100'}">🔄 Reset Dungeon${busy ? ' (not while fighting)' : ''}</button>`}`;
 }
@@ -3686,6 +3690,7 @@ function updateEnemy(e, dt) {
       e.alive = true; e.hp = e.maxHp; e.x = e.homeX; e.y = e.homeY;
       if (e._scaled) { e.maxHp = Math.round(e.maxHp / e._scaled); e._scaled = 0; }
       e.hp = e.maxHp; e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.calm = RESPAWN_CALM;
+      e.burnTimer = 0; e.burnDmg = 0; e.burnSrc = null; e.slowTimer = 0; e.stunTimer = 0;
     }
     return;
   }
@@ -3790,7 +3795,7 @@ function updateEnemy(e, dt) {
     if (e.specialTimer <= 0) { e.specialTimer = 11; e.cast = { name: 'Blight Volley', timer: 0, duration: 2.6, type: 'volley' }; return; }
   } else if (e.kind === 'saboteur') {
     e.specialTimer -= dt;
-    if (e.specialTimer <= 0) { e.specialTimer = 6.5; e.cast = { name: 'Blasting Charge', timer: 0, duration: 3.2, type: 'strike' }; showTip('interrupt'); return; }
+    if (e.specialTimer <= 0) { e.specialTimer = 5.5; e.cast = { name: 'Blasting Charge', timer: 0, duration: 3.2, type: 'strike' }; showTip('interrupt'); return; }
   } else if (e.tier === 'rare') {
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) { e.specialTimer = 9; e.cast = { name: e.castName || 'Rending Howl', timer: 0, duration: e.castType === 'volley' ? 2.8 : 2.3, type: e.castType || 'strike' }; return; }
@@ -4818,7 +4823,7 @@ function bagDeltaHtml(it) {
 }
 const statLine = it => it ? [it.power ? `+${it.power} Power` : '', it.hp ? `+${it.hp} HP` : ''].filter(Boolean).join(' · ') : '';
 function renderBagModal() {
-  const p = getPlayer(), s = getMemberStats(p), def = CLASS_DEFS[p.cls], town = inTown();
+  const p = getPlayer(), s = getMemberStats(p), def = CLASS_DEFS[p.cls], town = atVendor();
   // -- paper doll
   const slot = k => {
     const it = p.equipment[k], key = 'eq:' + k;
@@ -4843,7 +4848,7 @@ function renderBagModal() {
   const f = state.bagFilter || 'all';
   ['all', 'usable', 'junk'].forEach(k => { const b = document.getElementById('bagTab_' + k); if (b) b.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (k === f ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'); });
   document.getElementById('sellJunkBtn').classList.toggle('hidden', !town);
-  document.getElementById('bagTownNote').textContent = town ? '🪙 Vendor nearby: you can sell here.' : 'Sell in a town: Ironhearth, Ranger’s Rest or Thornmere Crossing.';
+  document.getElementById('bagTownNote').textContent = town ? '🪙 Vendor nearby: you can sell here.' : 'Sell at a vendor: the Quartermaster in Ironhearth or the Crossing Store in Thornmere.';
   const score = it => it.slot === 'junk' ? -1e6 : canEquip(it, p.cls) ? 1e5 + (upgradeDelta(it) || 0) * 10 + RARITY_ORDER[it.rarity] : RARITY_ORDER[it.rarity] * 10 + (it.level || 0);
   const list = state.bag.filter(it => f === 'all' || (f === 'junk' ? it.slot === 'junk' : canEquip(it, p.cls))).sort((a, b) => score(b) - score(a));
   document.getElementById('bagCount').textContent = state.bag.length;
@@ -4873,7 +4878,7 @@ function renderBagModal() {
     <div class="mt-auto grid gap-1.5">
       ${usable && !eqKey ? `<button onclick="equipItem('${it.uid}')" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-sm">Equip <span class="text-[10px] font-bold opacity-80">(tap again / A)</span></button>` : ''}
       ${eqKey ? '' : `<div class="grid ${it.slot === 'junk' ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5">
-        ${town ? `<button onclick="sellItem('${it.uid}')" class="py-2 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-100 font-extrabold text-xs">Sell ${sellValue(it)}g</button>` : `<button disabled class="py-2 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs">Sell in town</button>`}
+        ${town ? `<button onclick="sellItem('${it.uid}')" class="py-2 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-100 font-extrabold text-xs">Sell ${sellValue(it)}g</button>` : `<button disabled class="py-2 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs">Sell at a vendor</button>`}
         ${it.slot !== 'junk' ? `<button onclick="salvageItem('${it.uid}')" class="py-2 rounded-xl bg-purple-950 hover:bg-purple-900 text-purple-200 font-extrabold text-xs">✨ Salvage</button>` : ''}</div>`}
     </div>`;
 }
@@ -4889,13 +4894,13 @@ function equipItem(uid) {
 }
 function sellItem(uid) {
   state.bagSel = null;
-  if (!inTown()) { showToast('Find a vendor in town to sell.'); return; }
+  if (!atVendor()) { showToast('🪙 Sell at a vendor: the Quartermaster (Ironhearth) or the Crossing Store (Thornmere).'); return; }
   const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
   const v = sellValue(state.bag[idx]); state.gold += v; state.bag.splice(idx, 1); Sfx.play('sell');
   showToast(`🪙 Sold for ${v}g`); refreshBagBadge(); renderBagModal(); saveGame(false);
 }
 function sellAllJunk() {
-  if (!inTown()) return;
+  if (!atVendor()) return;
   let total = 0, n = 0;
   state.bag = state.bag.filter(it => { if (it.slot === 'junk') { total += sellValue(it); n++; return false; } return true; });
   if (n) { state.gold += total; Sfx.play('sell'); showToast(`🪙 Sold ${n} junk item${n > 1 ? 's' : ''} for ${total}g`); renderBagModal(); saveGame(false); }
@@ -5248,9 +5253,11 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.12.0'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/), el = document.getElementById('uaInfo');
+  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.12.1`; };
+  ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.12.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.12.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 

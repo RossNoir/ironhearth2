@@ -164,16 +164,18 @@
       </div>
       <div id="zonePane" class="p-3 flex flex-col items-center gap-2 overflow-y-auto">
         <h2 id="zoneMapTitle" class="text-sm font-extrabold text-emerald-300 self-start">🗺️ Zone Map</h2>
-        <canvas id="zoneMapCanvas" width="680" height="440" class="w-full max-w-[680px] h-auto rounded-xl border border-slate-700 bg-slate-950"></canvas>
+        <canvas id="zoneMapCanvas" width="680" height="440" class="h-auto rounded-xl border border-slate-700 bg-slate-950"></canvas>
         <div id="wayshrineBar" class="w-full flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2 text-xs"></div>
       </div>
       <div id="worldPane" class="hidden p-2 flex flex-col gap-2 overflow-y-auto">
+        <div id="worldBox">
         <div id="worldWrap" class="relative w-full rounded-xl overflow-hidden border border-slate-700 bg-slate-950" style="height: 0; padding-top: 55.8%; touch-action: none;">
           <canvas id="worldCanvas" class="absolute top-0 left-0 w-full h-full"></canvas>
           <div id="worldPins" class="absolute top-0 left-0 w-full h-full"></div>
           <div class="absolute right-2 bottom-2 flex gap-1">
             <button onclick="worldZoom(1.35)" class="world-ctl">＋</button><button onclick="worldZoom(1 / 1.35)" class="world-ctl">－</button><button onclick="worldFit()" class="world-ctl">⤢</button>
           </div>
+        </div>
         </div>
         <div id="worldCard" class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-3 py-2 text-xs"></div>
       </div>
@@ -188,6 +190,7 @@
         <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
       <div id="depotBody" class="p-3 overflow-y-auto space-y-3 text-xs text-slate-200"></div>
+      <div id="depotFoot" class="px-3 pb-3 pt-2 border-t border-slate-800"></div>
     </div>
   </div>
 

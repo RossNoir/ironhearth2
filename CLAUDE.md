@@ -135,3 +135,9 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Loot (`MD_DROP`): Old Nine/Ivet 50% (Hard 65%) one blue; Prest always gold + tokens + 2 Charged Draw-Cells, 70% (Hard 80%) gear, of which 12% (Hard 15%) is the class's named purple weapon (`MD_PURPLE`) + 4% per clear without it (reset when it drops). Item level 11–12 / 15–16. Strongbox in the Storage Bay once per reset.
 - Tuning (probe `_depot.mjs`, party of 3 veterans, rare/uncommon gear): Normal Lv 11 ≈ 50 s / 50 s / 80–95 s, party dips to 30–55%; Hard Lv 15 ≈ 50 s / 55 s / 80–105 s, dips to 20–45%.
 - World map: Thornmere zone owns `millward`; zones with a `dungeon` get a ⚙ marker and a card chip. Music slot `dungeon_millward` (falls back to the Thornmere song until the file exists). New SFX: telegraph, steam, zap, boss_phase.
+
+## v0.12.1 Fixes from Ross's first test pass
+- Respawns: a dying enemy drops its burn/slow/stun and threat (and again on respawn). Before, a leftover burn tick on a respawned mob called `dealDamage`, which put it straight back into combat with you from anywhere on the map.
+- Intro: tutorial quest XP is 25% (Lv 1 quests) / 13% (Lv 2) of the level bar, so Hearthgate ends at Lv 2 and about halfway (was Lv 3+). Yard rats 75 HP / 7 dmg, Saboteur 460 HP / 12 dmg, Blasting Charge every 5.5 s (fight lasts 8–15 s, 1–2 casts).
+- Selling only at a vendor (`atVendor()`: within ~2 tiles of the Quartermaster or Crossing Store door). Salvage works anywhere.
+- Small screens: the RP3's browser gives the game about 889×500 CSS px, not 1334×750 — test there. Bag columns 232 | 1fr | 196 under 960 px wide (smaller doll slots); world map box sized to the screen height (`#worldBox`), zone map canvas too; Dungeon Console's reset sits in a footer (`#depotFoot`) that never scrolls away. The ☰ menu's version line shows the real screen size and pixel ratio.
