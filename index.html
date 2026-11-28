@@ -16,29 +16,15 @@
   <!-- TOP-LEFT: 3-Person Party Frames -->
   <div id="partyFrames" class="fixed top-2 left-2 z-20 flex flex-col gap-1.5 w-40 sm:w-48 pointer-events-auto"></div>
 
-  <!-- TOP-CENTER: Target Frame & Interruptible Cast Bar -->
-  <div id="targetFrameWrap" class="fixed top-2 left-1/2 -translate-x-1/2 z-20 hidden w-52 sm:w-72 pointer-events-none">
-    <div id="targetFrame" class="hud-panel rounded-xl px-3 py-2">
-      <div class="flex items-center justify-between text-xs font-bold mb-1">
-        <span id="targetName" class="truncate text-slate-100">Enemy</span>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <span id="targetThreat" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono">IDLE</span>
-          <span id="targetLevel" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Lv 1</span>
-        </div>
-      </div>
-      <div class="w-full h-3.5 bg-slate-900 rounded-md overflow-hidden border border-slate-700 relative">
-        <div id="targetHpBar" class="h-full bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-75" style="width: 100%"></div>
-        <span id="targetHpText" class="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-bold text-white drop-shadow">100 / 100</span>
-      </div>
-      <!-- Yellow Interruptible Cast Bar -->
-      <div id="targetCastWrap" class="mt-1.5 hidden">
-        <div class="flex justify-between text-[10px] font-bold text-amber-300 mb-0.5">
-          <span id="targetCastName">Blight Volley</span>
-          <span class="uppercase tracking-wider text-yellow-200 animate-pulse">Interrupt! [5/L1]</span>
-        </div>
-        <div class="w-full h-3 bg-slate-950 rounded overflow-hidden border border-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.6)]">
-          <div id="targetCastBar" class="h-full bg-gradient-to-r from-yellow-500 to-amber-300" style="width: 0%"></div>
-        </div>
+  <!-- TARGET FRAME: same size as your status box, right beside it -->
+  <div id="targetFrameWrap" class="fixed z-20 hidden pointer-events-none">
+    <div id="targetFrame" class="hud-panel rounded-xl px-2 py-1.5">
+      <div class="flex items-center justify-between text-[11px] font-bold mb-1"><span id="targetName" class="truncate text-slate-100">Enemy</span><span id="targetLevel" class="text-[10px] shrink-0 ml-1 text-slate-300">Lv 1</span></div>
+      <div class="w-full h-2.5 bg-slate-900 rounded overflow-hidden mb-1"><div id="targetHpBar" class="h-full bg-gradient-to-r from-red-600 to-rose-500 transition-all duration-75" style="width: 100%"></div></div>
+      <div class="flex items-center justify-between text-[9px] leading-none font-mono font-bold"><span id="targetThreat" class="text-amber-300 truncate">IDLE</span><span id="targetHpText" class="text-slate-400 shrink-0 ml-1">100 / 100</span></div>
+      <div id="targetCastWrap" class="mt-1 hidden">
+        <div class="flex justify-between text-[9px] font-bold text-amber-300 mb-0.5"><span id="targetCastName" class="truncate">Cast</span><span class="uppercase text-yellow-200 animate-pulse shrink-0 ml-1">Interrupt!</span></div>
+        <div class="w-full h-2 bg-slate-950 rounded overflow-hidden border border-yellow-400 shadow-[0_0_8px_rgba(250,204,21,0.6)]"><div id="targetCastBar" class="h-full bg-gradient-to-r from-yellow-500 to-amber-300" style="width: 0%"></div></div>
       </div>
     </div>
   </div>
@@ -51,71 +37,40 @@
     </div>
   </div>
 
-  <!-- TOP-RIGHT: minimap in the corner; zone pill + buttons to its left; quest tracker under the minimap -->
-  <div class="fixed top-2 right-2 z-20 flex flex-col items-end gap-1.5 pointer-events-auto">
-    <div class="flex items-start gap-1.5">
-      <div class="flex flex-col items-end gap-1.5 max-w-[40vw] sm:max-w-[300px]">
-        <!-- Zone & Currencies -->
-        <div class="hud-panel rounded-xl px-2.5 py-1.5 flex items-center gap-2 text-xs">
-          <div class="flex items-center gap-1.5">
-            <span id="zoneDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="zoneName" class="font-bold text-slate-100 truncate">Ironhearth</span>
-          </div>
-          <div class="h-3.5 w-px bg-slate-700"></div>
-          <div class="flex items-center gap-1.5 font-mono text-[11px]">
-            <span class="text-amber-400" title="Gold">🪙<span id="goldVal">0</span></span>
-            <span class="text-purple-400" title="Arcane Dust">✨<span id="dustVal">0</span></span>
-            <span class="text-sky-400" title="Dungeon Tokens">💠<span id="tokenVal">0</span></span>
-          </div>
+  <!-- TOP-RIGHT: [Bag, ☰] rail beside a column of minimap, location & gold, quest tracker -->
+  <div class="fixed top-2 right-2 z-20 flex items-start gap-1.5 pointer-events-auto">
+    <div id="hudRail" class="flex flex-col gap-1.5">
+      <button onclick="openModal('bagModal')" class="rail-btn hud-panel hover:bg-slate-800 active:scale-95 rounded-lg relative" title="Bag & Equipment [B]">🎒<span id="bagBadge" class="hidden up-badge">▲0</span></button>
+      <button onclick="openModal('menuModal')" class="rail-btn hud-panel hover:bg-slate-800 active:scale-95 rounded-lg relative" title="Menu [Start]">☰<span id="menuDot" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span></button>
+    </div>
+    <div id="hudCol" class="flex flex-col gap-1.5">
+      <!-- Minimap (tap or [M] for the map window) -->
+      <div id="minimapWrap" onclick="openModal('zoneMapModal')" class="hud-panel rounded-xl p-1 cursor-pointer hover:border-amber-400/70 transition relative" title="Map & Kaldera [M]">
+        <canvas id="minimapCanvas" width="196" height="130" class="rounded-lg block bg-slate-950"></canvas>
+        <div class="absolute bottom-1.5 right-2 text-[9px] font-mono font-bold bg-slate-950/80 px-1 rounded text-amber-300">[M]</div>
+      </div>
+      <!-- Location & currencies -->
+      <div id="locPill" class="hud-panel rounded-xl px-2.5 py-1.5 text-xs">
+        <div class="flex items-center gap-1.5">
+          <span id="zoneDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="zoneName" class="font-bold text-slate-100 truncate">Ironhearth</span>
         </div>
-        <!-- Action Buttons -->
-        <div class="flex items-center gap-1 flex-wrap justify-end">
-          <button onclick="openModal('questLogModal')" class="hud-panel hover:bg-amber-900/50 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-amber-300 border-amber-500/40 flex items-center gap-1" title="Quest Log">
-            📜 <span class="hidden sm:inline">Quests</span>
-          </button>
-          <button onclick="openModal('bagModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1 relative" title="Bag & Equipment [B]">
-            🎒 <span class="hidden sm:inline">Bag</span><span id="bagBadge" class="hidden up-badge">▲0</span>
-          </button>
-          <button onclick="openModal('talentModal')" class="btn-extra hud-panel hover:bg-violet-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-violet-300 border-violet-500/40 flex items-center gap-1 relative" title="Talents [N]">
-            ✨ <span class="hidden sm:inline">Talents</span><span id="talentBadge" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span>
-          </button>
-          <button onclick="openModal('partyModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold flex items-center gap-1" title="Party & AI Gambits">
-            🛡️ <span class="hidden sm:inline">Party</span>
-          </button>
-          <button onclick="openModal('assetsModal')" class="btn-extra hud-panel hover:bg-indigo-900/70 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-300 border-indigo-500/40 flex items-center gap-1" title="Sprite & Icon Asset Manager">
-            🎨
-          </button>
-          <button onclick="openModal('optionsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Options (XP rate, HUD, joystick)">
-            ⚙️
-          </button>
-          <button onclick="openModal('controlsModal')" class="btn-extra hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold" title="Controls & Help">
-            ❓
-          </button>
-          <button onclick="saveGame(true)" class="btn-extra hud-panel hover:bg-emerald-900/60 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold text-emerald-300" title="Save Offline">
-            💾
-          </button>
-          <button onclick="openModal('menuModal')" class="compact-only hud-panel hover:bg-slate-800 active:scale-95 rounded-lg px-2 py-1.5 text-xs font-semibold items-center relative" title="Menu">
-            ☰<span id="menuBadge" class="hidden up-badge">▲0</span>
-          </button>
-        </div>
-        <!-- Gamepad status pill -->
-        <div id="gamepadBadge" class="hidden hud-panel rounded-lg px-2 py-0.5 text-[10px] font-semibold text-emerald-300 border-emerald-500/40">
-          🎮 Gamepad Connected
+        <div class="flex items-center gap-2.5 font-mono text-[11px] mt-0.5">
+          <span class="text-amber-400" title="Gold">🪙<span id="goldVal">0</span></span>
+          <span class="text-purple-400" title="Arcane Dust">✨<span id="dustVal">0</span></span>
+          <span class="text-sky-400" title="Dungeon Tokens">💠<span id="tokenVal">0</span></span>
         </div>
       </div>
-        <!-- CORNER MINIMAP (Tap or press [M] for full Zone Map) -->
-        <div id="minimapWrap" onclick="openModal('zoneMapModal')" class="hud-panel rounded-xl p-1 cursor-pointer hover:border-amber-400/70 transition relative group" title="Map & Kaldera [M]">
-          <canvas id="minimapCanvas" width="144" height="96" class="rounded-lg block bg-slate-950"></canvas>
-          <div class="absolute bottom-1.5 right-2 text-[9px] font-mono font-bold bg-slate-950/80 px-1 rounded text-amber-300">[M]</div>
+      <!-- Gamepad status pill -->
+      <div id="gamepadBadge" class="hidden hud-panel rounded-lg px-2 py-0.5 text-[10px] font-semibold text-emerald-300 border-emerald-500/40">🎮 Gamepad Connected</div>
+      <!-- Quest tracker: tap a quest to open it in the Quest Log -->
+      <div id="questTrackerWrap" class="hud-panel rounded-xl w-full overflow-hidden border-amber-500/30">
+        <div class="w-full flex items-center bg-slate-900/70 text-[11px] font-extrabold text-amber-300 tracking-wide">
+          <button onclick="openQuestLog()" class="flex-1 flex items-center gap-1.5 px-2.5 py-1.5 hover:bg-slate-800/80 text-left" title="Open the Quest Log">📜 QUESTS (<span id="trackerCount">0</span>)</button>
+          <button onclick="toggleQuestTracker()" class="px-2.5 py-1.5 hover:bg-slate-800/80" title="Collapse"><span id="trackerChevron" class="text-slate-400 text-[10px]">▼</span></button>
         </div>
-    </div>
-    <!-- LIVE COLLAPSIBLE HUD QUEST TRACKER -->
-    <div id="questTrackerWrap" class="hud-panel rounded-xl w-48 sm:w-60 overflow-hidden border-amber-500/30">
-      <button onclick="toggleQuestTracker()" class="w-full flex items-center justify-between px-2.5 py-1.5 bg-slate-900/70 hover:bg-slate-800/80 text-[11px] font-extrabold text-amber-300 tracking-wide">
-        <span class="flex items-center gap-1.5">📌 QUESTS (<span id="trackerCount">0</span>)</span>
-        <span id="trackerChevron" class="text-slate-400 text-[10px]">▼</span>
-      </button>
-      <div id="questTrackerBody" class="px-2.5 py-2 space-y-2 max-h-48 overflow-y-auto text-[11px]"></div>
+        <div id="questTrackerBody" class="px-2.5 py-2 space-y-2 max-h-48 overflow-y-auto text-[11px]"></div>
+      </div>
     </div>
   </div>
 
@@ -442,26 +397,21 @@
   </div>
 
   <!-- MENU MODAL (compact HUD) -->
-  <div id="menuModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
-    <div class="hud-panel rounded-2xl w-full max-w-sm flex flex-col overflow-hidden">
-      <div class="flex items-center justify-between px-4 py-2.5 border-b border-slate-700/70">
-        <h2 class="text-base font-extrabold text-slate-100">☰ Menu</h2>
-        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
-      </div>
-      <div class="p-3 grid grid-cols-3 gap-2">
-        <button class="menu-tile" onclick="openModal('bagModal')"><b>🎒</b>Bag</button>
-        <button class="menu-tile" onclick="openModal('questLogModal')"><b>📜</b>Quests</button>
-        <button class="menu-tile" onclick="openModal('partyModal')"><b>🛡️</b>Party</button>
-        <button class="menu-tile" onclick="openModal('zoneMapModal')"><b>🗺️</b>Map</button>
-        <button class="menu-tile relative" onclick="openModal('talentModal')"><b>✨</b>Talents<span id="menuTalentBadge" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span></button>
-        <button class="menu-tile" onclick="openModal('optionsModal')"><b>⚙️</b>Options</button>
-        <button class="menu-tile" onclick="openModal('controlsModal')"><b>❓</b>Help</button>
-        <button class="menu-tile" onclick="saveGame(true); closeModals()"><b>💾</b>Save</button>
-        <button class="menu-tile" onclick="openModal('assetsModal')"><b>🎨</b>Art</button>
-        <button class="menu-tile" onclick="returnToTitle()"><b>🏠</b>Title</button>
-        <button id="menuDevTile" class="menu-tile hidden" onclick="openModal('devModal')"><b>🛠</b>Dev</button>
-      </div>
-      <div id="uaInfo" class="px-3 pb-2 text-[10px] text-slate-500 text-center"></div>
+  <div id="menuModal" class="fixed inset-0 z-40 hidden bg-slate-950/30" onclick="if (event.target === this) closeModals()">
+    <div id="menuPanel" class="hud-panel rounded-xl absolute flex flex-col p-1.5 gap-0.5">
+      <button class="menu-row relative" onclick="openModal('talentModal')">✨ <span>Talents</span><span id="menuTalentBadge" class="hidden up-badge" style="background:#7c3aed;border-color:#c4b5fd">0</span></button>
+      <button class="menu-row" onclick="openModal('partyModal')">🛡️ <span>Party</span></button>
+      <button class="menu-row" onclick="openQuestLog()">📜 <span>Quest Log</span></button>
+      <button class="menu-row" onclick="openModal('zoneMapModal')">🗺️ <span>Map</span></button>
+      <div class="menu-sep"></div>
+      <button class="menu-row" onclick="openModal('optionsModal')">⚙️ <span>Options</span></button>
+      <button class="menu-row" onclick="openModal('controlsModal')">❓ <span>Controls &amp; Help</span></button>
+      <button class="menu-row" onclick="saveGame(true); closeModals()">💾 <span>Save Game</span></button>
+      <button class="menu-row" onclick="openModal('assetsModal')">🎨 <span>Art &amp; Icons</span></button>
+      <button id="menuDevTile" class="menu-row hidden" onclick="openModal('devModal')">🛠 <span>Dev Mode</span></button>
+      <div class="menu-sep"></div>
+      <button class="menu-row" onclick="returnToTitle()">🏠 <span>Title Screen</span></button>
+      <div id="uaInfo" class="px-2 pt-1 text-[9px] text-slate-500"></div>
     </div>
   </div>
 

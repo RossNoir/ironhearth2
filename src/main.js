@@ -1598,7 +1598,6 @@ function checkSubzoneBanner() {
     document.getElementById('subzoneTitle').textContent = sz.name;
     document.getElementById('subzoneSub').textContent = sz.sub;
     const b = document.getElementById('subzoneBanner');
-    b.style.top = getTargetEnemy() ? '86px' : '4px'; // never cover the target frame
     b.classList.remove('opacity-0', '-translate-y-2');
     b.classList.add('opacity-100', 'translate-y-0');
     clearTimeout(checkSubzoneBanner._t);
@@ -1797,22 +1796,26 @@ function renderQuestTracker() {
       const cur = act.progress[o.id] || 0, done = cur >= o.required;
       return `<div class="flex justify-between text-[10px] ${done ? 'text-emerald-300 line-through opacity-80' : 'text-slate-300'}"><span class="truncate pr-1">• ${o.label}</span><span class="font-mono font-bold shrink-0">${cur}/${o.required}</span></div>`;
     }).join('');
-    return `<div class="rounded-lg p-1.5 border ${ready ? 'bg-amber-950/50 quest-ready-pulse' : 'bg-slate-950/60 border-slate-800'}">
+    return `<div onclick="openQuestLog('${qId}')" class="rounded-lg p-1.5 border cursor-pointer hover:border-amber-400/60 ${ready ? 'bg-amber-950/50 quest-ready-pulse' : 'bg-slate-950/60 border-slate-800'}">
       <div class="font-bold text-[11px] ${def.repeatable ? 'text-sky-300' : 'text-amber-200'} truncate">${def.title}</div>
       <div class="mt-0.5 space-y-0.5">${objs}</div>
       ${ready ? `<div class="mt-1 text-[10px] font-extrabold text-yellow-300">★ Turn In: ${giver ? giver.name : 'Hub'}</div>` : ''}</div>`;
   }).join('');
 }
 
+function openQuestLog(qId) {
+  state.questLogFocus = qId || null; openModal('questLogModal');
+  if (qId) requestAnimationFrame(() => { const el = document.getElementById('qlog_' + qId); if (el) el.scrollIntoView({ block: 'nearest' }); });
+}
 function renderQuestLogModal() {
-  const activeIds = Object.keys(state.quests.active), completedIds = Object.keys(state.quests.completed);
+  const f = state.questLogFocus, activeIds = Object.keys(state.quests.active).sort((a, b) => (b === f) - (a === f)), completedIds = Object.keys(state.quests.completed);
   const activeHtml = activeIds.length === 0 ? `<div class="text-slate-400 py-3 text-center">No active quests.</div>`
     : activeIds.map(qId => {
       const q = QUEST_DEFS[qId], act = state.quests.active[qId], ready = isQuestObjectivesDone(qId), giver = QUEST_GIVERS.find(g => g.id === (q.turnInId || q.giverId));
-      return `<div class="bg-slate-900/80 border ${ready ? 'border-amber-400' : 'border-slate-700'} rounded-xl p-3 space-y-1.5">
+      return `<div id="qlog_${qId}" class="bg-slate-900/80 border ${ready ? 'border-amber-400' : 'border-slate-700'} ${qId === f ? 'quest-focus' : ''} rounded-xl p-3 space-y-1.5">
         <div class="flex items-center justify-between"><span class="font-extrabold text-sm ${q.repeatable ? 'text-sky-300' : 'text-amber-300'}">${q.title}</span><span class="text-[10px] text-slate-400">${giver ? giver.name : ''}</span></div>
         <div class="space-y-1">${q.objectives.map(o => { const c = act.progress[o.id] || 0; return `<div class="flex justify-between text-xs ${c >= o.required ? 'text-emerald-300' : 'text-slate-200'}"><span>${c >= o.required ? '✅' : '▫️'} ${o.label}</span><span class="font-mono font-bold">${c}/${o.required}</span></div>`; }).join('')}</div>
-        ${ready ? `<div class="text-[11px] font-bold text-yellow-300 pt-1">★ Return to ${giver.name} to claim your reward!</div>` : ''}</div>`;
+        ${ready ? `<div class="text-[11px] font-bold text-yellow-300 pt-1">★ Return to ${giver.name} to claim your reward!</div>` : (q.dialogue && q.dialogue.progress ? `<div class="text-[11px] text-slate-400 italic pt-0.5">🧭 ${q.dialogue.progress}</div>` : '')}</div>`;
     }).join('');
   const compHtml = completedIds.length === 0 ? `<div class="text-slate-500 text-[11px]">None completed yet.</div>`
     : completedIds.map(qId => { const q = QUEST_DEFS[qId]; return q ? `<div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-900/50 border border-slate-800 text-slate-300"><span>✅ ${q.title}</span><span class="text-[10px] font-mono text-emerald-400">Done ×${state.quests.completed[qId]}</span></div>` : ''; }).join('');
@@ -4075,14 +4078,13 @@ function updateHUD() {
 
   const tgt = getTargetEnemy();
   setHidden('targetFrameWrap', !tgt);
-  { const zb = $id('subzoneBanner'), top = tgt ? '86px' : '4px'; if (zb._top !== top) { zb._top = top; zb.style.top = top; } }   // zone banner never covers the target frame
   if (tgt) {
-    setCls('targetFrame', 'hud-panel rounded-xl px-3 py-2 ' + (tgt.tier === 'boss' ? 'elite-gold' : tgt.tier === 'rare' ? 'elite-silver' : ''));
+    setCls('targetFrame', 'hud-panel rounded-xl px-2 py-1.5 ' + (tgt.tier === 'boss' ? 'elite-gold' : tgt.tier === 'rare' ? 'elite-silver' : ''));
     setTxt('targetName', (tgt.tier === 'boss' ? '👑 ' : tgt.tier === 'rare' ? '⭐ ' : '') + tgt.name);
     setTxt('targetLevel', `Lv ${tgt.level}`);
     const cc = conColor(tgt.level), tn = $id('targetName'); if (tn._cc !== cc) { tn._cc = cc; tn.style.color = cc; $id('targetLevel').style.color = cc; }
     const topT = getTopThreatMember(tgt);
-    setTxt('targetThreat', tgt.inCombat && topT ? `AGG: ${topT.name.slice(0, 4)}` : (tgt.disposition === 'neutral' ? 'NEUTRAL' : 'HOSTILE'));
+    setTxt('targetThreat', tgt.inCombat && topT ? `→ ${topT.name.split(' ')[0]}` : (tgt.disposition === 'neutral' ? 'NEUTRAL' : 'HOSTILE'));
     setW('targetHpBar', Math.max(0, (tgt.hp / tgt.maxHp) * 100));
     setTxt('targetHpText', `${Math.ceil(tgt.hp)} / ${tgt.maxHp}`);
     setHidden('targetCastWrap', !tgt.cast);
@@ -4151,7 +4153,7 @@ const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '�
 const inTown = () => state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 440);
 function refreshBagBadge() {
   const n = state.bag.filter(it => (upgradeDelta(it) || 0) > 0).length;
-  ['bagBadge', 'menuBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });
+  ['bagBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });
 }
 function deltaBadge(it, p) {
   if (it.slot === 'junk') return `<span class="text-[10px] text-slate-400">🪙 ${sellValue(it)}g</span>`;
@@ -4503,7 +4505,7 @@ function resetTalents() {
 // ==================== TALENTS ====================
 function refreshTalentBadge() {
   const n = state.party.length ? talentPointsFree() : 0;
-  ['talentBadge', 'menuTalentBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = n; el.classList.toggle('hidden', n <= 0); } });
+  ['menuDot', 'menuTalentBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = n; el.classList.toggle('hidden', n <= 0); } });
 }
 function selectTalent(id) { state.talentSel = id; renderTalentModal(); }
 function learnTalent(id) {
@@ -4605,9 +4607,9 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.11.2'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.11.3'; }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.11.2', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.11.3', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -4637,4 +4639,4 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+Object.assign(window, { openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

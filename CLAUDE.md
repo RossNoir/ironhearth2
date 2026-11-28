@@ -118,3 +118,8 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - The old Engage/Regroup button is now Auto Attack On/Off (`state.autoAttack`, saved, default On; R / R2 / tap; `setAutoAttack`, `renderAutoBtn`).
 - Your auto-swings need Auto Attack on AND a target that is already in combat (hostile, non-dummy) or that you've hit with an offensive ability (`state.engagedId`). Targeting a neutral mob or a dummy no longer starts a fight. Changing target clears `engagedId`.
 - `breakCombat()`: tap-and-hold TGT (`TGT_HOLD` 450 ms), hold R1, or Esc with no window open. Drops target + engaged flag, cancels your cast, sets `state.stance = 'REGROUP'` so hires follow you; they still defend if anyone in the party was hit in the last 1.5 s (`m.hurtAt`). Any offensive ability or swing sets stance back to ENGAGE. Tap TGT / Tab / tap R1 = next target as before.
+
+## v0.11.3 HUD corners
+- Top right: `#hudRail` (🎒 Bag with `bagBadge`, ☰ Menu with `menuDot` = unspent talent points) beside `#hudCol` (minimap 196×130, `#locPill` zone + currencies on two lines, gamepad pill, quest tracker). Everything else lives in the ☰ menu (`#menuModal` > `#menuPanel`, a dropdown positioned beside the rail; still a modal so Start/d-pad/B work; tapping outside closes it).
+- Quest tracker: tapping a quest calls `openQuestLog(qId)` (log opens with that quest first, outlined, scrolled into view); the 📜 header opens the log. The log now shows each quest's "where to go" hint.
+- Target frame `#targetFrameWrap` sits right of your party frame, same width (CSS handles normal/sm/compact), with `→ Name` aggro tag and HP; an interruptible cast adds a bar inside. The zone banner no longer moves for it.
