@@ -625,7 +625,7 @@ const QUEST_DEFS = {
     ],
     dialogue: {
       offer: 'The Slagborn are led by Foreman Varek, a former Deepvein shift-boss holed up in a collapsed side-shaft at the far west end of Cinder Run. Enter Slagborn Hollow, dodge his Earthshatter charges, interrupt his Blight Volley, and end his raids.',
-      progress: 'Slagborn Hollow lies at the western end of Cinder Run. Use [R / R2] Regroup to pull your party out of Earthshatter!',
+      progress: 'Slagborn Hollow lies at the western end of Cinder Run. Hold the target button [TGT / R1] to break off and pull your party out of Earthshatter!',
       turnIn: 'Varek was a good foreman before Deepvein sealed his crew in. Still, Ironhearth’s roads are safe again. Wear this Rare armor with pride.'
     },
     rewards: {
@@ -1160,7 +1160,7 @@ const state = {
   wayshrines: { ironhearth: true, rangers_rest: false },
   varekDefeated: false,
   controlledId: 'main',
-  stance: 'ENGAGE',
+  stance: 'ENGAGE', autoAttack: true, engagedId: null,
   inns: {}, hearth: { bind: 'ironhearth', cd: 0 }, playTime: 0, oocTimer: 0, rezTimer: 0, bagFilter: 'all',
   known: {}, talents: {}, respecs: 0, rested: 0, objectsUsed: {},
   targetEnemyId: null,
@@ -1418,7 +1418,7 @@ function initNewGame(cls) {
   state.materials = { herb: 0, ore: 0, honey: 0 };
   state.wayshrines = { ironhearth: true, rangers_rest: false, thornmere: false }; state.visited = {};
   state.varekDefeated = false;
-  state.controlledId = 'main'; state.stance = 'ENGAGE';
+  state.controlledId = 'main'; state.stance = 'ENGAGE'; state.autoAttack = true; state.engagedId = null;
   state.bag = []; state.playerCast = null; state.selectedAllyId = null;
   state.quests = { active: {}, completed: {} };
   state.inns = {}; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
@@ -1441,7 +1441,7 @@ function saveGame(showMsg = false) {
       gold: state.gold, dust: state.dust, tokens: state.tokens,
       potions: state.potions, materials: state.materials,
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
-      aiOptions: state.aiOptions, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
+      aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
       freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, savedAt: Date.now(), restingAtInn: inTown(),
       main: { x: main.x, y: main.y, equipment: main.equipment },
@@ -1465,6 +1465,7 @@ function loadGame(data, cls) {
     if (data.wayshrines) state.wayshrines = { ironhearth: true, rangers_rest: !!data.wayshrines.rangers_rest, thornmere: !!data.wayshrines.thornmere };
     state.varekDefeated = !!data.varekDefeated;
     if (data.aiOptions) state.aiOptions = { ...state.aiOptions, ...data.aiOptions };
+    state.autoAttack = data.autoAttack !== false; state.stance = 'ENGAGE'; state.engagedId = null;
     if (Array.isArray(data.bag)) state.bag = data.bag;
     if (data.quests) state.quests = { active: data.quests.active || {}, completed: data.quests.completed || {} };
     if (typeof data.trackerCollapsed === 'boolean') state.trackerCollapsed = data.trackerCollapsed;
@@ -2065,6 +2066,7 @@ function tabTarget() {
     getMapEnemies().forEach(e => { if (e.alive && !e.evading && dist(player, e) < bestD) { bestD = dist(player, e); best = e; } });
   }
   state.targetEnemyId = best ? best.id : null;
+  if (state.engagedId && state.engagedId !== state.targetEnemyId) state.engagedId = null;
 }
 
 // ==================== COMBAT & SKILLS ====================
@@ -2254,6 +2256,7 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
     }
   }
 
+  if (caster.id === 'main' && target && offensive.includes(skill.id)) { state.engagedId = target.id; state.stance = 'ENGAGE'; }
   if (caster.id === state.controlledId && skill.castTime && !bypassCast) {
     state.playerCast = { skillIdx: slotIdx, target, timer: 0, duration: Math.max(0.3, skill.castTime - fx(caster, 'castFaster')), name: skill.name };
     Sfx.play('cast_start');
@@ -2352,7 +2355,7 @@ const keys = {};
 window.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   keys[e.code] = true;
-  if (e.code === 'Escape') { closeModals(); return; }
+  if (e.code === 'Escape') { if (isAnyModalOpen()) closeModals(); else breakCombat(); return; }
   if (mapTab === 'world' && !document.getElementById('zoneMapModal').classList.contains('hidden')) {
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
     if (d) { e.preventDefault(); worldHop(d[0], d[1]); return; }
@@ -2421,6 +2424,16 @@ canvas.addEventListener('pointerdown', e => {
   }
 });
 
+// TGT button: tap = next target, press-and-hold = break combat
+(function wireTgtButton() {
+  const b = document.getElementById('tgtBtn'); if (!b) return;
+  let t0 = 0, fired = false, timer = 0;
+  const down = e => { e.preventDefault(); t0 = performance.now(); fired = false; b.classList.add('holding'); clearTimeout(timer); timer = setTimeout(() => { fired = true; b.classList.remove('holding'); breakCombat(); }, TGT_HOLD); };
+  const up = e => { e.preventDefault(); clearTimeout(timer); b.classList.remove('holding'); if (!fired && t0) tabTarget(); t0 = 0; };
+  const cancel = () => { clearTimeout(timer); b.classList.remove('holding'); t0 = 0; };
+  b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', cancel); b.addEventListener('pointerleave', cancel);
+})();
+
 // Virtual Joystick
 const joyZone = document.getElementById('joystickZone'), joyKnob = document.getElementById('joystickKnob');
 const joyInput = { x: 0, y: 0, active: false, id: null };
@@ -2441,7 +2454,8 @@ function updateJoystick(e) {
 }
 
 // Menu navigation for controllers: spatial focus between visible buttons, A clicks, B closes
-let padSelCombo = false;
+let padSelCombo = false, padTgtDown = 0;
+const TGT_HOLD = 450;   // ms: hold the target button this long to break combat
 let padFocus = null, padKey = null; const padRep = {};
 function padEls(root) { return [...root.querySelectorAll('button:not([disabled]), input, [data-nav]')].filter(e => e.offsetParent !== null); }
 function padSet(el) { if (padFocus) padFocus.classList.remove('nav-focus'); padFocus = el; if (el && el.dataset && el.dataset.zone) worldSelect(el.dataset.zone, true); padKey = el ? (el.getAttribute('onclick') || el.id || el.textContent) : null; if (el) { el.classList.add('nav-focus'); if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } }
@@ -2524,7 +2538,9 @@ function pollGamepad() {
     if (jp(3)) useSkill(player, 3); if (jp(4)) useSkill(player, 4);
     if (jp(6)) useSkill(player, 5);
   }
-  if (jp(5)) tabTarget();
+  if (jp(5)) padTgtDown = performance.now();
+  if (held(5) && padTgtDown && performance.now() - padTgtDown > TGT_HOLD) { padTgtDown = 0; breakCombat(); }
+  if (!held(5) && gpPrevButtons[5] && padTgtDown) { padTgtDown = 0; tabTarget(); }
   if (jp(7)) toggleStance();
   if (jp(8)) padSelCombo = false;
   if (jp(9)) { if (held(8)) { padSelCombo = true; toggleDevMode(); } else openModal('menuModal'); }
@@ -2651,19 +2667,24 @@ function triggerInteract() {
   }
 }
 
-function toggleStance() {
-  state.stance = state.stance === 'ENGAGE' ? 'REGROUP' : 'ENGAGE';
+function toggleStance() { setAutoAttack(!state.autoAttack); }
+function setAutoAttack(on) {
+  state.autoAttack = !!on; renderAutoBtn();
+  spawnText(getPlayer().x, getPlayer().y - 36, on ? 'AUTO ATTACK ON' : 'AUTO ATTACK OFF', on ? '#6ee7b7' : '#fbbf24', 13); Sfx.play('ui_click');
+}
+function renderAutoBtn() {
   const btn = document.getElementById('stanceBtn'), icon = document.getElementById('stanceIcon'), lbl = document.getElementById('stanceLabel');
-  if (state.stance === 'ENGAGE') {
-    icon.textContent = '⚔️'; lbl.textContent = 'ENGAGE';
-    lbl.className = 'text-[9px] sm:text-[10px] font-extrabold tracking-wide text-emerald-300 mt-0.5';
-    btn.style.borderColor = 'rgba(16, 185, 129, 0.6)';
-  } else {
-    icon.textContent = '🏃'; lbl.textContent = 'REGROUP';
-    lbl.className = 'text-[9px] sm:text-[10px] font-extrabold tracking-wide text-amber-300 mt-0.5';
-    btn.style.borderColor = 'rgba(245, 158, 11, 0.8)';
-    spawnText(getPlayer().x, getPlayer().y - 36, 'PARTY REGROUP!', '#fbbf24', 14);
-  }
+  if (!btn) return;
+  icon.textContent = state.autoAttack ? '⚔️' : '✋'; lbl.textContent = state.autoAttack ? 'AUTO: ON' : 'AUTO: OFF';
+  lbl.className = 'text-[9px] sm:text-[10px] font-extrabold tracking-wide mt-0.5 ' + (state.autoAttack ? 'text-emerald-300' : 'text-amber-300');
+  btn.style.borderColor = state.autoAttack ? 'rgba(16, 185, 129, 0.6)' : 'rgba(245, 158, 11, 0.8)';
+  btn.title = 'Auto Attack ' + (state.autoAttack ? 'ON' : 'OFF') + ' [R / R2]';
+}
+// Break combat: drop the target, stop swinging, cancel your cast; the party falls back to you (unless something is hitting them)
+function breakCombat() {
+  const p = getPlayer(), had = state.targetEnemyId || state.playerCast || state.stance !== 'REGROUP';
+  state.targetEnemyId = null; state.engagedId = null; state.playerCast = null; state.stance = 'REGROUP';
+  if (had) { spawnText(p.x, p.y - 36, 'FALL BACK!', '#fbbf24', 14); Sfx.play('ui_close'); }
 }
 
 // ==================== UPDATE LOOP ====================
@@ -2700,6 +2721,7 @@ function damagePartyMember(m, rawDmg) {
   if (m.cls === 'vanguard') m.res = Math.min(m.maxRes, m.res + 10 * (1 + fx(m, 'rageGenPct')));
   spawnText(m.x, m.y - 24, `-${final}`, '#f87171', 13);
   if (m.id === 'main') Sfx.play('hurt');
+  m.hurtAt = state.time;
   if (m.hp <= 0) { Sfx.play('ally_die'); burst(m.x, m.y, '#94a3b8', 12, { speed: 80, glow: false, life: 0.6 }); }
   if (m.hp > 0 && m.hp / m.maxHp < 0.3 && fx(m, 'lastStand') && state.time - (m.lastStandAt || -999) > 60) {
     m.lastStandAt = state.time; m.buffs.aegis = 8; spawnText(m.x, m.y - 40, 'LAST STAND!', '#60a5fa', 14);
@@ -2767,7 +2789,9 @@ function update(dt) {
     if (m.id === state.controlledId && m.hp > 0) {
       m.autoTimer -= dt;
       const t = getTargetEnemy();
-      if (t && !t.evading && !state.playerCast && m.autoTimer <= 0 && dist(m, t) <= CLASS_DEFS[m.cls].range + 16) {
+      const swing = t && state.autoAttack && (state.engagedId === t.id || (t.inCombat && t.disposition === 'hostile') || (t.inCombat && t.kind !== 'dummy'));
+      if (swing && !t.evading && !state.playerCast && m.autoTimer <= 0 && dist(m, t) <= CLASS_DEFS[m.cls].range + 16) {
+        state.engagedId = t.id; state.stance = 'ENGAGE';
         m.autoTimer = 1.25;
         const pow = getMemberStats(m).power * (1 + fx(m, 'autoPct'));
         if (CLASS_DEFS[m.cls].range > 100) fireProjectile(m, t, CLASS_DEFS[m.cls].color, pow * 0.72, false);
@@ -2864,7 +2888,7 @@ const FORMATION = [[0, 0], [-46, 28], [46, 28], [-34, -32], [34, -32]];
 function updateCompanionAI(m, idx, dt) {
   const player = getPlayer(), def = CLASS_DEFS[m.cls], [ox, oy] = FORMATION[idx] || [0, 44];
   if (dist(m, player) > 560) { m.x = player.x + ox; m.y = player.y + oy; } // never lose a companion behind a building
-  if (state.stance === 'REGROUP') {
+  if (state.stance === 'REGROUP' && !state.party.some(q => q.hp > 0 && state.time - (q.hurtAt || -9) < 1.5)) {
     const fx = player.x + ox * 0.9, fy = player.y + oy * 0.8, d = Math.hypot(fx - m.x, fy - m.y);
     if (d > 14) { moveEntity(m, ((fx - m.x) / d) * 205 * dt, ((fy - m.y) / d) * 205 * dt); m.animPhase += dt * 6; }
     else m.animPhase += dt * 1.8;
@@ -4581,9 +4605,9 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 
 // ==================== STARTUP ====================
 applyHudMode();
-{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.11.1'; }
+{ const cm = navigator.userAgent.match(/Chrome\/(\d+)/); const el = document.getElementById('uaInfo'); if (el) el.textContent = 'WebView: Chrome ' + (cm ? cm[1] : '?') + ' · v0.11.2'; }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.11.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.11.2', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -4612,5 +4636,5 @@ requestAnimationFrame(loop);
 
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
-refreshDevHud();
-Object.assign(window, { bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
+refreshDevHud(); renderAutoBtn();
+Object.assign(window, { breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

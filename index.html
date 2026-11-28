@@ -150,7 +150,7 @@
       <!-- Stance Toggle -->
       <button id="stanceBtn" onclick="toggleStance()" class="hud-panel rounded-xl px-2 py-1.5 h-12 sm:h-15 flex flex-col items-center justify-center min-w-[56px] sm:min-w-[70px] border-emerald-500/60 hover:bg-slate-800 active:scale-95 transition shrink-0">
         <span id="stanceIcon" class="text-sm sm:text-base leading-none">⚔️</span>
-        <span id="stanceLabel" class="text-[9px] sm:text-[10px] font-extrabold tracking-wide text-emerald-300 mt-0.5">ENGAGE</span>
+        <span id="stanceLabel" class="text-[9px] sm:text-[10px] font-extrabold tracking-wide text-emerald-300 mt-0.5">AUTO: ON</span>
         <span class="text-[8px] text-slate-400 font-mono hidden sm:inline">[R/R2]</span>
       </button>
 
@@ -174,10 +174,10 @@
       <div id="hotbar" class="flex items-center gap-1 sm:gap-1.5 shrink-0"></div>
 
       <!-- Quick Tab-Target Button -->
-      <button onclick="tabTarget()" class="hud-panel rounded-xl px-2 py-1.5 h-12 sm:h-15 flex flex-col items-center justify-center min-w-[48px] sm:min-w-[60px] hover:bg-slate-800 active:scale-95 transition shrink-0">
+      <button id="tgtBtn" title="Tap: next target · Hold: break combat [Tab / R1, hold R1 or Esc]" class="hud-panel rounded-xl px-2 py-1.5 h-12 sm:h-15 flex flex-col items-center justify-center min-w-[48px] sm:min-w-[60px] hover:bg-slate-800 active:scale-95 transition shrink-0">
         <span class="text-sm sm:text-base leading-none">🎯</span>
         <span class="text-[9px] sm:text-[10px] font-bold text-slate-200 mt-0.5">TGT</span>
-        <span class="text-[8px] text-slate-400 font-mono hidden sm:inline">[Tab/R1]</span>
+        <span class="text-[8px] text-amber-300/80 font-mono hidden sm:inline">hold: stop</span>
       </button>
     </div>
 
@@ -494,7 +494,8 @@
               <li><b>1 – 6:</b> Cast Hotbar Skills</li>
               <li><b>E / Space:</b> Talk / Gather / Portal</li>
               <li><b>M:</b> Toggle Zone Map</li>
-              <li><b>Q / R:</b> Potion / Regroup</li>
+              <li><b>Q / R:</b> Potion / Auto Attack on-off</li>
+              <li><b>Tab / Esc:</b> Next target / Break combat (drop target, party falls back)</li>
               <li><b>H:</b> Hearthstone · <b>B / P / N:</b> Bag / Party / Talents</li>
             </ul>
           </div>
@@ -506,7 +507,7 @@
               <li><b>B / X / Y:</b> Skills 2 – 4</li>
               <li><b>L1 / L2 (or L1+B):</b> Skill 5 / Skill 6</li>
               <li><b>R1:</b> Tab-Target Enemy</li>
-              <li><b>R2:</b> Toggle Regroup · <b>Select:</b> Hearthstone</li>
+              <li><b>R2:</b> Auto Attack on-off · <b>R1:</b> tap next target, hold to break combat · <b>Select:</b> Hearthstone</li>
               <li><b>In menus:</b> D-Pad moves, A selects, B closes</li>
             </ul>
           </div>

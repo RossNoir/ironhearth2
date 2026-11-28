@@ -36,7 +36,7 @@ await page.click('button[title^="Bag & Equipment"]');
 const bagOpen = await page.evaluate(() => !document.getElementById('bagModal').classList.contains('hidden'));
 await page.keyboard.press('Escape');
 await page.click('#stanceBtn');
-r.bagOpen = bagOpen; r.stance = await page.evaluate(() => state.stance);
+r.bagOpen = bagOpen; r.autoOff = await page.evaluate(() => state.autoAttack === false);
 // Title flow: fresh profile -> New Character -> creator -> Begin Adventure -> in game
 const p2 = await browser.newPage({ viewport: { width: 1334, height: 750 } });
 p2.on('pageerror', e => errors.push('pageerror(title): ' + e.message));
@@ -46,5 +46,5 @@ await p2.waitForTimeout(400);
 r.title = await p2.evaluate(() => ({ open: !document.getElementById('titleScreen').classList.contains('hidden'), name: state.character && state.character.name, ctrl: state.controlledId, cls: state.party[0].cls, saved: !!Profile.readSave(state.character.id) }));
 await browser.close(); await server.close();
 if (r.title.open || r.title.name !== 'Smoke' || r.title.cls !== 'arcanist' || !r.title.saved) { console.error('TITLE FAIL', r.title); process.exit(1); }
-if (errors.length || r.hotbar !== 6 || r.soloStart !== 1 || r.party !== 5 || !r.lootOk || !r.bagOpen || r.stance !== 'REGROUP') { console.error('SMOKE FAIL', r, errors); process.exit(1); }
+if (errors.length || r.hotbar !== 6 || r.soloStart !== 1 || r.party !== 5 || !r.lootOk || !r.bagOpen || !r.autoOff) { console.error('SMOKE FAIL', r, errors); process.exit(1); }
 console.log('SMOKE OK', r);

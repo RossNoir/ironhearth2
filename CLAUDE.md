@@ -113,3 +113,8 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Top right: minimap `#minimapWrap` in the corner (tap = map window); zone/gold pill + buttons sit to its left; quest tracker under it. The separate Map button is gone (compact-mode menu keeps its Map tile).
 - Zone banner `#subzoneBanner`: bold name with the description centred underneath; its `top` follows the target frame every HUD update.
 - Bag = paper doll `#bagDoll` | icon grid `#bagList` (upgrades first) | details `#bagDetail`. `state.bagSel` = item uid or `eq:<slot>`; `bagSelect()` picks, picking the same usable item again equips. Defaults to the top upgrade. CSS: `.bag-layout`, `.bag-tile`, `.doll*` in style.css.
+
+## v0.11.2 Auto Attack & breaking combat
+- The old Engage/Regroup button is now Auto Attack On/Off (`state.autoAttack`, saved, default On; R / R2 / tap; `setAutoAttack`, `renderAutoBtn`).
+- Your auto-swings need Auto Attack on AND a target that is already in combat (hostile, non-dummy) or that you've hit with an offensive ability (`state.engagedId`). Targeting a neutral mob or a dummy no longer starts a fight. Changing target clears `engagedId`.
+- `breakCombat()`: tap-and-hold TGT (`TGT_HOLD` 450 ms), hold R1, or Esc with no window open. Drops target + engaged flag, cancels your cast, sets `state.stance = 'REGROUP'` so hires follow you; they still defend if anyone in the party was hit in the last 1.5 s (`m.hurtAt`). Any offensive ability or swing sets stance back to ENGAGE. Tap TGT / Tab / tap R1 = next target as before.

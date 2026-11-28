@@ -257,3 +257,7 @@ video.t-bg { image-rendering: pixelated; }
 .doll-slot .lv { font: 700 9px Inter, sans-serif; color: #94a3b8; margin-top: 1px; }
 .doll-hero { grid-row: span 2; width: 100%; height: 124px; border-radius: 12px; background: radial-gradient(circle at 50% 40%, #1e293b, #020617); display: flex; align-items: center; justify-content: center; }
 .stat-box { background: #020617; border-radius: 10px; padding: 5px 8px; }
+
+/* hold-to-break-combat feedback on the TGT button */
+#tgtBtn { touch-action: none; user-select: none; -webkit-user-select: none; }
+#tgtBtn.holding { border-color: #fbbf24; background: rgba(120, 53, 15, 0.7); transition: background 0.45s linear; }
