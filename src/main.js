@@ -128,6 +128,24 @@ const ASSET_MANIFEST = [
   { key: 'prop_rig',         category: 'props', label: 'The Draw Engine',     path: './assets/props/rig.png',         sizeHint: '120×62' },
   { key: 'prop_cage',        category: 'props', label: 'Cell-Locked Cage',    path: './assets/props/cage.png',        sizeHint: '24×30' },
   { key: 'prop_cage_open',   category: 'props', label: 'Cage (opened)',       path: './assets/props/cage_open.png',   sizeHint: '24×30' },
+  // v0.16 Underground: Slagborn Hollow mine + Grimfang's Den cave
+  { key: 'tile_mine_floor',   category: 'tiles', label: 'Mine Floor',        path: './assets/tiles/mine_floor.png',   sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_mine_wall',    category: 'tiles', label: 'Mine Wall (timbered)', path: './assets/tiles/mine_wall.png', sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_slag_channel', category: 'tiles', label: 'Slag Channel',      path: './assets/tiles/slag_channel.png', sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_cave_floor',   category: 'tiles', label: 'Cave Floor',        path: './assets/tiles/cave_floor.png',   sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_cave_moss',    category: 'tiles', label: 'Mossy Cave Floor',  path: './assets/tiles/cave_moss.png',    sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_cave_wall',    category: 'tiles', label: 'Cave Wall',         path: './assets/tiles/cave_wall.png',    sizeHint: '16×16 (or 64×16)' },
+  { key: 'prop_timber',     category: 'props', label: 'Mine Timber Frame',   path: './assets/props/timber.png',     sizeHint: '34×40' },
+  { key: 'prop_minerubble', category: 'props', label: 'Mine Rubble',         path: './assets/props/mine_rubble.png', sizeHint: '30×18' },
+  { key: 'prop_minelamp',   category: 'props', label: 'Mine Lamp',           path: './assets/props/minelamp.png',   sizeHint: '10×24' },
+  { key: 'prop_stalagmite', category: 'props', label: 'Stalagmites',         path: './assets/props/stalagmite.png', sizeHint: '18×26' },
+  { key: 'prop_glowshroom', category: 'props', label: 'Fallow Glowshrooms',  path: './assets/props/glowshroom.png', sizeHint: '16×12' },
+  { key: 'prop_bones',      category: 'props', label: 'Bones',               path: './assets/props/bones.png',      sizeHint: '22×10' },
+  { key: 'prop_cavemouth',  category: 'props', label: "Grimfang's Den (cave mouth)", path: './assets/props/cavemouth.png', sizeHint: '160×84' },
+  { key: 'prop_paychest',   category: 'props', label: 'Deepvein Paychest',   path: './assets/props/paychest.png',   sizeHint: '24×18' },
+  { key: 'prop_paychest_open', category: 'props', label: 'Deepvein Paychest (open)', path: './assets/props/paychest_open.png', sizeHint: '24×18' },
+  { key: 'sprite_slagdigger', category: 'sprites', label: 'Slagborn Digger',   path: './assets/sprites/slagdigger.png', sizeHint: '48×24' },
+  { key: 'sprite_krell',      category: 'sprites', label: 'Shift-Boss Krell (Mini-boss)', path: './assets/sprites/krell.png', sizeHint: '64×32' },
   // v0.14 Anvil Reaches
   { key: 'tile_rock',     category: 'tiles', label: 'Mountain Rock',       path: './assets/tiles/rock.png',     sizeHint: '16×16 (or 64×16)' },
   { key: 'tile_scree',    category: 'tiles', label: 'Scree',               path: './assets/tiles/scree.png',    sizeHint: '16×16 (or 64×16)' },
@@ -312,7 +330,7 @@ const MAPS = {
       { id: 'ww_rangers',   name: "Ranger's Rest",    sub: 'Lodge, Campfire & Wayshrine',     x1: 52*TILE, y1: 38*TILE, x2: 68*TILE, y2: 56*TILE },
       { id: 'ww_hollow',    name: "Hollis's Hollow",  sub: 'Hermit Cabin & Wild Hives (Lv 3)', x1: 86*TILE, y1: 54*TILE, x2: 110*TILE, y2: 76*TILE },
       { id: 'ww_mill',      name: 'Mossgrave Mill',   sub: 'Abandoned Sawmill (Lv 2–3)',      x1: 64*TILE, y1: 6*TILE,  x2: 98*TILE, y2: 34*TILE },
-      { id: 'ww_grimfang',  name: "Grimfang's Den",   sub: 'Fallow-Tainted Spring (Lv 5 Elite)', x1: 8*TILE, y1: 8*TILE, x2: 40*TILE, y2: 34*TILE },
+      { id: 'ww_grimfang',  name: "Grimfang's Den",   sub: 'Cave Mouth · Fallow-Tainted (Lv 4–5)', x1: 8*TILE, y1: 8*TILE, x2: 40*TILE, y2: 34*TILE },
       { id: 'ww_cinder',    name: 'Cinder Run',       sub: 'Slagborn Camp (Lv 3–5)',          x1: 12*TILE, y1: 58*TILE, x2: 76*TILE, y2: 86*TILE },
       { id: 'ww_road',      name: 'Lamplight Road',   sub: 'Hand-Lit Waystone Highway',       x1: 0, y1: 0, x2: 120*TILE, y2: 90*TILE }
     ]
@@ -342,11 +360,24 @@ const MAPS = {
     ]
   },
   slagborn_hollow: {
-    id: 'slagborn_hollow', name: 'Slagborn Hollow', subtitle: 'Collapsed Deepvein Side-Shaft (Lv 6–8)',
-    cols: 44, rows: 36, w: 44 * TILE, h: 36 * TILE, dotColor: '#f87171',
+    id: 'slagborn_hollow', name: 'Slagborn Hollow', subtitle: 'Dungeon (Lv 6–8 · Hard 10–12)', dungeon: true,
+    cols: 84, rows: 40, w: 84 * TILE, h: 40 * TILE, dotColor: '#f87171',
     subzones: [
-      { id: 'sh_boss',  name: 'Foreman’s Chamber', sub: 'Deepvein Shift Nine Access', x1: 26*TILE, y1: 0, x2: 44*TILE, y2: 36*TILE },
-      { id: 'sh_shaft', name: 'Slagborn Hollow',   sub: 'Collapsed Side-Shaft',       x1: 0, y1: 0, x2: 26*TILE, y2: 36*TILE }
+      { id: 'sh_adit',     name: 'Entry Adit',          sub: 'Dungeon Console · Slagborn Hollow', x1: 0, y1: 0, x2: 17 * TILE, y2: 40 * TILE },
+      { id: 'sh_cache',    name: 'Paymaster’s Cache',   sub: 'Deepvein Paychest',                 x1: 29 * TILE, y1: 32 * TILE, x2: 41 * TILE, y2: 40 * TILE },
+      { id: 'sh_run',      name: 'The Cinder Run',      sub: 'Slag Gallery',                      x1: 17 * TILE, y1: 0, x2: 50 * TILE, y2: 40 * TILE },
+      { id: 'sh_crossing', name: 'The Collapsed Crossing', sub: 'Shift-Boss Krell',               x1: 50 * TILE, y1: 0, x2: 66 * TILE, y2: 40 * TILE },
+      { id: 'sh_boss',     name: 'Foreman’s Chamber',   sub: 'Foreman Varek · Deepvein Shift Nine Access', x1: 66 * TILE, y1: 0, x2: 84 * TILE, y2: 40 * TILE }
+    ]
+  },
+  grimfang_den: {
+    id: 'grimfang_den', name: "Grimfang's Den", subtitle: 'Fallow-Tainted Cave (Lv 4–5)', cave: true,
+    cols: 60, rows: 40, w: 60 * TILE, h: 40 * TILE, dotColor: '#84cc16',
+    subzones: [
+      { id: 'gd_lair',    name: "Grimfang's Lair",   sub: 'Grimfang the Stalker (Lv 5 Elite)', x1: 41 * TILE, y1: 21 * TILE, x2: 60 * TILE, y2: 40 * TILE },
+      { id: 'gd_spring',  name: 'The Tainted Spring', sub: 'Fallow-Touched Grotto',            x1: 14 * TILE, y1: 0, x2: 31 * TILE, y2: 8 * TILE },
+      { id: 'gd_mouth',   name: 'Den Mouth',          sub: "Grimfang's Den",                    x1: 0, y1: 0, x2: 15 * TILE, y2: 11 * TILE },
+      { id: 'gd_tunnels', name: 'The Fallow Tunnels', sub: "Grimfang's Den",                    x1: 0, y1: 0, x2: 60 * TILE, y2: 40 * TILE }
     ]
   },
   anvil_reaches: {
@@ -514,7 +545,7 @@ const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.ac
 const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honeycomb', 'Vale Hearthbloom': 'valebloom', 'Blightcap': 'blightcap', 'Copper Vein': 'copper', 'Cinder Tin': 'tin',
   'Iron Seam': 'iron', 'Deepvein Silver': 'silver', 'Ember Mote': 'ember', 'Waystone Glow': 'glow', 'Vale Mote': 'vale', 'Hearthglass Shard': 'hearthglass',
   'Crag Sage': 'cragsage', 'Slagsteel Seam': 'slagsteel', 'Forge Mote': 'forgemote' };
-const DEV_SAFE = { anvil_reaches: { x: 32.5 * TILE, y: 73.6 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 8 * TILE, y: 18 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+const DEV_SAFE = { anvil_reaches: { x: 32.5 * TILE, y: 73.6 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
 // Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
@@ -539,6 +570,54 @@ const MD = {
   lamps: [[34, 13.4], [46, 13.4], [64, 13.4], [76, 13.4], [8, 17.4], [16, 17.4], [95, 9.4], [110, 9.4]]
 };
 MD.walk = [...Object.values(MD.rooms), ...MD.halls];
+
+// ---------------- SLAGBORN HOLLOW (v0.16 rebuild · tile coords) ----------------
+// Entry Adit (console) -> the Cinder Run (slag gallery, cut by two glowing channels you cross on bridges; the Paymaster's Cache
+// south) -> the Collapsed Crossing (Shift-Boss Krell) -> the Foreman's Chamber (Varek). Rooms overlap their halls by a tile.
+const SH = {
+  rooms: { adit: { x1: 2, y1: 16, x2: 16, y2: 26 }, run: { x1: 23, y1: 9, x2: 46, y2: 32 }, cache: { x1: 30, y1: 33, x2: 40, y2: 39 },
+    crossing: { x1: 52, y1: 12, x2: 64, y2: 30 }, chamber: { x1: 70, y1: 8, x2: 82, y2: 34 } },
+  halls: [{ x1: 15, y1: 19, x2: 24, y2: 23 }, { x1: 33, y1: 31, x2: 37, y2: 34 }, { x1: 45, y1: 19, x2: 53, y2: 23 }, { x1: 63, y1: 19, x2: 71, y2: 23 }],
+  blocks: [   // solid ground inside rooms: molten channels (bridged), rubble from the collapse, chamber pillars
+    { x1: 24, y1: 15.2, x2: 31, y2: 16.6, k: 'slag' }, { x1: 34, y1: 15.2, x2: 45, y2: 16.6, k: 'slag' },
+    { x1: 24, y1: 25.4, x2: 38, y2: 26.8, k: 'slag' }, { x1: 41, y1: 25.4, x2: 45, y2: 26.8, k: 'slag' },
+    { x1: 54, y1: 14, x2: 57, y2: 16.2, k: 'rubble' }, { x1: 59.6, y1: 25.4, x2: 62.4, y2: 27.8, k: 'rubble' }, { x1: 53.6, y1: 23.6, x2: 55.8, y2: 25.4, k: 'rubble' },
+    { x1: 72, y1: 11, x2: 73.4, y2: 12.6, k: 'pillar' }, { x1: 79, y1: 11, x2: 80.4, y2: 12.6, k: 'pillar' },
+    { x1: 72, y1: 28.4, x2: 73.4, y2: 30, k: 'pillar' }, { x1: 79, y1: 28.4, x2: 80.4, y2: 30, k: 'pillar' }
+  ],
+  doors: [{ boss: 'sh_krell', x1: 51.6, y1: 19, x2: 52.6, y2: 23 }, { boss: 'sh_krell', x1: 63.4, y1: 19, x2: 64.4, y2: 23 },
+    { boss: 'boss_varek', x1: 69.4, y1: 19, x2: 70.4, y2: 23 }],
+  entry: { x: 7 * TILE, y: 21 * TILE },
+  exit: { x: 3.6 * TILE, y: 21 * TILE },
+  console: { x: 10.5 * TILE, y: 17.4 * TILE },
+  chest: { x: 35 * TILE, y: 37.6 * TILE },
+  addSpots: [[53.6, 21], [62.4, 21], [58, 13.4]],
+  timbers: [[19.6, 19.1], [27, 9.1], [34, 9.1], [41, 9.1], [49, 19.1], [56, 12.1], [61, 12.1], [67, 19.1], [74, 8.1], [78, 8.1], [6, 16.1], [12, 16.1]],
+  lamps: [[5, 17.2], [14, 17.2], [26, 10.2], [43, 10.2], [33, 33.4], [38, 33.4], [53.4, 13.2], [62.6, 13.2], [71.4, 9.2], [80.6, 9.2], [71.4, 32.4], [80.6, 32.4]],
+  carts: [[18.6, 22.2], [44, 22.2], [31, 37.4]],
+  rubble: [[55.5, 16.4], [61, 28], [54.7, 25.6], [49.6, 30.6], [24.4, 31], [65.6, 13.4]]
+};
+SH.walk = [...Object.values(SH.rooms), ...SH.halls];
+
+// ---------------- GRIMFANG'S DEN (v0.16 · cave, tile coords) ----------------
+// The mouth opens off the north-west Woods. A tunnel drops to a junction: west to the wolf pack, north to the tainted spring,
+// east and down past a side passage to an old trapper's cache, then on to Grimfang's lair.
+const GD = {
+  rooms: { mouth: { x1: 2, y1: 2, x2: 14, y2: 10 }, pack: { x1: 1, y1: 17, x2: 10, y2: 26 }, spring: { x1: 15, y1: 1, x2: 30, y2: 7 },
+    nook: { x1: 12, y1: 23, x2: 18, y2: 33 }, lair: { x1: 42, y1: 22, x2: 58, y2: 38 } },
+  halls: [{ x1: 9, y1: 9, x2: 13, y2: 18 }, { x1: 9, y1: 14, x2: 31, y2: 18 }, { x1: 3, y1: 14, x2: 10, y2: 18 }, { x1: 21, y1: 6, x2: 25, y2: 15 },
+    { x1: 27, y1: 14, x2: 31, y2: 31 }, { x1: 17, y1: 24, x2: 28, y2: 28 }, { x1: 27, y1: 29, x2: 43, y2: 33 }],
+  blocks: [],
+  entry: { x: 7.5 * TILE, y: 6.4 * TILE },
+  exit: { x: 4.6 * TILE, y: 3.8 * TILE },
+  stash: { x: 14.6 * TILE, y: 31.2 * TILE },
+  stalagmites: [[3.4, 8.8], [12.8, 3.8], [16.2, 6.2], [29, 2.6], [44, 24.4], [56.4, 24.8], [56, 36.6], [43.4, 36.6], [1.8, 25.6], [12.8, 32.6], [30.6, 17.8], [8.6, 25.8]],
+  shrooms: [[10, 24.8], [14.4, 28], [19, 5.6], [28.6, 5.8], [48, 37.2], [56.6, 30], [30.2, 30.8], [11, 16.8], [2.6, 18.6], [46, 23.6]],
+  bones: [[50, 32], [54, 35.4], [45.4, 27], [4.4, 8.6], [8, 24.8], [34, 32.2]]
+};
+GD.walk = [...Object.values(GD.rooms), ...GD.halls];
+// every walled-in map: what you can stand on, what's solid inside it, and the doors that bar while a boss fights
+const LAYOUTS = { millward: MD, slagborn_hollow: SH, grimfang_den: GD };
 const MD_SOLIDS = [{ x: MD.engine.x - 92, y: MD.engine.y - 50, w: 184, h: 46 }, { x: MD.rig.x - 114, y: MD.rig.y - 70, w: 228, h: 70 }]
   .concat(MD.racks.map(([x, y]) => ({ x: x * TILE - 26, y: y * TILE - 30, w: 52, h: 30 })))
   .concat(MD.coils.map(([x, y]) => ({ x: x * TILE - 12, y: y * TILE - 18, w: 24, h: 18 })));
@@ -609,10 +688,11 @@ const northGateOpen = () => !!state.quests.completed.tv9_nine;
 const AR_TOUGH = { hp: 3.2, dmg: 1.45, rareHp: 1.75 };   // Anvil Reaches enemies vs the base formula (rares: on top of their usual double health)
 
 const RR_INN_DOOR = { x: 56 * TILE + 70, y: 43 * TILE + 18 };
+const WW_DEN_ROCK = { x: 19.2 * TILE, y: 16.6 * TILE, w: 9.6 * TILE, h: 3.8 * TILE };   // v0.16: the outcrop over Grimfang's Den
 const SOLIDS = {
   ironhearth: IH_WALLS.concat(IH_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))),
-  whispering_woods: WW_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })),
-  slagborn_hollow: [],
+  whispering_woods: WW_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })).concat([WW_DEN_ROCK]),
+  slagborn_hollow: [], grimfang_den: [],
   millward: MD_SOLIDS,
   anvil_reaches: AR_SOLIDS,
   thornmere: TV_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
@@ -653,22 +733,26 @@ const WW_TREES = [];
 })();
 
 const WW_CAMPFIRE   = { x: 60 * TILE, y: 50.5 * TILE, r: 58 };
+const WW_DEN_MOUTH  = { x: 24 * TILE, y: 21 * TILE };   // v0.16: the cave mouth into Grimfang's Den
 const WW_WAYSHRINE  = { x: 55.5 * TILE, y: 50 * TILE, r: 30, map: 'whispering_woods', name: "Ranger's Rest Wayshrine" };
 
 // Portals / Zone Transitions
 const PORTALS = [
   { id: 'ih_to_ww', map: 'ironhearth',       x: 2.5 * TILE, y: 18.5 * TILE, r: 36, toMap: 'whispering_woods', toX: 114 * TILE, toY: 45 * TILE, label: '[E / A] Exit Gatewall to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
   { id: 'ww_to_ih', map: 'whispering_woods', x: 117 * TILE, y: 45 * TILE, r: 36, toMap: 'ironhearth',       toX: 5.5 * TILE, toY: 18.5 * TILE, label: '[E / A] Enter Ironhearth Gatewall',         pill: '[E / A] Ironhearth',       icon: '🏰' },
-  { id: 'ww_to_sh', map: 'whispering_woods', x: 18 * TILE,  y: 72 * TILE, r: 36, toMap: 'slagborn_hollow',  toX: 8 * TILE,   toY: 18 * TILE, label: '[E / A] Enter Slagborn Hollow (Lv 6–8)',    pill: '[E / A] Slagborn Hollow',  icon: '⛏️' },
+  { id: 'ww_to_sh', map: 'whispering_woods', x: 18 * TILE,  y: 72 * TILE, r: 36, toMap: 'slagborn_hollow',  toX: SH.entry.x, toY: SH.entry.y, label: '[E / A] Enter Slagborn Hollow (Lv 6–8)',    pill: '[E / A] Slagborn Hollow',  icon: '⛏️' },
   { id: 'ih_to_hg', map: 'ironhearth',       x: 46.9 * TILE, y: 18.5 * TILE, r: 36, toMap: 'hearthgate',       toX: 3.5 * TILE, toY: 14.5 * TILE, label: '[E / A] East Gate to Hearthgate Rail Yard',  pill: '[E / A] Rail Yard', icon: '🚂' },
   { id: 'hg_to_ih', map: 'hearthgate',       x: 1.4 * TILE,  y: 14.5 * TILE, r: 36, toMap: 'ironhearth',       toX: 44.4 * TILE, toY: 18.5 * TILE, label: '[E / A] Enter Ironhearth (East Gate)',      pill: '[E / A] Ironhearth', icon: '🏰' },
   { id: 'ww_to_tv', map: 'whispering_woods', x: 68 * TILE, y: 84.6 * TILE, r: 36, toMap: 'thornmere', toX: 60 * TILE, toY: 4.6 * TILE, label: '[E / A] Take the vale road to Thornmere Vale (Lv 7–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
     locked: () => !slideClear(), lockedLabel: 'Rockslide: the vale road is blocked', lockedMsg: '🪨 The rockslide still blocks the vale road. Lamplighter Tessa at Ranger’s Rest knows who’s clearing it.' },
   { id: 'tv_to_ww', map: 'thornmere',        x: 60 * TILE, y: 1.7 * TILE, r: 36, toMap: 'whispering_woods', toX: 68 * TILE, toY: 82.4 * TILE, label: '[E / A] North to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
-  { id: 'sh_to_ww', map: 'slagborn_hollow',  x: 4 * TILE,   y: 18 * TILE, r: 36, toMap: 'whispering_woods', toX: 21 * TILE,  toY: 72 * TILE, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' },
+  { id: 'sh_to_ww', map: 'slagborn_hollow',  x: SH.exit.x, y: SH.exit.y, r: 36, toMap: 'whispering_woods', toX: 21 * TILE,  toY: 72 * TILE, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' },
   { id: 'tv_to_md', map: 'thornmere', x: 99.1 * TILE, y: 61.6 * TILE, r: 30, toMap: 'millward', toX: MD.entry.x, toY: MD.entry.y, label: '[E / A] Drop down the coal chute: Millward Depot (Lv 10–12 · party of 3)', pill: '[E / A] Coal Chute', icon: '⛏️', dungeon: true,
     locked: () => !state.quests.completed.tv7_depot, lockedLabel: 'Coal chute: jammed solid', lockedMsg: '⛏️ The coal chute is jammed with clinker. Reeve Maddock wants you to look at the depot doors first, then find Signalman Osk.' },
   { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: 97.2 * TILE, toY: 62.6 * TILE, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' },
+  // v0.16 Grimfang's Den is a cave now
+  { id: 'ww_to_gd', map: 'whispering_woods', x: WW_DEN_MOUTH.x, y: WW_DEN_MOUTH.y + 6, r: 30, toMap: 'grimfang_den', toX: GD.entry.x, toY: GD.entry.y, label: "[E / A] Enter Grimfang's Den (Lv 4–5 cave)", pill: '[E / A] Enter Den', icon: '🕳️' },
+  { id: 'gd_to_ww', map: 'grimfang_den', x: GD.exit.x, y: GD.exit.y, r: 34, toMap: 'whispering_woods', toX: WW_DEN_MOUTH.x, toY: WW_DEN_MOUTH.y + 1.6 * TILE, label: '[E / A] Climb out to the Whispering Woods', pill: '[E / A] Leave Den', icon: '🌲' },
   // v0.14 Anvil Reaches: the North Gate at the top of Ironhearth's alley
   { id: 'ih_to_ar', map: 'ironhearth', x: 22.5 * TILE, y: 1.5 * TILE, r: 36, toMap: 'anvil_reaches', toX: AR_ENTRY.x, toY: AR_ENTRY.y, label: '[E / A] North Gate: the Ore Road to the Anvil Reaches (Lv 12–17)', pill: '[E / A] Anvil Reaches', icon: '⛰️',
     locked: () => !northGateOpen(), lockedLabel: 'North Gate: barred by the Gatewall watch', lockedMsg: '🚧 The North Gate stays barred. The watch opens it for nobody without the Reeve of Thornmere’s word, and he wants Millward dealt with first.' },
@@ -717,7 +801,7 @@ function drawTree(t) {
 }
 
 // Deepvein Shift Ledger (spawns in Slagborn Hollow after Foreman Varek falls)
-const SHIFT_LEDGER = { map: 'slagborn_hollow', x: 36 * TILE, y: 15 * TILE, r: 28 };
+const SHIFT_LEDGER = { map: 'slagborn_hollow', x: 80.6 * TILE, y: 16 * TILE, r: 28 };
 
 // ==================== QUEST GIVERS & 7-QUEST STARTER ARC ====================
 const QUEST_GIVERS = [
@@ -903,7 +987,7 @@ const QUEST_DEFS = {
     ],
     dialogue: {
       offer: 'BOUNTY WARRANT: A massive alpha wolf—"Grimfang the Stalker"—drank from a Fallow-tainted spring in the northwest hollow. Put the beast down before the blight spreads.',
-      progress: 'Track Grimfang to Grimfang’s Den in the northwest corner of Whispering Woods. Interrupt its Rending Howl!',
+      progress: 'Grimfang’s Den is a cave in the north-west corner of the Whispering Woods. Grimfang waits in the lair at the very bottom. Interrupt its Rending Howl!',
       turnIn: 'Warrant stamped and paid! Claim your Rare Stalker’s Fang Band and a Dungeon Token. This bounty repeats whenever Grimfang returns.'
     },
     rewards: {
@@ -1015,7 +1099,7 @@ Object.assign(QUEST_DEFS, {
     ],
     dialogue: {
       offer: 'Those boars didn’t turn thorny on their own. Something up in the northwest hollow is drinking from a spring that glows the wrong colour. Find it, look at the water, and tell me what you see. Don’t drink it.',
-      progress: 'Follow the northwest branch of Lamplight Road to the hollow. The spring glows sickly green.',
+      progress: 'Follow the north-west branch of Lamplight Road to the cave mouth in the hollow. Inside, a side tunnel to the north leads to the spring. It glows sickly green.',
       turnIn: 'Fallow in the water. That’s where the big wolf comes from, the one on the bounty board. If you mean to hunt it, bring friends.'
     },
     rewards: { gold: 35, tokens: 0, potions: 1, mats: null, gear: null }
@@ -1634,8 +1718,8 @@ const WORLD_OBJECTS = [
   ...DARK_WAYSTONES.map(i => ({ id: 'ws_' + i, map: 'whispering_woods', kind: 'waystone', quest: 'q_waystones', verb: 'Relight Waystone', icon: '🕯️', ref: i })),
   ...[[73, 19], [86, 20], [91, 27], [70, 25], [84, 14], [76, 29]].map(([x, y], i) => ({ id: 'stake_' + i, map: 'whispering_woods', kind: 'stake', quest: 'q_stakes', verb: 'Pull Survey Stake', icon: '📍', x: x * TILE, y: y * TILE })),
   ...[[34, 64], [46, 60], [58, 66], [28, 77], [50, 79]].map(([x, y], i) => ({ id: 'crate_' + i, map: 'whispering_woods', kind: 'crate', quest: 'q_crates', verb: 'Search Crate', icon: '📦', x: x * TILE, y: y * TILE })),
-  { id: 'spring', map: 'whispering_woods', kind: 'spring', quest: 'q_trail', verb: 'Examine the Spring', icon: '💧', x: 25 * TILE, y: 21 * TILE },
-  ...[[12, 11], [12, 25], [20, 9], [20, 27]].map(([x, y], i) => ({ id: 'scrip_' + i, map: 'slagborn_hollow', kind: 'scrip', quest: 'q_scrip', verb: 'Open Strongbox', icon: '🧰', x: x * TILE, y: y * TILE })),
+  { id: 'spring', map: 'grimfang_den', kind: 'spring', quest: 'q_trail', verb: 'Examine the Spring', icon: '💧', x: 22.6 * TILE, y: 3.6 * TILE },
+  ...[[27, 11.4], [43.4, 30.2], [33, 36.2], [60.6, 14.2]].map(([x, y], i) => ({ id: 'scrip_' + i, map: 'slagborn_hollow', kind: 'scrip', quest: 'q_scrip', verb: 'Open Strongbox', icon: '🧰', x: x * TILE, y: y * TILE })),
   // v0.10 Thornmere Vale
   ...[[65.6, 80.6], [68, 81.4], [70.4, 80.6]].map(([x, y], i) => ({ id: 'rubble_' + i, map: 'whispering_woods', kind: 'rubble', quest: 'tv1_slide', verb: 'Shift Boulder', icon: '🪨', x: x * TILE, y: y * TILE })),
   ...[[69.6, 15.2], [77.6, 15.2], [85.6, 15.2]].map(([x, y], i) => ({ id: 'meter_' + i, map: 'thornmere', kind: 'meter', quest: 'tv2_power', verb: 'Smash Lock-Box', icon: '🔨', x: x * TILE, y: y * TILE })),
@@ -1949,11 +2033,11 @@ function spawnWorldEntities() {
     state.enemies.push(makeEnemy(`ww_bramble_${i}`, 'whispering_woods', 'Bramble Boar', 'bramble', 'sprite_boar_ash', 3, tx, ty, 'normal', 'hostile'));
   });
 
-  // Grimfang's Den (Northwest, Lv 5 Elite)
-  [[20,25],[28,17]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`ww_denwolf_${i}`, 'whispering_woods', 'Fallow-Touched Wolf', 'wolf', 'sprite_wolf', 4, tx, ty, 'normal', 'hostile'));
+  // Grimfang's Den (v0.16: a cave off the north-west Woods; Lv 4-5, Grimfang in the lair at the bottom)
+  [[4, 20.4, 4], [7.6, 23.4, 4], [3.6, 24, 4], [20, 16, 4], [18, 4, 5], [27.6, 4.2, 5], [36, 31, 5], [46, 34.4, 5]].forEach(([tx, ty, lv], i) => {
+    state.enemies.push(makeEnemy(`gd_wolf_${i}`, 'grimfang_den', 'Fallow-Touched Wolf', 'wolf', 'sprite_wolf', lv, tx, ty, 'normal', 'hostile'));
   });
-  state.enemies.push(makeEnemy('rare_grimfang', 'whispering_woods', 'Grimfang the Stalker', 'grimfang', 'sprite_grimfang', 5, 22, 19, 'rare', 'hostile'));
+  state.enemies.push(makeEnemy('rare_grimfang', 'grimfang_den', 'Grimfang the Stalker', 'grimfang', 'sprite_grimfang', 5, 51, 28.6, 'rare', 'hostile'));
 
   // ---- THORNMERE VALE (Lv 6-12) ----
   const V = (id, name, kind, sprite, lv, tx, ty, tier, disp, extra) => { const e = makeEnemy(id, 'thornmere', name, kind, sprite, lv, tx, ty, tier, disp); if (extra) Object.assign(e, extra); state.enemies.push(e); return e; };
@@ -1993,11 +2077,7 @@ function spawnWorldEntities() {
    A('rare_scrapking', 'The Scrapheap King', 'scrapking', 'sprite_scrapking', 16, 112, 30.4, 'rare', 'hostile', { castName: 'Scrap Storm', castType: 'volley' }),
    A('rare_whitemane', 'Old Whitemane', 'whitemane', 'sprite_whitemane', 17, 28, 5, 'rare', 'hostile', { castName: 'Avalanche Roar', castType: 'volley', pounce: true })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
 
-  // ---- SLAGBORN HOLLOW (Lv 6-8 Dungeon) ----
-  [[15,14],[15,22],[22,18],[24,13],[24,23]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`sh_guard_${i}`, 'slagborn_hollow', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 6, tx, ty, 'normal', 'hostile'));
-  });
-  state.enemies.push(makeEnemy('boss_varek', 'slagborn_hollow', 'Foreman Varek', 'varek', 'sprite_varek', 7, 34, 18, 'boss', 'hostile'));
+  // ---- SLAGBORN HOLLOW: spawned by the dungeon system (spawnDungeon) ----
 
   // ---- GATHERING NODES (Hearthbloom & Copper) ----
   [
@@ -2046,7 +2126,7 @@ function spawnWorldEntities() {
     ...[[8.2, 30.2], [17.4, 28.6], [11.2, 41.6], [37.2, 33]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'essence', name: 'Forge Mote' })),
     { map: 'anvil_reaches', tx: 34.6, ty: 72.6, type: 'essence', name: 'Ember Mote' }, { map: 'anvil_reaches', tx: 30.2, ty: 73, type: 'essence', name: 'Ember Mote' }
   ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0 }));
-  spawnDepot();
+  spawnDepot(); spawnDungeon('slagborn_hollow');
   settleTrees();
 }
 
@@ -2064,7 +2144,7 @@ function initNewGame(cls) {
   state.quests = { active: {}, completed: {} };
   state.inns = {}; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
   state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; talentVer++;
-  state.depot = mdDefaults(); state.wf = {};
+  state.depot = mdDefaults(); state.wf = {}; state.dungeons = { slagborn_hollow: mdDefaults() }; state.denStash = false;
   state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= 1) state.known[i] = 1; });
   state.party = [createMember(cls, 5.5 * TILE, 18.5 * TILE)];
   // WoW-style starter kit: a worn weapon and chest for your class
@@ -2085,7 +2165,7 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
-      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, depot: state.depot, savedAt: Date.now(), restingAtInn: inTown(),
+      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
         share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y, wfUntil: m.wfUntil, wfWipes: m.wfWipes }))
@@ -2128,6 +2208,9 @@ function loadGame(data, cls) {
     state.freeHire = !!data.freeHire;
     state.talents = data.talents || {}; state.respecs = data.respecs || 0; state.objectsUsed = data.objectsUsed || {}; talentVer++;
     state.depot = mdDefaults(data.depot); spawnDepot();
+    state.dungeons = { slagborn_hollow: mdDefaults((data.dungeons || {}).slagborn_hollow) };
+    if (state.varekDefeated) state.dungeons.slagborn_hollow.hardOpen = true;   // cleared it before v0.16: Hard is open
+    spawnDungeon('slagborn_hollow'); state.denStash = !!data.denStash;
     if (state.xp >= state.xpToNext) state.xp = state.xpToNext - 1;   // XP curve changed in v0.8
     // Rested XP: 10% of a level per real hour logged out in a town/inn (a quarter of that in the wild), up to 1.5 levels
     state.rested = data.rested || 0; restedGain = 0;
@@ -2165,7 +2248,7 @@ function loadGame(data, cls) {
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 let restedGain = 0;
-const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', thornmere: 'zone_thornmere', millward: 'dungeon_millward', anvil_reaches: 'zone_anvil_reaches' };
+const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'zone_woods', thornmere: 'zone_thornmere', millward: 'dungeon_millward', anvil_reaches: 'zone_anvil_reaches' };
 function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); Music.play(ZONE_MUSIC[state.mapId], 2000); }
 const defaultSpec = cls => cls === 'vanguard' ? 'bulwark' : cls === 'mender' ? 'dawn' : 'ember';
 function applyIdentity(meta) {
@@ -2203,7 +2286,8 @@ function returnToTitle() { saveGame(false); closeModals(); showTitle('main'); }
 // ==================== MAP TRANSITIONS, WAYSHRINES & SUBZONES ====================
 function transitionToMap(mapId, x, y, toastMsg = null) {
   if (state.mapId !== mapId) Sfx.play('zone');
-  if (state.mapId === 'millward' || mapId === 'millward') mdStandDown();
+  if (DUNGEON_DEFS[state.mapId]) dgStandDown(state.mapId);
+  if (DUNGEON_DEFS[mapId] && mapId !== state.mapId) dgStandDown(mapId);
   state.mapId = mapId; if (state.visited) state.visited[mapId] = true;
   playZoneMusic();
   setTimeout(renderQuestTracker, 0);
@@ -2246,7 +2330,7 @@ function checkSubzoneBanner() {
     state.lastSubzoneId = sz.id;
     if (sz.id !== 'ww_rangers') updateQuestProgress('visit', sz.id);
     document.getElementById('subzoneTitle').textContent = sz.name;
-    document.getElementById('subzoneSub').textContent = sz.sub + (state.mapId === 'millward' ? (state.depot.mode === 'hard' ? ' · Hard' : ' · Normal') : '');
+    document.getElementById('subzoneSub').textContent = sz.sub + (DUNGEON_DEFS[state.mapId] ? (dgState(state.mapId).mode === 'hard' ? ' · Hard' : ' · Normal') : '');
     const b = document.getElementById('subzoneBanner');
     b.classList.remove('opacity-0', '-translate-y-2');
     b.classList.add('opacity-100', 'translate-y-0');
@@ -2787,10 +2871,11 @@ function handleEnemyDeath(enemy) {
     if (!enemy._wfKill) spawnText(enemy.x, enemy.y - 38, `Tagged by ${w ? w.name : 'another adventurer'}`, '#94a3b8', 12);
     return;
   }
-  if (enemy.map === 'millward') {
+  if (enemy.map === 'grimfang_den') { enemy.respawnTimer = enemy.tier === 'rare' ? 240 : 120; if (enemy.kind === 'grimfang') state.denStash = false; }   // the den restocks slowly
+  if (DUNGEON_DEFS[enemy.map]) {
     enemy.respawnTimer = Infinity;
     if (enemy.add) { const xa = gainXp(Math.round(mobXp(enemy.level) * 0.3), true); spawnText(enemy.x, enemy.y - 38, `+${xa} XP`, '#c084fc', 12); return; }
-    state.depot.dead[enemy.id] = 1;
+    dgState(enemy.map).dead[enemy.id] = 1;
     if (enemy.script) { state.telegraphs = state.telegraphs.filter(t => t.owner !== enemy.id); enemy.act = null; mdClearAdds(enemy); }
   }
 
@@ -2804,13 +2889,9 @@ function handleEnemyDeath(enemy) {
 
   updateQuestProgress('kill', enemy.kind);
 
-  if (enemy.script) { mdBossLoot(enemy); }
-  else if (enemy.id === 'boss_varek') {
-    state.varekDefeated = true;
-    state.tokens += 2;
-    lootDrop(generateLoot(Math.max(state.level, enemy.level), 'rare'), enemy.x, enemy.y);
-    showToast(`🏆 Foreman Varek defeated! Inspect the Deepvein Shift Ledger nearby.`);
-    saveGame(false);
+  if (DUNGEON_DEFS[enemy.map] && enemy.tier === 'boss') {
+    if (enemy.id === 'boss_varek') { const first = !state.varekDefeated; state.varekDefeated = true; if (first) setTimeout(() => showToast('📖 Inspect the Deepvein Shift Ledger in the Foreman’s Chamber.'), 2600); }
+    dgBossLoot(enemy);
   } else if (enemy.tier === 'rare') {
     const loot = generateLoot(Math.max(state.level, enemy.level), 'uncommon');
     if (lootDrop(loot, enemy.x, enemy.y)) showToast(`⭐ Rare Loot: ${loot.name} (${loot.rarity.toUpperCase()})`);
@@ -3534,10 +3615,13 @@ function checkInteractables() {
   }
 
   // 3b. Millward Depot: the Dungeon Console and the strongbox
-  if (!activeInteract && state.mapId === 'millward') {
-    if (dist(p, MD.console) < 62) activeInteract = { type: 'console', x: MD.console.x, y: MD.console.y - 20, text: '[E / A] Dungeon Console (difficulty · reset)', pill: '[E / A] Console', icon: '⚙️' };
-    else if (!state.depot.chest && dist(p, MD.chest) < 58) activeInteract = { type: 'chest', x: MD.chest.x, y: MD.chest.y, text: '[E / A] Open the Meridian strongbox', pill: '[E / A] Open', icon: '🧰' };
+  if (!activeInteract && DUNGEON_DEFS[state.mapId]) {
+    const D = DUNGEON_DEFS[state.mapId];
+    if (dist(p, D.console) < 62) activeInteract = { type: 'console', x: D.console.x, y: D.console.y - 20, text: '[E / A] Dungeon Console (difficulty · reset)', pill: '[E / A] Console', icon: '⚙️' };
+    else if (!dgState(state.mapId).chest && dist(p, D.chest) < 58) activeInteract = { type: 'chest', x: D.chest.x, y: D.chest.y, text: `[E / A] Open the ${D.chestName}`, pill: '[E / A] Open', icon: '🧰' };
   }
+  if (!activeInteract && state.mapId === 'grimfang_den' && !state.denStash && dist(p, GD.stash) < 56)
+    activeInteract = { type: 'stash', x: GD.stash.x, y: GD.stash.y, text: '[E / A] Search the old trapper’s cache', pill: '[E / A] Search', icon: '🎒' };
 
   // 4. Charter Stone (Ironhearth Lore)
   if (!activeInteract && state.mapId === 'ironhearth' && dist(p, IH_CHARTER) < 58) {
@@ -3600,7 +3684,8 @@ function triggerInteract() {
   } else if (activeInteract.type === 'node') gatherNode(activeInteract.node);
   else if (activeInteract.type === 'inn') openInn(activeInteract.inn.id);
   else if (activeInteract.type === 'console') openDepotConsole();
-  else if (activeInteract.type === 'chest') mdOpenChest();
+  else if (activeInteract.type === 'chest') dgOpenChest(curDg());
+  else if (activeInteract.type === 'stash') denStash();
   else if (activeInteract.type === 'vendor') openModal('bagModal');
   else if (activeInteract.type === 'wayshrine') { mapTab = 'world'; openModal('zoneMapModal'); mapFromShrine = true; setMapTab('world'); }
   else if (activeInteract.type === 'charter') {
@@ -3643,7 +3728,7 @@ function breakCombat() {
 
 // ==================== UPDATE LOOP ====================
 function blockedAt(x, y) {
-  if (state.mapId === 'millward' && mdBlocked(x, y)) return true;
+  if (LAYOUTS[state.mapId] && dgBlocked(state.mapId, x, y)) return true;
   const solids = SOLIDS[state.mapId]; if (!solids) return false;
   const fy = y + 14; // feet
   for (let i = 0; i < solids.length; i++) { const r = solids[i]; if (x > r.x - 9 && x < r.x + r.w + 9 && fy > r.y && fy < r.y + r.h) return true; }
@@ -4014,6 +4099,8 @@ function dodgeMove(m, v, dt) {
 }
 
 // ---- dungeon state (saved): difficulty, who is dead since the last reset, strongbox, clears, purple luck
+// v0.16: one shape for every dungeon. Millward's lives in state.depot (as before), the others in state.dungeons[map].
+const dgState = map => map === 'millward' ? (state.depot || (state.depot = mdDefaults())) : ((state.dungeons || (state.dungeons = {}))[map] || (state.dungeons[map] = mdDefaults()));
 const mdDefaults = (d = {}) => ({ mode: d.mode === 'hard' ? 'hard' : 'normal', dead: d.dead || {}, chest: d.chest || 0,
   clears: { normal: 0, hard: 0, ...(d.clears || {}) }, pity: { normal: 0, hard: 0, ...(d.pity || {}) }, hardOpen: !!d.hardOpen });
 const MD_SPAWNS = [   // id, name, kind, sprite, level (Normal; Hard is +4), tile x, tile y
@@ -4029,40 +4116,48 @@ const MD_SPAWNS = [   // id, name, kind, sprite, level (Normal; Hard is +4), til
 ];
 const MD_BOSSES = [['oldnine', 'Old Nine', 11, 45, 25, 4.1], ['ivet', 'Cell-Matron Ivet', 11, 70, 22.4, 4.2], ['prest', 'Chief Engineer Prest', 12, 102.5, 22, 5.8]];   // last = HP vs a normal boss
 let mdAddSeq = 0, mdSoloWarnAt = -99;
-function spawnDepot() {
-  if (!state.depot) state.depot = mdDefaults();
-  state.enemies = state.enemies.filter(e => e.map !== 'millward');
-  const d = state.depot, hard = d.mode === 'hard', up = hard ? 4 : 0;
-  MD_SPAWNS.forEach(([id, name, kind, sprite, lv, x, y]) => {
-    const e = makeEnemy('md_' + id, 'millward', name, kind, sprite, lv + up, x, y, 'normal', 'hostile');
-    if (kind === 'warden') e.special = { name: 'Arc Lash', every: 9, dur: 2.2 };
-    if (kind === 'stoker' || kind === 'celltech') e.specialTimer = 2.5 + Math.random() * 3;
+// Spawns a dungeon from its definition (DUNGEON_DEFS): trash, then bosses; Hard adds levels, health and damage. Anything
+// killed since the last reset stays dead.
+function spawnDungeon(map) {
+  const D = DUNGEON_DEFS[map], d = dgState(map), hard = d.mode === 'hard', up = hard ? D.up : 0;
+  state.enemies = state.enemies.filter(e => e.map !== map);
+  D.spawns.forEach(([id, name, kind, sprite, lv, x, y]) => {
+    const e = makeEnemy(D.prefix + id, map, name, kind, sprite, lv + up, x, y, 'normal', 'hostile');
+    if (D.tune) D.tune(e, kind);
     if (hard) { e.maxHp = e.hp = Math.round(e.maxHp * 1.15); e.damage = Math.round(e.damage * 1.12); }
     e.hard = hard; e.respawnTimer = Infinity; state.enemies.push(e);
   });
-  MD_BOSSES.forEach(([kind, name, lv, x, y, hpk]) => {
-    const e = makeEnemy('md_' + kind, 'millward', name, kind, 'sprite_' + kind, lv + up, x, y, 'boss', 'hostile');
-    e.maxHp = e.hp = Math.round(e.maxHp * hpk * (hard ? 1.3 : 1)); e.script = kind; e.leash = 20 * TILE; e.hard = hard;
+  D.bosses.forEach(([kind, name, lv, x, y, hpk, id, script]) => {
+    const e = makeEnemy(id || D.prefix + kind, map, name, kind, 'sprite_' + kind, lv + up, x, y, 'boss', 'hostile');
+    e.maxHp = e.hp = Math.round(e.maxHp * hpk * (hard ? 1.3 : 1)); e.leash = 20 * TILE; e.hard = hard;
+    if (script !== null) e.script = script || kind;
     if (hard) e.damage = Math.round(e.damage * 1.22);
-    e.respawnTimer = Infinity; mdBossReset(e); state.enemies.push(e);
+    e.respawnTimer = Infinity; if (e.script) mdBossReset(e); state.enemies.push(e);
   });
-  state.enemies.forEach(e => { if (e.map === 'millward' && d.dead[e.id]) { e.alive = false; e.hp = 0; e.respawnTimer = Infinity; } });
+  state.enemies.forEach(e => { if (e.map === map && d.dead[e.id]) { e.alive = false; e.hp = 0; e.respawnTimer = Infinity; } });
   indexEnemies();
 }
-const mdFresh = () => Object.keys(state.depot.dead).length === 0;
+function spawnDepot() { spawnDungeon('millward'); }
+const dgFresh = map => Object.keys(dgState(map).dead).length === 0;
+const mdFresh = () => dgFresh('millward');
 function mdRoomOf(x, y) { for (const k in MD.rooms) { const r = MD.rooms[k]; if (x >= r.x1 * TILE && x <= r.x2 * TILE && y >= r.y1 * TILE && y <= r.y2 * TILE) return r; } return null; }
-function mdWalkable(x, y) {
-  const fy = y + 14;
-  for (const r of MD.walk) if (x > r.x1 * TILE + 10 && x < r.x2 * TILE - 10 && fy > r.y1 * TILE + 4 && fy < r.y2 * TILE - 2) return true;
-  return false;
+// walls everywhere except the rooms and halls of a layout; solid blocks inside rooms; doors bar while their boss fights
+function dgWalkable(map, x, y) {
+  const L = LAYOUTS[map], fy = y + 14; let ok = false;
+  for (const r of L.walk) if (x > r.x1 * TILE + 10 && x < r.x2 * TILE - 10 && fy > r.y1 * TILE + 4 && fy < r.y2 * TILE - 2) { ok = true; break; }
+  if (!ok) return false;
+  if (L.blocks) for (const b of L.blocks) if (x > b.x1 * TILE - 8 && x < b.x2 * TILE + 8 && fy > b.y1 * TILE && fy < b.y2 * TILE + 4) return false;
+  return true;
 }
+const mdWalkable = (x, y) => dgWalkable('millward', x, y);
 const mdDoorShut = dr => { const b = enemyById[dr.boss]; return !!(b && b.alive && b.inCombat && !b.evading); };
-function mdBlocked(x, y) {
-  if (!mdWalkable(x, y)) return true;
-  const fy = y + 14;
-  for (const dr of MD.doors) if (x > dr.x1 * TILE - 6 && x < dr.x2 * TILE + 6 && fy > dr.y1 * TILE && fy < dr.y2 * TILE && mdDoorShut(dr)) return true;
+function dgBlocked(map, x, y) {
+  if (!dgWalkable(map, x, y)) return true;
+  const L = LAYOUTS[map], fy = y + 14;
+  if (L.doors) for (const dr of L.doors) if (x > dr.x1 * TILE - 6 && x < dr.x2 * TILE + 6 && fy > dr.y1 * TILE && fy < dr.y2 * TILE && mdDoorShut(dr)) return true;
   return false;
 }
+const mdBlocked = (x, y) => dgBlocked('millward', x, y);
 function mdClearAdds(boss) {
   const before = state.enemies.length;
   state.enemies = state.enemies.filter(e => !(e.add && (!boss || e.boss === boss.id)));
@@ -4072,13 +4167,15 @@ function mdBossReset(e) {
   e.act = null; e.cast = null; e.ph = 1; e.phase2 = false;
   if (e.script === 'oldnine') { e.t1 = 6; e.t2 = 12; }
   else if (e.script === 'ivet') { e.t1 = 9; e.t2 = 5; }
+  else if (e.script === 'krell') { e.t1 = 6; }
   else { e.t1 = 6; e.t3 = 2.5; e.t4 = 18; }
   if (state.telegraphs) state.telegraphs = state.telegraphs.filter(t => t.owner !== e.id);
   if (enemyById[e.id] === e) mdClearAdds(e);
 }
 // leaving, wiping or hearthing out: every fight in the depot stands down (cleared rooms stay cleared)
-function mdStandDown() {
-  for (const e of (enemiesByMap.millward || [])) {
+function mdStandDown() { dgStandDown('millward'); }
+function dgStandDown(map) {
+  for (const e of (enemiesByMap[map] || [])) {
     if (!e.alive) continue;
     e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.x = e.homeX; e.y = e.homeY;
     if (e._scaled) { e.maxHp = Math.round(e.maxHp / e._scaled); e._scaled = 0; }
@@ -4107,8 +4204,41 @@ function mdSpawnAdds(boss, kind, n) {
   indexEnemies();
 }
 
+// Grimfang's Den: a dead trapper's cache in a side passage, restocked each time Grimfang comes back
+function denStash() {
+  if (state.denStash) return; state.denStash = true; Sfx.play('loot');
+  const g = earnGold(12 + Math.floor(Math.random() * 14)); state.potions += 1; let note = `+${g.got}g, +1 potion`;
+  if (Math.random() < 0.45) { const it = generateLoot(Math.max(4, Math.min(6, state.level)), Math.random() < 0.25 ? 'rare' : 'uncommon'); if (lootDrop(it, GD.stash.x, GD.stash.y)) note += ` · ${it.name}`; }
+  burst(GD.stash.x, GD.stash.y - 10, '#fbbf24', 14, { speed: 120 });
+  showToast(`🎒 Trapper’s cache: ${note}. It fills up again whenever Grimfang returns.`); saveGame(false);
+}
+function shSpawnDiggers(boss, n) {
+  const alive = partyAlive();
+  for (let i = 0; i < n; i++) {
+    const [tx, ty] = SH.addSpots[i % SH.addSpots.length];
+    const e = makeEnemy('sh_add_' + (++mdAddSeq), 'slagborn_hollow', 'Slagborn Digger', 'digger', 'sprite_slagdigger', boss.level - 1, tx, ty, 'normal', 'hostile');
+    e.add = true; e.boss = boss.id; e.hard = boss.hard; e.inCombat = true; e.respawnTimer = Infinity;
+    if (alive.length) e.threat[rnd(alive).id] = 5;
+    state.enemies.push(e); burst(e.x, e.y, '#a8a29e', 14, { speed: 140, glow: false }); shake(2, 0.15);
+  }
+  indexEnemies();
+}
+
 // ---- boss scripts: return true when the boss is busy (winding up, charging, channelling) this frame
 const BOSS_AI = {
+  // v0.16 Shift-Boss Krell (Slagborn Hollow mini-boss): brings the roof down on everyone, calls his diggers at half health
+  krell(e, dt, target) {
+    const H = e.hard;
+    e.t1 -= dt;
+    if (e.t1 <= 0) {
+      e.t1 = H ? 7 : 9;
+      yell(e, rnd(['BRING IT DOWN!', 'Pull the props!', 'Mind your heads!']), '#fdba74'); shake(3, 0.2);
+      partyAlive().forEach(m => tgPush({ x: m.x, y: m.y + 8, radius: 56, duration: H ? 1.5 : 1.75, damage: e.damage * 1.7, owner: e.id }));
+      showTip('telegraph');
+    }
+    if (!e.phase2 && e.hp / e.maxHp < 0.5) { e.phase2 = true; yell(e, 'Diggers! Get in here!', '#fdba74'); Sfx.play('boss_phase'); shSpawnDiggers(e, H ? 3 : 2); }
+    return false;
+  },
   oldnine(e, dt, target) {
     const H = e.hard, a = e.act;
     if (a) {
@@ -4214,83 +4344,119 @@ const MD_PURPLE = {
   hard:   { vanguard: ['Nine-Bore Piston Maul', 'Warhammer'], arcanist: ['Wellspring Rod of Depot Nine', 'Staff'], mender: ['Hearth-Refilled Censer', 'Censer'] }
 };
 const MD_DROP = { boss: { normal: 0.5, hard: 0.65 }, prestGear: { normal: 0.7, hard: 0.8 }, purple: { normal: 0.12, hard: 0.15 }, pity: 0.04 };
-const mdPurpleChance = mode => MD_DROP.purple[mode] + MD_DROP.pity * (state.depot.pity[mode] || 0);
-const mdItemLevel = hard => (hard ? 15 : 11) + (Math.random() < 0.5 ? 1 : 0);
-function mdGear(rarity, hard) { const cls = Math.random() < 0.6 ? getPlayer().cls : rnd(['vanguard', 'arcanist', 'mender']); return makeItem(cls, rnd(['weapon', 'armor', 'boots', 'ring']), rarity, mdItemLevel(hard)); }
-function mdBossLoot(e) {
-  const d = state.depot, mode = d.mode, hard = mode === 'hard';
-  if (e.kind !== 'prest') {
-    if (Math.random() < MD_DROP.boss[mode]) { const it = mdGear('rare', hard); if (lootDrop(it, e.x, e.y)) showToast(`🔷 ${e.name} dropped ${it.name}`); }
+// ---- v0.16 every dungeon in one table: spawns, bosses, levels, loot, chest, console. The functions below read from it.
+const SH_PURPLE = {
+  normal: { vanguard: ['Varek’s Shift-Breaker', 'Warhammer'], arcanist: ['Foreman’s Slag-Glass Rod', 'Staff'], mender: ['Deepvein Overseer’s Censer', 'Censer'] },
+  hard:   { vanguard: ['Shift Nine Breaker', 'Warhammer'], arcanist: ['Slagborn Heart-Rod', 'Staff'], mender: ['Cinder-Sworn Censer', 'Censer'] }
+};
+const DUNGEON_DEFS = {
+  millward: { map: 'millward', name: 'Millward Depot', layout: MD, prefix: 'md_', spawns: MD_SPAWNS, bosses: MD_BOSSES, up: 4, final: 'prest',
+    lv: { normal: 'Lv 10–12', hard: 'Lv 14–16' }, ilvl: { normal: 11, hard: 15 }, purple: MD_PURPLE, purpleName: 'Prest’s named purple',
+    drop: { boss: MD_DROP.boss, final: MD_DROP.prestGear, purple: MD_DROP.purple, pity: MD_DROP.pity }, finalGold: [90, 150], finalJunk: ['Charged Draw-Cell', 28, 45],
+    clearMsg: 'Depot Nine shut down!', chestName: 'Meridian strongbox', chestGold: [35, 60], chestKeys: ['prop_depot_chest', 'prop_depot_chest_open'], wipeMsg: 'back at the bottom of the chute',
+    tune(e, kind) { if (kind === 'warden') e.special = { name: 'Arc Lash', every: 9, dur: 2.2 }; if (kind === 'stoker' || kind === 'celltech') e.specialTimer = 2.5 + Math.random() * 3; } },
+  slagborn_hollow: { map: 'slagborn_hollow', name: 'Slagborn Hollow', layout: SH, prefix: 'sh_', up: 4, final: 'varek',
+    spawns: [   // id, name, kind, sprite, level (Normal; Hard +4), tile x, tile y
+      ['rat_0', 'Slag Rat', 'rat', 'sprite_rat', 6, 11.6, 19.6], ['rat_1', 'Slag Rat', 'rat', 'sprite_rat', 6, 13.4, 24.2],
+      ['guard_0', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 6, 28, 12.6], ['guard_1', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 7, 40, 12.6],
+      ['guard_2', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 7, 33, 22.6], ['dig_0', 'Slagborn Digger', 'digger', 'sprite_slagdigger', 6, 43, 29.6],
+      ['dig_1', 'Slagborn Digger', 'digger', 'sprite_slagdigger', 7, 26, 29], ['rat_2', 'Slag Rat', 'rat', 'sprite_rat', 6, 37, 19],
+      ['guard_3', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 7, 35, 36],
+      ['dig_2', 'Slagborn Digger', 'digger', 'sprite_slagdigger', 7, 55, 19], ['dig_3', 'Slagborn Digger', 'digger', 'sprite_slagdigger', 7, 58.6, 28.4],
+      ['guard_4', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 7, 66.6, 21],
+      ['guard_5', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 8, 73.6, 14.4], ['guard_6', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 8, 73.6, 27.4]
+    ],
+    bosses: [['krell', 'Shift-Boss Krell', 7, 58.4, 21, 2.7, 'sh_krell'], ['varek', 'Foreman Varek', 8, 77, 21, 3.6, 'boss_varek', null]],   // Varek keeps his Earthshatter + Blight Volley
+    lv: { normal: 'Lv 6–8', hard: 'Lv 10–12' }, ilvl: { normal: 7, hard: 11 }, purple: SH_PURPLE, purpleName: 'Varek’s named purple',
+    drop: { boss: { normal: 0.5, hard: 0.65 }, final: { normal: 0.7, hard: 0.8 }, purple: { normal: 0.12, hard: 0.15 }, pity: 0.04 }, finalGold: [45, 80], finalJunk: ['Slag-Glass Nugget', 14, 24],
+    clearMsg: 'Slagborn Hollow cleared!', chestName: 'Deepvein paychest', chestGold: [20, 38], chestKeys: ['prop_paychest', 'prop_paychest_open'], wipeMsg: 'back at the adit mouth',
+    tune(e, kind) { if (kind === 'shaftguard') e.special = { name: 'Slag Swing', every: 10, dur: 2.0 }; } }
+};
+for (const k in DUNGEON_DEFS) { const D = DUNGEON_DEFS[k]; D.entry = D.layout.entry; D.console = D.layout.console; D.chest = D.layout.chest; }
+const curDg = () => (DUNGEON_DEFS[state.mapId] ? state.mapId : 'millward');
+const dgPurpleChance = (map, mode) => DUNGEON_DEFS[map].drop.purple[mode] + DUNGEON_DEFS[map].drop.pity * (dgState(map).pity[mode] || 0);
+const mdPurpleChance = mode => dgPurpleChance('millward', mode);
+function dgGear(map, rarity, hard) { const cls = Math.random() < 0.6 ? getPlayer().cls : rnd(['vanguard', 'arcanist', 'mender']); return makeItem(cls, rnd(['weapon', 'armor', 'boots', 'ring']), rarity, DUNGEON_DEFS[map].ilvl[hard ? 'hard' : 'normal'] + (Math.random() < 0.5 ? 1 : 0)); }
+const mdGear = (rarity, hard) => dgGear('millward', rarity, hard);
+// bosses drop loot about half the time; the final boss pays out and rolls for its named purple (with bad-luck protection)
+function dgBossLoot(e) {
+  const D = DUNGEON_DEFS[e.map], d = dgState(e.map), mode = d.mode, hard = mode === 'hard';
+  if (e.kind !== D.final) {
+    if (Math.random() < D.drop.boss[mode]) { const it = dgGear(e.map, 'rare', hard); if (lootDrop(it, e.x, e.y)) showToast(`🔷 ${e.name} dropped ${it.name}`); }
     else { spawnText(e.x, e.y - 62, 'No loot this time', '#94a3b8', 12); showToast(`${e.name} is down. No loot this time.`); }
     saveGame(false); return;
   }
-  const g = earnGold(hard ? 150 : 90); state.tokens += hard ? 3 : 2;
-  const cell = () => ({ uid: 'jnk_' + Date.now() + '_' + Math.floor(Math.random() * 99999), name: 'Charged Draw-Cell', slot: 'junk', rarity: 'poor', level: e.level, value: hard ? 45 : 28, power: 0, hp: 0 });
-  state.bag.push(cell(), cell()); refreshBagBadge();
+  const g = earnGold(D.finalGold[hard ? 1 : 0]); state.tokens += hard ? 3 : 2;
+  const [jn, jv, jvh] = D.finalJunk;
+  const junk = () => ({ uid: 'jnk_' + Date.now() + '_' + Math.floor(Math.random() * 99999), name: jn, slot: 'junk', rarity: 'poor', level: e.level, value: hard ? jvh : jv, power: 0, hp: 0 });
+  state.bag.push(junk(), junk()); refreshBagBadge();
   let got = null;
-  if (Math.random() < MD_DROP.prestGear[mode]) {
-    if (Math.random() < mdPurpleChance(mode)) {
-      const p = getPlayer(), [nm, type] = MD_PURPLE[mode][p.cls];
-      got = makeItem(p.cls, 'weapon', 'epic', hard ? 16 : 12, nm); got.type = type; got.power = Math.round(got.power * 1.08); got.named = true;
-    } else got = mdGear('rare', hard);
+  if (Math.random() < D.drop.final[mode]) {
+    if (Math.random() < dgPurpleChance(e.map, mode)) {
+      const p = getPlayer(), [nm, type] = D.purple[mode][p.cls];
+      got = makeItem(p.cls, 'weapon', 'epic', D.ilvl[mode] + 1, nm); got.type = type; got.power = Math.round(got.power * 1.08); got.named = true;
+    } else got = dgGear(e.map, 'rare', hard);
   }
   if (got && got.named) { d.pity[mode] = 0; state.bag.push(got); refreshBagBadge(); Sfx.play('upgrade'); spawnText(e.x, e.y - 70, `🟣 ${got.name}`, RARITY_COLOR.epic, 16); levelBeam(getPlayer(), true); }
   else { d.pity[mode] = (d.pity[mode] || 0) + 1; if (got) lootDrop(got, e.x, e.y); }
   d.clears[mode] = (d.clears[mode] || 0) + 1;
   const firstNormal = !hard && !d.hardOpen; d.hardOpen = true;
-  showToast(got && got.named ? `🟣 ${got.name}! Prest’s named weapon is yours.` : `🏆 Depot Nine shut down! +${g.got}g, 2 Charged Draw-Cells${got ? ' · ' + got.name : ' · no gear this time'}`);
-  if (firstNormal) setTimeout(() => showToast('⚙️ Hard mode unlocked at the Dungeon Console (Lv 14–16).'), 2800);
+  showToast(got && got.named ? `🟣 ${got.name}! The named weapon is yours.` : `🏆 ${D.clearMsg} +${g.got}g, 2 ${jn}s${got ? ' · ' + got.name : ' · no gear this time'}`);
+  if (firstNormal) setTimeout(() => showToast(`⚙️ Hard mode unlocked at the Dungeon Console (${D.lv.hard}).`), 2800);
   saveGame(false);
 }
-function mdOpenChest() {
-  const d = state.depot, hard = d.mode === 'hard'; if (d.chest) return;
-  d.chest = 1; const g = earnGold(hard ? 60 : 35); state.potions += 1; Sfx.play('loot');
-  burst(MD.chest.x, MD.chest.y - 16, '#fbbf24', 18, { speed: 140 });
+const mdBossLoot = dgBossLoot;
+function dgOpenChest(map = curDg()) {
+  const D = DUNGEON_DEFS[map], d = dgState(map), hard = d.mode === 'hard'; if (d.chest) return;
+  d.chest = 1; const g = earnGold(D.chestGold[hard ? 1 : 0]); state.potions += 1; Sfx.play('loot');
+  burst(D.chest.x, D.chest.y - 16, '#fbbf24', 18, { speed: 140 });
   let note = `+${g.got}g, +1 potion`;
-  if (Math.random() < 0.6) { const it = mdGear(Math.random() < 0.35 ? 'rare' : 'uncommon', hard); if (lootDrop(it, MD.chest.x, MD.chest.y)) note += ` · ${it.name}`; }
-  showToast(`🧰 Meridian strongbox: ${note}`); saveGame(false);
+  if (Math.random() < 0.6) { const it = dgGear(map, Math.random() < 0.35 ? 'rare' : 'uncommon', hard); if (lootDrop(it, D.chest.x, D.chest.y)) note += ` · ${it.name}`; }
+  showToast(`🧰 ${D.chestName[0].toUpperCase() + D.chestName.slice(1)}: ${note}`); saveGame(false);
 }
+const mdOpenChest = () => dgOpenChest(curDg());
 
-// ---- the Dungeon Console (by the chute): difficulty + Reset Dungeon
-function openDepotConsole() { state.depotArmed = false; openModal('depotModal'); }
-function depotBusy() { return (enemiesByMap.millward || []).some(e => e.alive && e.inCombat); }
-function depotSetMode(m, force = false) {
-  const d = state.depot;
+// ---- the Dungeon Console (at every dungeon's entrance): difficulty + Reset Dungeon
+function openDepotConsole() { state.depotArmed = false; const t = document.getElementById('depotTitle'); if (t) t.textContent = `⚙️ Dungeon Console · ${DUNGEON_DEFS[curDg()].name}`; openModal('depotModal'); }
+function depotBusy(map = curDg()) { return (enemiesByMap[map] || []).some(e => e.alive && e.inCombat); }
+function depotSetMode(m, force = false, map = curDg()) {
+  const D = DUNGEON_DEFS[map], d = dgState(map);
   if (d.mode === m) return;
-  if (!force && !mdFresh()) { showToast('⚙️ Reset the dungeon first to switch difficulty.'); Sfx.play('ui_error'); return; }
+  if (!force && !dgFresh(map)) { showToast('⚙️ Reset the dungeon first to switch difficulty.'); Sfx.play('ui_error'); return; }
   if (!force && m === 'hard' && !d.hardOpen) { showToast('⚙️ Hard mode unlocks after your first Normal clear.'); Sfx.play('ui_error'); return; }
-  d.mode = m; if (force) { d.dead = {}; d.chest = 0; } spawnDepot(); state.telegraphs = []; Sfx.play('equip'); saveGame(false); renderDepotModal();
-  showToast(m === 'hard' ? '⚙️ Millward Depot set to HARD (Lv 14–16)' : '⚙️ Millward Depot set to Normal (Lv 10–12)');
+  d.mode = m; if (force) { d.dead = {}; d.chest = 0; } spawnDungeon(map); state.telegraphs = []; Sfx.play('equip'); saveGame(false); renderDepotModal();
+  showToast(m === 'hard' ? `⚙️ ${D.name} set to HARD (${D.lv.hard})` : `⚙️ ${D.name} set to Normal (${D.lv.normal})`);
 }
-function depotReset(fromDev = false) {
-  if (!fromDev && depotBusy()) { showToast('⚔️ Not while you’re fighting.'); Sfx.play('ui_error'); return; }
+function depotReset(fromDev = false, map = curDg()) {
+  const D = DUNGEON_DEFS[map];
+  if (!fromDev && depotBusy(map)) { showToast('⚔️ Not while you’re fighting.'); Sfx.play('ui_error'); return; }
   if (!fromDev && !state.depotArmed) { state.depotArmed = true; renderDepotModal(); return; }
-  state.depotArmed = false; const d = state.depot; d.dead = {}; d.chest = 0;
-  spawnDepot(); state.telegraphs = []; state.targetEnemyId = null; state.engagedId = null;
+  state.depotArmed = false; const d = dgState(map); d.dead = {}; d.chest = 0;
+  spawnDungeon(map); state.telegraphs = []; if (state.mapId === map) { state.targetEnemyId = null; state.engagedId = null; }
   shake(3, 0.2); Sfx.play('teleport');
-  showToast(`🔄 Millward Depot reset (${d.mode === 'hard' ? 'Hard' : 'Normal'}): everything is back, loot re-rolled.`);
+  showToast(`🔄 ${D.name} reset (${d.mode === 'hard' ? 'Hard' : 'Normal'}): everything is back, loot re-rolled.`);
   saveGame(false); renderDepotModal();
 }
 function depotCancel() { state.depotArmed = false; renderDepotModal(); }
 function renderDepotModal() {
   const body = document.getElementById('depotBody'); if (!body || document.getElementById('depotModal').classList.contains('hidden')) return;
-  const d = state.depot, fresh = mdFresh(), busy = depotBusy(), mine = (enemiesByMap.millward || []).filter(e => !e.add);
+  const map = curDg(), D = DUNGEON_DEFS[map], d = dgState(map), fresh = dgFresh(map), busy = depotBusy(map), mine = (enemiesByMap[map] || []).filter(e => !e.add);
   const trash = mine.filter(e => e.tier !== 'boss'), down = trash.filter(e => d.dead[e.id]).length;
-  const bossRow = ([k, name]) => { const dead = d.dead['md_' + k]; return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border ${dead ? 'border-emerald-500/40' : 'border-slate-700'}"><span class="font-bold ${dead ? 'text-emerald-200' : 'text-slate-100'}">👑 ${name}</span><span class="text-[11px] font-bold ${dead ? 'text-emerald-300' : 'text-slate-400'}">${dead ? '✓ Defeated' : 'Standing'}</span></div>`; };
+  const bossRow = ([k, name, , , , , id]) => { const dead = d.dead[id || D.prefix + k]; return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border ${dead ? 'border-emerald-500/40' : 'border-slate-700'}"><span class="font-bold ${dead ? 'text-emerald-200' : 'text-slate-100'}">👑 ${name}</span><span class="text-[11px] font-bold ${dead ? 'text-emerald-300' : 'text-slate-400'}">${dead ? '✓ Defeated' : 'Standing'}</span></div>`; };
   const modeBtn = (m, label, sub, lock) => `<button onclick="depotSetMode('${m}')" ${lock ? 'disabled' : ''} class="depot-mode flex-1 rounded-xl border-2 px-3 py-2 text-left ${d.mode === m ? (m === 'hard' ? 'border-rose-400 bg-rose-950/60' : 'border-cyan-400 bg-cyan-950/50') : 'border-slate-700 bg-slate-900/70'} ${lock ? 'opacity-50 cursor-not-allowed' : 'hover:border-slate-400'}">
       <div class="font-extrabold text-sm ${m === 'hard' ? 'text-rose-200' : 'text-cyan-200'}">${d.mode === m ? '● ' : ''}${label}</div><div class="text-[10px] text-slate-400">${sub}</div></button>`;
   const hardLock = !d.hardOpen, note = !d.hardOpen ? 'Hard unlocks after your first Normal clear.' : !fresh ? 'Reset the dungeon to switch difficulty.' : 'Pick a difficulty, then head east.';
-  const pc = Math.round(mdPurpleChance(d.mode) * 100), luck = d.pity[d.mode] || 0;
+  const pc = Math.round(dgPurpleChance(map, d.mode) * 100), luck = d.pity[d.mode] || 0;
   body.innerHTML = `
     <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1.5">Difficulty</div>
-      <div class="flex gap-2">${modeBtn('normal', 'Normal', 'Lv 10–12 · item level 11–12', !fresh && d.mode !== 'normal')}${modeBtn('hard', 'Hard', 'Lv 14–16 · item level 15–16, better drops', hardLock || (!fresh && d.mode !== 'hard'))}</div>
+      <div class="flex gap-2">${modeBtn('normal', 'Normal', `${D.lv.normal} · item level ${D.ilvl.normal}–${D.ilvl.normal + 1}`, !fresh && d.mode !== 'normal')}${modeBtn('hard', 'Hard', `${D.lv.hard} · item level ${D.ilvl.hard}–${D.ilvl.hard + 1}, better drops`, hardLock || (!fresh && d.mode !== 'hard'))}</div>
       <div class="text-[10px] text-slate-400 mt-1">${note}</div></div>
     <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1.5">This run</div>
-      <div class="space-y-1">${MD_BOSSES.map(b => bossRow(b)).join('')}</div>
-      <div class="flex justify-between text-[11px] text-slate-300 mt-1.5 px-1"><span>Guards cleared: <b>${down}/${trash.length}</b></span><span>Strongbox: <b>${d.chest ? 'opened' : 'sealed'}</b></span></div></div>
+      <div class="space-y-1">${D.bosses.map(b => bossRow(b)).join('')}</div>
+      <div class="flex justify-between text-[11px] text-slate-300 mt-1.5 px-1"><span>Guards cleared: <b>${down}/${trash.length}</b></span><span>${D.chestName[0].toUpperCase() + D.chestName.slice(1)}: <b>${d.chest ? 'opened' : 'sealed'}</b></span></div></div>
     <div class="rounded-xl bg-slate-900/60 border border-slate-700 px-3 py-2 text-[11px] text-slate-300 space-y-0.5">
       <div>Clears: <b class="text-cyan-200">Normal ${d.clears.normal || 0}</b> · <b class="text-rose-200">Hard ${d.clears.hard || 0}</b></div>
-      <div>Prest’s named purple: <b class="text-purple-300">${pc}%</b> if he drops gear${luck ? ` <span class="text-slate-400">(+${luck * Math.round(MD_DROP.pity * 100)}% luck from ${luck} clear${luck > 1 ? 's' : ''} without it)</span>` : ''}</div>
+      <div>${D.purpleName}: <b class="text-purple-300">${pc}%</b> if he drops gear${luck ? ` <span class="text-slate-400">(+${luck * Math.round(D.drop.pity * 100)}% luck from ${luck} clear${luck > 1 ? 's' : ''} without it)</span>` : ''}</div>
       <div class="text-slate-500">Bosses drop loot about half the time. Leaving keeps your progress; resetting brings everything back with new rolls.</div></div>`;
   // the reset button sits in a footer that never scrolls away (short screens like the RP3)
   document.getElementById('depotFoot').innerHTML = `${state.depotArmed ? `<div class="rounded-xl border-2 border-amber-400 bg-amber-950/50 p-3 space-y-2"><div class="font-bold text-amber-200 text-xs">Are you sure? Every guard and boss comes back, the strongbox re-seals, and all loot is re-rolled.</div>
@@ -4302,7 +4468,8 @@ function renderDepotModal() {
 function partyWipe(prefix) {
   hirelings().forEach(m => { if (m.tier === 'wayfarer') m.wfWipes = (m.wfWipes || 0) + 1; });
   recalcPartyMaxStats(true);
-  if (state.mapId === 'millward') { mdStandDown(); transitionToMap('millward', MD.entry.x, MD.entry.y, `${prefix}: back at the bottom of the chute. Bosses reset; cleared rooms stay clear.`); return; }
+  if (DUNGEON_DEFS[state.mapId]) { const D = DUNGEON_DEFS[state.mapId]; dgStandDown(state.mapId); transitionToMap(state.mapId, D.entry.x, D.entry.y, `${prefix}: ${D.wipeMsg}. Bosses reset; cleared rooms stay clear.`); return; }
+  if (state.mapId === 'grimfang_den') { getMapEnemies().forEach(e => { e.inCombat = false; e.evading = false; e.cast = null; e.hp = e.maxHp; e.threat = {}; e.x = e.homeX; e.y = e.homeY; }); transitionToMap('grimfang_den', GD.entry.x, GD.entry.y, `${prefix}: you come to at the den mouth.`); return; }
   getMapEnemies().forEach(e => { e.inCombat = false; e.evading = false; e.cast = null; e.hp = e.maxHp; e.threat = {}; });
   if (state.mapId === 'hearthgate') transitionToMap('hearthgate', HG_INN_DOOR.x, HG_INN_DOOR.y + 50, `${prefix}: revived at the Coal-Lamp Canteen.`);
   else if (state.mapId === 'thornmere' && state.wayshrines.thornmere) transitionToMap('thornmere', TV_HEARTH.x, TV_HEARTH.y + 50, `${prefix} — revived at Thornmere Crossing.`);
@@ -4393,7 +4560,7 @@ function devProfMats() { if (!state.prof.id) return; Object.keys(MATS).forEach(k
 function devHealTarget() { const t = getTargetEnemy(); if (!t) { showToast('🎯 No target — Tab to pick one'); return; } t.hp = t.maxHp; showToast(`💚 ${t.name} back to full`); }
 function devDepotUnlockHard() { state.depot.hardOpen = true; saveGame(false); renderDevModal(); showToast('⚙️ Hard mode unlocked'); }
 function devResetEnemies() {
-  if (state.mapId === 'millward') { depotReset(true); return; }
+  if (DUNGEON_DEFS[state.mapId]) { depotReset(true, state.mapId); return; }
   getMapEnemies().forEach(e => { e.alive = true; e.hp = e.maxHp; e.x = e.homeX; e.y = e.homeY; e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.burnTimer = 0; e.slowTimer = 0; e.stunTimer = 0; });
   state.telegraphs = []; state.targetEnemyId = null; showToast('🔄 Every enemy on this map respawned & reset');
 }
@@ -4456,9 +4623,13 @@ function renderDevModal() {
       ${btn('⚒ Trainer', "devTeleport('ironhearth', QUEST_GIVERS.find(n => n.id === PROFS[state.prof.id || 'herbalism'].trainer).x, QUEST_GIVERS.find(n => n.id === PROFS[state.prof.id || 'herbalism'].trainer).y + 50); closeModals()")}${btn('🧰 Chest', "state.currentInn = 'ironhearth'; openChest()")}${btn('⚒ Window', 'openProfession()')}</div>
       <div class="text-[10px] text-slate-500 mt-1">+skill also trains the tier it reaches (ignores the level lock).</div>`) +
     sec(`Millward Depot · ${state.depot.mode === 'hard' ? 'Hard' : 'Normal'} · ${Object.keys(state.depot.dead).length} down · clears ${state.depot.clears.normal}/${state.depot.clears.hard}`, `<div class="grid grid-cols-3 gap-1.5 mb-1.5">
-      ${btn('🔄 Reset Dungeon', 'depotReset(true); renderDevModal()')}${tg(state.depot.mode === 'normal', 'Normal', "depotSetMode('normal', true); renderDevModal()")}${tg(state.depot.mode === 'hard', 'Hard', "depotSetMode('hard', true); renderDevModal()")}
+      ${btn('🔄 Reset Dungeon', "depotReset(true, 'millward'); renderDevModal()")}${tg(state.depot.mode === 'normal', 'Normal', "depotSetMode('normal', true, 'millward'); renderDevModal()")}${tg(state.depot.mode === 'hard', 'Hard', "depotSetMode('hard', true, 'millward'); renderDevModal()")}
       ${btn('🔓 Unlock Hard', 'devDepotUnlockHard()')}${btn('💚 Heal Target', 'devHealTarget()')}${btn('💀 Kill Target', 'devKillTarget()')}</div>
       <div class="grid grid-cols-3 gap-1">${MAPS.millward.subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('millward', ${i})`)).join('')}${btn('⚙️ Console', `devTeleport('millward', MD.console.x, MD.console.y + 50); closeModals()`)}</div>`) +
+    sec(`Slagborn Hollow · ${dgState('slagborn_hollow').mode === 'hard' ? 'Hard' : 'Normal'} · ${Object.keys(dgState('slagborn_hollow').dead).length} down · clears ${dgState('slagborn_hollow').clears.normal}/${dgState('slagborn_hollow').clears.hard}`, `<div class="grid grid-cols-3 gap-1.5 mb-1.5">
+      ${btn('🔄 Reset Dungeon', "depotReset(true, 'slagborn_hollow'); renderDevModal()")}${tg(dgState('slagborn_hollow').mode === 'normal', 'Normal', "depotSetMode('normal', true, 'slagborn_hollow'); renderDevModal()")}${tg(dgState('slagborn_hollow').mode === 'hard', 'Hard', "depotSetMode('hard', true, 'slagborn_hollow'); renderDevModal()")}
+      ${btn('🔓 Unlock Hard', "dgState('slagborn_hollow').hardOpen = true; saveGame(false); renderDevModal()")}${btn('⚙️ Console', `devTeleport('slagborn_hollow', SH.console.x, SH.console.y + 50); closeModals()`)}${btn("🐺 Grimfang's Den", `devTeleport('grimfang_den', GD.entry.x, GD.entry.y); closeModals()`)}</div>
+      <div class="grid grid-cols-3 gap-1">${MAPS.slagborn_hollow.subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('slagborn_hollow', ${i})`)).join('')}${btn('🐺 Lair', `devTeleport('grimfang_den', 46 * TILE, 30 * TILE); closeModals()`)}</div>`) +
     sec('Wayfarers', `<div class="grid grid-cols-3 gap-1.5">${btn('🧭 Spawn Here', 'devWfSpawn()')}${btn('🤝 Spawn in Party', 'devWfJoin()')}${btn('⏩ Time Up', 'devWfExpire()')}</div>
       <div class="text-[10px] text-slate-400 mt-1">${WF_ZONES[state.mapId] ? `On this map: ${wfList().map(w => `${w.name} L${w.level} (${w.mode})`).join(', ') || 'none'}` : 'None roam here (instance).'}</div>`) +
     sec('Quests', (active.length ? active.map(id => `<div class="flex items-center gap-1 mb-1"><span class="flex-1 truncate text-slate-200">${QUEST_DEFS[id].title}${isQuestObjectivesDone(id) ? ' ✅' : ''}</span>
@@ -4886,7 +5057,16 @@ function updateEnemy(e, dt) {
   if (d > 42) {
     const sp = e.slowTimer > 0 ? 60 : 112;
     const dx = ((target.x - e.x) / d) * sp * dt, dy = ((target.y - e.y) / d) * sp * dt;
-    if (e.map === 'millward') { if (mdWalkable(e.x + dx, e.y)) e.x += dx; if (mdWalkable(e.x, e.y + dy)) e.y += dy; }
+    if (LAYOUTS[e.map]) {   // walled maps: slide along walls; if fully stuck (a slag channel, rubble), sidestep along it until clear
+      const x0 = e.x, y0 = e.y;
+      if (dgWalkable(e.map, e.x + dx, e.y)) e.x += dx; if (dgWalkable(e.map, e.x, e.y + dy)) e.y += dy;
+      if (Math.abs(e.x - x0) + Math.abs(e.y - y0) < 0.05) {
+        e._side = e._side || (Math.random() < 0.5 ? 1 : -1);
+        let sx = -dy * e._side, sy = dx * e._side;
+        if (!dgWalkable(e.map, e.x + sx, e.y + sy)) { e._side = -e._side; sx = -sx; sy = -sy; }
+        if (dgWalkable(e.map, e.x + sx, e.y + sy)) { e.x += sx; e.y += sy; }
+      } else if (Math.random() < 0.01) e._side = 0;
+    }
     else if (e.map === 'anvil_reaches' && e.map === state.mapId) { if (!blockedAt(e.x + dx, e.y)) e.x += dx; if (!blockedAt(e.x, e.y + dy)) e.y += dy; }
     else { e.x += dx; e.y += dy; }
     if (Math.abs(dx) > 0.1) e.facing = dx > 0 ? 1 : -1;
@@ -5111,6 +5291,82 @@ function renderAnvil(map) {
   if (onCam(50 * TILE, 69 * TILE)) ctx.fillText('← BRASSHOLLOW', 50 * TILE, 67.6 * TILE);
 }
 
+// ---- v0.16 walled maps share one look: wall faces above every room and hall, floor over them, a soft top shadow
+function drawWalledLayout(L, wallKey, wallCol, floorFor) {
+  const R = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];
+  L.walk.forEach(r => drawTiledArea(wallKey, r.x1 * TILE, (r.y1 - 1.5) * TILE, (r.x2 - r.x1) * TILE, 1.5 * TILE, wallCol, 32));
+  L.walk.forEach(r => { const [k, c] = floorFor(r); drawTiledArea(k, ...R(r), c, 32); });
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; for (const r of L.walk) { const [x, y, w] = R(r); if (onCam(x + w / 2, y, w / 2 + 40)) ctx.fillRect(x, y, w, 6); }
+}
+function drawDoorBars(L, tint) {
+  if (L.doors) for (const dr of L.doors) if (mdDoorShut(dr)) {
+    const x = dr.x1 * TILE, y = dr.y1 * TILE, w = (dr.x2 - dr.x1) * TILE, h = (dr.y2 - dr.y1) * TILE;
+    drawTiledArea('tile_gate_bars', x, y, w, h, '#24324a', 32);
+    ctx.fillStyle = `rgba(${tint}, ${0.15 + Math.sin(state.time * 8) * 0.08})`; ctx.fillRect(x, y, w, h);
+  }
+}
+function lampGlow(x, y, col, r = 46) {
+  ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, `rgba(${col}, 0.32)`); g.addColorStop(1, `rgba(${col}, 0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.globalCompositeOperation = 'source-over';
+}
+function renderSlagborn(map) {
+  ctx.fillStyle = '#0f0c0b'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
+  const d = dgState('slagborn_hollow');
+  drawWalledLayout(SH, 'tile_mine_wall', '#3a3029', () => ['tile_mine_floor', '#3a322d']);
+  drawTiledArea('tile_rail', 15 * TILE, 21 * TILE, 38 * TILE, TILE, '#5a4a3a', 32);
+  drawTiledArea('tile_rail', 63 * TILE, 21 * TILE, 8 * TILE, TILE, '#5a4a3a', 32);
+  // molten channels (bridged where the rails cross), rubble from the collapse, the chamber's pillars
+  const pulse = 0.6 + Math.sin(state.time * 2.6) * 0.2;
+  SH.blocks.forEach(b => {
+    const x = b.x1 * TILE, y = b.y1 * TILE, w = (b.x2 - b.x1) * TILE, h = (b.y2 - b.y1) * TILE;
+    if (!onCam(x + w / 2, y + h / 2, w / 2 + 60)) return;
+    if (b.k === 'slag') {
+      drawTiledArea('tile_slag_channel', x, y, w, h, '#c2411c', 32);
+      ctx.fillStyle = '#2a2320'; ctx.fillRect(x, y - 3, w, 3); ctx.fillRect(x, y + h, w, 3);
+      lampGlow(x + w / 2, y + h / 2, '255, 122, 42', Math.min(160, w * 0.6) * pulse + 30);
+    } else if (b.k === 'pillar') {
+      drawTiledArea('tile_mine_wall', x, y - TILE, w, h + TILE, '#3a3029', 32); ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; ctx.fillRect(x, y + h, w, 6);
+    }
+  });
+  SH.rubble.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE)) drawProp('prop_minerubble', x * TILE, y * TILE + 8); });
+  SH.carts.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE)) drawProp('prop_orecart', x * TILE, y * TILE + 6); });
+  SH.timbers.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE, 80)) drawProp('prop_timber', x * TILE, y * TILE + 2 * TILE); });
+  SH.lamps.forEach(([x, y]) => { if (!onCam(x * TILE, y * TILE)) return; drawProp('prop_minelamp', x * TILE, y * TILE + 10); lampGlow(x * TILE, y * TILE - 22, '255, 196, 110'); });
+  ctx.textAlign = 'center';
+  // the console and the paychest
+  const D = DUNGEON_DEFS.slagborn_hollow;
+  if (drawProp('prop_console', D.console.x, D.console.y + 6)) {
+    lampGlow(D.console.x, D.console.y - 26, d.mode === 'hard' ? '244, 63, 94' : '89, 230, 255', 40);
+    ctx.fillStyle = '#a5f3fc'; ctx.font = '800 10px Inter'; ctx.fillText(`DUNGEON CONSOLE · ${d.mode === 'hard' ? 'HARD' : 'NORMAL'}`, D.console.x, D.console.y - 64);
+  }
+  drawProp(d.chest ? 'prop_paychest_open' : 'prop_paychest', D.chest.x, D.chest.y + 8);
+  drawDoorBars(SH, '255, 122, 42');
+  ctx.fillStyle = '#fdba74'; ctx.font = '800 10px Inter';
+  [['THE CINDER RUN', 34.5, 8.4], ['PAYMASTER’S CACHE', 35, 32.4], ['THE COLLAPSED CROSSING', 58, 11.4], ['FOREMAN’S CHAMBER', 76, 7.4]]
+    .forEach(([t, x, y]) => { if (onCam(x * TILE, y * TILE, 200)) ctx.fillText(t, x * TILE, y * TILE); });
+}
+function renderDen(map) {
+  ctx.fillStyle = '#090a08'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
+  drawWalledLayout(GD, 'tile_cave_wall', '#2a2b27', r => r === GD.rooms.spring || r === GD.rooms.lair ? ['tile_cave_moss', '#2e3a2a'] : ['tile_cave_floor', '#33342f']);
+  // daylight spilling in at the mouth; the spring and the lair glow fallow-green
+  lampGlow(GD.exit.x, GD.exit.y, '255, 244, 214', 120);
+  const gp = 0.5 + Math.sin(state.time * 3) * 0.25;
+  if (onCam(22.6 * TILE, 3.6 * TILE, 200)) { ctx.fillStyle = `rgba(132, 204, 22, ${0.25 * gp})`; ctx.beginPath(); ctx.ellipse(22.6 * TILE, 3.6 * TILE, 70, 34, 0, 0, Math.PI * 2); ctx.fill(); lampGlow(22.6 * TILE, 3.6 * TILE, '132, 204, 22', 120); }
+  if (onCam(51 * TILE, 30 * TILE, 300)) { ctx.fillStyle = `rgba(132, 204, 22, ${0.12 * gp})`; ctx.beginPath(); ctx.ellipse(51 * TILE, 30 * TILE, 150, 80, 0, 0, Math.PI * 2); ctx.fill(); }
+  GD.bones.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE)) drawProp('prop_bones', x * TILE, y * TILE + 6); });
+  GD.stalagmites.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE, 60)) drawProp('prop_stalagmite', x * TILE, y * TILE + 8); });
+  GD.shrooms.forEach(([x, y]) => { if (!onCam(x * TILE, y * TILE)) return; drawProp('prop_glowshroom', x * TILE, y * TILE + 6); lampGlow(x * TILE, y * TILE - 4, '190, 242, 100', 34); });
+  // the trapper's cache
+  if (onCam(GD.stash.x, GD.stash.y)) {
+    ctx.fillStyle = '#5a3a22'; ctx.fillRect(GD.stash.x - 12, GD.stash.y - 14, 24, 14); ctx.fillStyle = '#7a5232'; ctx.fillRect(GD.stash.x - 12, GD.stash.y - 14, 24, 3);
+    ctx.fillStyle = state.denStash ? '#3b2418' : '#c9a24a'; ctx.fillRect(GD.stash.x - 3, GD.stash.y - 10, 6, 5);
+    if (!state.denStash) { ctx.fillStyle = '#fde68a'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center'; ctx.fillText('TRAPPER’S CACHE', GD.stash.x, GD.stash.y - 22); }
+  }
+  ctx.fillStyle = '#d9f99d'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
+  if (onCam(50 * TILE, 21 * TILE, 200)) ctx.fillText("GRIMFANG'S LAIR", 50 * TILE, 21.2 * TILE);
+}
 function renderMillward(map) {
   ctx.fillStyle = '#0d0b0f'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
   const R = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];
@@ -5251,10 +5507,13 @@ function renderMapTerrain() {
 
     // Cinder Run burned stream
     ctx.fillStyle = 'rgba(30, 41, 59, 0.7)'; ctx.fillRect(16 * TILE, 75 * TILE, 50 * TILE, 26);
-    // Grimfang's Den Fallow-tainted spring
-    const gp = 0.5 + Math.sin(state.time * 3) * 0.25;
-    ctx.fillStyle = `rgba(132, 204, 22, ${0.28 * gp})`; ctx.beginPath(); ctx.arc(22 * TILE, 19 * TILE, 88, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#84cc16'; ctx.lineWidth = 2; ctx.stroke();
+    // Grimfang's Den: a mossy outcrop with the cave mouth at its foot (v0.16)
+    if (onCam(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 80, 220)) {
+      const gp = 0.5 + Math.sin(state.time * 3) * 0.25;
+      ctx.fillStyle = `rgba(132, 204, 22, ${0.16 * gp})`; ctx.beginPath(); ctx.ellipse(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y + 4, 90, 30, 0, 0, Math.PI * 2); ctx.fill();
+      drawProp('prop_cavemouth', WW_DEN_MOUTH.x, WW_DEN_MOUTH.y + 4);
+      ctx.fillStyle = '#d9f99d'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText("GRIMFANG'S DEN", WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 170);
+    }
 
     WW_WAYSTONES.forEach((ws, wi) => {
       if (!onCam(ws.x, ws.y, 40)) return;
@@ -5302,14 +5561,10 @@ function renderMapTerrain() {
     renderMillward(map);
   } else if (state.mapId === 'anvil_reaches') {
     renderAnvil(map);
+  } else if (state.mapId === 'grimfang_den') {
+    renderDen(map);
   } else {
-    // Slagborn Hollow
-    drawTiledArea('tile_dungeon_floor', 0, 0, map.w, map.h, '#1c1917', 32);
-    ctx.strokeStyle = '#57534e'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(4 * TILE, 17.5 * TILE); ctx.lineTo(32 * TILE, 17.5 * TILE); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(4 * TILE, 18.5 * TILE); ctx.lineTo(32 * TILE, 18.5 * TILE); ctx.stroke();
-    ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(34 * TILE, 18 * TILE, 210, 0, Math.PI * 2); ctx.stroke();
+    renderSlagborn(map);
     if (state.varekDefeated) {
       const gl = 0.6 + Math.sin(state.time * 4) * 0.3;
       ctx.fillStyle = `rgba(250, 204, 21, ${0.3 * gl})`; ctx.beginPath(); ctx.arc(SHIFT_LEDGER.x, SHIFT_LEDGER.y, 24, 0, Math.PI * 2); ctx.fill();
@@ -5562,7 +5817,7 @@ function render() {
 function renderMinimap(c, w, h, full) {
   const map = MAPS[state.mapId];
   const sx = w / map.w, sy = h / map.h;
-  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' ? '#0d0b0f' : state.mapId === 'anvil_reaches' ? '#57524a' : '#1c1917';
+  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' || state.mapId === 'slagborn_hollow' ? '#0d0b0f' : state.mapId === 'grimfang_den' ? '#090a08' : state.mapId === 'anvil_reaches' ? '#57524a' : '#1c1917';
   c.fillRect(0, 0, w, h);
 
   const R = (r, col) => { c.fillStyle = col; c.fillRect(r.x1 * TILE * sx, r.y1 * TILE * sy, (r.x2 - r.x1) * TILE * sx, (r.y2 - r.y1) * TILE * sy); };
@@ -5639,6 +5894,21 @@ function renderMinimap(c, w, h, full) {
       c.fillStyle = '#fca5a5'; c.fillText('Shaft Nine (sealed)', 59.5 * TILE * sx, 2.4 * TILE * sy); c.fillStyle = '#e2e8f0'; c.fillText('↓ Ironhearth', 59.5 * TILE * sx, 89 * TILE * sy);
     }
   }
+  if (state.mapId === 'slagborn_hollow') {
+    SH.walk.forEach(r => R(r, '#4a3a36')); SH.blocks.forEach(b => R(b, b.k === 'slag' ? '#f97316' : '#2a2320'));
+    for (const e of (enemiesByMap.slagborn_hollow || [])) if (e.alive && e.tier === 'boss') { c.fillStyle = '#ef4444'; c.font = full ? '900 15px Inter' : '900 9px Inter'; c.textAlign = 'center'; c.fillText('☠', e.x * sx, e.y * sy + 4); }
+    if (!dgState('slagborn_hollow').chest) { c.fillStyle = '#fbbf24'; c.fillRect(SH.chest.x * sx - 2, SH.chest.y * sy - 2, full ? 6 : 3, full ? 6 : 3); }
+    c.fillStyle = '#59e6ff'; c.fillRect(SH.console.x * sx - 2, SH.console.y * sy - 2, full ? 6 : 3, full ? 6 : 3);
+    if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
+      c.fillText('Entry Adit', 9 * TILE * sx, 14.6 * TILE * sy); c.fillText('The Cinder Run', 34.5 * TILE * sx, 7.6 * TILE * sy); c.fillText('Cache', 35 * TILE * sx, 32.2 * TILE * sy);
+      c.fillText('Crossing · Krell', 58 * TILE * sx, 10.6 * TILE * sy); c.fillText('Chamber · Varek', 76 * TILE * sx, 6.6 * TILE * sy); }
+  }
+  if (state.mapId === 'grimfang_den') {
+    GD.walk.forEach(r => R(r, '#3e3f38')); R(GD.rooms.spring, '#3a5a2e'); R(GD.rooms.lair, '#3a5a2e');
+    if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
+      c.fillText('Mouth ↖ Woods', 8 * TILE * sx, 1.4 * TILE * sy + 10); c.fillText('Wolf Pack', 5.5 * TILE * sx, 27.6 * TILE * sy); c.fillText('Tainted Spring', 22.5 * TILE * sx, 8.8 * TILE * sy);
+      c.fillText('Trapper’s Cache', 15 * TILE * sx, 34.6 * TILE * sy); c.fillStyle = '#bef264'; c.fillText("Grimfang's Lair", 50 * TILE * sx, 21 * TILE * sy); }
+  }
   if (state.mapId === 'millward') {
     MD.walk.forEach(r => R(r, '#4a3a36')); R(MD.rooms.hall, '#26324a'); R(MD.rooms.chamber, '#26324a');
     MD_SOLIDS.forEach(b => B(b, '#3a4a63'));
@@ -5712,8 +5982,8 @@ const WORLD_ZONES = [   // big areas first so smaller ones sit on top for taps
   { id: 'glasswake',  name: 'Glasswake Isles',   lv: [32, 37], at: [2330, 960, 215, 255] },
   { id: 'stillheart', name: 'Stillheart',        lv: [37, 40], at: [2350, 280, 185, 225] },
   { id: 'furnace',    name: 'Furnace Reach',     lv: [12, 17], at: [1830, 390, 320, 195] },
-  { id: 'woods',      name: 'Whispering Woods',  lv: [1, 6],   at: [430, 620, 240, 175], maps: ['whispering_woods', 'slagborn_hollow'], shrine: 'rangers_rest', shrineName: "Ranger's Rest",
-    dungeon: { name: 'Slagborn Hollow', lv: 'Lv 6–8', map: 'slagborn_hollow', at: [330, 690] } },
+  { id: 'woods',      name: 'Whispering Woods',  lv: [1, 6],   at: [430, 620, 240, 175], maps: ['whispering_woods', 'slagborn_hollow', 'grimfang_den'], shrine: 'rangers_rest', shrineName: "Ranger's Rest",
+    dungeon: { name: 'Slagborn Hollow', lv: 'Lv 6–8 · Hard 10–12', map: 'slagborn_hollow', at: [330, 690] } },
   { id: 'thornmere',  name: 'Thornmere Vale',    lv: [6, 12],  at: [650, 820, 330, 125], maps: ['thornmere', 'millward'], shrine: 'thornmere', shrineName: 'Thornmere Crossing',
     dungeon: { name: 'Millward Depot', lv: 'Lv 10–12 · Hard 14–16', map: 'millward', at: [880, 885] } },
   { id: 'ashen',      name: 'Ashen Quarry',      lv: [15, 18], at: [1190, 935, 250, 160] },
@@ -5842,7 +6112,7 @@ function renderWorldCard() {
     travel = can ? `<button onclick="fastTravelWayshrine('${z.shrine}')" class="px-3 py-1.5 rounded-lg bg-sky-800 hover:bg-sky-700 border border-sky-400/60 text-sky-100 font-bold">🏮 Travel to ${z.shrineName}</button>`
       : `<span class="text-[11px] text-slate-400">🏮 ${z.shrineName} wayshrine${here ? '' : ' · travel from any wayshrine'}</span>`;
   }
-  const dg = z.dungeon && explored ? `<span class="chip bg-purple-900/80 text-purple-200">⚙ Dungeon: ${z.dungeon.name} (${z.dungeon.lv})${z.dungeon.map === 'millward' && state.depot.clears.normal + state.depot.clears.hard ? ` · cleared ×${state.depot.clears.normal + state.depot.clears.hard}` : ''}</span>` : '';
+  const dg = z.dungeon && explored ? `<span class="chip bg-purple-900/80 text-purple-200">⚙ Dungeon: ${z.dungeon.name} (${z.dungeon.lv})${DUNGEON_DEFS[z.dungeon.map] && dgState(z.dungeon.map).clears.normal + dgState(z.dungeon.map).clears.hard ? ` · cleared ×${dgState(z.dungeon.map).clears.normal + dgState(z.dungeon.map).clears.hard}` : ''}</span>` : '';
   el.innerHTML = `<div class="flex items-center gap-2 flex-wrap"><b class="text-amber-200 text-sm">${z.name}</b><span class="text-slate-300 font-bold">${lv}</span>${status}${q ? `<span class="chip bg-yellow-900/80 text-yellow-200">! ${q} active quest${q > 1 ? 's' : ''}</span>` : ''}${dg}</div>
     <div class="flex items-center justify-between gap-2 mt-1 min-h-[30px]">${travel}</div>`;
 }
@@ -5944,7 +6214,7 @@ function updateHUD() {
     setW('playerCastBar', Math.min(100, (state.playerCast.timer / state.playerCast.duration) * 100));
   }
 
-  setTxt('zoneName', state.mapId === 'millward' && state.depot.mode === 'hard' ? map.name + ' · Hard' : map.name);
+  setTxt('zoneName', DUNGEON_DEFS[state.mapId] && dgState(state.mapId).mode === 'hard' ? map.name + ' · Hard' : map.name);
   const zd = $id('zoneDot'); if (zd._bg !== map.dotColor) { zd._bg = map.dotColor; zd.style.background = map.dotColor; }
   setTxt('goldVal', state.gold); setTxt('dustVal', state.dust); setTxt('tokenVal', state.tokens);
 
@@ -6510,10 +6780,10 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 // ==================== STARTUP ====================
 applyHudMode();
 { const cm = navigator.userAgent.match(/Chrome\/(\d+)/), el = document.getElementById('uaInfo');
-  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.15.1`; };
+  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.15.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.16.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -6543,5 +6813,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
