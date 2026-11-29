@@ -2624,7 +2624,6 @@ function acceptQuest(qId) {
   state.quests.active[qId] = { progress };
   WORLD_OBJECTS.forEach(o => { if (o.quest === qId && o.kind !== 'waystone') delete state.objectsUsed[o.id]; });
   if (def.tip) setTimeout(() => showTip(def.tip), 700);
-  showToast(`📜 Accepted: ${def.title}`);
   renderQuestTracker(); saveGame(false); closeModals();
 }
 
@@ -2646,7 +2645,7 @@ function turnInQuest(qId) {
   if (qId === 'hg7_gatewall') setTimeout(() => showTip('done'), 1200);
   const p = getPlayer();
   spawnParticles(p.x, p.y, '#facc15', 22);
-  showToast(`🏆 Completed ${def.title}! +${xpGot} XP${goldNote}${gearName ? ` · ${gearName}` : ''}`);
+  spawnText(p.x, p.y - 54, 'QUEST COMPLETE', '#facc15', 16); spawnText(p.x, p.y - 36, `+${xpGot} XP`, '#c084fc', 13);   // v0.18.2: no pill
   renderQuestTracker(); saveGame(false); closeModals();
 }
 
@@ -3027,9 +3026,20 @@ function spawnParticlesOld(x, y, color, count = 8) {
     state.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, size: 2.5 + Math.random() * 3, life: 0.35 + Math.random() * 0.25 });
   }
 }
-function showToast(msg) {
-  const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden');
-  clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+function showToast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); placeToast(); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.add('hidden'), 2400); }
+// v0.18.2: pop-ups ride just under your character (feet are ~22px below p.y) instead of the top of the screen; render() keeps it there
+function placeToast() {
+  const el = document.getElementById('toast'); if (el.classList.contains('hidden')) return;
+  const p = getPlayer(); if (!p) return;
+  const r = canvas.getBoundingClientRect(), h = el.offsetHeight || 30, w = el.offsetWidth || 200;
+  let top = r.top + (p.y - state.camera.y) + 30;
+  if (top + h > window.innerHeight - 8) top = r.top + (p.y - state.camera.y) - 70 - h;   // too close to the bottom: above the name instead
+  // a window is open: don't sit on it. Quest window → just above its panel; centred windows → the strip under them at the bottom edge
+  const qm = document.getElementById('questModal');
+  if (!qm.classList.contains('hidden')) top = Math.min(top, document.getElementById('qStagePanel').getBoundingClientRect().top - h - 22);
+  else if (document.querySelector('.fixed.inset-0.z-40.flex:not(.hidden)')) top = window.innerHeight - h - 4;
+  const x = Math.max(w / 2 + 8, Math.min(window.innerWidth - w / 2 - 8, r.left + (p.x - state.camera.x)));
+  el.style.top = Math.round(top) + 'px'; el.style.left = Math.round(x) + 'px';
 }
 
 const getPlayer = () => state.party[0];
@@ -4781,6 +4791,7 @@ function spawnDungeon(map) {
     e.maxHp = e.hp = Math.round(e.maxHp * hpk * (hard ? 1.3 : 1)); e.leash = 20 * TILE; e.hard = hard;
     if (D.tune && map === 'shaft_nine') D.tune(e, kind);
     if (script !== null) e.script = script || kind;
+    if (D.abil && D.abil[kind]) e.abilMul = D.abil[kind];
     if (hard) e.damage = Math.round(e.damage * 1.22);
     e.respawnTimer = Infinity; if (e.script) mdBossReset(e); state.enemies.push(e);
   });
@@ -4885,12 +4896,12 @@ const BOSS_AI = {
     const H = e.hard;
     e.t1 -= dt;
     if (e.t1 <= 0) {
-      e.t1 = H ? 7 : 9;
+      e.t1 = H ? 8 : 11;   // v0.18.2: was 7 / 9, and x1.7 damage
       yell(e, rnd(['BRING IT DOWN!', 'Pull the props!', 'Mind your heads!']), '#fdba74'); shake(3, 0.2);
-      partyAlive().forEach(m => tgPush({ x: m.x, y: m.y + 8, radius: 56, duration: H ? 1.5 : 1.75, damage: e.damage * 1.7, owner: e.id }));
+      partyAlive().forEach(m => tgPush({ x: m.x, y: m.y + 8, radius: 56, duration: H ? 1.5 : 1.75, damage: e.damage * 1.3, owner: e.id }));
       showTip('telegraph');
     }
-    if (!e.phase2 && e.hp / e.maxHp < 0.5) { e.phase2 = true; yell(e, 'Diggers! Get in here!', '#fdba74'); Sfx.play('boss_phase'); shSpawnDiggers(e, H ? 3 : 2); }
+    if (!e.phase2 && e.hp / e.maxHp < 0.5) { e.phase2 = true; yell(e, 'Diggers! Get in here!', '#fdba74'); Sfx.play('boss_phase'); shSpawnDiggers(e, H ? 2 : 1); }
     return false;
   },
   // ---- v0.18 Shaft Nine
@@ -5095,7 +5106,8 @@ const DUNGEON_DEFS = {
       ['guard_4', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 7, 66.6, 21],
       ['guard_5', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 8, 73.6, 14.4], ['guard_6', 'Slagborn Shaft-Guard', 'shaftguard', 'sprite_slagborn', 8, 73.6, 27.4]
     ],
-    bosses: [['krell', 'Shift-Boss Krell', 7, 58.4, 21, 2.7, 'sh_krell'], ['varek', 'Foreman Varek', 8, 77, 21, 3.6, 'boss_varek', null]],   // Varek keeps his Earthshatter + Blight Volley
+    bosses: [['krell', 'Shift-Boss Krell', 7, 58.4, 21, 1.9, 'sh_krell'], ['varek', 'Foreman Varek', 8, 77, 21, 2.7, 'boss_varek', null]],   // Varek keeps his Earthshatter + Blight Volley
+    abil: { varek: 0.8 },   // v0.18.2: Varek's Earthshatter / Blight Volley hit 20% softer
     lv: { normal: 'Lv 6–8', hard: 'Lv 10–12' }, ilvl: { normal: 7, hard: 11 }, purple: SH_PURPLE, purpleName: 'Varek’s named purple',
     drop: { boss: { normal: 0.5, hard: 0.65 }, final: { normal: 0.7, hard: 0.8 }, purple: { normal: 0.12, hard: 0.15 }, pity: 0.04 }, finalGold: [45, 80], finalJunk: ['Slag-Glass Nugget', 14, 24],
     clearMsg: 'Slagborn Hollow cleared!', chestName: 'Deepvein paychest', chestGold: [20, 38], chestKeys: ['prop_paychest', 'prop_paychest_open'], wipeMsg: 'back at the adit mouth',
@@ -5182,8 +5194,9 @@ function depotBusy(map = curDg()) { return (enemiesByMap[map] || []).some(e => e
 function depotSetMode(m, force = false, map = curDg()) {
   const D = DUNGEON_DEFS[map], d = dgState(map);
   if (d.mode === m) return;
-  if (!force && !dgFresh(map)) { showToast('⚙️ Reset the dungeon first to switch difficulty.'); Sfx.play('ui_error'); return; }
   if (!force && m === 'hard' && !d.hardOpen) { showToast('⚙️ Hard mode unlocks after your first Normal clear.'); Sfx.play('ui_error'); return; }
+  // v0.18.2: a run in progress no longer greys the other button out (that read as "Hard doesn't work"): tapping it asks to reset on that difficulty
+  if (!force && !dgFresh(map)) { if (depotBusy(map)) { showToast('⚔️ Not while you’re fighting.'); Sfx.play('ui_error'); return; } state.depotArmed = m; renderDepotModal(); return; }
   d.mode = m; if (force) { d.dead = {}; d.chest = 0; d.rescued = false; d.key = false; d.box = false; } spawnDungeon(map); state.telegraphs = []; Sfx.play('equip'); saveGame(false); renderDepotModal();
   showToast(m === 'hard' ? `⚙️ ${D.name} set to HARD (${D.lv.hard})` : `⚙️ ${D.name} set to Normal (${D.lv.normal})`);
 }
@@ -5191,10 +5204,12 @@ function depotReset(fromDev = false, map = curDg()) {
   const D = DUNGEON_DEFS[map];
   if (!fromDev && depotBusy(map)) { showToast('⚔️ Not while you’re fighting.'); Sfx.play('ui_error'); return; }
   if (!fromDev && !state.depotArmed) { state.depotArmed = true; renderDepotModal(); return; }
+  const switchTo = typeof state.depotArmed === 'string' ? state.depotArmed : null;
   state.depotArmed = false; const d = dgState(map); d.dead = {}; d.chest = 0; d.rescued = false; d.key = false; d.box = false; if (map === 'shaft_nine') snCancelEvent();
+  if (switchTo) d.mode = switchTo;
   spawnDungeon(map); state.telegraphs = []; if (state.mapId === map) { state.targetEnemyId = null; state.engagedId = null; }
   shake(3, 0.2); Sfx.play('teleport');
-  showToast(`🔄 ${D.name} reset (${d.mode === 'hard' ? 'Hard' : 'Normal'}): everything is back, loot re-rolled.`);
+  showToast(switchTo ? `⚙️ ${D.name} reset on ${switchTo === 'hard' ? `HARD (${D.lv.hard})` : `Normal (${D.lv.normal})`}` : `🔄 ${D.name} reset (${d.mode === 'hard' ? 'Hard' : 'Normal'}): everything is back, loot re-rolled.`);
   saveGame(false); renderDepotModal();
 }
 function depotCancel() { state.depotArmed = false; renderDepotModal(); }
@@ -5203,13 +5218,13 @@ function renderDepotModal() {
   const map = curDg(), D = DUNGEON_DEFS[map], d = dgState(map), fresh = dgFresh(map), busy = depotBusy(map), mine = (enemiesByMap[map] || []).filter(e => !e.add);
   const trash = mine.filter(e => e.tier !== 'boss'), down = trash.filter(e => d.dead[e.id]).length;
   const bossRow = ([k, name, , , , , id]) => { const dead = d.dead[id || D.prefix + k]; return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border ${dead ? 'border-emerald-500/40' : 'border-slate-700'}"><span class="font-bold ${dead ? 'text-emerald-200' : 'text-slate-100'}">👑 ${name}</span><span class="text-[11px] font-bold ${dead ? 'text-emerald-300' : 'text-slate-400'}">${dead ? '✓ Defeated' : 'Standing'}</span></div>`; };
-  const modeBtn = (m, label, sub, lock) => `<button onclick="depotSetMode('${m}')" ${lock ? 'disabled' : ''} class="depot-mode flex-1 rounded-xl border-2 px-3 py-2 text-left ${d.mode === m ? (m === 'hard' ? 'border-rose-400 bg-rose-950/60' : 'border-cyan-400 bg-cyan-950/50') : 'border-slate-700 bg-slate-900/70'} ${lock ? 'opacity-50 cursor-not-allowed' : 'hover:border-slate-400'}">
+  const modeBtn = (m, label, sub, lock) => `<button onclick="depotSetMode('${m}')" class="depot-mode flex-1 rounded-xl border-2 px-3 py-2 text-left ${d.mode === m ? (m === 'hard' ? 'border-rose-400 bg-rose-950/60' : 'border-cyan-400 bg-cyan-950/50') : 'border-slate-700 bg-slate-900/70'} ${lock ? 'opacity-50 cursor-not-allowed' : 'hover:border-slate-400'}">
       <div class="font-extrabold text-sm ${m === 'hard' ? 'text-rose-200' : 'text-cyan-200'}">${d.mode === m ? '● ' : ''}${label}</div><div class="text-[10px] text-slate-400">${sub}</div></button>`;
-  const hardLock = !d.hardOpen, note = !d.hardOpen ? 'Hard unlocks after your first Normal clear.' : !fresh ? 'Reset the dungeon to switch difficulty.' : 'Pick a difficulty, then head east.';
+  const hardLock = !d.hardOpen, note = !d.hardOpen ? 'Hard unlocks after your first Normal clear.' : !fresh ? 'Tap the other difficulty to reset the dungeon on it.' : 'Pick a difficulty, then head east.';
   const pc = Math.round(dgPurpleChance(map, d.mode) * 100), luck = d.pity[d.mode] || 0;
   body.innerHTML = `
     <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1.5">Difficulty</div>
-      <div class="flex gap-2">${modeBtn('normal', 'Normal', `${D.lv.normal} · item level ${D.ilvl.normal}–${D.ilvl.normal + 1}`, !fresh && d.mode !== 'normal')}${modeBtn('hard', 'Hard', `${D.lv.hard} · item level ${D.ilvl.hard}–${D.ilvl.hard + 1}, better drops`, hardLock || (!fresh && d.mode !== 'hard'))}</div>
+      <div class="flex gap-2">${modeBtn('normal', 'Normal', `${D.lv.normal} · item level ${D.ilvl.normal}–${D.ilvl.normal + 1}`, false)}${modeBtn('hard', 'Hard', `${D.lv.hard} · item level ${D.ilvl.hard}–${D.ilvl.hard + 1}, better drops`, hardLock)}</div>
       <div class="text-[10px] text-slate-400 mt-1">${note}</div></div>
     <div><div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 mb-1.5">This run</div>
       <div class="space-y-1">${D.bosses.map(b => bossRow(b)).join('')}</div>
@@ -5219,8 +5234,8 @@ function renderDepotModal() {
       <div>${D.purpleName}: <b class="text-purple-300">${pc}%</b> if he drops gear${luck ? ` <span class="text-slate-400">(+${luck * Math.round(D.drop.pity * 100)}% luck from ${luck} clear${luck > 1 ? 's' : ''} without it)</span>` : ''}</div>
       <div class="text-slate-500">Bosses drop loot about half the time. Leaving keeps your progress; resetting brings everything back with new rolls.</div></div>`;
   // the reset button sits in a footer that never scrolls away (short screens like the RP3)
-  document.getElementById('depotFoot').innerHTML = `${state.depotArmed ? `<div class="rounded-xl border-2 border-amber-400 bg-amber-950/50 p-3 space-y-2"><div class="font-bold text-amber-200 text-xs">Are you sure? Every guard and boss comes back, the strongbox re-seals, and all loot is re-rolled.</div>
-      <div class="flex gap-2"><button onclick="depotReset()" class="flex-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">Yes, reset the dungeon</button><button onclick="depotCancel()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-xs">Cancel</button></div></div>`
+  document.getElementById('depotFoot').innerHTML = `${state.depotArmed ? `<div class="rounded-xl border-2 border-amber-400 bg-amber-950/50 p-3 space-y-2"><div class="font-bold text-amber-200 text-xs">${typeof state.depotArmed === 'string' ? `Switch to ${state.depotArmed === 'hard' ? 'Hard' : 'Normal'}? That resets this run: every guard and boss comes back, the strongbox re-seals, and all loot is re-rolled.` : 'Are you sure? Every guard and boss comes back, the strongbox re-seals, and all loot is re-rolled.'}</div>
+      <div class="flex gap-2"><button onclick="depotReset()" class="flex-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">${typeof state.depotArmed === 'string' ? `Yes, reset on ${state.depotArmed === 'hard' ? 'Hard' : 'Normal'}` : 'Yes, reset the dungeon'}</button><button onclick="depotCancel()" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 font-bold text-xs">Cancel</button></div></div>`
     : `<button onclick="depotReset()" ${busy ? 'disabled' : ''} class="w-full px-3 py-2.5 rounded-xl font-extrabold text-sm border-2 ${busy ? 'bg-slate-800 border-slate-700 text-slate-500 cursor-not-allowed' : 'bg-rose-900/70 hover:bg-rose-800 border-rose-400/70 text-rose-100'}">🔄 Reset Dungeon${busy ? ' (not while fighting)' : ''}</button>`}`;
 }
 
@@ -5747,7 +5762,7 @@ function updateEnemy(e, dt) {
       if (e.cast.onDone) { e.cast.onDone(e); if (e.tier === 'boss') { const l = state.tgLog || (state.tgLog = {}); l.landed = (l.landed || 0) + 1; } }
       else if (e.cast.type === 'volley') {
         const vr = e.tier === 'boss' ? 340 : 260;
-        state.party.forEach(m => { if (m.hp > 0 && dist(e, m) < vr) damagePartyMember(m, e.damage * (e.tier === 'boss' ? 1.45 : 1.2)); });
+        state.party.forEach(m => { if (m.hp > 0 && dist(e, m) < vr) damagePartyMember(m, e.damage * (e.tier === 'boss' ? 1.45 : 1.2) * (e.abilMul || 1)); });
         spawnText(e.x, e.y - 40, (e.cast.name || 'Blight Volley').toUpperCase() + '!', '#a3e635', 15); ring(e.x, e.y + 8, '#9be22e', 10, vr, 0.5, 5);
       } else {
         const tgt = getTopThreatMember(e);
@@ -5766,7 +5781,7 @@ function updateEnemy(e, dt) {
     e.aoeTimer -= dt;
     if (e.aoeTimer <= 0) {
       e.aoeTimer = 9.5;
-      tgPush({ x: target.x, y: target.y, radius: 95, duration: 2.2, damage: e.damage * 2.35, owner: e.id });
+      tgPush({ x: target.x, y: target.y, radius: 95, duration: 2.2, damage: e.damage * 2.35 * (e.abilMul || 1), owner: e.id });
       spawnText(e.x, e.y - 46, 'EARTHSHATTER — MOVE!', '#ef4444', 15);
     }
     e.specialTimer -= dt;
@@ -6551,6 +6566,7 @@ function rrectPath(c, x, y, w, h, r) {
 const drawList = [];
 let lastMiniT = -1, lastMiniMap = null;
 function render() {
+  placeToast();
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; // self-heal: never inherit a broken transform
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -7694,7 +7710,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.18.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.18.2', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
