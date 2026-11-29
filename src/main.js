@@ -2662,45 +2662,54 @@ function openNpcQuestModal(npcId) {
   const npc = QUEST_GIVERS.find(n => n.id === npcId); if (!npc) return;
   const st = getNpcQuestStatus(npcId);
   state.activeQuestModalCtx = { npcId, questId: st.questId, mode: st.mode };
-  const img = AssetManager.get(npc.assetKey);
-  document.getElementById('qModalPortrait').innerHTML = img ? `<img src="${img.src}" class="w-full h-full object-contain pixel-art p-0.5" />` : `<span class="text-2xl">${npc.icon}</span>`;
+  // the giver stands on the panel: first frame of their sprite strip only (strips are square frames side by side)
+  const img = AssetManager.get(npc.assetKey), por = document.getElementById('qModalPortrait');
+  const frames = img && img.naturalHeight ? Math.max(1, Math.round(img.naturalWidth / img.naturalHeight)) : 1;
+  if (img && img.src) { por.innerHTML = ''; por.style.backgroundImage = `url("${img.src}")`; por.style.backgroundSize = `${frames * 100}% 100%`; por.style.backgroundPosition = '0 0'; }
+  else { por.style.backgroundImage = 'none'; por.innerHTML = `<div class="w-full h-full flex items-end justify-center text-7xl">${npc.icon}</div>`; }
   document.getElementById('qModalNpcName').textContent = npc.name;
   document.getElementById('qModalNpcTitle').textContent = npc.title;
-  const body = document.getElementById('qModalBody'), footer = document.getElementById('qModalFooter');
+  const body = document.getElementById('qModalBody'), rail = document.getElementById('qModalRail'), footer = document.getElementById('qModalFooter');
+  const label = t => `<div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${t}</div>`;
+  const btn = (fn, text, kind, flex = 'flex-1') => `<button onclick="${fn}" class="${flex} min-h-[44px] px-2 rounded-xl text-xs ${kind === 'go' ? 'bg-amber-500 hover:bg-amber-400 border border-amber-300 text-slate-950 font-extrabold' : kind === 'win' ? 'bg-emerald-500 hover:bg-emerald-400 border border-emerald-300 text-slate-950 font-extrabold' : 'bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold'}">${text}</button>`;
+  const key = k => ` <span class="text-[10px] font-extrabold px-1 py-0.5 rounded bg-black/20">${k}</span>`;
 
+  document.getElementById('qStagePanel').classList.toggle('q-short', st.mode === 'idle' || !st.questId);
   if (st.mode === 'idle' || !st.questId) {
-    body.innerHTML = `<p class="text-slate-200 leading-relaxed italic">"${npc.idleLine}"</p><div class="text-[11px] text-slate-400 pt-2 border-t border-slate-800">No active quests available from ${npc.name} right now.</div>`;
-    footer.innerHTML = `<button onclick="closeModals()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs">Close [Esc]</button>`;
+    body.innerHTML = `<p class="text-[13px] text-slate-200 leading-relaxed italic">“${npc.idleLine}”</p>`;
+    rail.innerHTML = `<div class="text-[11px] text-slate-400 leading-snug">No quests from ${npc.name} right now.</div>`;
+    footer.innerHTML = btn('closeModals()', 'Close' + key('Esc'));
   } else {
     const q = QUEST_DEFS[st.questId], act = state.quests.active[q.id];
-    const badgeHtml = q.repeatable ? `<span class="px-2 py-0.5 rounded bg-sky-900/80 text-sky-300 border border-sky-500/40 text-[10px] font-bold">REPEATABLE BOUNTY</span>` : `<span class="px-2 py-0.5 rounded bg-amber-900/70 text-amber-300 border border-amber-500/40 text-[10px] font-bold">STORY QUEST</span>`;
+    const badge = q.repeatable ? `<span class="px-2 py-0.5 rounded-full bg-sky-900/70 text-sky-300 border border-sky-500/40 text-[10px] font-extrabold tracking-wide">BOUNTY</span>`
+      : `<span class="px-2 py-0.5 rounded-full bg-amber-900/50 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold tracking-wide">${q.type === 'story' ? 'STORY' : 'QUEST'}</span>`;
     const dialogText = st.mode === 'offer' ? q.dialogue.offer : st.mode === 'turnIn' ? q.dialogue.turnIn : q.dialogue.progress;
+    body.innerHTML = `<div class="flex items-center gap-2 flex-wrap"><h3 class="text-lg font-extrabold text-slate-50 leading-tight">${q.title}</h3>${badge}${st.mode === 'turnIn' ? `<span class="px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-500/40 text-[10px] font-extrabold tracking-wide">COMPLETE</span>` : ''}</div>
+      <p class="text-[13px] text-slate-300 leading-relaxed">“${dialogText}”</p>`;
     const objHtml = q.objectives.map(o => {
-      const cur = act ? (act.progress[o.id] || 0) : 0, done = cur >= o.required;
-      return `<div class="flex items-center justify-between py-1 px-2 rounded-lg bg-slate-950/70 border ${done ? 'border-emerald-500/50 text-emerald-300' : 'border-slate-800 text-slate-200'}"><span>${done ? '✅' : '▫️'} ${o.label}</span><span class="font-mono font-bold">${st.mode === 'offer' ? `0 / ${o.required}` : `${cur} / ${o.required}`}</span></div>`;
+      const cur = st.mode === 'offer' ? 0 : act ? (act.progress[o.id] || 0) : 0, done = cur >= o.required;
+      return `<div class="flex items-start gap-1.5 text-[11px] leading-snug ${done ? 'text-emerald-300' : 'text-slate-200'}"><span class="mt-0.5 w-3 h-3 shrink-0 rounded-sm border-2 ${done ? 'border-emerald-400 bg-emerald-400' : 'border-emerald-400/80'}"></span><span class="flex-1 min-w-0 text-[12px]">${o.label}</span><span class="font-mono font-bold ${done ? 'text-emerald-300' : 'text-emerald-200/80'}">${cur}/${o.required}</span></div>`;
     }).join('');
-    const r = q.rewards, rewardCards = [];
-    rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-violet-950/70 border border-violet-500/40 text-violet-200 font-mono font-bold">+${Math.round(questXp(q) * settings.xpRate)} XP</div>`);
-    if (r.gold) rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-amber-950/70 border border-amber-500/40 text-amber-300 font-mono font-bold">🪙 ${r.gold}g</div>`);
-    if (r.tokens) rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-sky-950/70 border border-sky-500/40 text-sky-300 font-mono font-bold">💠 ${r.tokens} Token${r.tokens > 1 ? 's' : ''}</div>`);
-    if (r.potions) rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 border border-rose-500/40 text-rose-200 font-bold">🧪 ${r.potions}× Health Potion</div>`);
-    if (r.mats) rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-emerald-950/70 border border-emerald-500/40 text-emerald-200 font-bold">🌿 +${r.mats.herb} Herb &amp; ⛏️ +${r.mats.ore} Copper</div>`);
+    const r = q.rewards, chip = (cls, t) => `<span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${cls}">${t}</span>`, chips = [];
+    chips.push(chip('bg-violet-950/70 border-violet-400/40 text-violet-200', `+${Math.round(questXp(q) * settings.xpRate).toLocaleString()} XP`));
+    if (r.gold) chips.push(chip('bg-amber-950/70 border-amber-400/40 text-amber-200', `${r.gold}g`));
+    if (r.tokens) chips.push(chip('bg-sky-950/70 border-sky-400/40 text-sky-200', `${r.tokens} Token${r.tokens > 1 ? 's' : ''}`));
+    if (r.potions) chips.push(chip('bg-rose-950/70 border-rose-400/40 text-rose-200', `${r.potions} Potion${r.potions > 1 ? 's' : ''}`));
+    if (r.mats) chips.push(chip('bg-emerald-950/70 border-emerald-400/40 text-emerald-200', `+${r.mats.herb} Herb · +${r.mats.ore} Copper`));
+    let gearHtml = '';
     if (typeof r.gear === 'function') {
       const it = r.gear(), ic = it.slot === 'weapon' ? '🗡️' : it.slot === 'boots' ? '🥾' : it.slot === 'ring' ? '💍' : '🛡️';
-      rewardCards.push(`<div class="px-2.5 py-1.5 rounded-lg bg-slate-900 border font-bold rarity-${it.rarity}">${ic} ${it.name} <span class="text-[10px] text-slate-300 font-normal">(${it.power ? `+${it.power} Pwr ` : ''}${it.hp ? `+${it.hp} HP` : ''})</span></div>`);
+      gearHtml = `<div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700"><span class="text-base leading-none">${ic}</span><div class="min-w-0"><div class="text-[11px] font-extrabold leading-tight rarity-${it.rarity}">${it.name}</div><div class="text-[10px] text-slate-400">${it.rarity[0].toUpperCase() + it.rarity.slice(1)} ${it.slot}${it.power ? ` · +${it.power} Pwr` : ''}${it.hp ? ` · +${it.hp} HP` : ''}</div></div></div>`;
     }
-    body.innerHTML = `<div class="flex items-center justify-between gap-2"><h3 class="text-base font-extrabold text-slate-100">${q.title}</h3>${badgeHtml}</div>
-      <p class="text-slate-200 leading-relaxed bg-slate-900/70 p-3 rounded-xl border border-slate-800">"${dialogText}"</p>
-      <div class="space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Objectives</div>${objHtml}</div>
-      <div class="space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Rewards</div><div class="flex flex-wrap gap-1.5 text-[11px]">${rewardCards.join('')}</div></div>`;
-    footer.innerHTML = st.mode === 'offer'
-      ? `<button onclick="closeModals()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">Decline</button><button onclick="acceptQuest('${q.id}')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg">Accept Quest [E / A]</button>`
-      : st.mode === 'turnIn'
-      ? `<button onclick="turnInQuest('${q.id}')" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow-lg">Complete &amp; Claim Rewards [E / A]</button>`
-      : `<button onclick="closeModals()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-xs">On It [E / Esc]</button>`;
+    body.innerHTML += `<div class="pt-2 border-t border-slate-800 space-y-1">${label(q.objectives.length > 1 ? 'Objectives' : 'Objective')}${objHtml}</div>`;
+    rail.innerHTML = `${label('Rewards')}${gearHtml}<div class="flex flex-wrap gap-1">${chips.join('')}</div>`;
+    footer.innerHTML = st.mode === 'offer' ? btn('closeModals()', 'Decline') + btn(`acceptQuest('${q.id}')`, 'Accept' + key('E / A'), 'go', 'flex-[1.7]')
+      : st.mode === 'turnIn' ? btn(`turnInQuest('${q.id}')`, 'Claim Rewards' + key('E / A'), 'win')
+      : btn('closeModals()', 'On It' + key('E / Esc'));
   }
   closeModals(false);
   document.getElementById('questModal').classList.remove('hidden');
+  body.scrollTop = 0; rail.scrollTop = 0;
 }
 
 function openLoreModal(title, html) {
@@ -7685,7 +7694,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.18.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.18.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 

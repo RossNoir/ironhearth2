@@ -304,3 +304,10 @@ html.hud-compact #menuPanel { right: calc(0.5rem + 9.5rem + 0.375rem + 2.6rem + 
 .prof-row.dim { opacity: 0.55; }
 @media (max-height: 560px) { .prof-row { padding: 4px 8px; font-size: 11px; } }   /* v0.14: 8 recipes per profession fit the RP3 without scrolling */
 .chest-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; height: min(260px, calc(96vh - 260px)); min-height: 120px; }
+
+    /* v0.18.1 quest window ("Stage") */
+    .q-stage-panel { height: 52vh; min-height: 210px; max-height: 290px; }
+    .q-stage-portrait { width: 168px; height: 168px; max-height: 30vh; max-width: 30vh; background-repeat: no-repeat;
+      image-rendering: pixelated; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+    .q-stage-panel.q-short { height: auto; min-height: 140px; }   /* small talk: no quest, so no tall panel */
+    @media (max-width: 639px) { .q-stage-panel { height: auto; max-height: 72vh; } }

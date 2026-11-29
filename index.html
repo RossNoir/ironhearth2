@@ -228,19 +228,25 @@
     </div>
   </div>
 
-  <!-- QUEST DIALOGUE & REWARD MODAL -->
-  <div id="questModal" class="fixed inset-0 z-40 hidden bg-slate-950/75 flex items-center justify-center p-3">
-    <div class="hud-panel rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border-amber-400/50">
-      <div class="flex items-center gap-3 px-4 py-3 bg-slate-900/90 border-b border-slate-700/80">
-        <div id="qModalPortrait" class="w-12 h-12 rounded-xl bg-slate-950 border-2 border-amber-400/70 flex items-center justify-center text-2xl shrink-0 overflow-hidden"></div>
-        <div class="min-w-0 flex-1">
-          <div id="qModalNpcName" class="text-sm font-extrabold text-amber-300 truncate">Marshal Thorne</div>
-          <div id="qModalNpcTitle" class="text-[11px] text-slate-400 truncate">Ironhearth Garrison Captain</div>
-        </div>
-        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+  <!-- QUEST DIALOGUE & REWARD MODAL (v0.18.1 "Stage"): a panel along the bottom with the giver standing on it; the top of
+       the screen (and your character) stays visible. Dialogue scrolls on the left; objectives, rewards and the buttons sit in a
+       right-hand rail that never scrolls away. Below 640px wide the rail stacks under the dialogue. -->
+  <div id="questModal" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-slate-950/10" onclick="closeModals()"></div>
+    <div class="absolute left-3 right-3 bottom-3 max-w-5xl mx-auto">
+      <div id="qModalPortrait" class="q-stage-portrait absolute left-4 bottom-full -mb-3 pointer-events-none"></div>
+      <div class="absolute left-4 -top-3.5 z-10 flex items-baseline gap-2 max-w-[80%] px-3 py-1 rounded-lg bg-amber-500 text-slate-950 shadow-lg shadow-black/50">
+        <span id="qModalNpcName" class="text-[13px] font-extrabold whitespace-nowrap">Marshal Thorne</span>
+        <span id="qModalNpcTitle" class="text-[10px] font-semibold opacity-80 truncate">Ironhearth Garrison Captain</span>
       </div>
-      <div id="qModalBody" class="p-4 overflow-y-auto space-y-3.5 text-xs"></div>
-      <div id="qModalFooter" class="px-4 py-3 bg-slate-900/80 border-t border-slate-800 flex items-center justify-end gap-2"></div>
+      <button onclick="closeModals()" aria-label="Close" class="absolute right-2 -top-12 w-9 h-9 rounded-xl bg-slate-900/95 border border-slate-600 text-slate-300 hover:text-white font-bold flex items-center justify-center">✕</button>
+      <div id="qStagePanel" class="q-stage-panel relative flex flex-col sm:flex-row rounded-2xl border border-amber-400/50 bg-slate-950/95 shadow-2xl overflow-hidden">
+        <div id="qModalBody" class="flex-1 min-w-0 min-h-0 overflow-y-auto pt-7 pb-3 pl-5 pr-4 space-y-2 text-xs"></div>
+        <div class="w-full sm:w-[248px] shrink-0 bg-slate-900 border-t sm:border-t-0 sm:border-l border-slate-800 p-3 flex flex-col gap-2 min-h-0">
+          <div id="qModalRail" class="flex-1 min-h-0 overflow-y-auto space-y-1.5"></div>
+          <div id="qModalFooter" class="flex gap-1.5 shrink-0"></div>
+        </div>
+      </div>
     </div>
   </div>
 
