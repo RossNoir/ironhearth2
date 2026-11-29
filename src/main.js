@@ -112,6 +112,20 @@ const ASSET_MANIFEST = [
   { key: 'prop_pylon',     category: 'props', label: 'Meridian Pylon',      path: './assets/props/pylon.png',     sizeHint: '18×46' },
   { key: 'prop_barn',      category: 'props', label: 'Bramblewick Barn',    path: './assets/props/barn.png',      sizeHint: '64×46' },
   { key: 'prop_vale_inn',  category: 'props', label: 'The Millrace Inn',    path: './assets/props/vale_inn.png',  sizeHint: '76×50' },
+  // v0.19 Thornmere Crossing rebuild (scripts/art/gen_crossing.py)
+  { key: 'prop_tv_hall',     category: 'props', label: "Reeve's Hall",          path: './assets/props/tv_hall.png',      sizeHint: '80×58' },
+  { key: 'prop_tv_workshop', category: 'props', label: "Iselle's Lampworks",    path: './assets/props/tv_workshop.png',  sizeHint: '58×46' },
+  { key: 'prop_tv_cottage',  category: 'props', label: "Hedgewife's Cottage",   path: './assets/props/tv_cottage.png',   sizeHint: '50×42' },
+  { key: 'prop_tv_wagon',    category: 'props', label: 'Caravan Wagon',         path: './assets/props/tv_wagon.png',     sizeHint: '46×32' },
+  { key: 'prop_tv_wagon_b',  category: 'props', label: 'Caravan Wagon (red)',   path: './assets/props/tv_wagon_b.png',   sizeHint: '46×32' },
+  { key: 'prop_tv_crates',   category: 'props', label: 'Caravan Crates',        path: './assets/props/tv_crates.png',    sizeHint: '24×18' },
+  { key: 'prop_tv_herbbed',  category: 'props', label: 'Herb Bed',              path: './assets/props/tv_herbbed.png',   sizeHint: '30×14' },
+  { key: 'prop_tv_herbbed_b',category: 'props', label: 'Herb Bed (2)',          path: './assets/props/tv_herbbed_b.png', sizeHint: '30×14' },
+  { key: 'prop_tv_rack',     category: 'props', label: 'Weapon Rack',           path: './assets/props/tv_rack.png',      sizeHint: '24×24' },
+  { key: 'prop_tv_dummy',    category: 'props', label: 'Straw Dummy',           path: './assets/props/tv_dummy.png',     sizeHint: '16×26' },
+  { key: 'prop_tv_stones',   category: 'props', label: 'Cut Stone',             path: './assets/props/tv_stones.png',    sizeHint: '30×18' },
+  { key: 'prop_tv_forge',    category: 'props', label: 'Field Forge',           path: './assets/props/tv_forge.png',     sizeHint: '30×30' },
+  { key: 'prop_tv_lamprack', category: 'props', label: 'Lamp Rack',             path: './assets/props/tv_lamprack.png',  sizeHint: '22×26' },
   { key: 'prop_depot',     category: 'props', label: 'Millward Depot',      path: './assets/props/depot.png',     sizeHint: '128×68' },
   { key: 'prop_drums',     category: 'props', label: 'Cell Drums',          path: './assets/props/drums.png',     sizeHint: '22×18' },
   { key: 'prop_thorns',    category: 'props', label: 'Bramble Thorns',      path: './assets/props/thorns.png',    sizeHint: '26×16' },
@@ -393,7 +407,7 @@ const MAPS = {
     id: 'thornmere', name: 'Thornmere Vale', subtitle: 'Open Hearth Farmland (Lv 7–12)',
     cols: 120, rows: 84, w: 120 * TILE, h: 84 * TILE, dotColor: '#a3e635',
     subzones: [
-      { id: 'tv_crossing', name: 'Thornmere Crossing', sub: "Reeve's Square, Millrace Inn & Wayshrine", x1: 47 * TILE, y1: 12 * TILE, x2: 71 * TILE, y2: 33 * TILE },
+      { id: 'tv_crossing', name: 'Thornmere Crossing', sub: "Reeve's Hall, Millrace Inn & Wayshrine", x1: 40 * TILE, y1: 10 * TILE, x2: 84 * TILE, y2: 37 * TILE },
       { id: 'tv_ridge',    name: 'Pylon Ridge',        sub: 'Meridian Grid Line (Lv 8–10)',           x1: 64 * TILE, y1: 0, x2: 120 * TILE, y2: 36 * TILE },
       { id: 'tv_yard',     name: 'Millward Yard',      sub: 'Seized Open Hearth Rail Depot (Lv 10–11)', x1: 84 * TILE, y1: 48 * TILE, x2: 120 * TILE, y2: 84 * TILE },
       { id: 'tv_seep',     name: 'Seep Holding',       sub: 'Meridian Fallow Dump (Lv 10–11)',        x1: 52 * TILE, y1: 52 * TILE, x2: 84 * TILE, y2: 84 * TILE },
@@ -485,7 +499,7 @@ const IH_WALLS = [
 ];
 const BSIZE = { prop_canteen: [128, 84], prop_shed_0: [96, 72], prop_shed_1: [96, 72], prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
   prop_tavern: [180, 104], prop_forge: [150, 96], prop_lodge: [140, 88], prop_mill: [148, 92], prop_cabin: [88, 72],
-  prop_vale_inn: [152, 100], prop_barn: [128, 92], prop_depot: [256, 136],
+  prop_vale_inn: [152, 100], prop_barn: [128, 92], prop_depot: [256, 136], prop_tv_hall: [160, 116], prop_tv_workshop: [116, 92], prop_tv_cottage: [100, 84],
   prop_bh_inn: [152, 100], prop_bh_store: [112, 84], prop_bh_hall: [128, 96], prop_bh_house_0: [96, 80], prop_bh_house_1: [96, 80], prop_st_office: [160, 104], prop_st_bunk: [120, 72] };
 const BSCALE = 1.2;   // v0.13.1: buildings drawn 20% bigger than their 2x art, grown around their centre (doors and bottoms stay put)
 const mkB = (key, tx, by, extra = {}) => { const [w0, h0] = BSIZE[key], w = Math.round(w0 * BSCALE), h = Math.round(h0 * BSCALE), cx = tx * TILE + w0 / 2; return { key, x: Math.round(cx - w / 2), y: by * TILE - h, w, h, ...extra }; };
@@ -555,13 +569,24 @@ const TV_ROADS = [
   { x1: 58, y1: 0, x2: 62, y2: 44 },     // vale road: Woods rockslide -> Crossing -> river bridge -> river road
   { x1: 8, y1: 44, x2: 112, y2: 47 },    // river road (south bank), mill <-> yard
   { x1: 62, y1: 15, x2: 104, y2: 18 },   // ridge road under the pylons
-  { x1: 48, y1: 15, x2: 58, y2: 18 },    // Crossing back lane
+  { x1: 42, y1: 15, x2: 58, y2: 18 },    // Crossing back lane (v0.19: on west to Tobin's stone yard)
   { x1: 100, y1: 18, x2: 104, y2: 52 },  // ridge -> east bridge -> Millward Yard
   { x1: 22, y1: 47, x2: 26, y2: 80 },    // farm track (Bramblewick)
   { x1: 17, y1: 64, x2: 32, y2: 66 },    // farmyard
   { x1: 66, y1: 47, x2: 70, y2: 58 }     // gravel cut down to the Seep
 ];
-const TV_SQUARE = { x1: 52, y1: 23, x2: 68, y2: 31 };
+const TV_SQUARE = { x1: 48, y1: 23, x2: 74, y2: 32 };   // v0.19: the square grew; the quest givers moved out to their own places
+// v0.19 Thornmere Crossing: everyone has a place of their own around the square (tile coords)
+const TV_TOWN = { x1: 40, y1: 10, x2: 84, y2: 37 };
+const TV_MILITIA = { x1: 75.5, y1: 24.2, x2: 82.6, y2: 31.8 };   // Brask's fenced yard, open on the square side
+const TV_DECOR = [   // [prop, x, bottom y, solid?]
+  ['prop_tv_dummy', 77.6, 27.6], ['prop_tv_dummy', 80.4, 27.6], ['prop_tv_dummy', 79.0, 30.8], ['prop_tv_rack', 81.5, 25.9, true],
+  ['prop_tv_wagon', 65.6, 35.9, true], ['prop_tv_wagon_b', 69.6, 34.9, true], ['prop_tv_crates', 71.6, 36.2, true],
+  ['prop_tv_herbbed', 43.4, 30.9], ['prop_tv_herbbed_b', 46.6, 30.9], ['prop_tv_herbbed_b', 43.4, 32.7], ['prop_tv_herbbed', 46.6, 32.7],
+  ['prop_tv_forge', 46.4, 21.6, true], ['prop_tv_stones', 42.6, 21.9, true], ['prop_tv_stones', 43.4, 19.9, true], ['prop_anvil', 44.6, 22.4],
+  ['prop_tv_lamprack', 50.2, 36.1, true]
+].map(([k, x, y, s]) => ({ k, x: x * TILE, y: y * TILE, solid: !!s }));
+const TV_CAMPFIRE = { x: 63.4 * TILE, y: 35.2 * TILE };
 const TV_RIVER = { y1: 37, y2: 40 };
 const TV_BRIDGES = [{ x1: 58, x2: 62 }, { x1: 100, x2: 104 }];
 const TV_FIELDS = [{ x1: 6, y1: 50, x2: 20, y2: 60, blight: false }, { x1: 30, y1: 50, x2: 46, y2: 60, blight: true },
@@ -574,7 +599,10 @@ const TV_PYLONS = [[68, 14.6], [76, 14.6], [84, 14.6], [92, 14.6], [106, 14.6], 
 const TV_BUILDINGS = [
   mkB('prop_house_2', 49, 15), mkB('prop_house_0', 52.5, 15), mkB('prop_house_1', 63, 15), mkB('prop_house_2', 66.5, 15),
   mkB('prop_vale_inn', 51.5, 23, { label: 'THE MILLRACE INN', color: '#fde68a' }),
-  mkB('prop_store', 63, 23, { label: 'CROSSING STORE', color: '#fde68a' }), mkB('prop_house_0', 67, 23),
+  mkB('prop_store', 63, 23, { label: 'CROSSING STORE', color: '#fde68a' }),
+  mkB('prop_tv_hall', 67.8, 23, { label: 'REEVE’S HALL', color: '#bef264' }),
+  mkB('prop_tv_cottage', 43, 28.6, { label: 'HEDGEWIFE’S COTTAGE', color: '#86efac' }),
+  mkB('prop_tv_workshop', 51.7, 36.2, { label: 'ISELLE’S LAMPWORKS', color: '#fde68a' }),
   mkB('prop_mill', 14, 44, { label: 'MILL-RACE MILL', color: '#d6d3d1' }),
   mkB('prop_house_2', 18, 64), mkB('prop_barn', 27, 64, { label: 'BRAMBLEWICK FARM', color: '#fde68a' }),
   mkB('prop_shed_1', 80, 44), mkB('prop_depot', 100, 60, { label: 'MILLWARD DEPOT · SEALED BY MERIDIAN', color: '#7dd3fc' })
@@ -583,7 +611,7 @@ const TV_INN_DOOR = { x: 51.5 * TILE + 76, y: 23 * TILE + 18 };
 const TV_STORE_DOOR = { x: 63 * TILE + 56, y: 23 * TILE + 18 };
 const TV_HEARTH = { x: 64.6 * TILE, y: 28.6 * TILE, r: 58 };
 const TV_WAYSHRINE = { x: 55 * TILE, y: 27.4 * TILE, r: 30, map: 'thornmere', name: 'Thornmere Crossing Wayshrine' };
-const TV_LAMPS = [[53, 31.2], [57.3, 31.2], [62.7, 31.2], [67, 31.2], [57.3, 21.6], [62.7, 21.6], [57.3, 14.6], [62.7, 14.6]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
+const TV_LAMPS = [[49, 32.2], [57.3, 32.2], [62.7, 32.2], [73.4, 32.2], [57.3, 21.6], [62.7, 21.6], [57.3, 14.6], [62.7, 14.6], [74.6, 23.6], [48.2, 23.8], [47.8, 18.8], [74.8, 27.2]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
 const TV_HAY = [[23, 62], [31.5, 63.6], [8, 62.5], [12, 63], [33, 48.6]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
 const TV_THORNS = [[29, 52], [47, 55], [29, 70], [47, 72], [5, 72], [21, 76], [52, 60], [53, 70], [84, 64], [52, 79], [40, 63], [12, 64.5]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
 const TV_DRUMS = [[57, 62], [63, 69], [70, 61], [75, 74], [80, 67], [59, 78], [68, 81], [79, 57]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
@@ -594,7 +622,7 @@ const TV_TREES = [];
   const inR = (tx, ty, r, m = 0) => tx >= r.x1 - m && tx <= r.x2 + m && ty >= r.y1 - m && ty <= r.y2 + m;
   for (let i = 0; i < 260; i++) {
     const tx = 2 + Math.floor(rand() * 116), ty = 2 + Math.floor(rand() * 80), r = 22 + Math.floor(rand() * 10);
-    if (TV_ROADS.some(q => inR(tx, ty, q, 2)) || inR(tx, ty, { x1: 46, y1: 11, x2: 72, y2: 33 }) || (ty >= TV_RIVER.y1 - 2 && ty <= TV_RIVER.y2 + 1)) continue;
+    if (TV_ROADS.some(q => inR(tx, ty, q, 2)) || inR(tx, ty, { x1: 40, y1: 10, x2: 84, y2: 37 }) || (ty >= TV_RIVER.y1 - 2 && ty <= TV_RIVER.y2 + 1)) continue;
     if (TV_FIELDS.some(f => inR(tx, ty, f, 1)) || inR(tx, ty, TV_SEEP, 1) || inR(tx, ty, TV_YARD, 1) || inR(tx, ty, { x1: 12, y1: 40, x2: 34, y2: 66 })) continue;
     if (inR(tx, ty, { x1: 64, y1: 6, x2: 118, y2: 34 }) && rand() < 0.75) continue;   // the ridge is mostly cleared for the pylons
     TV_TREES.push({ x: tx * TILE, y: ty * TILE, r });
@@ -606,6 +634,63 @@ const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.ac
 const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honeycomb', 'Vale Hearthbloom': 'valebloom', 'Blightcap': 'blightcap', 'Copper Vein': 'copper', 'Cinder Tin': 'tin',
   'Iron Seam': 'iron', 'Deepvein Silver': 'silver', 'Ember Mote': 'ember', 'Waystone Glow': 'glow', 'Vale Mote': 'vale', 'Hearthglass Shard': 'hearthglass',
   'Crag Sage': 'cragsage', 'Slagsteel Seam': 'slagsteel', 'Forge Mote': 'forgemote' };
+// v0.19 gathering: the open maps get their nodes scattered over open ground (seeded, so the same spots every game), by zone level.
+// Towns never get any (Ranger's Rest, Thornmere Crossing, Brasshollow, Station Nine, Ironhearth); Hearthgate's three Hearthbloom
+// only show while a quest needs herbs (questOnly). Each subzone lists what grows there as [herb, ore, essence], each [[mat, weight]...].
+const NODE_NAME = { hearthbloom: 'Hearthbloom', valebloom: 'Vale Hearthbloom', blightcap: 'Blightcap', cragsage: 'Crag Sage', copper: 'Copper Vein', tin: 'Cinder Tin',
+  iron: 'Iron Seam', silver: 'Deepvein Silver', slagsteel: 'Slagsteel Seam', ember: 'Ember Mote', glow: 'Waystone Glow', vale: 'Vale Mote', hearthglass: 'Hearthglass Shard', forgemote: 'Forge Mote' };
+const NODE_TYPES = ['herb', 'ore', 'essence'];
+const NODE_FIELDS = {
+  whispering_woods: { n: 34, roads: () => WW_ROADS, no: ['ww_rangers'], start: () => WW_WAYSHRINE, avoid: () => [],
+    zones: { ww_mill: [[['hearthbloom', 1]], [['copper', 1]], [['ember', 1]]], ww_hollow: [[['hearthbloom', 1]], [['copper', 1]], [['ember', 1]]],
+      ww_grimfang: [[['hearthbloom', 1]], [['tin', 1]], [['glow', 1]]], ww_cinder: [[['hearthbloom', 1]], [['tin', 2], ['copper', 1]], [['glow', 2], ['ember', 1]]],
+      ww_road: [[['hearthbloom', 1]], [['copper', 2], ['tin', 1]], [['ember', 3], ['glow', 2]]] } },
+  thornmere: { n: 32, roads: () => TV_ROADS, no: ['tv_crossing'], start: () => TV_WAYSHRINE, avoid: () => TV_FIELDS, extra: (tx, ty) => ty >= TV_RIVER.y1 - 2 && ty <= TV_RIVER.y2 + 1.5,
+    zones: { tv_meadow: [[['valebloom', 1]], [['iron', 3], ['tin', 2]], [['vale', 3], ['glow', 2]]], tv_millrace: [[['valebloom', 1]], [['iron', 1]], [['vale', 1]]],
+      tv_farms: [[['blightcap', 1], ['valebloom', 1]], [['iron', 1]], [['vale', 1]]], tv_ridge: [[['valebloom', 1]], [['iron', 1]], [['vale', 1]]],
+      tv_seep: [[['blightcap', 1]], [['silver', 1], ['iron', 1]], [['vale', 1], ['hearthglass', 1]]], tv_yard: [[['blightcap', 1]], [['silver', 1]], [['hearthglass', 1]]],
+      tv_road: [[['valebloom', 1]], [['iron', 1]], [['vale', 1]]] } },
+  anvil_reaches: { n: 34, roads: () => AR_ROADS, no: ['ar_brass', 'ar_station'], start: () => BH_WAYSHRINE, avoid: () => [AR_STATION],
+    zones: { ar_road: [[['valebloom', 1]], [['iron', 3], ['silver', 2]], [['vale', 1], ['hearthglass', 1]]],
+      ar_slag: [[['cragsage', 1]], [['slagsteel', 3], ['silver', 2]], [['forgemote', 1]]], ar_scrap: [[['cragsage', 1]], [['slagsteel', 1], ['silver', 1]], [['forgemote', 1], ['hearthglass', 1]]],
+      ar_foothills: [[['cragsage', 1]], [['silver', 1], ['slagsteel', 1]], [['forgemote', 1]]], ar_shaft: [[['cragsage', 1]], [['silver', 1], ['slagsteel', 1]], [['forgemote', 1]]] } }
+};
+function scatterNodes() {
+  const fixedPts = [IH_WAYSHRINE, WW_WAYSHRINE, TV_WAYSHRINE, WW_CAMPFIRE, TV_HEARTH, BH_WAYSHRINE, BH_HEARTH];
+  for (const map in NODE_FIELDS) {
+    const F = NODE_FIELDS[map], M = MAPS[map], solids = SOLIDS_BASE[map] || SOLIDS[map] || [];
+    let sd = 0; for (const ch of map) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
+    const rand = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const solidAt = (x, y, pad = 0) => { const fy = y + 14; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
+    // reachable tiles: flood from the hub over everything that isn't solid
+    const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / TILE) * cols + Math.floor(s0.x / TILE)];
+    seen[q[0]] = 1;
+    while (q.length) { const k = q.pop(), x = k % cols, y = (k - x) / cols;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = ny * cols + nx;
+        if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1 || seen[nk] || solidAt((nx + 0.5) * TILE, (ny + 0.5) * TILE)) continue; seen[nk] = 1; q.push(nk); } }
+    const inR = (tx, ty, r, mg = 0) => tx >= r.x1 - mg && tx <= r.x2 + mg && ty >= r.y1 - mg && ty <= r.y2 + mg;
+    const noZones = M.subzones.filter(z => F.no.includes(z.id)), roads = F.roads(), avoid = F.avoid();
+    const pts = [...QUEST_GIVERS.filter(n => n.map === map), ...WORLD_OBJECTS.filter(o => o.map === map), ...PORTALS.filter(p => p.map === map),
+      ...Object.values(INNS).filter(i => i.map === map).map(i => i.door), ...VENDORS.filter(v => v.map === map).map(v => v.door),
+      ...fixedPts.filter(w => !w.map || w.map === map), ...(map === 'whispering_woods' ? WW_WAYSTONES : [])].filter(Boolean);
+    const homes = state.enemies.filter(e => e.map === map), trees = TREE_SETS[map] || [], placed = state.nodes.filter(n => n.map === map).slice();
+    let made = 0;
+    for (let tries = 0; tries < 6000 && made < F.n; tries++) {
+      const tx = 3 + rand() * (cols - 6), ty = 3 + rand() * (rows - 6), x = tx * TILE, y = ty * TILE;
+      if (roads.some(r => inR(tx, ty, r, 1.5)) || avoid.some(r => inR(tx, ty, r, 1)) || (F.extra && F.extra(tx, ty))) continue;
+      if (noZones.some(z => x > z.x1 - TILE && x < z.x2 + TILE && y > z.y1 - TILE && y < z.y2 + TILE)) continue;
+      if (!seen[Math.floor(ty) * cols + Math.floor(tx)] || solidAt(x, y, 12)) continue;
+      if (pts.some(p => Math.hypot(p.x - x, p.y - y) < 2.6 * TILE) || homes.some(e => Math.hypot(e.homeX - x, e.homeY - y) < 56)) continue;
+      if (trees.some(t => Math.hypot(t.x - x, (t.base || t.y + 24) - y) < 40)) continue;
+      if (placed.some(n => Math.hypot(n.x - x, n.y - y) < 6.5 * TILE)) continue;
+      const zone = M.subzones.find(z => x >= z.x1 && x <= z.x2 && y >= z.y1 && y <= z.y2), list = (F.zones[zone && zone.id] || F.zones[M.subzones[M.subzones.length - 1].id]);
+      const type = NODE_TYPES[made % 3], opts = list[made % 3];
+      let r = rand() * opts.reduce((a, o) => a + o[1], 0), mat = opts[0][0]; for (const [k, w] of opts) { r -= w; if (r <= 0) { mat = k; break; } }
+      const n = { id: `node_${map}_${made}`, map, x: Math.round(x), y: Math.round(y), type, name: NODE_NAME[mat], mat, respawn: 0 };
+      state.nodes.push(n); placed.push(n); made++;
+    }
+  }
+}
 const DEV_SAFE = { shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: 32.5 * TILE, y: 73.6 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
@@ -815,7 +900,10 @@ const SOLIDS = {
   anvil_reaches: AR_SOLIDS,
   thornmere: TV_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
     .concat([[0, 58], [62, 100], [104, 120]].map(([a, b]) => ({ x: a * TILE, y: TV_RIVER.y1 * TILE - 6, w: (b - a) * TILE, h: (TV_RIVER.y2 - TV_RIVER.y1) * TILE - 4 })))
-    .concat(TV_PYLONS.map(p => ({ x: p.x - 14, y: p.y - 10, w: 28, h: 10 }))),
+    .concat(TV_PYLONS.map(p => ({ x: p.x - 14, y: p.y - 10, w: 28, h: 10 })))
+    .concat(TV_DECOR.filter(d => d.solid).map(d => ({ x: d.x - 22, y: d.y - 14, w: 44, h: 12 })))
+    .concat([[TV_MILITIA.x1, TV_MILITIA.y1, TV_MILITIA.x2, TV_MILITIA.y1], [TV_MILITIA.x1, TV_MILITIA.y2, TV_MILITIA.x2, TV_MILITIA.y2], [TV_MILITIA.x2, TV_MILITIA.y1, TV_MILITIA.x2, TV_MILITIA.y2],
+      [TV_MILITIA.x1, TV_MILITIA.y1, TV_MILITIA.x1, 26.6], [TV_MILITIA.x1, 29.6, TV_MILITIA.x1, TV_MILITIA.y2]].map(([a, b, c2, d]) => ({ x: a * TILE - 3, y: b * TILE - 8, w: (c2 - a) * TILE + 6, h: (d - b) * TILE + 10 }))),
   hearthgate: HG_WALLS.concat(HG_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })), [{ x: HG_TRAIN.x, y: HG_TRAIN.y + 30, w: HG_TRAIN.w, h: HG_TRAIN.h - 30 }])
 };
 const INNS = {
@@ -1007,24 +1095,24 @@ const QUEST_GIVERS = [
   },
   // ---- Thornmere Vale ----
   { id: 'reeve', map: 'thornmere', name: 'Reeve Maddock', title: 'Reeve of Thornmere Crossing', assetKey: 'npc_reeve', icon: '📜', color: '#fbbf24', accent: '#7a3224',
-    x: 63.4 * TILE, y: 25.8 * TILE, kind: 'npc', idleLine: 'Thornmere fed Ironhearth through three bad winters. We\'d like to think Ironhearth remembers.' },
+    x: 71.9 * TILE, y: 24.7 * TILE, kind: 'npc', idleLine: 'Thornmere fed Ironhearth through three bad winters. We\'d like to think Ironhearth remembers.' },
   { id: 'tvboard', map: 'thornmere', name: 'Thornmere Notice Post', title: 'The Reeve\'s Warrants', assetKey: 'npc_board', icon: '📋', color: '#38bdf8', accent: '#1e3a8a',
     x: 56.6 * TILE, y: 24.8 * TILE, kind: 'board', idleLine: 'Lost sheep, a stolen cart, and three warrants with the Reeve\'s seal pressed in hard.' },
   { id: 'sesh', map: 'thornmere', name: 'Sesh-Ri', title: 'Hajat Assayer · Tamar Caravans', assetKey: 'npc_sesh', icon: '🔍', color: '#a3e635', accent: '#7a5a2e',
-    x: 53.1 * TILE, y: 30.3 * TILE, kind: 'npc', idleLine: 'Glass, water-rights and honest measures. The Grid sells none of the three.' },
+    x: 67.4 * TILE, y: 33.4 * TILE, kind: 'npc', idleLine: 'Glass, water-rights and honest measures. The Grid sells none of the three.' },
   { id: 'brask', map: 'thornmere', name: 'Sergeant Brask', title: 'Crossing Militia · Trainer', assetKey: 'npc_brask', icon: '🛡️', color: '#86efac', accent: '#14532d',
-    x: 67.2 * TILE, y: 26.4 * TILE, kind: 'trainer', idleLine: 'Kova drilled me for six years. I drill farmers for six weeks. Guess which one hits harder.' },
+    x: 76.8 * TILE, y: 29.4 * TILE, kind: 'trainer', idleLine: 'Kova drilled me for six years. I drill farmers for six weeks. Guess which one hits harder.' },
   { id: 'pell', map: 'thornmere', name: 'Pell Ashby', title: 'Bramblewick Farm', assetKey: 'npc_pell', icon: '🌾', color: '#d9bf5a', accent: '#6b4a2c',
     x: 29.2 * TILE, y: 65.2 * TILE, kind: 'npc', idleLine: 'Four generations on this land and it\'s never once tried to eat us. Until now.' },
   { id: 'osk', map: 'thornmere', name: 'Signalman Osk', title: 'Millward Depot (in hiding)', assetKey: 'npc_osk', icon: '🚦', color: '#f87171', accent: '#1e3a8a',
     x: 86.6 * TILE, y: 50.4 * TILE, kind: 'npc', idleLine: 'Twenty years I signalled trains into that shed. Now I count Wardens.' },
   // ---- v0.14 profession trainers in the smaller towns (craft next to any trainer of your profession)
   { id: 'abra', map: 'thornmere', name: 'Hedgewife Abra', title: 'Thornmere · Herbalism & Apothecary', assetKey: 'npc_abra', icon: '🌿', color: '#4ade80', accent: '#3f6a2e',
-    x: 56.2 * TILE, y: 30.8 * TILE, kind: 'npc', prof: 'herbalism', idleLine: 'Mira taught me the Hearthbloom. The Blightcap I taught myself, the hard way.' },
+    x: 48.4 * TILE, y: 29.6 * TILE, kind: 'npc', prof: 'herbalism', idleLine: 'Mira taught me the Hearthbloom. The Blightcap I taught myself, the hard way.' },
   { id: 'tobin', map: 'thornmere', name: 'Quarryman Tobin', title: 'Thornmere · Mining & Smithing', assetKey: 'npc_tobin', icon: '⛏️', color: '#fbbf24', accent: '#5a4a3a',
-    x: 66.8 * TILE, y: 31.0 * TILE, kind: 'npc', prof: 'mining', idleLine: 'Iron in the ridge, silver under the depot. Meridian only ever wanted the cells.' },
+    x: 44.6 * TILE, y: 23.6 * TILE, kind: 'npc', prof: 'mining', idleLine: 'Iron in the ridge, silver under the depot. Meridian only ever wanted the cells.' },
   { id: 'iselle', map: 'thornmere', name: 'Lampwright Iselle', title: 'Thornmere · Essence & Hearthwright', assetKey: 'npc_iselle', icon: '🔮', color: '#c084fc', accent: '#3a4a6a',
-    x: 61.0 * TILE, y: 30.8 * TILE, kind: 'npc', prof: 'essence', idleLine: 'Vale motes drift off the hearth like sparks off a forge. Catch them before the Grid does.' },
+    x: 57.1 * TILE, y: 34.0 * TILE, kind: 'npc', prof: 'essence', idleLine: 'Vale motes drift off the hearth like sparks off a forge. Catch them before the Grid does.' },
   // ---- v0.14 Anvil Reaches
   { id: 'hild', map: 'anvil_reaches', name: 'Forewoman Hild Torin', title: "Brasshollow · Free Miners' Hall", assetKey: 'npc_hild', icon: '⛏️', color: '#fb923c', accent: '#3f8f5a',
     x: 30.6 * TILE, y: 68.2 * TILE, kind: 'npc', get idleLine() { return state.quests.completed.ar15_down ? 'Bram sleeps fourteen hours a day and eats like a furnace. The Free Miners’ Hall has never been this loud. Thank you.' : 'My brother went down Shaft Nine with five others and the cartel wrote them off as yield loss. I never signed that.'; } },
@@ -2232,12 +2320,12 @@ function spawnWorldEntities() {
   // ---- THORNMERE VALE (Lv 6-12) ----
   const V = (id, name, kind, sprite, lv, tx, ty, tier, disp, extra) => { const e = makeEnemy(id, 'thornmere', name, kind, sprite, lv, tx, ty, tier, disp); if (extra) Object.assign(e, extra); state.enemies.push(e); return e; };
   const ARC = { special: { name: 'Arc Lash', every: 9, dur: 2.2 } }, SPIT = { special: { name: 'Blight Spit', every: 10, dur: 2.0 } };
-  [[20, 10], [30, 7], [40, 13], [14, 21], [34, 23], [44, 5], [8, 12], [26, 27], [52, 7], [70, 7]].forEach(([x, y], i) => V(`tv_briar_${i}`, 'Briar Wolf', 'briarwolf', 'sprite_wolf_briar', 6 + (i % 2), x, y, 'normal', 'neutral'));
-  [[6, 32], [14, 30.5], [32, 33], [40, 31], [4, 42.5], [30, 42.5], [44, 42]].forEach(([x, y], i) => V(`tv_mire_${i}`, 'Seep-Mire Boar', 'mireboar', 'sprite_boar_mire', 8 + (i % 2), x, y, 'normal', 'neutral'));
+  [[20, 10], [30, 7], [36, 11], [14, 21], [32, 22], [44, 5], [8, 12], [26, 27], [52, 7], [70, 7]].forEach(([x, y], i) => V(`tv_briar_${i}`, 'Briar Wolf', 'briarwolf', 'sprite_wolf_briar', 6 + (i % 2), x, y, 'normal', 'neutral'));
+  [[6, 32], [14, 30.5], [32, 33], [36, 32], [4, 42.5], [30, 42.5], [44, 42]].forEach(([x, y], i) => V(`tv_mire_${i}`, 'Seep-Mire Boar', 'mireboar', 'sprite_boar_mire', 8 + (i % 2), x, y, 'normal', 'neutral'));
   [[56, 60], [80, 62], [62, 81]].forEach(([x, y], i) => V(`tv_mire2_${i}`, 'Seep-Mire Boar', 'mireboar', 'sprite_boar_mire', 10, x, y, 'normal', 'hostile'));
   [[34, 52.6], [40, 55.4], [44, 51.4], [36, 58.4], [10, 69], [15, 72.6], [34, 69.4], [42, 71]].forEach(([x, y], i) => V(`tv_thorn_${i}`, 'Thornling', 'thornling', 'sprite_thornling', 7 + (i % 2), x, y, 'normal', 'hostile'));
   [[12, 77.4], [18, 78.4], [38, 77], [44, 78.4]].forEach(([x, y], i) => V(`tv_thorn2_${i}`, 'Thornling', 'thornling', 'sprite_thornling', 9, x, y, 'normal', 'hostile'));
-  [[72, 10], [80, 9], [88, 10], [74, 22.6], [86, 23], [95, 21.6]].forEach(([x, y], i) => V(`tv_warden_${i}`, 'Meridian Line Warden', 'warden', 'sprite_warden', 8 + (i % 2), x, y, 'normal', 'hostile', ARC));
+  [[72, 10], [80, 9], [88, 10], [91, 27], [89, 21], [95, 21.6]].forEach(([x, y], i) => V(`tv_warden_${i}`, 'Meridian Line Warden', 'warden', 'sprite_warden', 8 + (i % 2), x, y, 'normal', 'hostile', ARC));
   [[100, 8], [108, 7], [116, 10], [110, 24], [117, 26], [106, 30]].forEach(([x, y], i) => V(`tv_hollow_${i}`, 'Hollowforged Laborer', 'hollow', 'sprite_hollow', 9 + (i % 2), x, y, 'normal', 'neutral'));
   [[90.5, 56], [96, 57], [112, 55], [116, 64], [96, 71], [88, 68.5], [108, 74], [92, 79]].forEach(([x, y], i) => V(`tv_ywarden_${i}`, 'Meridian Line Warden', 'warden', 'sprite_warden', 10 + (i % 2), x, y, 'normal', 'hostile', ARC));
   [[90, 63.5], [110, 68], [117, 58], [100, 78]].forEach(([x, y], i) => V(`tv_yhollow_${i}`, 'Hollowforged Laborer', 'hollow', 'sprite_hollow', 10 + (i % 2), x, y, 'normal', 'hostile'));
@@ -2269,53 +2357,16 @@ function spawnWorldEntities() {
 
   // ---- SLAGBORN HOLLOW: spawned by the dungeon system (spawnDungeon) ----
 
-  // ---- GATHERING NODES (Hearthbloom & Copper) ----
+  // ---- GATHERING NODES ----
+  // v0.19: hand-placed ones are only the quest-only Hearthgate herbs, Hollis's hives and the dungeon seams; scatterNodes() does the open maps
   [
-    { map: 'whispering_woods', tx: 102, ty: 36, type: 'herb', name: 'Hearthbloom' },
-    { map: 'whispering_woods', tx: 88,  ty: 33, type: 'herb', name: 'Hearthbloom' },
-    { map: 'whispering_woods', tx: 70,  ty: 16, type: 'herb', name: 'Hearthbloom' },
-    { map: 'whispering_woods', tx: 93,  ty: 25, type: 'ore',  name: 'Copper Vein' },
-    { map: 'whispering_woods', tx: 68,  ty: 28, type: 'ore',  name: 'Copper Vein' },
-    { map: 'hearthgate', tx: 6, ty: 5.6, type: 'herb', name: 'Hearthbloom' },
-    { map: 'hearthgate', tx: 21, ty: 5.6, type: 'herb', name: 'Hearthbloom' },
-    { map: 'hearthgate', tx: 27, ty: 5.6, type: 'herb', name: 'Hearthbloom' },
-    { map: 'whispering_woods', tx: 73,  ty: 57, type: 'herb', name: 'Hearthbloom' },
-    { map: 'whispering_woods', tx: 91,  ty: 61, type: 'honey', name: 'Wild Honeycomb' },
-    { map: 'whispering_woods', tx: 103, ty: 62, type: 'honey', name: 'Wild Honeycomb' },
-    { map: 'whispering_woods', tx: 97,  ty: 67, type: 'honey', name: 'Wild Honeycomb' },
-    { map: 'whispering_woods', tx: 89,  ty: 68, type: 'honey', name: 'Wild Honeycomb' },
-    { map: 'whispering_woods', tx: 104, ty: 69, type: 'honey', name: 'Wild Honeycomb' },
-    { map: 'whispering_woods', tx: 46,  ty: 82, type: 'ore',  name: 'Copper Vein' },
-    { map: 'whispering_woods', tx: 28,  ty: 80, type: 'ore',  name: 'Copper Vein' },
-    { map: 'whispering_woods', tx: 34,  ty: 15, type: 'herb', name: 'Hearthbloom' },
-    { map: 'thornmere', tx: 18, ty: 16, type: 'herb', name: 'Vale Hearthbloom' }, { map: 'thornmere', tx: 38, ty: 9, type: 'herb', name: 'Vale Hearthbloom' },
-    { map: 'thornmere', tx: 8, ty: 56, type: 'herb', name: 'Vale Hearthbloom' }, { map: 'thornmere', tx: 48, ty: 30, type: 'herb', name: 'Vale Hearthbloom' },
-    { map: 'thornmere', tx: 86, ty: 28, type: 'ore', name: 'Iron Seam' }, { map: 'thornmere', tx: 112, ty: 12, type: 'ore', name: 'Iron Seam' },
-    { map: 'thornmere', tx: 116, ty: 76, type: 'ore', name: 'Iron Seam' }, { map: 'thornmere', tx: 50, ty: 80, type: 'ore', name: 'Iron Seam' },
-    // v0.13 professions: more copper, new tin / silver / blightcap, and essence motes by shrines, lit waystones and hearths
-    { map: 'whispering_woods', tx: 60, ty: 30, type: 'ore', name: 'Copper Vein' }, { map: 'whispering_woods', tx: 48, ty: 60, type: 'ore', name: 'Copper Vein' },
-    { map: 'whispering_woods', tx: 24, ty: 76.6, type: 'ore', name: 'Cinder Tin' }, { map: 'whispering_woods', tx: 38, ty: 61, type: 'ore', name: 'Cinder Tin' },
-    { map: 'whispering_woods', tx: 60, ty: 80, type: 'ore', name: 'Cinder Tin' }, { map: 'whispering_woods', tx: 52, ty: 66.4, type: 'ore', name: 'Cinder Tin' },
-    { map: 'thornmere', tx: 44.6, ty: 53, type: 'herb', name: 'Blightcap' }, { map: 'thornmere', tx: 31, ty: 58.6, type: 'herb', name: 'Blightcap' },
-    { map: 'thornmere', tx: 8, ty: 76, type: 'herb', name: 'Blightcap' }, { map: 'thornmere', tx: 44, ty: 69, type: 'herb', name: 'Blightcap' },
+    ...[6, 21, 27].map(tx => ({ map: 'hearthgate', tx, ty: 5.6, type: 'herb', name: 'Hearthbloom', questOnly: true })),   // "picked between the rails" (A Crew of Your Own)
+    ...[[91, 61], [103, 62], [97, 67], [89, 68], [104, 69]].map(([tx, ty]) => ({ map: 'whispering_woods', tx, ty, type: 'honey', name: 'Wild Honeycomb' })),
     { map: 'slagborn_hollow', tx: 30, ty: 8, type: 'ore', name: 'Deepvein Silver' }, { map: 'slagborn_hollow', tx: 40, ty: 28, type: 'ore', name: 'Deepvein Silver' },
     { map: 'millward', tx: 20.4, ty: 30.6, type: 'ore', name: 'Deepvein Silver' }, { map: 'millward', tx: 114, ty: 36, type: 'ore', name: 'Deepvein Silver' },
-    { map: 'ironhearth', tx: 22.2, ty: 23.4, type: 'essence', name: 'Ember Mote' }, { map: 'ironhearth', tx: 26.6, ty: 24.6, type: 'essence', name: 'Ember Mote' },
-    { map: 'ironhearth', tx: 17.8, ty: 23.2, type: 'essence', name: 'Ember Mote' },
-    { map: 'whispering_woods', tx: 53.6, ty: 52.2, type: 'essence', name: 'Ember Mote' }, { map: 'whispering_woods', tx: 63.4, ty: 52.6, type: 'essence', name: 'Ember Mote' },
-    ...[0, 1, 7, 9, 12].map(i => ({ map: 'whispering_woods', tx: WW_WAYSTONES[i].x / TILE + 1.1, ty: WW_WAYSTONES[i].y / TILE + 1.3, type: 'essence', name: 'Waystone Glow' })),
-    { map: 'thornmere', tx: 66.8, ty: 30.6, type: 'essence', name: 'Vale Mote' }, { map: 'thornmere', tx: 54, ty: 32.4, type: 'essence', name: 'Vale Mote' },
-    { map: 'thornmere', tx: 63.8, ty: 16, type: 'essence', name: 'Vale Mote' }, { map: 'thornmere', tx: 56.6, ty: 29.2, type: 'essence', name: 'Vale Mote' },
-    { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' },
-    // v0.14 Anvil Reaches: Crag Sage, iron and silver seams, slagsteel on the terraces, forge motes at the smelters
-    ...[[14, 20], [44, 13], [80, 17], [106, 6], [32, 22], [88, 70], [104, 80], [74, 64]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'herb', name: 'Crag Sage' })),
-    ...[[90, 86], [110, 58]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'herb', name: 'Vale Hearthbloom' })),
-    ...[[68, 86], [48, 78], [80, 72], [50, 60]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'ore', name: 'Iron Seam' })),
-    ...[[116, 29], [89, 48.6], [108, 48.6], [79, 44]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'ore', name: 'Deepvein Silver' })),
-    ...[[3, 36], [12, 48], [33, 47.6], [38.6, 28.6]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'ore', name: 'Slagsteel Seam' })),
-    ...[[8.2, 30.2], [17.4, 28.6], [11.2, 41.6], [37.2, 33]].map(([tx, ty]) => ({ map: 'anvil_reaches', tx, ty, type: 'essence', name: 'Forge Mote' })),
-    { map: 'anvil_reaches', tx: 34.6, ty: 72.6, type: 'essence', name: 'Ember Mote' }, { map: 'anvil_reaches', tx: 30.2, ty: 73, type: 'essence', name: 'Ember Mote' }
-  ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0 }));
+    { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }
+  ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0, questOnly: !!n.questOnly }));
+  scatterNodes();
   spawnDepot(); spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine');
   settleTrees();
 }
@@ -3909,7 +3960,7 @@ function pollGamepad() {
 const PROFS = {
   herbalism: { name: 'Herbalism', craft: 'Apothecary', icon: '🌿', trainer: 'mira', trainers: ['mira', 'abra', 'venn'], color: '#4ade80', blurb: 'Gather Hearthbloom and honey; brew potions, elixirs and field kits.' },
   mining:    { name: 'Mining', craft: 'Smithing', icon: '⛏️', trainer: 'dunn', trainers: ['dunn', 'tobin', 'durra'], color: '#fbbf24', blurb: 'Mine copper, tin, iron and silver; temper gear and forge rings and weapons.' },
-  essence:   { name: 'Essence', craft: 'Hearthwright', icon: '🔮', trainer: 'ansel', trainers: ['ansel', 'iselle', 'maelis'], color: '#c084fc', blurb: 'Catch motes at shrines and lit waystones, salvage gear for essence; enchant gear and craft wards.' }
+  essence:   { name: 'Essence', craft: 'Hearthwright', icon: '🔮', trainer: 'ansel', trainers: ['ansel', 'iselle', 'maelis'], color: '#c084fc', blurb: 'Catch motes drifting over the open country, salvage gear for essence; enchant gear and craft wards.' }
 };
 const TRAINER_TOWNS = 'Ironhearth, Thornmere Crossing or Brasshollow';
 const PROF_TIERS = [{ name: 'Novice', cap: 25, lv: 1, cost: 0 }, { name: 'Journeyman', cap: 50, lv: 6, cost: 40 }, { name: 'Expert', cap: 75, lv: 10, cost: 120 }, { name: 'Artisan', cap: 100, lv: 14, cost: 300 }];
@@ -4014,6 +4065,7 @@ function nodeQuestOpen(n) {
 }
 function nodeAccess(n) {
   const m = MATS[n.mat]; if (!m) return null;
+  if (n.questOnly && !nodeQuestOpen(n)) return null;   // v0.19: town nodes only exist for the quest that needs them
   if (state.prof.id === m.prof) return state.prof.skill >= m.skill ? 'yes' : nodeQuestOpen(n) ? 'quest' : 'low';
   return nodeQuestOpen(n) ? 'quest' : null;
 }
@@ -5407,7 +5459,7 @@ function renderDevModal() {
     sec('Shaft Nine', `<div class="grid grid-cols-3 gap-1 mb-1">${btn('⛓️ Open Lift', "state.quests.completed.ar13_shafthead = true; state.quests.completed.ar14_lift = true; saveGame(false); renderDevModal()")}${btn('🔓 Unlock Hard', "dgState('shaft_nine').hardOpen = true; saveGame(false); renderDevModal()")}${btn('🔑 Key', "dgState('shaft_nine').key = true; saveGame(false); renderDevModal()")}</div>
       <div class="grid grid-cols-3 gap-1">${MAPS.shaft_nine.subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('shaft_nine', ${i})`)).join('')}${btn('⚙️ Console', `devTeleport('shaft_nine', SN.console.x, SN.console.y + 50); closeModals()`)}</div>`) +
     sec('Wayfarers', `<div class="grid grid-cols-3 gap-1.5">${btn('🧭 Spawn Here', 'devWfSpawn()')}${btn('🤝 Spawn in Party', 'devWfJoin()')}${btn('⏩ Time Up', 'devWfExpire()')}</div>
-      <div class="text-[10px] text-slate-400 mt-1">${WF_ZONES[state.mapId] ? `On this map: ${wfList().map(w => `${w.name} L${w.level} (${w.mode})`).join(', ') || 'none'}` : 'None roam here (instance).'}</div>`) +
+      <div class="text-[10px] text-slate-400 mt-1">${WF_ZONES[state.mapId] ? `On this map: ${wfList().map(w => `${w.name} L${w.level} (${w.mode}${w.gathered ? `, ${w.gathered} gathered` : ''})`).join(', ') || 'none'}` : 'None roam here (instance).'}</div>`) +
     sec('Quests', (active.length ? active.map(id => `<div class="flex items-center gap-1 mb-1"><span class="flex-1 truncate text-slate-200">${QUEST_DEFS[id].title}${isQuestObjectivesDone(id) ? ' ✅' : ''}</span>
         ${btn('Complete', `devQuestDone('${id}')`)}${btn('Finish', `devQuestFinish('${id}')`)}${btn('Drop', `devQuestDrop('${id}')`, 'text-rose-300')}</div>`).join('') : '<div class="text-slate-500 mb-1">No active quests.</div>') +
       `<div class="flex items-center gap-1 mt-2">${btn('◀', 'devQuestStep(-1)')}<span class="flex-1 text-center truncate"><b class="text-amber-200">${qdef.title}</b> <span class="text-slate-400">Lv ${QUEST_LEVELS[qid] || '?'} · ${qState}</span></span>${btn('▶', 'devQuestStep(1)')}</div>
@@ -5466,8 +5518,25 @@ const WF_SAY = {
   time: ['That’s me for today. Good hunting!', 'Gotta head out. Thanks for the run!', 'I’m spent. Safe roads!'],
   wipe: ['This group’s cursed. Good luck out there.', 'I’m out. Two wipes is my limit.'],
   bye: ['Heading out. Good hunting!', 'Off to the next town.'],
-  arrive: ['Morning.', 'Busy road today.', 'Anyone seen the Reeve?']
+  arrive: ['Morning.', 'Busy road today.', 'Anyone seen the Reeve?'],
+  // v0.19 gathering
+  mining: ['Nice vein.', 'Good ore in these hills.', 'That’ll smelt nicely.', 'Another one for the pack.'],
+  herbalism: ['Fresh ones!', 'Mira will want these.', 'Smells like rain.', 'Picked clean.'],
+  essence: ['Caught it!', 'Warm little thing.', 'That one nearly got away.', 'Bright one.']
 };
+const WF_GPROF = ['mining', 'herbalism', 'essence'];
+const wfSkill = w => Math.min(100, w.level * 7);   // roughly what a gatherer of that level could pick
+function wfDropNode(w) { const n = w.node && state.nodes.find(q => q.id === w.node); if (n && n.wfClaim === w.id) n.wfClaim = null; w.node = null; w.gT = null; }
+function wfPickNode(w) {   // a node of their trade near them that nobody (you above all) is about to take
+  const p = getPlayer(), sk = wfSkill(w); let best = null, bd = 18 * TILE;
+  for (const n of state.nodes) {
+    if (n.map !== state.mapId || n.questOnly || n.respawn > 0 || n.wfClaim) continue;
+    const mt = MATS[n.mat]; if (!mt || mt.prof !== w.gprof || mt.skill > sk) continue;
+    if (p && Math.hypot(p.x - n.x, p.y - n.y) < 4 * TILE) continue;
+    const d = Math.hypot(n.x - w.x, n.y - w.y); if (d < bd) { bd = d; best = n; }
+  }
+  return best;
+}
 let wfSeq = 0;
 const wfList = () => (state.wf && state.wf[state.mapId]) || EMPTY_ARR;
 const wfById = id => wfList().find(w => w.id === id);
@@ -5483,7 +5552,7 @@ function wfMake(map, x, y) {
   let name = ''; for (let i = 0; i < 20 && (!name || used.has(name)); i++) name = rnd(HIRE_NAMES) + ' ' + rnd(WF_LAST);
   return { id: 'wf_' + (++wfSeq) + '_' + Math.random().toString(36).slice(2, 6), wf: true, name, cls, look: randomLook(), level: wfPickLevel(z), map, x, y,
     hp: 1, maxHp: 1, facing: 1, animPhase: Math.random() * 4, buffs: { aegis: 0, shield: 0 }, mode: 'rest', t: 2 + Math.random() * 6, dest: null, tgt: null,
-    atkT: 0, healCd: 0, potion: true, kills: 0, stuck: 0, stuckN: 0, life: 360 + Math.random() * 480, say: null };
+    atkT: 0, healCd: 0, potion: true, kills: 0, stuck: 0, stuckN: 0, life: 360 + Math.random() * 480, say: null, gprof: rnd(WF_GPROF), node: null, gT: null, gathered: 0 };
 }
 function wfFreeSpot(cx, cy, r0 = 50, r1 = 150) {   // somewhere open, and not standing on an NPC or a door
   const busy = [...QUEST_GIVERS.filter(n => n.map === state.mapId && !(n.hidden && n.hidden())), ...Object.values(INNS).filter(i => i.map === state.mapId).map(i => i.door), ...VENDORS.filter(v => v.map === state.mapId).map(v => v.door)];
@@ -5497,7 +5566,8 @@ function wfEnsure(map, initial) {
   const list = state.wf[map] || (state.wf[map] = []);
   while (list.length < z.n && initial) { const h = z.hub(), sp = wfFreeSpot(h.x, h.y, 40, 220); list.push(wfMake(map, sp.x, sp.y)); }
 }
-function wfRelease(w) {   // a wayfarer leaving the map lets go of whatever it was fighting
+function wfRelease(w) {   // a wayfarer leaving the map lets go of whatever it was fighting (and the node it was walking to)
+  wfDropNode(w);
   getMapEnemies().forEach(e => { if (e.wfTag === w.id) { e.wfTag = null; e.evading = true; e.inCombat = false; e.threat = {}; } });
 }
 function wfHuntTarget(w) {
@@ -5553,12 +5623,31 @@ function updateWayfarers(dt) {
     if (w.mode === 'rest') {
       w.t -= dt; w.animPhase += dt * 1.8;
       if (w.t <= 0) {
+        if (!z.town && !w.leaving && w.gprof && Math.random() < 0.4) {   // v0.19: between hunts, gather
+          const n = wfPickNode(w); if (n) { n.wfClaim = w.id; w.node = n.id; w.gT = null; w.mode = 'gather'; w.stuck = 0; continue; }
+        }
         if (!z.town && !w.leaving && (w.kills % 5 !== 4 || w.restedAtHub)) {
           const e = wfHuntTarget(w);
           if (e) { w.tgt = e.id; w.mode = 'hunt'; w.restedAtHub = false; w.stuckN = 0; continue; }
         }
         // wander: back to the hub for a breather, or a stroll around town
         const h = z.hub(), sp = wfFreeSpot(h.x, h.y, 30, z.town ? 420 : 160); w.dest = sp; w.mode = 'walk'; w.restedAtHub = true;
+      }
+    } else if (w.mode === 'gather') {
+      const n = state.nodes.find(q => q.id === w.node), p = getPlayer();
+      // gave way: it's gone, you're on it (within 3 tiles), or someone else claimed it
+      if (!n || n.respawn > 0 || n.wfClaim !== w.id || (p && Math.hypot(p.x - n.x, p.y - n.y) < 3 * TILE) || w.leaving) { wfDropNode(w); w.mode = 'rest'; w.t = 1 + Math.random() * 2; continue; }
+      if (w.gT == null) {
+        const sx = n.x + (w.x < n.x ? -18 : 18), sy = n.y + 4;
+        if (!wfStep(w, sx, sy, 120, dt)) { if (w.stuck > 1.2) { w.stuck = 0; wfDropNode(w); w.mode = 'rest'; w.t = 1; } continue; }
+        w.gT = 2.2; w.facing = n.x > w.x ? 1 : -1;
+      }
+      w.gT -= dt;
+      if (onCam(n.x, n.y) && Math.random() < dt * 7) burst(n.x, n.y - 4, `rgb(${MAT_COLOR[MATS[n.mat].prof]})`, 1, { speed: 30, life: 0.5, vy: -26, size: 2 });
+      if (w.gT <= 0) {
+        n.respawn = 28; w.gathered++;
+        if (onCam(n.x, n.y)) { spawnText(n.x, n.y - 22, `+${n.name}`, '#94a3b8', 11); if (Math.random() < 0.3) wfSay(w, WF_SAY[w.gprof], 2.6); }
+        wfDropNode(w); w.mode = 'rest'; w.t = 2 + Math.random() * 4;
       }
     } else if (w.mode === 'walk') {
       if (wfStep(w, w.dest.x, w.dest.y, 130, dt) || w.stuck > 1.2) { w.stuck = 0; w.mode = 'rest'; w.t = z.town ? 6 + Math.random() * 10 : 8 + Math.random() * 12; }
@@ -5630,7 +5719,11 @@ function drawSayBubble(o) {
   ctx.fillStyle = '#e2e8f0'; ctx.fillText(o.say.text, o.x, by + 12);
 }
 function drawWayfarer(w) {
-  drawPartyMember(w);
+  if (w.mode === 'gather' && w.gT != null) {   // v0.19: kneel at the node (squashed from the feet) with a bobbing tool
+    ctx.save(); ctx.translate(w.x, w.y + 22); ctx.scale(1, 0.84); ctx.translate(-w.x, -(w.y + 22)); drawPartyMember(w); ctx.restore();
+    const b = Math.abs(Math.sin(state.time * 7)) * 5; ctx.font = '12px Inter'; ctx.textAlign = 'center';
+    ctx.fillText(w.gprof === 'mining' ? '⛏️' : w.gprof === 'herbalism' ? '🌿' : '✨', w.x + w.facing * 14, w.y - 4 - b);
+  } else drawPartyMember(w);
   ctx.fillStyle = '#5eead4'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center';
   ctx.fillText(`Wayfarer · Lv ${w.level}`, w.x, w.y + 28);
   if (w.mode === 'fight' && w.hp < 0.999) { ctx.fillStyle = 'rgba(2, 6, 23, 0.8)'; ctx.fillRect(w.x - 15, w.y - 44, 30, 4); ctx.fillStyle = '#2dd4bf'; ctx.fillRect(w.x - 15, w.y - 44, 30 * w.hp, 4); }
@@ -5989,10 +6082,24 @@ function renderThornmere(map) {
   ctx.font = '20px Inter'; ctx.fillText('🔥', TV_HEARTH.x, TV_HEARTH.y);
   ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('CROSSING HEARTH', TV_HEARTH.x, TV_HEARTH.y + 26);
   drawWayshrineObj(TV_WAYSHRINE.x, TV_WAYSHRINE.y, state.wayshrines.thornmere);
-  // Sesh-Ri's caravan awning
-  { const ax = 52.2 * TILE, ay = 28 * TILE; ctx.fillStyle = '#7a5a2e'; ctx.fillRect(ax - 2, ay - 30, 4, 40); ctx.fillRect(ax + 62, ay - 30, 4, 40);
-    for (let i = 0; i < 8; i++) { ctx.fillStyle = i % 2 ? '#c94a3a' : '#e8d3a0'; ctx.fillRect(ax + i * 8, ay - 36, 8, 12); }
-    ctx.fillStyle = 'rgba(159, 214, 234, 0.8)'; ctx.fillRect(ax + 10, ay + 2, 8, 10); ctx.fillRect(ax + 22, ay + 4, 6, 8); }
+  // v0.19 Crossing: Brask's militia yard (packed earth, rail fence), Sesh-Ri's camp fire, then everyone's props
+  if (onCam((TV_MILITIA.x1 + TV_MILITIA.x2) / 2 * TILE, (TV_MILITIA.y1 + TV_MILITIA.y2) / 2 * TILE, 260)) {
+    drawTiledArea('tile_path', ...T2(TV_MILITIA), '#6b5638', 32);
+    const fx1 = TV_MILITIA.x1 * TILE, fy1 = TV_MILITIA.y1 * TILE, fx2 = TV_MILITIA.x2 * TILE, fy2 = TV_MILITIA.y2 * TILE, gap1 = 26.6 * TILE, gap2 = 29.6 * TILE;
+    const rail = (x1, y1, x2, y2) => { ctx.fillStyle = '#5a3820'; if (y1 === y2) { ctx.fillRect(x1, y1 - 16, x2 - x1, 3); ctx.fillRect(x1, y1 - 8, x2 - x1, 3); for (let x = x1; x <= x2; x += 32) ctx.fillRect(x - 2, y1 - 20, 5, 20); }
+      else { ctx.fillRect(x1 - 2, y1 - 20, 5, y2 - y1 + 20); for (let y = y1; y <= y2; y += 32) { ctx.fillStyle = '#7d5232'; ctx.fillRect(x1 - 4, y - 4, 9, 4); ctx.fillStyle = '#5a3820'; } } };
+    rail(fx1, fy1, fx2, fy1); rail(fx1, fy2, fx2, fy2); rail(fx2, fy1, fx2, fy2); rail(fx1, fy1, fx1, gap1); rail(fx1, gap2, fx1, fy2);
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('CROSSING MILITIA YARD', (fx1 + fx2) / 2, fy1 - 26);
+  }
+  if (onCam(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 120)) {
+    const f2 = 0.8 + Math.sin(state.time * 9 + 1) * 0.2;
+    ctx.fillStyle = `rgba(249, 115, 22, ${0.18 * f2})`; ctx.beginPath(); ctx.arc(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6b6658'; for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; ctx.fillRect(TV_CAMPFIRE.x + Math.cos(an) * 12 - 3, TV_CAMPFIRE.y + Math.sin(an) * 6 - 2, 6, 4); }
+    ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', TV_CAMPFIRE.x, TV_CAMPFIRE.y + 4);
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('TAMAR CARAVAN CAMP', 67.6 * TILE, 36.75 * TILE);
+  }
+  if (onCam(44.6 * TILE, 20 * TILE, 200)) { drawTiledArea('tile_path', 41 * TILE, 18 * TILE, 7.6 * TILE, 5 * TILE, '#6b5638', 32); ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('TOBIN’S STONE YARD', 44.6 * TILE, 18.6 * TILE); }
+  TV_DECOR.forEach(d => { if (onCam(d.x, d.y)) drawProp(d.k, d.x, d.y); });
   TV_HAY.forEach(h => { if (onCam(h.x, h.y)) drawProp('prop_hay', h.x, h.y); });
   TV_THORNS.forEach(t => { if (onCam(t.x, t.y)) drawProp('prop_thorns', t.x, t.y); });
   TV_DRUMS.forEach(d => { if (onCam(d.x, d.y)) drawProp('prop_drums', d.x, d.y + 8); });
@@ -7186,7 +7293,7 @@ function closeModals(clearQuestCtx = true, silent = false) {
 }
 
 const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '💍', junk: '🦴', use: '🧪' };
-const inTown = () => state.mapId === 'inn' || state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 440) || (state.mapId === 'anvil_reaches' && dist(getPlayer(), BH_HEARTH) < 440);
+const inTown = () => state.mapId === 'inn' || state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 640) || (state.mapId === 'anvil_reaches' && dist(getPlayer(), BH_HEARTH) < 440);
 function refreshBagBadge() {
   const n = state.bag.filter(it => (upgradeDelta(it) || 0) > 0).length;
   ['bagBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });
@@ -7710,7 +7817,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.18.2', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.19.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
