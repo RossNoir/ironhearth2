@@ -178,3 +178,8 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - Chat bubbles (`wfSay`, `drawSayBubble`): join / decline / busy / goodbye / arrive lines only; personalities come later. Teal dots on the minimap; "Wayfarer · Lv N" under their feet.
 - Dev Mode › Wayfarers: Spawn Here, Spawn in Party, Time Up.
 - Probes: `_wf.mjs` (roaming on every open map, no rewards from their kills, invite/decline, 28% cut, 40% floor, save, leaving rules, ~1 ms per frame), `_depotwf.mjs` (Millward cleared with two wayfarers: no wipes, boss times like Veteran hires).
+
+## v0.15.1 Auto-attack fix + melee swings
+- Auto-attack: with Auto ON, the controlled character now swings/shoots at any target you selected (tap or Tab) once in range, neutral or not yet aggroed (before, it only swung at mobs already fighting you or ones you'd opened on with a skill). A mob a Wayfarer has tagged is skipped unless you opened on it.
+- Melee swings (`startSwing`, `swingP`, `lunge`, `drawSlash`): Vanguard auto-attacks and melee skills (player, hires, Wayfarers) do a short lunge and a white slash arc toward the target, drawn on top of canopies. Enemies lunge too and leave three strike lines on whoever they hit (`hitFlash`, `drawHitFx`).
+- Sprite strips may now have a 3rd square frame = attack pose; `drawSpriteOrFallback(..., attacking)` shows it during a swing (party members). 1- and 2-frame strips work as before.

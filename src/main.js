@@ -2939,6 +2939,7 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
   }
 
   if (caster.id === 'main' && target && offensive.includes(skill.id)) { state.engagedId = target.id; state.stance = 'ENGAGE'; }
+  if (target && target.maxHp && CLASS_DEFS[caster.cls].range < 100 && skill.range > 0 && skill.range <= 100) startSwing(caster, target);
   if (caster.id === state.controlledId && skill.castTime && !bypassCast) {
     state.playerCast = { skillIdx: slotIdx, target, timer: 0, duration: Math.max(0.3, skill.castTime - fx(caster, 'castFaster')), name: skill.name };
     Sfx.play('cast_start');
@@ -3746,13 +3747,15 @@ function update(dt) {
     if (m.id === state.controlledId && m.hp > 0) {
       m.autoTimer -= dt;
       const t = getTargetEnemy();
-      const swing = t && state.autoAttack && (state.engagedId === t.id || (t.inCombat && t.disposition === 'hostile') || (t.inCombat && t.kind !== 'dummy'));
+      // v0.15.1: Auto ON + a target you selected (tap or Tab) = swing as soon as you're in range, neutral or not.
+      // (A mob another adventurer has tagged is left alone unless you opened on it with a skill.)
+      const swing = t && state.autoAttack && (state.engagedId === t.id || !t.wfTag);
       if (swing && !t.evading && !state.playerCast && m.autoTimer <= 0 && dist(m, t) <= CLASS_DEFS[m.cls].range + 16) {
         state.engagedId = t.id; state.stance = 'ENGAGE';
         m.autoTimer = 1.25;
         const pow = getMemberStats(m).power * (1 + fx(m, 'autoPct'));
         if (CLASS_DEFS[m.cls].range > 100) fireProjectile(m, t, CLASS_DEFS[m.cls].color, pow * 0.72, false);
-        else dealDamage(m, t, pow * 0.78, m.cls === 'vanguard' ? 1.5 : 1.0, false, '#e2e8f0');
+        else { startSwing(m, t); dealDamage(m, t, pow * 0.78, m.cls === 'vanguard' ? 1.5 : 1.0, false, '#e2e8f0'); }
       }
     } else if (m.hp > 0) updateCompanionAI(m, idx, dt);
   });
@@ -3781,7 +3784,7 @@ function update(dt) {
   }
 
   mapEnemies.forEach(e => updateEnemy(e, dt));
-  updateWayfarers(dt);
+  updateWayfarers(dt); tickSwings(dt);
   state.wfCheckT = (state.wfCheckT || 0) - dt; if (state.wfCheckT <= 0) { state.wfCheckT = 1; checkWayfarerParty(); }
   state.party.forEach(m => { if (m.say && m.say.until < state.time) m.say = null; });
   state.nodes.forEach(n => { if (n.respawn > 0) n.respawn -= dt; });
@@ -3927,7 +3930,7 @@ function companionMove(m, target, def, dt, player, ox, oy) {
       m.autoTimer = 1.35;
       const pow = getMemberStats(m).power * (1 + fx(m, 'autoPct'));
       if (def.range > 100) fireProjectile(m, target, def.color, pow * 0.65, false);
-      else dealDamage(m, target, pow * 0.72, m.cls === 'vanguard' ? 1.8 : 1.0, false, '#cbd5e1');
+      else { startSwing(m, target); dealDamage(m, target, pow * 0.72, m.cls === 'vanguard' ? 1.8 : 1.0, false, '#cbd5e1'); }
     }
   } else {
     const fx = player.x + ox, fy = player.y + oy, d = Math.hypot(fx - m.x, fy - m.y);
@@ -4626,7 +4629,7 @@ function updateWayfarers(dt) {
       w.facing = e.x > w.x ? 1 : -1; w.animPhase += dt * 3;
       w.atkT -= dt;
       if (w.atkT <= 0) {
-        w.atkT = 1.4;
+        w.atkT = 1.4; if (w.cls === 'vanguard') startSwing(w, e);
         const hit = Math.max(1, Math.round(e.maxHp * (0.1 + Math.random() * 0.04) * Math.max(0.6, 1 + (w.level - e.level) * 0.08)));
         e.hp -= hit;
         if (onCam(e.x, e.y)) { spawnText(e.x + (Math.random() * 14 - 7), e.y - 24, String(hit), '#94a3b8', 11); burst(e.x, e.y, CLASS_DEFS[w.cls].color, 4, { speed: 80, life: 0.35 }); }
@@ -4741,7 +4744,7 @@ function updateEnemy(e, dt) {
     e.inCombat = false; e.cast = null; e.threat = {};
     const d = dist(e, w);
     if (d > 40) { const sp = 100 * dt, dx = (w.x - e.x) / d * sp, dy = (w.y - e.y) / d * sp; if (!blockedAt(e.x + dx, e.y)) e.x += dx; if (!blockedAt(e.x, e.y + dy)) e.y += dy; if (Math.abs(dx) > 0.1) e.facing = dx > 0 ? 1 : -1; }
-    else { e.attackTimer -= dt; if (e.attackTimer <= 0) { e.attackTimer = 1.65; wfTakeHit(w, e); } }
+    else { e.attackTimer -= dt; if (e.attackTimer <= 0) { e.attackTimer = 1.65; startSwing(e, w); if (onCam(w.x, w.y)) hitFlash(w, e); wfTakeHit(w, e); } }
     return;
   }
 
@@ -4889,7 +4892,7 @@ function updateEnemy(e, dt) {
     if (Math.abs(dx) > 0.1) e.facing = dx > 0 ? 1 : -1;
   } else {
     e.attackTimer -= dt;
-    if (e.attackTimer <= 0) { e.attackTimer = 1.65; damagePartyMember(target, e.damage); }
+    if (e.attackTimer <= 0) { e.attackTimer = 1.65; startSwing(e, target); hitFlash(target, e); damagePartyMember(target, e.damage); }
   }
 }
 
@@ -4912,13 +4915,48 @@ function drawTiledArea(assetKey, x, y, w, h, fallbackColor, tileSize = 32) {
   ctx.restore(); return true;
 }
 
-function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, fallbackFn) {
+// ---- v0.15.1 melee swings: a quick lunge toward the target and a slash arc (party) or strike flash (enemies)
+const SWING_T = 0.26;
+function startSwing(a, t) { if (!a || !t) return; a.swingT = SWING_T; a.swingA = Math.atan2(t.y - a.y, t.x - a.x); if (Math.abs(t.x - a.x) > 2) a.facing = t.x > a.x ? 1 : -1; }
+const swingP = a => a.swingT > 0 ? 1 - a.swingT / SWING_T : -1;   // 0..1 while swinging
+const lunge = a => { const p = swingP(a); if (p < 0) return [0, 0]; const k = Math.sin(p * Math.PI) * 7; return [Math.cos(a.swingA) * k, Math.sin(a.swingA) * k * 0.6]; };
+function tickSwings(dt) {
+  state.party.forEach(m => { if (m.swingT > 0) m.swingT -= dt; });
+  wfList().forEach(w => { if (w.swingT > 0) w.swingT -= dt; });
+  getMapEnemies().forEach(e => { if (e.swingT > 0) e.swingT -= dt; });
+  if (state.hitFx) state.hitFx = state.hitFx.filter(h => (h.t -= dt) > 0);
+}
+function hitFlash(victim, e) { (state.hitFx || (state.hitFx = [])).push({ x: victim.x, y: victim.y - 8, a: Math.atan2(victim.y - e.y, victim.x - e.x), t: 0.18, big: e.tier !== 'normal' }); }
+function drawSlash(m) {   // white crescent swept across the front of a melee swing
+  const p = swingP(m); if (p < 0) return;
+  const a = m.swingA, cx = m.x + Math.cos(a) * 6, cy = m.y - 6 + Math.sin(a) * 4, r = 33;
+  const a0 = a - 1.25, a1 = a0 + 2.5 * Math.min(1, p * 1.7), fade = 1 - Math.max(0, p - 0.45) / 0.55;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = `rgba(15, 23, 42, ${0.35 * fade})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();   // dark rim so it reads on grass and snow
+  ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * fade})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
+  ctx.strokeStyle = `rgba(186, 230, 253, ${0.7 * fade})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r - 7, a0 + 0.25, a1); ctx.stroke();
+  ctx.fillStyle = `rgba(255, 255, 255, ${fade})`; ctx.beginPath(); ctx.arc(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, 3.5, 0, Math.PI * 2); ctx.fill();   // the blade's leading edge
+  ctx.restore();
+}
+function drawHitFx() {
+  if (!state.hitFx) return;
+  ctx.save(); ctx.lineCap = 'round';
+  state.hitFx.forEach(h => {   // three short claw/strike lines across the victim
+    const k = h.t / 0.18, L = h.big ? 16 : 11; ctx.strokeStyle = `rgba(254, 226, 226, ${k})`; ctx.lineWidth = h.big ? 3 : 2;
+    const px = -Math.sin(h.a), py = Math.cos(h.a);
+    for (let i = -1; i <= 1; i++) { const ox = px * i * 6, oy = py * i * 6; ctx.beginPath(); ctx.moveTo(h.x + ox - Math.cos(h.a + 0.5) * L, h.y + oy - Math.sin(h.a + 0.5) * L); ctx.lineTo(h.x + ox + Math.cos(h.a + 0.5) * L, h.y + oy + Math.sin(h.a + 0.5) * L); ctx.stroke(); }
+  });
+  ctx.restore();
+}
+
+// Sprite strips: 1 frame, 2 frames (walk), or 3+ frames (frame 3 = attack pose, shown during a swing). Frames are square.
+function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, fallbackFn, attacking = false) {
   const img = typeof assetKey === 'string' ? AssetManager.get(assetKey) : assetKey;
   if (!img) { fallbackFn(); return; }
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-  const isTwoFrame = iw >= ih * 1.8;
-  const frameW = isTwoFrame ? Math.floor(iw / 2) : iw;
-  const frameIdx = isTwoFrame ? (Math.floor(animPhase) % 2) : 0;
+  const frames = iw >= ih * 1.8 ? Math.max(2, Math.round(iw / ih)) : 1;
+  const frameW = Math.floor(iw / frames);
+  const frameIdx = attacking && frames >= 3 ? 2 : frames >= 2 ? (Math.floor(animPhase) % 2) : 0;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   if (facing < 0) ctx.scale(-1, 1);
   ctx.drawImage(img, frameIdx * frameW, 0, frameW, ih, -drawW / 2, -drawH / 2, drawW, drawH);
@@ -5330,11 +5368,13 @@ function drawPartyMember(m) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'; ctx.beginPath(); ctx.arc(m.x - 9, m.y - 15, 4, 0, Math.PI * 2); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
   }
-  drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x, m.y - 4 + bob, 48, 48, m.facing, m.animPhase, () => {
-    ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10, m.y - 12 + bob, 20, 20);
-    ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7, m.y - 22 + bob, 14, 11);
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + (m.facing > 0 ? 1 : -5), m.y - 18 + bob, 3, 3);
-  });
+  const [lx, ly] = lunge(m);
+  drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
+    ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10 + lx, m.y - 12 + bob + ly, 20, 20);
+    ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7 + lx, m.y - 22 + bob + ly, 14, 11);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + lx + (m.facing > 0 ? 1 : -5), m.y - 18 + bob + ly, 3, 3);
+  }, swingP(m) >= 0);
+
   if (m.hp <= 0) { ctx.globalAlpha = 0.7; ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('💀', m.x, m.y - 30); ctx.globalAlpha = 1; }
   ctx.fillStyle = isPlayer ? '#ffffff' : '#cbd5e1'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
   ctx.fillText(m.name, m.x, m.y - 28);
@@ -5350,7 +5390,8 @@ function drawEnemy(e) {
     ctx.strokeStyle = dispColor; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(e.x, e.y + radius * 0.65, radius + 8, radius * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
   }
-  drawSpriteOrFallback(e.spriteKey, e.x, e.y - 2, drawSize, drawSize, e.facing, e.animPhase, () => {
+  const [elx, ely] = lunge(e);
+  drawSpriteOrFallback(e.spriteKey, e.x + elx, e.y - 2 + ely, drawSize, drawSize, e.facing, e.animPhase, () => {
     ctx.fillStyle = e.tier === 'boss' ? '#991b1b' : e.tier === 'rare' ? '#6b21a8' : e.kind === 'wolf' ? '#64748b' : e.kind === 'boar' ? '#78350f' : e.kind === 'surveyor' ? '#1d4ed8' : '#b91c1c';
     ctx.fillRect(e.x - radius, e.y - radius, radius * 2, radius * 1.8);
     if (e.tier !== 'normal') { ctx.strokeStyle = e.tier === 'boss' ? '#f59e0b' : '#cbd5e1'; ctx.lineWidth = 2.5; ctx.strokeRect(e.x - radius, e.y - radius, radius * 2, radius * 1.8); }
@@ -5469,6 +5510,7 @@ function render() {
   if (trees) for (const t of trees) if (t.x > vx0 - 60 && t.x < vx1 + 60 && t.base > vy0 && t.base < vy1 + 140) drawList.push({ y: t.base - 14, t: 3, o: t });
   drawList.sort((a, b) => a.y - b.y);
   for (const d of drawList) { if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); drawSayBubble(d.o); } }
+  state.party.forEach(drawSlash); wfList().forEach(drawSlash); drawHitFx();   // effects on top: canopies never hide a swing
 
   if (activeInteract && !isAnyModalOpen()) {
     const px = activeInteract.x, py = activeInteract.y - 58;
@@ -6468,10 +6510,10 @@ document.getElementById('errBanner').addEventListener('click', e => e.currentTar
 // ==================== STARTUP ====================
 applyHudMode();
 { const cm = navigator.userAgent.match(/Chrome\/(\d+)/), el = document.getElementById('uaInfo');
-  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.15.0`; };
+  const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.15.1`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.15.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.15.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -6501,5 +6543,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
