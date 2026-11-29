@@ -4,7 +4,7 @@
 let ac = null, master = null, volume = 0.7, muted = false, noiseBuf = null;
 const files = {};          // name -> HTMLAudioElement (when a real file exists)
 const lastAt = {};         // throttle per sound
-const GAP = { telegraph: 0.25, zap: 0.15, steam: 0.3, hit: 0.06, coin: 0.12, quest_progress: 0.15, heal: 0.12, ui_error: 0.3, ui_click: 0.05, enemy_cast: 0.4, hurt: 0.12, missile: 0.05, gather: 0.2, loot: 0.1 };
+const GAP = { bow: 0.05, bark: 0.4, telegraph: 0.25, zap: 0.15, steam: 0.3, hit: 0.06, coin: 0.12, quest_progress: 0.15, heal: 0.12, ui_error: 0.3, ui_click: 0.05, enemy_cast: 0.4, hurt: 0.12, missile: 0.05, gather: 0.2, loot: 0.1 };
 
 function ctx() {
   if (ac) return ac;
@@ -98,7 +98,14 @@ const R = {
   zone: () => noise(0.5, { vol: 0.06, type: 'bandpass', f: 400, to: 1200, q: 0.7, a: 0.15 }),
   inn: () => { noise(0.12, { vol: 0.12, type: 'lowpass', f: 600 }); tone(196, 0.16, { type: 'triangle', vol: 0.08, at: 0.05 }); },
   hire: () => { tone(784, 0.1, { type: 'triangle', vol: 0.12 }); tone(1047, 0.2, { type: 'triangle', vol: 0.12, at: 0.09 }); },
-  waystone: () => { tone(880, 0.35, { type: 'sine', vol: 0.1, to: 1320 }); noise(0.3, { vol: 0.05, type: 'highpass', f: 5000, at: 0.1 }); }
+  waystone: () => { tone(880, 0.35, { type: 'sine', vol: 0.1, to: 1320 }); noise(0.3, { vol: 0.05, type: 'highpass', f: 5000, at: 0.1 }); },
+  // v0.17 Ranger & Con
+  bow: () => { tone(220, 0.09, { type: 'triangle', vol: 0.12, to: 110 }); noise(0.08, { vol: 0.08, type: 'highpass', f: 3000, at: 0.02 }); },
+  bark: () => { tone(320, 0.07, { type: 'square', vol: 0.06, to: 220 }); tone(300, 0.08, { type: 'square', vol: 0.05, to: 200, at: 0.11 }); },
+  stealth: () => noise(0.35, { vol: 0.08, type: 'bandpass', f: 1800, to: 300, q: 0.8, a: 0.04 }),
+  unstealth: () => noise(0.22, { vol: 0.07, type: 'bandpass', f: 400, to: 1600, q: 0.8 }),
+  smoke: () => { noise(0.5, { vol: 0.12, type: 'lowpass', f: 900, to: 200 }); tone(90, 0.2, { type: 'sine', vol: 0.08, to: 50 }); },
+  pickpocket: () => { tone(1568, 0.05, { type: 'triangle', vol: 0.07 }); tone(2093, 0.07, { type: 'triangle', vol: 0.06, at: 0.05 }); }
 };
 export const NAMES = Object.keys(R);
 

@@ -49,6 +49,12 @@ const ASSET_MANIFEST = [
   { key: 'sprite_vanguard', category: 'sprites', label: 'Vanguard (Tank)',   path: './assets/sprites/vanguard.png', sizeHint: '32×32 or 64×32' },
   { key: 'sprite_arcanist', category: 'sprites', label: 'Arcanist (DPS)',    path: './assets/sprites/arcanist.png', sizeHint: '32×32 or 64×32' },
   { key: 'sprite_mender',   category: 'sprites', label: 'Mender (Healer)',   path: './assets/sprites/mender.png',   sizeHint: '32×32 or 64×32' },
+  { key: 'sprite_ranger',   category: 'sprites', label: 'Ranger (DPS)',      path: './assets/sprites/ranger.png',   sizeHint: '72×24 (idle, walk, attack)' },
+  { key: 'sprite_con',      category: 'sprites', label: 'Con (DPS)',         path: './assets/sprites/con_thief.png', sizeHint: '72×24 (idle, walk, attack)' },
+  { key: 'sprite_pet_hound', category: 'sprites', label: 'Ranger Pet: Hound', path: './assets/sprites/pet_hound.png', sizeHint: '48×24' },
+  { key: 'sprite_pet_hawk',  category: 'sprites', label: 'Ranger Pet: Hawk',  path: './assets/sprites/pet_hawk.png',  sizeHint: '48×24' },
+  { key: 'sprite_pet_lynx',  category: 'sprites', label: 'Ranger Pet: Lynx',  path: './assets/sprites/pet_lynx.png',  sizeHint: '48×24' },
+  { key: 'npc_vess',        category: 'npcs',    label: 'Vess (Con trainer)', path: './assets/npcs/vess.png',      sizeHint: '48×24' },
   { key: 'sprite_wolf',     category: 'sprites', label: 'Forest Wolf',       path: './assets/sprites/wolf.png',     sizeHint: '32×32 or 64×32' },
   { key: 'sprite_boar',     category: 'sprites', label: 'Forest Boar',       path: './assets/sprites/boar.png',     sizeHint: '32×32 or 64×32' },
   { key: 'sprite_surveyor', category: 'sprites', label: 'Meridian Surveyor', path: './assets/sprites/surveyor.png', sizeHint: '32×32 or 64×32' },
@@ -903,6 +909,12 @@ const QUEST_GIVERS = [
     x: 33.6 * TILE, y: 17.7 * TILE, kind: 'trainer',
     idleLine: 'Hearthcraft is learned, not rented. Show me what the road taught you.'
   },
+  {   // v0.17: the Cons' teacher works the alley behind the Quartermaster
+    id: 'vess', map: 'ironhearth', name: 'Vess', title: 'Back-Alley Trainer · All Disciplines',
+    assetKey: 'npc_vess', icon: '🪙', color: '#a78bfa', accent: '#2e1065',
+    x: 21.4 * TILE, y: 12.3 * TILE, kind: 'trainer',
+    idleLine: 'Kova teaches you to stand in front of the trouble. I teach you to be standing behind it. Same fee.'
+  },
   {
     id: 'ilse', map: 'whispering_woods', name: 'Warden Ilse', title: "Ranger's Rest Trainer",
     assetKey: 'npc_ilse', icon: '🏹', color: '#86efac', accent: '#14532d',
@@ -1256,7 +1268,7 @@ Object.assign(QUEST_DEFS, {
 // Story: Meridian seized Millward Depot, is draining Thornmere's Hearthcraft through its pylons into new "draw-cells",
 // and dumps the spent cells in the Seep. Chains: Reeve (story) · Pell (farms) · Sesh-Ri (assay & the recharge secret) · Osk (the yard) · board.
 const valeGear = (slot, rarity, names) => () => {
-  const cls = getPlayer().cls, it = makeItem(cls, slot, rarity, Math.max(7, state.level), typeof names === 'string' ? names : names[cls]);
+  const cls = getPlayer().cls, it = makeItem(cls, slot, rarity, Math.max(7, state.level), typeof names === 'string' ? names : gearName(names, cls, slot));
   it.uid = 'q_' + Date.now() + '_' + Math.floor(Math.random() * 999); if (slot === 'ring') it.classes = null; return it;
 };
 Object.assign(QUEST_DEFS, {
@@ -1506,7 +1518,7 @@ Object.assign(QUEST_DEFS, {
 // vein in secret; Meridian's draw-cells and a Halcyon buyer pay for it. Chains: Hild (story) · Mott (Station Nine) · Brin (terraces) ·
 // Slagg (the sealing) · the notice stone. Ends at the sealed head of Shaft Nine (dungeon next update).
 const reachGear = (slot, rarity, names) => () => {
-  const cls = getPlayer().cls, it = makeItem(cls, slot, rarity, Math.max(12, state.level), typeof names === 'string' ? names : names[cls]);
+  const cls = getPlayer().cls, it = makeItem(cls, slot, rarity, Math.max(12, state.level), typeof names === 'string' ? names : gearName(names, cls, slot));
   it.uid = 'q_' + Date.now() + '_' + Math.floor(Math.random() * 999); if (slot === 'ring') it.classes = null; return it;
 };
 Object.assign(QUEST_DEFS, {
@@ -1857,8 +1869,37 @@ const CLASS_DEFS = {
       { id: 'silenceDispel',   name: 'Silence',           icon: '🔕', cd: 11.0, cost: 12, range: 245, desc: 'Interrupts enemy spellcasting.' },
       { id: 'divineHalo',      name: 'Divine Halo',       icon: '👼', cd: 25.0, cost: 34, range: 300, desc: 'Big party heal + protective shield.' }
     ]
+  },
+  // v0.17: bow at range, short sword up close (switches by itself), and an animal companion
+  ranger: {
+    id: 'ranger', name: 'Ranger', role: 'DPS', color: '#84cc16',
+    resName: 'Focus', resColor: '#facc15', maxRes: 100, regen: 10,
+    baseHp: 150, hpPerLv: 22, basePower: 17.5, powerPerLv: 3.9, range: 230, melee: 74,
+    skills: [
+      { id: 'aimedShot',   name: 'Aimed Shot',   icon: '🏹', cd: 3.0,  cost: 22, range: 250, desc: 'Heavy bow shot. Your main damage.' },
+      { id: 'twinSlash',   name: 'Twin Slash',   icon: '⚔️', cd: 5.0,  cost: 18, range: 72, melee: true, desc: 'Two fast sword cuts when a foe is close.' },
+      { id: 'sicEm',       name: 'Sic ’Em',      icon: '🐾', cd: 9.0,  cost: 15, range: 260, desc: 'Your pet pounces for a big hit and draws the foe.' },
+      { id: 'fallBack',    name: 'Fall Back',    icon: '💨', cd: 14.0, cost: 10, range: 0,   desc: 'Leap away and slow your target (3s).' },
+      { id: 'pinningShot', name: 'Pinning Shot', icon: '📌', cd: 10.0, cost: 12, range: 250, desc: 'Interrupts enemy spellcasting.' },
+      { id: 'volley',      name: 'Volley',       icon: '🌧️', cd: 22.0, cost: 35, range: 260, desc: 'Arrows rain on an area in three waves.' }
+    ]
+  },
+  // v0.17: knives, stealth and dirty tricks
+  con: {
+    id: 'con', name: 'Con', role: 'DPS', color: '#a78bfa',
+    resName: 'Nerve', resColor: '#e879f9', maxRes: 100, regen: 14,
+    baseHp: 140, hpPerLv: 21, basePower: 18.5, powerPerLv: 4.1, range: 56,
+    skills: [
+      { id: 'shiv',         name: 'Shiv',           icon: '🔪', cd: 2.2,  cost: 18, range: 62, melee: true, desc: 'Quick knife. Hits harder while the foe is busy with someone else.' },
+      { id: 'shadow',       name: 'Shadow',         icon: '🌑', cd: 2.0,  cost: 0,  range: 0,   desc: 'Stealth (out of combat). Hires hold back. Press again to step out.' },
+      { id: 'ambush',       name: 'Ambush',         icon: '🗡️', cd: 8.0,  cost: 30, range: 66, melee: true, desc: 'From Shadow only: a huge opener that stuns 2s.' },
+      { id: 'smokeBomb',    name: 'Smoke Bomb',     icon: '💭', cd: 20.0, cost: 20, range: 0,   desc: 'Drop all enemy attention on you and vanish for 3s.' },
+      { id: 'throatJab',    name: 'Throat Jab',     icon: '✋', cd: 10.0, cost: 15, range: 66, melee: true, desc: 'Interrupts enemy spellcasting.' },
+      { id: 'thousandCuts', name: 'Thousand Cuts',  icon: '🌪️', cd: 18.0, cost: 35, range: 0,   desc: 'A flurry that cuts everything around you.' }
+    ]
   }
 };
+const ALL_CLASSES = ['vanguard', 'arcanist', 'mender', 'ranger', 'con'];
 
 // ==================== GAME STATE ====================
 const state = {
@@ -1924,7 +1965,7 @@ function createMember(cls, x, y, extra = {}) {
 }
 // ==================== ABILITIES (trainer) & TALENTS ====================
 // Hotbar slot -> level it becomes trainable. Two abilities at Lv 1 so every class can solo; interrupts at Lv 4.
-const SKILL_UNLOCK = { vanguard: [1, 4, 6, 1, 2, 8], arcanist: [1, 4, 1, 6, 2, 8], mender: [1, 4, 1, 6, 2, 8] };
+const SKILL_UNLOCK = { vanguard: [1, 4, 6, 1, 2, 8], arcanist: [1, 4, 1, 6, 2, 8], mender: [1, 4, 1, 6, 2, 8], ranger: [1, 4, 1, 6, 2, 8], con: [1, 1, 2, 6, 2, 8] };
 const RANK_LEVELS = [12, 16, 20];                        // Rank 2/3/4 (each +20% effect)
 const maxRankAt = lv => 1 + RANK_LEVELS.filter(r => r <= lv).length;
 const trainCost = lv => Math.max(1, Math.round(1.5 * lv * lv));
@@ -1960,7 +2001,7 @@ function getFx(m) {
   }
   return m._fx;
 }
-const fx = (m, k) => (m && getFx(m)[k]) || 0;
+const fx = (m, k) => (m && !m.isPet && getFx(m)[k]) || 0;
 const partyAura = k => state.party.reduce((a, p) => a + fx(p, k), 0);
 const specName = m => { const t = treeOf(m.cls, m.spec); return t ? t.name : ''; };
 const hirelings = () => state.party.filter(m => m.id !== 'main');
@@ -1974,12 +2015,12 @@ const hasGear = m => !!(m.equipment && (m.equipment.weapon || m.equipment.armor 
 // A hire's built-in gear = the average uncommon set (one level below) for their class, so every class keeps pace with you
 function hireKit(cls, lv) {
   const L = Math.max(1, lv - 1), u = 1.25, type = ARMOR_TYPE[cls];
-  let power = (5 + L * 2.5) * u * (cls === 'arcanist' ? 1.12 : 1) + (2 + L) * u, hp = (cls === 'vanguard' ? (2 + L * 2) * u : 0) + (8 + 5 * L) * u;
+  let power = (5 + L * 2.5) * u * (WEAPON_POW[cls] || 1) + (2 + L) * u, hp = (cls === 'vanguard' ? (2 + L * 2) * u : 0) + (8 + 5 * L) * u;
   const arm = type === 'Plate' ? [18 + 11 * L, 1 + 0.7 * L] : type === 'Cloth' ? [10 + 7 * L, 3 + 1.3 * L] : [14 + 9 * L, 2 + L];
   hp += arm[0] * u * 1.6; power += arm[1] * u * 1.6;   // armour + boots (0.6)
   return { power, hp };
 }
-const HIRE_POW = { vanguard: 1.05, arcanist: 0.95, mender: 1 }, HIRE_HP = { vanguard: 0.92, arcanist: 1, mender: 1 };   // per-class fine tuning of hire damage (AI rotation differs from yours)
+const HIRE_POW = { vanguard: 1.05, arcanist: 0.95, mender: 1, ranger: 0.75, con: 0.88 }, HIRE_HP = { vanguard: 0.92, arcanist: 1, mender: 1, ranger: 1, con: 1 };   // per-class fine tuning of hire damage (AI rotation differs from yours)
 function getMemberStats(m) {
   const def = CLASS_DEFS[m.cls], lv = memberLevel(m);
   let bonusHp = 0, bonusPow = 0;
@@ -2180,7 +2221,7 @@ function initNewGame(cls) {
   state.controlledId = 'main'; state.stance = 'ENGAGE'; state.autoAttack = true; state.engagedId = null;
   state.bag = []; state.playerCast = null; state.selectedAllyId = null;
   state.quests = { active: {}, completed: {} };
-  state.inns = {}; state.currentInn = null; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
+  state.inns = {}; state.currentInn = null; state.petKind = null; state.stolen = 0; state.stealth = null; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
   state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; talentVer++;
   state.depot = mdDefaults(); state.wf = {}; state.dungeons = { slagborn_hollow: mdDefaults() }; state.denStash = false;
   state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= 1) state.known[i] = 1; });
@@ -2203,10 +2244,10 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
-      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, currentInn: state.currentInn || null, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(),
+      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, currentInn: state.currentInn || null, petKind: state.petKind || null, stolen: state.stolen || 0, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
-        share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y, wfUntil: m.wfUntil, wfWipes: m.wfWipes }))
+        share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y, wfUntil: m.wfUntil, wfWipes: m.wfWipes, petKind: m.petKind || null }))
     };
     if (state.character) { Profile.writeSave(state.character.id, payload); Profile.touchChar(state.character.id, { level: state.level, mapId: outerMapId(), played: Date.now() }); }
     if (showMsg) showToast('💾 Game Saved Offline!');
@@ -2240,6 +2281,7 @@ function loadGame(data, cls) {
     if (data.inns) state.inns = data.inns;
     if (data.hearth) state.hearth = { bind: INNS[data.hearth.bind] ? data.hearth.bind : 'ironhearth', cd: data.hearth.cd || 0 };
     state.currentInn = INNS[data.currentInn] ? data.currentInn : state.hearth.bind;
+    state.petKind = PET_DEFS[data.petKind] ? data.petKind : null; state.stolen = data.stolen || 0;
     state.playTime = data.playTime || 0;
     // abilities: pre-0.8 characters keep everything they had reached, free
     if (data.known) state.known = data.known;
@@ -2264,7 +2306,7 @@ function loadGame(data, cls) {
       if (data.main) { main.x = data.main.x ?? main.x; main.y = data.main.y ?? main.y; main.equipment = fill(data.main.equipment); }
       (data.hirelings || []).forEach(h => {
         if (!CLASS_DEFS[h.cls]) return;
-        const m = createMember(h.cls, h.x ?? main.x, h.y ?? main.y, { id: h.id, spec: treeOf(h.cls, h.spec) ? h.spec : defaultSpec(h.cls), name: h.name, look: h.look, tier: h.tier, level: h.level || 1, xp: Math.round(h.xp || 0),
+        const m = createMember(h.cls, h.x ?? main.x, h.y ?? main.y, { id: h.id, spec: treeOf(h.cls, h.spec) ? h.spec : defaultSpec(h.cls), name: h.name, look: h.look, tier: h.tier, level: h.level || 1, xp: Math.round(h.xp || 0), petKind: PET_DEFS[h.petKind] ? h.petKind : null,
           hpMul: h.hpMul || 1, powMul: h.powMul || 1, share: h.share || 0, earned: h.earned || 0, isAlt: !!h.isAlt, altId: h.altId || null, equipment: fill(h.equipment),
           wfUntil: h.wfUntil, wfWipes: h.wfWipes || 0 });
         state.party.push(m);
@@ -2289,7 +2331,7 @@ function loadGame(data, cls) {
 let restedGain = 0;
 const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'zone_woods', thornmere: 'zone_thornmere', millward: 'dungeon_millward', anvil_reaches: 'zone_anvil_reaches' };
 function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); Music.play(ZONE_MUSIC[outerMapId()], 2000); }
-const defaultSpec = cls => cls === 'vanguard' ? 'bulwark' : cls === 'mender' ? 'dawn' : 'ember';
+const defaultSpec = cls => ({ vanguard: 'bulwark', mender: 'dawn', arcanist: 'ember', ranger: 'marksman', con: 'knifework' })[cls] || 'ember';
 function applyIdentity(meta) {
   const m = state.party[0];
   if (m) { m.name = meta.name; m.look = meta.look; }
@@ -2325,6 +2367,7 @@ function returnToTitle() { saveGame(false); closeModals(); showTitle('main'); }
 // camera along one axis: follow and clamp to the map, or centre a map smaller than the screen (inn interiors)
 const camAxis = (p, size, view) => size <= view ? (size - view) / 2 : Math.max(0, Math.min(size - view, p - view / 2));
 function transitionToMap(mapId, x, y, toastMsg = null) {
+  state.stealth = null; state.party.forEach(m => { m.hold = null; });
   if (state.mapId !== mapId) Sfx.play('zone');
   if (DUNGEON_DEFS[state.mapId]) dgStandDown(state.mapId);
   if (DUNGEON_DEFS[mapId] && mapId !== state.mapId) dgStandDown(mapId);
@@ -2718,6 +2761,10 @@ function drawFx(ground) {
       const arc = f.arc || 1.6, a0 = f.ang - arc / 2 + arc * k * 0.3;
       ctx.globalAlpha = 1 - k; ctx.strokeStyle = f.color; ctx.lineWidth = f.w * (1 - k * 0.6); ctx.lineCap = 'round';
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.8 + k * 0.3), a0, a0 + arc * Math.min(1, k * 2.5)); ctx.stroke(); ctx.lineCap = 'butt';
+    } else if (f.type === 'arrowdrop') {   // v0.17 Volley: an arrow falling into the ground
+      const y = f.y - 90 * (1 - k); ctx.globalAlpha = k < 0.85 ? 1 : (1 - k) / 0.15;
+      ctx.strokeStyle = '#7d5232'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(f.x - 4, y - 18); ctx.lineTo(f.x, y); ctx.stroke();
+      ctx.strokeStyle = '#d9f99d'; ctx.beginPath(); ctx.moveTo(f.x - 7, y - 18); ctx.lineTo(f.x - 4, y - 18); ctx.lineTo(f.x - 2, y - 22); ctx.stroke();
     } else if (f.type === 'line') {
       ctx.globalAlpha = 1 - k; ctx.strokeStyle = f.color; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(f.a.x, f.a.y - 8); ctx.lineTo(f.b.x, f.b.y - 8); ctx.stroke();
@@ -2743,8 +2790,9 @@ function drawRunes(x, y, color, t, r = 22) {
 }
 
 // ==================== LOOT & GEAR (armor types, class weapons, junk, selling) ====================
-const ARMOR_TYPE = { vanguard: 'Plate', arcanist: 'Cloth', mender: 'Leather' };
-const WEAPON_TYPES = { vanguard: ['Sword', 'Axe', 'Warhammer'], arcanist: ['Staff', 'Wand', 'Orb'], mender: ['Mace', 'Censer', 'Scepter'] };
+const ARMOR_TYPE = { vanguard: 'Plate', arcanist: 'Cloth', mender: 'Leather', ranger: 'Leather', con: 'Leather' };
+const WEAPON_TYPES = { vanguard: ['Sword', 'Axe', 'Warhammer'], arcanist: ['Staff', 'Wand', 'Orb'], mender: ['Mace', 'Censer', 'Scepter'], ranger: ['Bow', 'Longbow', 'Recurve'], con: ['Daggers', 'Knives', 'Stilettos'] };
+const WEAPON_POW = { arcanist: 1.12, ranger: 1.06, con: 1.08 };
 const GEAR_NAMES = {
   vanguard: { Sword: ['Longsword', 'Bastion Blade', 'Gate-Warden Sword'], Axe: ['Bearded Axe', 'Cleaver', 'Timber Axe'], Warhammer: ['Warhammer', 'Shaft Maul', 'Anvil Hammer'],
               armor: ['Breastplate', 'Plate Hauberk', 'Bulwark Cuirass'], boots: ['Sabatons', 'Plated Greaves', 'Ironshod Boots'] },
@@ -2752,6 +2800,10 @@ const GEAR_NAMES = {
               armor: ['Lamplight Robes', 'Spellweave Robe', 'Silk Vestments'], boots: ['Runed Slippers', 'Cloth Sandals', 'Ashwalker Slippers'] },
   mender:   { Mace: ['Sunforged Mace', 'Shrine Mace', 'Pilgrim Mace'], Censer: ['Dawn Censer', 'Hearth Censer', 'Smoke Censer'], Scepter: ['Shrine Scepter', 'Dawn Scepter', 'Bloom Scepter'],
               armor: ['Wolfhide Jerkin', 'Pilgrim’s Tunic', 'Leather Brigandine'], boots: ['Timberline Treads', 'Traveler Boots', 'Mossstep Boots'] },
+  ranger:   { Bow: ['Hunting Bow', 'Yew Bow', 'Warden Bow'], Longbow: ['Longbow', 'Ashwood Longbow', 'Ridgeline Longbow'], Recurve: ['Recurve Bow', 'Horn Recurve', 'Hearthwood Recurve'],
+              armor: ['Warden Leathers', 'Hooded Brigandine', 'Mossweave Jerkin'], boots: ['Warden Treads', 'Trailstalker Boots', 'Soft Hide Boots'] },
+  con:      { Daggers: ['Twin Daggers', 'Alley Daggers', 'Coin-Cutters'], Knives: ['Paired Knives', 'Quiet Knives', 'Lamp-Black Knives'], Stilettos: ['Stilettos', 'Needle Pair', 'Rooftop Stilettos'],
+              armor: ['Night Leathers', 'Pickpocket’s Coat', 'Shadow Jerkin'], boots: ['Softsoles', 'Cat-Step Boots', 'Rooftop Boots'] },
   ring: ['Copper Band', 'Signet of Vigor', 'Cinderloop Ring', 'Ember Loop', 'Waystone Ring']
 };
 const RARITY_ORDER = { poor: 0, common: 1, uncommon: 2, rare: 3, epic: 4 };
@@ -2767,7 +2819,7 @@ const JUNK = { briarwolf: ['Burr-Matted Pelt', 'Thorn-Snagged Fang'], thornling:
 
 const itemClasses = it => it.slot === 'junk' ? [] : (it.classes || null);   // null = anyone (rings & pre-0.7 items)
 const canEquip = (it, cls) => { if (it.slot === 'junk' || it.slot === 'use') return false; const c = itemClasses(it); return !c || c.includes(cls); };
-const CLASS_WEIGHT = { vanguard: [1.6, 0.34], arcanist: [2.4, 0.16], mender: [2.2, 0.2] };
+const CLASS_WEIGHT = { vanguard: [1.6, 0.34], arcanist: [2.4, 0.16], mender: [2.2, 0.2], ranger: [2.3, 0.2], con: [2.3, 0.2] };
 const itemScore = (it, cls) => { if (!it) return 0; const w = CLASS_WEIGHT[cls] || [2, 0.25], k = 1 + 0.08 * (it.temper || 0); return (it.power || 0) * k * w[0] + (it.hp || 0) * k * w[1]; };
 function upgradeDelta(it) { const p = getPlayer(); if (!p || !canEquip(it, p.cls)) return null; return Math.round(itemScore(it, p.cls) - itemScore(p.equipment[it.slot], p.cls)); }
 function sellValue(it) { if (it.slot === 'junk' || it.slot === 'use') return it.value || 2; return Math.max(1, Math.round((3 + (it.level || 1) * 2) * ([1, 1, 2, 4, 8][RARITY_ORDER[it.rarity] ?? 1]))); }
@@ -2779,13 +2831,22 @@ function itemTypeLabel(it) {
   return `${it.type || ARMOR_TYPE[c[0]]} ${it.slot === 'boots' ? 'Boots' : it.slot === 'armor' ? 'Chest' : ''} · ${c.map(k => CLASS_DEFS[k].name).join('/')}`.replace('  ', ' ');
 }
 
+const GEAR_NOUN = { ranger: { weapon: ['Longbow', 'Recurve', 'Hunting Bow'], armor: ['Leathers', 'Brigandine', 'Jerkin'], boots: ['Treads', 'Trail Boots', 'Striders'] },
+  con: { weapon: ['Knives', 'Stilettos', 'Daggers'], armor: ['Coat', 'Night Leathers', 'Jerkin'], boots: ['Softsoles', 'Cat-Steps', 'Quiet Boots'] } };
+function gearName(names, cls, slot) {
+  if (!names) return undefined; if (names[cls]) return names[cls];
+  const base = names.vanguard, nouns = GEAR_NOUN[cls] && GEAR_NOUN[cls][slot]; if (!base || !nouns) return undefined;
+  const words = base.split(' '), stem = words.length > 1 ? words.slice(0, -1).join(' ') : base;
+  let h = 0; for (const ch of base) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return stem + ' ' + nouns[h % nouns.length];
+}
 function makeItem(cls, slot, rarity, level, nameOverride) {
   const mult = rarity === 'epic' ? 2.1 : rarity === 'rare' ? 1.55 : rarity === 'uncommon' ? 1.25 : 1.0;
   let power, hp, type = null, base;
   if (slot === 'ring') { power = (2 + level) * mult; hp = (8 + 5 * level) * mult; base = rnd(GEAR_NAMES.ring); cls = null; }
   else if (slot === 'weapon') {
     type = rnd(WEAPON_TYPES[cls]); base = rnd(GEAR_NAMES[cls][type]);
-    power = (5 + level * 2.5) * mult * (cls === 'arcanist' ? 1.12 : 1); hp = cls === 'vanguard' ? (2 + level * 2) * mult : 0;
+    power = (5 + level * 2.5) * mult * (WEAPON_POW[cls] || 1); hp = cls === 'vanguard' ? (2 + level * 2) * mult : 0;
   } else {
     type = ARMOR_TYPE[cls]; base = rnd(GEAR_NAMES[cls][slot]);
     const k = slot === 'boots' ? 0.6 : 1;
@@ -2812,12 +2873,12 @@ function generateLoot(level, minRarity = 'common') {
   else rarity = roll < 0.04 ? 'epic' : roll < 0.16 ? 'rare' : roll < 0.45 ? 'uncommon' : 'common';
   const slot = rnd(['weapon', 'armor', 'boots', 'ring']);
   // smart loot: about 60% of class gear rolls for your class, the rest is for others (sell or salvage it)
-  const cls = Math.random() < 0.6 ? getPlayer().cls : rnd(['vanguard', 'arcanist', 'mender']);
+  const cls = Math.random() < 0.6 ? getPlayer().cls : rnd(ALL_CLASSES);
   return makeItem(cls, slot, rarity, level);
 }
 function questItem(slot, rarity, level, power, hp, names) {
   const cls = typeof names === 'string' ? null : getPlayer().cls;
-  const it = makeItem(cls || 'vanguard', slot, rarity, level, typeof names === 'string' ? names : names[cls]);
+  const it = makeItem(cls || 'vanguard', slot, rarity, level, typeof names === 'string' ? names : gearName(names, cls, slot));
   it.power = power; it.hp = hp; it.uid = 'q_' + Date.now() + '_' + Math.floor(Math.random() * 999);
   if (!cls) it.classes = null;
   return it;
@@ -2887,6 +2948,7 @@ function dealDamage(attacker, enemy, amount, threatMult = 1.0, isCrit = false, c
   if (enemy.slowTimer > 0) amt *= 1 + fx(attacker, 'slowedDmgPct');
   const finalDmg = Math.max(1, Math.round(amt * (isCrit ? 1.6 : 1.0)));
   enemy.hp -= finalDmg;
+  if (state.dmgLog) { const k = attacker.isPet ? 'pet' : attacker.id === 'main' ? 'main' : attacker.cls; state.dmgLog[k] = (state.dmgLog[k] || 0) + finalDmg; }   // probes only
   if (enemy.kind === 'dummy' && enemy.hp < enemy.maxHp * 0.15) enemy.hp = enemy.maxHp;
   enemy.inCombat = true;
   enemy.threat[attacker.id] = (enemy.threat[attacker.id] || 0) + finalDmg * threatMult * (1 + fx(attacker, 'threatPct'));
@@ -3047,10 +3109,18 @@ function getHealTarget(caster) {
   return lowest;
 }
 
+// v0.17: a basic attack. Ranged classes shoot; melee swing. A Ranger draws the sword when the target is close and the bow when it isn't.
+function autoHit(m, t, rangedK, meleeK, threatMult, col) {
+  const def = CLASS_DEFS[m.cls], pow = getMemberStats(m).power * (1 + fx(m, 'autoPct'));
+  const melee = def.range < 100 || (def.melee && dist(m, t) <= def.melee);
+  if (!melee) { fireProjectile(m, t, def.color, pow * rangedK, false); if (m.cls === 'ranger') Sfx.play('bow'); return; }
+  startSwing(m, t); dealDamage(m, t, pow * meleeK * (m.cls === 'ranger' ? 1.08 : 1), threatMult, false, col);
+  if (fx(m, 'twinAuto') && m.cls === 'ranger') state.delayed.push({ t: 0.16, fn: () => { if (t.alive && t.map === state.mapId) dealDamage(m, t, pow * meleeK * 0.6, threatMult, false, col); } });
+}
 function fireProjectile(caster, target, color, dmg, isCrit, effect = null) {
-  const kind = effect === 'burn' ? 'fire' : effect === 'smite' ? 'holy' : caster.cls === 'arcanist' ? 'arcane' : caster.cls === 'mender' ? 'holy' : 'bolt';
+  const kind = effect === 'burn' ? 'fire' : effect === 'smite' ? 'holy' : caster.cls === 'arcanist' ? 'arcane' : caster.cls === 'mender' ? 'holy' : caster.cls === 'ranger' ? 'arrow' : 'bolt';
   if (kind === 'arcane' && caster.id === 'main') Sfx.play('missile');
-  state.projectiles.push({ x: caster.x, y: caster.y - 6, target, caster, color, dmg, isCrit, effect, kind, speed: 430 });
+  state.projectiles.push({ x: caster.x, y: caster.y - 6, target, caster, color, dmg, isCrit, effect, kind, speed: kind === 'arrow' ? 640 : 430 });
 }
 
 function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
@@ -3065,8 +3135,10 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
     return false;
   }
 
+  const gate = skillGate(caster, skill.id);
+  if (gate) { if (caster.id === state.controlledId) { spawnText(caster.x, caster.y - 26, gate, '#94a3b8', 11); Sfx.play('ui_error'); } return false; }
   let target = explicitTarget || getTargetEnemy();
-  const offensive = ['shieldSlam','taunt','shieldBash','fireball','arcaneMissiles','counterspell','meteor','smite','silenceDispel'];
+  const offensive = ['shieldSlam','taunt','shieldBash','fireball','arcaneMissiles','counterspell','meteor','smite','silenceDispel','aimedShot','twinSlash','sicEm','pinningShot','volley','shiv','ambush','throatJab'];
   if (!target && offensive.includes(skill.id)) { tabTarget(); target = getTargetEnemy(); }
   if (offensive.includes(skill.id)) {
     if (!target || target.evading) return false;
@@ -3077,7 +3149,7 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
   }
 
   if (caster.id === 'main' && target && offensive.includes(skill.id)) { state.engagedId = target.id; state.stance = 'ENGAGE'; }
-  if (target && target.maxHp && CLASS_DEFS[caster.cls].range < 100 && skill.range > 0 && skill.range <= 100) startSwing(caster, target);
+  if (target && target.maxHp && (CLASS_DEFS[caster.cls].range < 100 || skill.melee) && skill.range > 0 && skill.range <= 100) startSwing(caster, target);
   if (caster.id === state.controlledId && skill.castTime && !bypassCast) {
     state.playerCast = { skillIdx: slotIdx, target, timer: 0, duration: Math.max(0.3, skill.castTime - fx(caster, 'castFaster')), name: skill.name };
     Sfx.play('cast_start');
@@ -3154,12 +3226,223 @@ function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
     case 'silenceDispel':
       if (target.cast) { target.cast = null; target.stunTimer = stun - 0.2; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16); if (caster.id === 'main') updateQuestProgress('interrupt', 'any'); Sfx.play('interrupt'); burst(target.x, target.y - 20, '#facc15', 14, { speed: 200, life: 0.4 }); }
       else dealDamage(caster, target, stats.power * 0.35, 0.5, false, '#fef08a'); break;
+    // ---- v0.17 Ranger
+    case 'aimedShot': {
+      const k = 1.6 * (dist(caster, target) > 6 * TILE ? 1 + fx(caster, 'farDmgPct') : 1);
+      fireProjectile(caster, target, '#a3e635', stats.power * k, isCrit); Sfx.play('bow');
+      if (fx(caster, 'trickShot')) { const o = getMapEnemies().find(e => e !== target && e.alive && !e.evading && e.inCombat && dist(e, target) < 160); if (o) fireProjectile(caster, o, '#a3e635', stats.power * k * 0.5, false); }
+      break;
+    }
+    case 'twinSlash':
+      dealDamage(caster, target, stats.power * 0.82, 1.0, isCrit, '#e2e8f0'); Sfx.play('cleave');
+      state.delayed.push({ t: 0.17, fn: () => { if (target.alive && target.map === state.mapId && caster.hp > 0) { startSwing(caster, target); dealDamage(caster, target, stats.power * 0.82, 1.0, false, '#e2e8f0'); } } });
+      break;
+    case 'sicEm': petSic(caster, target); break;
+    case 'fallBack': {
+      const from = target && target.alive && dist(caster, target) < 420 ? target : null;
+      let ax = from ? caster.x - from.x : -caster.facing, ay = from ? caster.y - from.y : 0; const L = Math.hypot(ax, ay) || 1; ax /= L; ay /= L;
+      burst(caster.x, caster.y + 8, '#d9f99d', 10, { speed: 90, glow: false, life: 0.4 });
+      for (let i = 0; i < 12; i++) moveEntity(caster, ax * 10, ay * 10);
+      if (from) { from.slowTimer = Math.max(from.slowTimer || 0, 3); spawnText(from.x, from.y - 40, 'SLOWED', '#bef264', 12); }
+      spawnText(caster.x, caster.y - 30, 'FALL BACK', '#bef264', 12); Sfx.play('stealth'); break;
+    }
+    case 'pinningShot':
+      fireProjectile(caster, target, '#a3e635', stats.power * 0.45, false); Sfx.play('bow');
+      if (!kickCast(caster, target, stun)) target.slowTimer = Math.max(target.slowTimer || 0, 2);
+      break;
+    case 'volley': {
+      const vx = target.x, vy = target.y, pow = stats.power, mapId = state.mapId;
+      ring(vx, vy + 8, '#a3e635', 20, 115, 0.5, 4); spawnText(vx, vy - 44, 'VOLLEY!', '#bef264', 15);
+      for (let w = 0; w < 3; w++) state.delayed.push({ t: 0.3 + w * 0.35, fn: () => {
+        if (state.mapId !== mapId) return; Sfx.play('bow');
+        for (let k = 0; k < 9; k++) addFx({ type: 'arrowdrop', x: vx + (Math.random() - 0.5) * 210, y: vy + (Math.random() - 0.5) * 100, dur: 0.22 });
+        getMapEnemies().forEach(e => { if (e.alive && !e.evading && Math.hypot(e.x - vx, e.y - vy) <= 115) dealDamage(caster, e, pow * 0.8, 1.0, w === 0 && isCrit, '#a3e635'); });
+      } });
+      break;
+    }
+    // ---- v0.17 Con
+    case 'shiv': {
+      const busy = target.inCombat && getTopThreatMember(target) !== caster;
+      dealDamage(caster, target, stats.power * 1.25 * (busy ? 1.35 : 1), 1.0, isCrit, '#e9d5ff'); Sfx.play('hit');
+      const pz = fx(caster, 'poisonPct'); if (pz && target.alive) { target.burnTimer = 4; target.burnDmg = stats.power * pz * 0.5; target.burnSrc = caster; }
+      break;
+    }
+    case 'shadow': if (state.stealth) breakStealth(); else enterStealth(false); break;
+    case 'ambush': {
+      const crit = isCrit || Math.random() < fx(caster, 'ambushCrit');
+      dealDamage(caster, target, stats.power * 3.0, 1.2, crit, '#c4b5fd');
+      if (target.alive && target.tier !== 'boss') { target.stunTimer = Math.max(target.stunTimer || 0, 2 + fx(caster, 'stunDur')); target.cast = null; spawnText(target.x, target.y - 46, 'AMBUSHED!', '#c4b5fd', 15); }
+      else spawnText(target.x, target.y - 46, 'AMBUSH!', '#c4b5fd', 15);
+      burst(target.x, target.y - 6, '#c4b5fd', 16, { speed: 170, life: 0.45 }); if (caster.id === 'main') shake(3, 0.12);
+      break;
+    }
+    case 'smokeBomb':
+      getMapEnemies().forEach(e => { if (e.threat && e.threat[caster.id]) e.threat[caster.id] = 0; });
+      caster.smokeT = 3; if (caster.id === 'main') enterStealth(true);
+      burst(caster.x, caster.y, '#94a3b8', 26, { speed: 120, life: 0.9, glow: false, drag: 2 }); ring(caster.x, caster.y + 10, '#cbd5e1', 10, 90, 0.6, 5);
+      spawnText(caster.x, caster.y - 34, 'SMOKE BOMB', '#cbd5e1', 13); Sfx.play('smoke');
+      if (fx(caster, 'vanish')) caster.cooldowns[2] = 0;
+      break;
+    case 'throatJab': if (!kickCast(caster, target, stun)) dealDamage(caster, target, stats.power * 0.6, 1.0, false, '#e9d5ff'); break;
+    case 'thousandCuts': {
+      const pow = stats.power; spawnText(caster.x, caster.y - 34, 'THOUSAND CUTS!', '#c4b5fd', 14);
+      for (let k = 0; k < 4; k++) state.delayed.push({ t: k * 0.2, fn: () => {
+        if (caster.hp <= 0) return; Sfx.play('cleave');
+        addFx({ type: 'slash', x: caster.x, y: caster.y, ang: k * 1.6, r: 64, arc: 2.2, dur: 0.18, color: '#e9d5ff', w: 5 });
+        getMapEnemies().forEach(e => { if (e.alive && !e.evading && dist(caster, e) <= 95) dealDamage(caster, e, pow * 0.62, 1.0, k === 0 && isCrit, '#e9d5ff'); });
+      } });
+      break;
+    }
     case 'divineHalo':
       state.party.forEach(m => { if (m.hp > 0) { healAlly(caster, m, stats.power * 3.1); m.buffs.shield = 8; m.barrierBonus = 0; } });
       spawnText(caster.x, caster.y - 34, 'DIVINE HALO!', '#fef08a', 15); spawnParticles(caster.x, caster.y, '#fef08a', 20); break;
   }
   castFx(caster, skill.id, target);
   if (caster.id === 'main') updateQuestProgress('ability', 'any');
+  if (caster.id === 'main' && state.stealth && skill.id !== 'shadow' && skill.id !== 'smokeBomb') breakStealth();
+  return true;
+}
+// ---------------- v0.17 RANGER COMPANIONS ----------------
+// Every Ranger in the party (you or a hire) has one. Not a party slot: it lives on its owner (m.pet), fights the owner's
+// target, can hold an enemy's attention (enemies may target it) and comes back by itself a few seconds after a fight.
+const PET_DEFS = {
+  hound: { name: 'Hound', icon: '🐕', hp: 0.72, dmg: 0.19, threat: 3.8, atk: 1.5, reach: 40, speed: 205, armor: 0.85, blurb: 'Sturdy. Holds a foe’s attention.' },
+  hawk:  { name: 'Hawk',  icon: '🦅', hp: 0.38, dmg: 0.19, threat: 1.0, atk: 1.5, reach: 120, speed: 240, armor: 1, fly: true, kick: true, blurb: 'Fragile. Strikes from the air and screeches casters quiet.' },
+  lynx:  { name: 'Lynx',  icon: '🐈', hp: 0.50, dmg: 0.28, threat: 1.3, atk: 1.3, reach: 40, speed: 225, armor: 1, blurb: 'Hits hardest.' }
+};
+const PET_KINDS = Object.keys(PET_DEFS);
+function makePet(m, kind) {
+  const def = PET_DEFS[kind], mh = Math.round(m.maxHp * def.hp);
+  return { id: m.id + '_pet', isPet: true, ownerId: m.id, kind, cls: 'pet', name: m.id === 'main' ? def.name : `${m.name.split(' ')[0]}’s ${def.name}`,
+    x: m.x - 26, y: m.y + 18, hp: mh, maxHp: mh, facing: 1, animPhase: Math.random() * 4, atkT: 1, kickCd: 0, buffs: {}, level: memberLevel(m), reviveT: null };
+}
+const petOwner = pt => state.party.find(m => m.id === pt.ownerId);
+function petMove(pt, dx, dy) { moveEntity(pt, dx, dy); if (Math.abs(dx) > 0.2) pt.facing = dx > 0 ? 1 : -1; }
+function petTarget(pt, m) {
+  if (pt.sicId) { const e = enemyById[pt.sicId]; if (e && e.alive && !e.evading && e.map === state.mapId) return e; pt.sicId = null; }
+  if (m.hold) return null;
+  const t = getTargetEnemy(); if (t && t.inCombat && !t.evading) return t;
+  return getMapEnemies().find(e => e.alive && e.inCombat && !e.evading && dist(m, e) < 420) || null;
+}
+function updatePets(dt, inCombat) {
+  for (const m of state.party) {
+    if (m.cls !== 'ranger') { m.pet = null; continue; }
+    const kind = m.id === 'main' ? (state.petKind || 'hound') : (m.petKind || (m.petKind = rnd(PET_KINDS)));
+    if (!m.pet || m.pet.kind !== kind) m.pet = makePet(m, kind);
+    const pt = m.pet, def = PET_DEFS[kind];
+    pt.level = memberLevel(m);
+    const mh = Math.max(1, Math.round(m.maxHp * def.hp * (1 + fx(m, 'petHpPct')))); if (pt.maxHp !== mh) { pt.hp = Math.round(pt.hp / pt.maxHp * mh); pt.maxHp = mh; }
+    if (pt.swingT > 0) pt.swingT -= dt; if (pt.kickCd > 0) pt.kickCd -= dt; if (pt.wrathT > 0) pt.wrathT -= dt;
+    if (pt.hp <= 0) {   // down: back on its feet a few seconds after the fight
+      if (inCombat) pt.reviveT = 4;
+      else { pt.reviveT = (pt.reviveT == null ? 4 : pt.reviveT) - dt; if (pt.reviveT <= 0) { pt.hp = Math.round(pt.maxHp * 0.5); pt.reviveT = null; pt.x = m.x - 26; pt.y = m.y + 18; spawnText(pt.x, pt.y - 30, `${def.name} is back`, '#bef264', 11); } }
+      continue;
+    }
+    if (!inCombat) pt.hp = Math.min(pt.maxHp, pt.hp + pt.maxHp * 0.08 * dt);
+    if (dist(pt, m) > 600) { pt.x = m.x - 26; pt.y = m.y + 18; }
+    const t = petTarget(pt, m);
+    if (t) {
+      const d = dist(pt, t);
+      if (d > def.reach) { petMove(pt, (t.x - pt.x) / d * def.speed * dt, (t.y - pt.y) / d * def.speed * dt); pt.animPhase += dt * 7; }
+      else { pt.animPhase += dt * 2; if (Math.abs(t.x - pt.x) > 2) pt.facing = t.x > pt.x ? 1 : -1; }
+      pt.atkT -= dt;
+      if (pt.atkT <= 0 && d <= def.reach + 12) {
+        pt.atkT = def.atk;
+        const pow = getMemberStats(m).power * def.dmg * (1 + fx(m, 'petDmgPct')) * (pt.wrathT > 0 ? 2 : 1);
+        startSwing(pt, t); dealDamage(pt, t, pow, def.threat * (1 + fx(m, 'petThreatPct')), false, '#d9f99d');
+      }
+      if (def.kick && state.aiOptions.autoInterrupt && pt.kickCd <= 0 && d < 170 && canKick(pt, t)) { pt.kickCd = 12; if (kickCast(pt, t, 1.8)) spawnText(pt.x, pt.y - 34, 'SCREECH!', '#fde68a', 12); }
+    } else {
+      const fx0 = m.x - 30 * (m.facing || 1), fy0 = m.y + 20, d = Math.hypot(fx0 - pt.x, fy0 - pt.y);
+      if (d > 18) { const sp = Math.min(def.speed, 60 + d * 3); petMove(pt, (fx0 - pt.x) / d * sp * dt, (fy0 - pt.y) / d * sp * dt); pt.animPhase += dt * 6; }
+      else pt.animPhase += dt * 1.5;
+    }
+  }
+}
+function petSic(m, target) {   // Sic 'Em: the pet leaps onto the target, hits hard and grabs its attention
+  const pt = m.pet; if (!pt || pt.hp <= 0 || !target) return;
+  const def = PET_DEFS[pt.kind], d = dist(pt, target);
+  if (d > def.reach) { const k = Math.max(0, (d - def.reach * 0.8) / d); pt.x += (target.x - pt.x) * k; pt.y += (target.y - pt.y) * k; }
+  burst(pt.x, pt.y, '#d9f99d', 12, { speed: 150, life: 0.4 });
+  pt.sicId = target.id; pt.atkT = def.atk;
+  const pow = getMemberStats(m).power * 1.25 * (1 + fx(m, 'petDmgPct')) * (1 + fx(m, 'dmgPct:sicEm'));
+  startSwing(pt, target); dealDamage(pt, target, pow, (def.threat + 1.5) * (1 + fx(m, 'petThreatPct')), false, '#bef264');
+  if (fx(m, 'bestialWrath')) { pt.wrathT = 6; spawnText(pt.x, pt.y - 34, 'BESTIAL WRATH!', '#bef264', 13); }
+  if (def.kick && target.alive && target.cast) kickCast(pt, target, 1.8);
+  Sfx.play('bark');
+}
+function petTakeHit(pt, raw) {
+  if (pt.hp <= 0 || devOn('god')) return;
+  const m = petOwner(pt), def = PET_DEFS[pt.kind];
+  const dmg = Math.max(1, Math.round(raw * def.armor * Math.max(0.5, 1 + (m ? fx(m, 'petDmgTaken') : 0))));
+  pt.hp = Math.max(0, pt.hp - dmg); pt.hurtAt = state.time;
+  spawnText(pt.x, pt.y - 22, `-${dmg}`, '#fca5a5', 11);
+  if (pt.hp <= 0) { pt.reviveT = 4; pt.sicId = null; spawnText(pt.x, pt.y - 34, `${def.name} is down`, '#94a3b8', 12); burst(pt.x, pt.y, '#94a3b8', 10, { speed: 80, glow: false, life: 0.6 }); }
+}
+function drawPet(pt) {
+  const def = PET_DEFS[pt.kind], down = pt.hp <= 0, fly = def.fly && !down;
+  const hover = fly ? 22 + Math.sin(state.time * 3 + pt.animPhase) * 4 : 0, [lx, ly] = lunge(pt);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'; ctx.beginPath(); ctx.ellipse(pt.x, pt.y + 14, fly ? 10 : 15, fly ? 4 : 6, 0, 0, Math.PI * 2); ctx.fill();
+  if (down) ctx.globalAlpha = 0.45;
+  drawSpriteOrFallback('sprite_pet_' + pt.kind, pt.x + lx, pt.y - hover + ly, 42, 42, pt.facing, fly ? state.time * 6 : pt.animPhase, () => {
+    ctx.fillStyle = '#7a5232'; ctx.fillRect(pt.x - 10, pt.y - 6 - hover, 20, 12);
+  });
+  ctx.globalAlpha = 1;
+  if (down) { ctx.font = '12px Inter'; ctx.textAlign = 'center'; ctx.fillText('💤', pt.x, pt.y - 20); return; }
+  if (pt.hp < pt.maxHp) { const y = pt.y - hover - 24; ctx.fillStyle = 'rgba(2, 6, 23, 0.8)'; ctx.fillRect(pt.x - 13, y, 26, 4); ctx.fillStyle = '#84cc16'; ctx.fillRect(pt.x - 13, y, 26 * pt.hp / pt.maxHp, 4); }
+}
+function choosePet(kind) {
+  if (!PET_DEFS[kind] || getPlayer().cls !== 'ranger') return;
+  state.petKind = kind; Sfx.play('bark'); showToast(`${PET_DEFS[kind].icon} Your ${PET_DEFS[kind].name} trots over.`); saveGame(false); renderTrainerModal();
+}
+
+// v0.17 Shadow: enemies only notice you up close, you move a bit slower, your hires hold where they are.
+// Smoke Bomb gives 3s of it mid-fight; if nothing is still fighting when the smoke clears, you stay hidden.
+function enterStealth(combat) {
+  const p = getPlayer(); if (!p || p.cls !== 'con') return;
+  state.stealth = { combat: !!combat, t: state.time };
+  if (!combat) { spawnText(p.x, p.y - 30, 'SHADOW', '#c4b5fd', 12); Sfx.play('stealth'); hirelings().forEach(m => { m.hold = { x: m.x, y: m.y }; }); }
+}
+function breakStealth(why) {
+  if (!state.stealth) return; state.stealth = null;
+  const p = getPlayer(); hirelings().forEach(m => { m.hold = null; });
+  if (p) { spawnText(p.x, p.y - 30, why === 'caught' ? 'SPOTTED!' : why === 'hit' ? 'REVEALED' : 'OUT OF SHADOW', why ? '#f87171' : '#94a3b8', 12); Sfx.play('unstealth'); }
+}
+function tickStealth() {
+  const st = state.stealth; if (!st) return;
+  const p = getPlayer(); if (!p || p.hp <= 0 || p.cls !== 'con') { state.stealth = null; return; }
+  if (st.combat && state.time - st.t > 3) { if (partyFighting()) breakStealth(); else { st.combat = false; hirelings().forEach(m => { m.hold = { x: m.x, y: m.y }; }); } }
+}
+// v0.17 Pick Pocket: sneak up to a humanoid that isn't fighting and lift some coin (once per enemy until it respawns)
+const PICKABLE = new Set(['surveyor', 'slagborn', 'saboteur', 'warden', 'plaugist', 'sorrel', 'foreguard', 'tallyman', 'crane', 'celltech', 'ivet', 'prest', 'shaftguard', 'digger', 'krell', 'varek']);
+const canPick = e => e && e.alive && !e.inCombat && !e.evading && !e.picked && !e.wfTag && PICKABLE.has(e.kind);
+function pickPocket(e) {
+  const p = getPlayer(); if (!p || p.cls !== 'con' || !state.stealth || state.stealth.combat || !canPick(e)) return;
+  e.picked = true;
+  const mult = e.tier === 'boss' ? 6 : e.tier === 'rare' ? 3 : 1;
+  const gold = Math.max(1, Math.round((6 + e.level * 3) * mult * (0.75 + Math.random() * 0.5) * (1 + fx(p, 'pickGoldPct'))));
+  state.gold += gold; state.stolen = (state.stolen || 0) + gold; Sfx.play('pickpocket');
+  spawnText(e.x, e.y - 44, `🫳 +${gold}g lifted`, '#fde047', 14);
+  if (Math.random() < (fx(p, 'lightFingers') ? 0.5 : 0.25)) {
+    const j = generateJunk(e); j.value = Math.round(j.value * 1.5); state.bag.push(j); refreshBagBadge();
+    spawnText(e.x, e.y - 60, `+ ${j.name}`, '#9ca3af', 11);
+  }
+  const caughtCh = Math.max(0.03, 0.12 - fx(p, 'pickSafe')) * (fx(p, 'lightFingers') ? 0.5 : 1);
+  if (Math.random() < caughtCh) { breakStealth('caught'); e.inCombat = true; e.threat[p.id] = 20; spawnText(e.x, e.y - 30, 'HEY!', '#f87171', 16); }
+  saveGame(false);
+}
+// v0.17: things a skill needs before it can fire (pet alive, out of combat for Shadow, Shadow for Ambush)
+function skillGate(m, id) {
+  if (id === 'sicEm' && !(m.pet && m.pet.hp > 0)) return 'Your pet is down';
+  if (id === 'shadow') { if (m.id !== 'main') return 'n/a'; if (!state.stealth && partyFighting()) return 'Can’t hide in combat'; }
+  if (id === 'ambush' && m.id === 'main' && !(state.stealth && (!state.stealth.combat || fx(m, 'vanish')))) return 'Only from Shadow';
+  return '';
+}
+const partyFighting = () => getMapEnemies().some(e => e.alive && e.inCombat && !e.evading);
+function kickCast(caster, target, stun) {
+  if (!target || !target.cast) return false;
+  target.cast = null; target.stunTimer = stun; spawnText(target.x, target.y - 45, 'INTERRUPTED!', '#facc15', 16);
+  if (caster.id === 'main') updateQuestProgress('interrupt', 'any'); Sfx.play('interrupt'); burst(target.x, target.y - 20, '#facc15', 14, { speed: 200, life: 0.4 });
   return true;
 }
 
@@ -3465,8 +3748,8 @@ const RECIPES = [
   { id: 'e_forgeheart', prof: 'essence', name: 'Enchant Armor: Forgeheart', skill: 85, mats: { forgemote: 3, vale: 2 }, target: 'enchant', ench: 'forgeheart', desc: 'Chest: +14% Health (replaces Warmth)' },
   { id: 'gward', prof: 'essence', name: 'Greater Hearth Ward', skill: 95, mats: { forgemote: 3, hearthglass: 1 }, desc: 'Use for −15% damage taken, 30 min', make: () => state.bag.push(consumable('gward', 'rare')) }
 ];
-const IRONBOUND = { vanguard: ['Iron-bound Warhammer', 'Warhammer'], arcanist: ['Iron-bound Staff', 'Staff'], mender: ['Iron-bound Censer', 'Censer'] };
-const FORGED = { ironbound: { names: IRONBOUND, level: 11 }, slagsteel: { names: { vanguard: ['Slagsteel Maul', 'Warhammer'], arcanist: ['Slagsteel Rod', 'Staff'], mender: ['Slagsteel Censer', 'Censer'] }, level: 15 } };
+const IRONBOUND = { vanguard: ['Iron-bound Warhammer', 'Warhammer'], arcanist: ['Iron-bound Staff', 'Staff'], mender: ['Iron-bound Censer', 'Censer'], ranger: ['Iron-bound Longbow', 'Longbow'], con: ['Iron-bound Knives', 'Knives'] };
+const FORGED = { ironbound: { names: IRONBOUND, level: 11 }, slagsteel: { names: { vanguard: ['Slagsteel Maul', 'Warhammer'], arcanist: ['Slagsteel Rod', 'Staff'], mender: ['Slagsteel Censer', 'Censer'], ranger: ['Slagsteel Recurve', 'Recurve'], con: ['Slagsteel Stilettos', 'Stilettos'] }, level: 15 } };
 function craftItem(cls, slot, rarity, level, name) {
   const it = makeItem(cls || 'vanguard', slot, rarity, level, name); it.crafted = true; it.uid = 'crf_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
   if (slot === 'ring') it.classes = null;
@@ -3650,6 +3933,12 @@ function checkInteractables() {
     }
   }
 
+  // 1a. v0.17 Pick Pocket: hidden Con, humanoid that isn't fighting
+  if (!activeInteract && state.stealth && !state.stealth.combat && p.cls === 'con') {
+    let best = null, bd = 60; for (const e of getMapEnemies()) { if (!canPick(e)) continue; const d = dist(p, e); if (d < bd) { bd = d; best = e; } }
+    if (best) activeInteract = { type: 'pickpocket', e: best, x: best.x, y: best.y - 30, text: `[E / A] Pick Pocket: ${best.name}`, pill: '[E / A] Pick Pocket', icon: '🫳' };
+  }
+
   // 1b. Wayfarers: walk up and invite them
   for (const w of wfList()) {   // the closer of a wayfarer and an NPC wins the prompt
     if (dist(p, w) < 60 && (!activeInteract || (activeInteract.type === 'npc' && dist(p, w) < dist(p, activeInteract.npc) - 8))) { activeInteract = { type: 'wayfarer', w, x: w.x, y: w.y, text: `[E / A] Invite: ${w.name} (Lv ${w.level} ${CLASS_DEFS[w.cls].name})`, pill: '[E / A] Invite', icon: '🤝' }; break; }
@@ -3753,6 +4042,7 @@ function triggerInteract() {
   else if (activeInteract.type === 'console') openDepotConsole();
   else if (activeInteract.type === 'chest') dgOpenChest(curDg());
   else if (activeInteract.type === 'stash') denStash();
+  else if (activeInteract.type === 'pickpocket') pickPocket(activeInteract.e);
   else if (activeInteract.type === 'vendor') openModal('bagModal');
   else if (activeInteract.type === 'wayshrine') { mapTab = 'world'; openModal('zoneMapModal'); mapFromShrine = true; setMapTab('world'); }
   else if (activeInteract.type === 'charter') {
@@ -3813,12 +4103,19 @@ function moveEntity(ent, dx, dy) {
 
 function getTopThreatMember(enemy) {
   let best = null, bestT = -1;
-  state.party.forEach(m => { if (m.hp > 0 && (enemy.threat[m.id] || 0) > bestT) { bestT = enemy.threat[m.id] || 0; best = m; } });
+  state.party.forEach(m => {
+    if (m.hp <= 0 || m.smokeT > 0 || (m.id === 'main' && state.stealth)) return;
+    if ((enemy.threat[m.id] || 0) > bestT) { bestT = enemy.threat[m.id] || 0; best = m; }
+    const pt = m.pet; if (pt && pt.hp > 0 && (enemy.threat[pt.id] || 0) > bestT) { bestT = enemy.threat[pt.id] || 0; best = pt; }
+  });
   return best;
 }
 
 function damagePartyMember(m, rawDmg) {
+  if (m.isPet) { petTakeHit(m, rawDmg); return; }
   if (m.hp <= 0 || devOn('ghost') || devOn('god')) return;
+  if (m.id === 'main' && state.stealth) breakStealth('hit');
+  if (fx(m, 'dodgePct') && Math.random() < fx(m, 'dodgePct')) { spawnText(m.x, m.y - 24, 'DODGE', '#e2e8f0', 12); return; }
   let dmg = rawDmg * Math.max(0.5, 1 + fx(m, 'dmgTakenPct'));
   if (m.cls === 'vanguard') dmg *= 0.78;
   if (m.buffs.aegis > 0) dmg *= 0.5;
@@ -3854,7 +4151,7 @@ function update(dt) {
     const mag = Math.hypot(mx, my);
     if (mag > 0.05 && player.hp > 0) {
       if (state.playerCast) { state.playerCast = null; spawnText(player.x, player.y - 28, 'Cast Cancelled', '#94a3b8', 11); }
-      const speed = 185 * (1 + gearEnch(player, 'speed')) * (devOn() ? dev().speed : 1);
+      const speed = 185 * (1 + gearEnch(player, 'speed')) * (devOn() ? dev().speed : 1) * (state.stealth ? Math.min(1, 0.8 + fx(player, 'stealthSpeed')) : 1);
       moveEntity(player, (mx / Math.max(1, mag)) * speed * dt, (my / Math.max(1, mag)) * speed * dt);
       player.animPhase += dt * 6;
     } else player.animPhase += dt * 1.8;
@@ -3874,6 +4171,8 @@ function update(dt) {
 
   state.party.forEach((m, idx) => {
     for (let i = 0; i < 6; i++) if (m.cooldowns[i] > 0) m.cooldowns[i] = Math.max(0, m.cooldowns[i] - dt);
+    if (CLASS_DEFS[m.cls].regen && m.hp > 0) m.res = Math.min(m.maxRes, m.res + CLASS_DEFS[m.cls].regen * dt * (inCombat ? 1 : 2));   // v0.17 Focus / Nerve
+    if (m.smokeT > 0) m.smokeT -= dt;
     if (m.buffs.shout > 0) m.buffs.shout -= dt;
     if (m.buffs.aegis > 0) m.buffs.aegis -= dt;
     if (m.buffs.rampage > 0) m.buffs.rampage -= dt;
@@ -3891,7 +4190,7 @@ function update(dt) {
     } else if (!inCombat && m.hp > 0) {
       m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.08 * dt);
       if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 14 * dt * (1 + fx(m, 'manaRegenPct')));
-      else m.res = Math.max(0, m.res - 6 * dt);
+      else if (!CLASS_DEFS[m.cls].regen) m.res = Math.max(0, m.res - 6 * dt);
     } else if (CLASS_DEFS[m.cls].resName === 'Mana') {
       m.res = Math.min(m.maxRes, m.res + 4.5 * dt * (1 + fx(m, 'manaRegenPct')));
     }
@@ -3901,13 +4200,11 @@ function update(dt) {
       const t = getTargetEnemy();
       // v0.15.1: Auto ON + a target you selected (tap or Tab) = swing as soon as you're in range, neutral or not.
       // (A mob another adventurer has tagged is left alone unless you opened on it with a skill.)
-      const swing = t && state.autoAttack && (state.engagedId === t.id || !t.wfTag);
+      const swing = t && state.autoAttack && !state.stealth && (state.engagedId === t.id || !t.wfTag);
       if (swing && !t.evading && !state.playerCast && m.autoTimer <= 0 && dist(m, t) <= CLASS_DEFS[m.cls].range + 16) {
         state.engagedId = t.id; state.stance = 'ENGAGE';
         m.autoTimer = 1.25;
-        const pow = getMemberStats(m).power * (1 + fx(m, 'autoPct'));
-        if (CLASS_DEFS[m.cls].range > 100) fireProjectile(m, t, CLASS_DEFS[m.cls].color, pow * 0.72, false);
-        else { startSwing(m, t); dealDamage(m, t, pow * 0.78, m.cls === 'vanguard' ? 1.5 : 1.0, false, '#e2e8f0'); }
+        autoHit(m, t, 0.72, 0.78, m.cls === 'vanguard' ? 1.5 : 1.0, '#e2e8f0');
       }
     } else if (m.hp > 0) updateCompanionAI(m, idx, dt);
   });
@@ -3935,6 +4232,7 @@ function update(dt) {
     }
   }
 
+  tickStealth(); updatePets(dt, inCombat);
   mapEnemies.forEach(e => updateEnemy(e, dt));
   updateWayfarers(dt); tickSwings(dt);
   state.wfCheckT = (state.wfCheckT || 0) - dt; if (state.wfCheckT <= 0) { state.wfCheckT = 1; checkWayfarerParty(); }
@@ -4008,6 +4306,17 @@ function canKick(m, t) {
 }
 function updateCompanionAI(m, idx, dt) {
   const player = getPlayer(), def = CLASS_DEFS[m.cls], [ox, oy] = FORMATION[idx] || [0, 44];
+  // v0.17: while you sneak in Shadow your hires wait where they stood (and catch up if you get far away); a fight breaks it
+  if (state.stealth && !state.stealth.combat && !m.hold && !partyFighting()) m.hold = { x: m.x, y: m.y };
+  if (m.hold) {
+    if (!state.stealth || partyFighting()) m.hold = null;
+    else {
+      if (dist(player, m.hold) > 15 * TILE) m.hold = { x: player.x + ox, y: player.y + oy };
+      const d = Math.hypot(m.hold.x - m.x, m.hold.y - m.y);
+      if (d > 14) { cMove(m, (m.hold.x - m.x) / d * 175 * dt, (m.hold.y - m.y) / d * 175 * dt, dt); m.animPhase += dt * 5; } else m.animPhase += dt * 1.8;
+      return;
+    }
+  }
   if (dist(m, player) > 560) { m.x = player.x + ox; m.y = player.y + oy; } // never lose a companion behind a building
   const dv = state.telegraphs.length ? dodgeVec(m) : null;
   if (state.stance === 'REGROUP' && !state.party.some(q => q.hp > 0 && state.time - (q.hurtAt || -9) < 1.5)) {
@@ -4044,7 +4353,7 @@ function updateCompanionAI(m, idx, dt) {
     if (m.hp / m.maxHp < 0.42 && m.cooldowns[5] <= 0) useSkill(m, 5);
     if (state.aiOptions.autoTaunt && m.cooldowns[3] <= 0) {
       // a hired tank peels anything that is hitting a non-tank
-      const loose = getMapEnemies().find(e => { if (!e.alive || !e.inCombat || e.evading || dist(m, e) > 185) return false; const t = getTopThreatMember(e); return t && t.cls !== 'vanguard'; });
+      const loose = getMapEnemies().find(e => { if (!e.alive || !e.inCombat || e.evading || dist(m, e) > 185) return false; const t = getTopThreatMember(e); return t && t.cls !== 'vanguard' && !(t.isPet && t.kind === 'hound'); });
       if (loose) useSkill(m, 3, loose);
     }
     if (state.aiOptions.autoInterrupt && canKick(m, target) && dist(m, target) < 80 && m.cooldowns[4] <= 0) useSkill(m, 4, target);
@@ -4061,6 +4370,27 @@ function updateCompanionAI(m, idx, dt) {
       else if (m.cooldowns[2] <= 0) useSkill(m, 2, target);
       else if (m.cooldowns[0] <= 0) useSkill(m, 0, target, true);
     }
+  } else if (m.cls === 'ranger' && target) {
+    const d = dist(m, target), top = getTopThreatMember(target);
+    if (state.aiOptions.autoInterrupt && canKick(m, target) && m.cooldowns[4] <= 0 && d <= 250) useSkill(m, 4, target);
+    else if (m.cooldowns[2] <= 0 && m.pet && m.pet.hp > 0 && d <= 260) useSkill(m, 2, target);
+    else if (top === m && d < 90 && m.cooldowns[3] <= 0) useSkill(m, 3, target);
+    else if (d <= 74 && m.cooldowns[1] <= 0) useSkill(m, 1, target);
+    else if (d <= 250) {
+      const pack = getMapEnemies().filter(e => e.alive && e.inCombat && !e.evading && dist(e, target) < 115).length;
+      if (m.cooldowns[5] <= 0 && (target.tier !== 'normal' || pack >= 3)) useSkill(m, 5, target);
+      else if (m.cooldowns[0] <= 0) useSkill(m, 0, target);
+    }
+  } else if (m.cls === 'con' && target) {
+    const d = dist(m, target), top = getTopThreatMember(target);
+    const pack = getMapEnemies().filter(e => e.alive && e.inCombat && !e.evading && dist(e, m) < 95).length;
+    if (top === m && m.cooldowns[3] <= 0 && (target.tier !== 'normal' || m.hp / m.maxHp < 0.7)) useSkill(m, 3);
+    else if (state.aiOptions.autoInterrupt && canKick(m, target) && m.cooldowns[4] <= 0 && d <= 80) useSkill(m, 4, target);
+    else if (d <= 74) {
+      if (m.cooldowns[2] <= 0 && top !== m && m._ambushed !== target.id) { if (useSkill(m, 2, target)) m._ambushed = target.id; }   // a hired Con opens with Ambush once per foe
+      else if (m.cooldowns[5] <= 0 && (pack >= 2 || target.tier !== 'normal')) useSkill(m, 5);
+      else if (m.cooldowns[0] <= 0) useSkill(m, 0, target);
+    }
   }
 
   if (dv) { dodgeMove(m, dv, dt); m.autoTimer -= dt; } else companionMove(m, target, def, dt, player, ox, oy);
@@ -4074,14 +4404,19 @@ function cMove(m, dx, dy, dt) {
 function companionMove(m, target, def, dt, player, ox, oy) {
   if (target) {
     const d = dist(m, target);
-    if (d > def.range - 15) { cMove(m, ((target.x - m.x) / d) * 165 * dt, ((target.y - m.y) / d) * 165 * dt, dt); m.animPhase += dt * 5.5; }
+    // v0.17: a Con slips round behind whatever the target is fighting
+    const top = m.cls === 'con' ? getTopThreatMember(target) : null;
+    if (top && top !== m && d < 170) {
+      let bx = target.x - top.x, by = target.y - top.y; const L = Math.hypot(bx, by) || 1;
+      const gx = target.x + bx / L * 30, gy = target.y + by / L * 30, gd = Math.hypot(gx - m.x, gy - m.y);
+      if (gd > 10) { cMove(m, (gx - m.x) / gd * 170 * dt, (gy - m.y) / gd * 170 * dt, dt); m.animPhase += dt * 5.5; } else m.animPhase += dt * 1.8;
+    }
+    else if (d > def.range - 15) { cMove(m, ((target.x - m.x) / d) * 165 * dt, ((target.y - m.y) / d) * 165 * dt, dt); m.animPhase += dt * 5.5; }
     else m.animPhase += dt * 1.8;
     m.autoTimer -= dt;
     if (m.autoTimer <= 0 && d <= def.range + 14) {
       m.autoTimer = 1.35;
-      const pow = getMemberStats(m).power * (1 + fx(m, 'autoPct'));
-      if (def.range > 100) fireProjectile(m, target, def.color, pow * 0.65, false);
-      else { startSwing(m, target); dealDamage(m, target, pow * 0.72, m.cls === 'vanguard' ? 1.8 : 1.0, false, '#cbd5e1'); }
+      autoHit(m, target, 0.65, 0.72, m.cls === 'vanguard' ? 1.8 : 1.0, '#cbd5e1');
     }
   } else {
     const fx = player.x + ox, fy = player.y + oy, d = Math.hypot(fx - m.x, fy - m.y);
@@ -4406,14 +4741,14 @@ const BOSS_AI = {
 
 // ---- loot: chances, not certainties. Named purple weapons per class (Normal & Hard), with a little bad-luck protection.
 const MD_PURPLE = {
-  normal: { vanguard: ['Prest’s Piston-Hammer', 'Warhammer'], arcanist: ['Depot Nine Draw-Staff', 'Staff'], mender: ['Signal-Lamp Censer', 'Censer'] },
-  hard:   { vanguard: ['Nine-Bore Piston Maul', 'Warhammer'], arcanist: ['Wellspring Rod of Depot Nine', 'Staff'], mender: ['Hearth-Refilled Censer', 'Censer'] }
+  normal: { vanguard: ['Prest’s Piston-Hammer', 'Warhammer'], arcanist: ['Depot Nine Draw-Staff', 'Staff'], mender: ['Signal-Lamp Censer', 'Censer'], ranger: ['Prest’s Signal-Line Longbow', 'Longbow'], con: ['Depot Nine Wire-Cutters', 'Knives'] },
+  hard:   { vanguard: ['Nine-Bore Piston Maul', 'Warhammer'], arcanist: ['Wellspring Rod of Depot Nine', 'Staff'], mender: ['Hearth-Refilled Censer', 'Censer'], ranger: ['Turntable Recurve of Depot Nine', 'Recurve'], con: ['Grid-Thief Stilettos', 'Stilettos'] }
 };
 const MD_DROP = { boss: { normal: 0.5, hard: 0.65 }, prestGear: { normal: 0.7, hard: 0.8 }, purple: { normal: 0.12, hard: 0.15 }, pity: 0.04 };
 // ---- v0.16 every dungeon in one table: spawns, bosses, levels, loot, chest, console. The functions below read from it.
 const SH_PURPLE = {
-  normal: { vanguard: ['Varek’s Shift-Breaker', 'Warhammer'], arcanist: ['Foreman’s Slag-Glass Rod', 'Staff'], mender: ['Deepvein Overseer’s Censer', 'Censer'] },
-  hard:   { vanguard: ['Shift Nine Breaker', 'Warhammer'], arcanist: ['Slagborn Heart-Rod', 'Staff'], mender: ['Cinder-Sworn Censer', 'Censer'] }
+  normal: { vanguard: ['Varek’s Shift-Breaker', 'Warhammer'], arcanist: ['Foreman’s Slag-Glass Rod', 'Staff'], mender: ['Deepvein Overseer’s Censer', 'Censer'], ranger: ['Varek’s Pit-Watch Longbow', 'Longbow'], con: ['Foreman’s Tally-Knives', 'Knives'] },
+  hard:   { vanguard: ['Shift Nine Breaker', 'Warhammer'], arcanist: ['Slagborn Heart-Rod', 'Staff'], mender: ['Cinder-Sworn Censer', 'Censer'], ranger: ['Slag-Glass Recurve', 'Recurve'], con: ['Cinder-Edge Stilettos', 'Stilettos'] }
 };
 const DUNGEON_DEFS = {
   millward: { map: 'millward', name: 'Millward Depot', layout: MD, prefix: 'md_', spawns: MD_SPAWNS, bosses: MD_BOSSES, up: 4, final: 'prest',
@@ -4442,7 +4777,7 @@ for (const k in DUNGEON_DEFS) { const D = DUNGEON_DEFS[k]; D.entry = D.layout.en
 const curDg = () => (DUNGEON_DEFS[state.mapId] ? state.mapId : 'millward');
 const dgPurpleChance = (map, mode) => DUNGEON_DEFS[map].drop.purple[mode] + DUNGEON_DEFS[map].drop.pity * (dgState(map).pity[mode] || 0);
 const mdPurpleChance = mode => dgPurpleChance('millward', mode);
-function dgGear(map, rarity, hard) { const cls = Math.random() < 0.6 ? getPlayer().cls : rnd(['vanguard', 'arcanist', 'mender']); return makeItem(cls, rnd(['weapon', 'armor', 'boots', 'ring']), rarity, DUNGEON_DEFS[map].ilvl[hard ? 'hard' : 'normal'] + (Math.random() < 0.5 ? 1 : 0)); }
+function dgGear(map, rarity, hard) { const cls = Math.random() < 0.6 ? getPlayer().cls : rnd(ALL_CLASSES); return makeItem(cls, rnd(['weapon', 'armor', 'boots', 'ring']), rarity, DUNGEON_DEFS[map].ilvl[hard ? 'hard' : 'normal'] + (Math.random() < 0.5 ? 1 : 0)); }
 const mdGear = (rarity, hard) => dgGear('millward', rarity, hard);
 // bosses drop loot about half the time; the final boss pays out and rolls for its named purple (with bad-luck protection)
 function dgBossLoot(e) {
@@ -4767,7 +5102,7 @@ function wfPickLevel(z) {
   return Math.max(z.lv[0], Math.min(z.lv[1], lv));
 }
 function wfMake(map, x, y) {
-  const z = WF_ZONES[map], cls = rnd(['vanguard', 'arcanist', 'mender']);
+  const z = WF_ZONES[map], cls = rnd(ALL_CLASSES);
   const used = new Set([...state.party.map(m => m.name), ...((state.wf && state.wf[map]) || []).map(w => w.name)]);
   let name = ''; for (let i = 0; i < 20 && (!name || used.has(name)); i++) name = rnd(HIRE_NAMES) + ' ' + rnd(WF_LAST);
   return { id: 'wf_' + (++wfSeq) + '_' + Math.random().toString(36).slice(2, 6), wf: true, name, cls, look: randomLook(), level: wfPickLevel(z), map, x, y,
@@ -4854,7 +5189,7 @@ function updateWayfarers(dt) {
     } else if (w.mode === 'hunt' || w.mode === 'fight') {
       const e = getMapEnemies().find(q => q.id === w.tgt);
       if (!e || !e.alive || e.evading || (e.inCombat && e.wfTag !== w.id) || (e.wfTag && e.wfTag !== w.id)) { w.tgt = null; w.mode = 'rest'; w.t = 1 + Math.random() * 2; continue; }
-      const reach = w.cls === 'vanguard' ? 44 : 165, d = Math.hypot(e.x - w.x, e.y - w.y);
+      const reach = CLASS_DEFS[w.cls].range < 100 ? 44 : 165, d = Math.hypot(e.x - w.x, e.y - w.y);
       if (d > reach) {
         wfStep(w, e.x, e.y, 140, dt);
         if (w.stuck > 1.2) { w.stuck = 0; w.stuckN++; w.lastTgt = e.id; if (e.wfTag === w.id) { e.wfTag = null; e.evading = true; } w.tgt = null; w.mode = 'rest'; w.t = 0.5;
@@ -4865,7 +5200,7 @@ function updateWayfarers(dt) {
       w.facing = e.x > w.x ? 1 : -1; w.animPhase += dt * 3;
       w.atkT -= dt;
       if (w.atkT <= 0) {
-        w.atkT = 1.4; if (w.cls === 'vanguard') startSwing(w, e);
+        w.atkT = 1.4; if (CLASS_DEFS[w.cls].range < 100) startSwing(w, e);
         const hit = Math.max(1, Math.round(e.maxHp * (0.1 + Math.random() * 0.04) * Math.max(0.6, 1 + (w.level - e.level) * 0.08)));
         e.hp -= hit;
         if (onCam(e.x, e.y)) { spawnText(e.x + (Math.random() * 14 - 7), e.y - 24, String(hit), '#94a3b8', 11); burst(e.x, e.y, CLASS_DEFS[w.cls].color, 4, { speed: 80, life: 0.35 }); }
@@ -4959,7 +5294,7 @@ function updateEnemy(e, dt) {
       if (e.map === state.mapId && state.party.some(m => m.hp > 0 && Math.hypot(m.x - e.homeX, m.y - e.homeY) < RESPAWN_CLEAR)) { e.respawnTimer = 1; return; }
       e.alive = true; e.hp = e.maxHp; e.x = e.homeX; e.y = e.homeY;
       if (e._scaled) { e.maxHp = Math.round(e.maxHp / e._scaled); e._scaled = 0; }
-      e.hp = e.maxHp; e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.calm = RESPAWN_CALM;
+      e.hp = e.maxHp; e.inCombat = false; e.evading = false; e.threat = {}; e.cast = null; e.calm = RESPAWN_CALM; e.picked = false;
       e.burnTimer = 0; e.burnDmg = 0; e.burnSrc = null; e.slowTimer = 0; e.stunTimer = 0; e.wfTag = null;
     }
     return;
@@ -5024,7 +5359,8 @@ function updateEnemy(e, dt) {
     if (e.disposition === 'hostile' && !devOn('ghost') && !(e.calm > 0)) {
       const aggroR = e.tier === 'boss' ? 200 : 144;
       for (const m of state.party) {
-        if (m.hp > 0 && dist(e, m) < aggroR) { e.inCombat = true; e.threat[m.id] = 10; break; }
+        const hid = m.id === 'main' && state.stealth, r = hid ? (e.tier === 'boss' ? 52 : 38) : aggroR;
+        if (m.hp > 0 && dist(e, m) < r) { e.inCombat = true; e.threat[m.id] = 10; if (hid) { breakStealth('caught'); spawnText(e.x, e.y - 34, '!', '#f87171', 18); } break; }
       }
     }
     e.patrolTimer -= dt;
@@ -5728,12 +6064,19 @@ function drawPartyMember(m) {
     ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'; ctx.beginPath(); ctx.arc(m.x - 9, m.y - 15, 4, 0, Math.PI * 2); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
   }
-  const [lx, ly] = lunge(m);
+  const [lx, ly] = lunge(m), hid = (m.id === 'main' && state.stealth) || m.smokeT > 0;
+  if (hid) {
+    const pl = 0.5 + Math.sin(state.time * 4) * 0.2;
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(196, 181, 253, ${0.35 * pl})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y - 4, 18, 26, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 0.38;
+  }
   drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
     ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10 + lx, m.y - 12 + bob + ly, 20, 20);
     ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7 + lx, m.y - 22 + bob + ly, 14, 11);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + lx + (m.facing > 0 ? 1 : -5), m.y - 18 + bob + ly, 3, 3);
   }, swingP(m) >= 0);
+  ctx.globalAlpha = 1;
+  if (m.hold) { ctx.fillStyle = '#c4b5fd'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center'; ctx.fillText('⏸ holding', m.x, m.y + 30); }
 
   if (m.hp <= 0) { ctx.globalAlpha = 0.7; ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('💀', m.x, m.y - 30); ctx.globalAlpha = 1; }
   ctx.fillStyle = isPlayer ? '#ffffff' : '#cbd5e1'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
@@ -5866,11 +6209,12 @@ function render() {
   for (const e of getMapEnemies()) if (e.alive && onScreen(e)) drawList.push({ y: e.y, t: 1, o: e });
   for (const m of state.party) drawList.push({ y: m.y, t: 2, o: m });
   for (const w of wfList()) if (onScreen(w)) drawList.push({ y: w.y, t: 4, o: w });
+  for (const m of state.party) if (m.pet && onScreen(m.pet)) drawList.push({ y: m.pet.y, t: 6, o: m.pet });
   if (state.mapId === 'inn') innDrawables(drawList);
   const trees = TREE_SETS[state.mapId];
   if (trees) for (const t of trees) if (t.x > vx0 - 60 && t.x < vx1 + 60 && t.base > vy0 && t.base < vy1 + 140) drawList.push({ y: t.base - 14, t: 3, o: t });
   drawList.sort((a, b) => a.y - b.y);
-  for (const d of drawList) { if (d.t === 5) d.o(); else if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); drawSayBubble(d.o); } }
+  for (const d of drawList) { if (d.t === 5) d.o(); else if (d.t === 6) drawPet(d.o); else if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); drawSayBubble(d.o); } }
   state.party.forEach(drawSlash); wfList().forEach(drawSlash); drawHitFx();   // effects on top: canopies never hide a swing
 
   if (activeInteract && !isAnyModalOpen()) {
@@ -5885,6 +6229,13 @@ function render() {
   drawFx(false);
   ctx.globalCompositeOperation = 'lighter';
   state.projectiles.forEach(pr => {
+    if (pr.kind === 'arrow') {
+      const dx = pr.dx != null ? pr.dx : 1, dy = pr.dy != null ? pr.dy : 0, tx = pr.x - dx * 18, ty = pr.y - dy * 18;
+      ctx.strokeStyle = '#7d5232'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(pr.x, pr.y); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.moveTo(pr.x + dx * 6, pr.y + dy * 6); ctx.lineTo(pr.x - dy * 3, pr.y + dx * 3); ctx.lineTo(pr.x + dy * 3, pr.y - dx * 3); ctx.fill();
+      ctx.strokeStyle = pr.isCrit ? '#facc15' : '#a3e635'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx - dy * 4, ty + dx * 4); ctx.lineTo(tx + dx * 4, ty + dy * 4); ctx.lineTo(tx + dy * 4, ty - dx * 4); ctx.stroke();
+      return;
+    }
     const big = pr.kind === 'fire' ? 13 : pr.kind === 'arcane' ? 10 : pr.kind === 'holy' ? 9 : 8;
     ctx.globalAlpha = 0.35; ctx.fillStyle = pr.color; ctx.beginPath(); ctx.arc(pr.x, pr.y, big, 0, Math.PI * 2); ctx.fill();
     if (pr.kind === 'holy' && pr.dx != null) { ctx.globalAlpha = 0.8; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(pr.x - pr.dx * 26, pr.y - pr.dy * 26); ctx.lineTo(pr.x, pr.y); ctx.stroke(); }
@@ -6276,7 +6627,7 @@ function setHidden(id, hide) { const el = $id(id); if (el._hd !== hide) { el._hd
 
 let hudAcc = 1, partyFramesKey = '';
 function ensurePartyFrames() {
-  const key = state.party.map(m => m.id + m.name + memberLevel(m)).join() + '|' + state.selectedAllyId;
+  const key = state.party.map(m => m.id + m.name + memberLevel(m) + (m.pet ? m.pet.kind : '')).join() + '|' + state.selectedAllyId;
   if (key === partyFramesKey) return;
   partyFramesKey = key;
   document.getElementById('partyFrames').innerHTML = state.party.map(m => {
@@ -6284,9 +6635,10 @@ function ensurePartyFrames() {
     return `<div onclick="state.selectedAllyId='${m.id}'" class="hud-panel rounded-xl px-2 py-1.5 cursor-pointer transition ${isCtrl ? 'border-amber-400/90' : isSel ? 'border-emerald-400' : ''}">
       <div class="flex items-center justify-between text-[11px] font-bold mb-1"><span class="truncate" style="color:${def.color}">${isCtrl ? '★ ' : ''}${m.name}</span><span class="pf-lv text-[10px] text-slate-400 shrink-0 ml-1">${def.name.slice(0, 3)} ${memberLevel(m)}</span></div>
       <div class="w-full h-2.5 bg-slate-900 rounded overflow-hidden mb-1"><div id="pfHp_${m.id}" class="h-full bg-emerald-500 transition-all duration-75" style="width:0%"></div></div>
-      <div class="w-full h-1.5 bg-slate-900 rounded overflow-hidden"><div id="pfRes_${m.id}" class="h-full transition-all duration-75" style="width:0%; background:${def.resColor}"></div></div></div>`;
+      <div class="w-full h-1.5 bg-slate-900 rounded overflow-hidden"><div id="pfRes_${m.id}" class="h-full transition-all duration-75" style="width:0%; background:${def.resColor}"></div></div>
+      ${m.pet ? `<div class="flex items-center gap-1 mt-1 text-[9px] leading-none"><span>${PET_DEFS[m.pet.kind].icon}</span><div class="flex-1 h-1.5 bg-slate-900 rounded overflow-hidden"><div id="pfPet_${m.id}" class="h-full bg-lime-500" style="width:0%"></div></div></div>` : ''}</div>`;
   }).join('');
-  state.party.forEach(m => { delete _el['pfHp_' + m.id]; delete _el['pfRes_' + m.id]; });
+  state.party.forEach(m => { delete _el['pfHp_' + m.id]; delete _el['pfRes_' + m.id]; delete _el['pfPet_' + m.id]; });
 }
 // WoW-style difficulty colours for enemy levels
 function conColor(lv) { const d = lv - state.level; return d >= 5 ? '#ef4444' : d >= 3 ? '#f97316' : d >= -2 ? '#facc15' : d >= -5 ? '#4ade80' : '#9ca3af'; }
@@ -6297,7 +6649,10 @@ function updateHUD() {
   state.party.forEach(m => {
     setW('pfHp_' + m.id, Math.max(0, (m.hp / m.maxHp) * 100));
     setW('pfRes_' + m.id, Math.max(0, (m.res / m.maxRes) * 100));
+    if (m.pet && $id('pfPet_' + m.id)) setW('pfPet_' + m.id, Math.max(0, (m.pet.hp / m.pet.maxHp) * 100));
   });
+  { const sb = document.getElementById('skillBtn_1'), on = !!state.stealth && player.cls === 'con';   // v0.17: the Shadow button glows while you're hidden
+    if (sb && sb._st !== on) { sb._st = on; sb.style.boxShadow = on ? '0 0 0 2px #c4b5fd, 0 0 14px #a78bfa' : ''; } }
 
   const tgt = getTargetEnemy();
   setHidden('targetFrameWrap', !tgt);
@@ -6554,7 +6909,7 @@ function paintPortraits(root) {
     const cls = cv.dataset.pcls, look = JSON.parse(cv.dataset.plook || 'null'), base = AssetManager.get('sprite_' + cls);
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
     if (!base) { c.fillStyle = CLASS_DEFS[cls].color; c.fillRect(cv.width * 0.3, cv.height * 0.2, cv.width * 0.4, cv.height * 0.6); return; }
-    const img = look ? lookSprite(base, cls, look) : base, fw = (img.naturalWidth || img.width) / 2, fh = img.naturalHeight || img.height;
+    const img = look ? lookSprite(base, cls, look) : base, fh = img.naturalHeight || img.height, fw = fh;
     c.drawImage(img, 0, 0, fw, fh, 0, 0, cv.width, cv.height);
   });
 }
@@ -6598,7 +6953,7 @@ function rollTier(mix) {
 }
 const innTop = inn => Math.min(20, (inn && inn.band ? inn.band[1] : 20));
 function makeCandidate(inn) {
-  const tier = rollTier(inn && inn.mix), cls = rnd(['vanguard', 'arcanist', 'mender']);
+  const tier = rollTier(inn && inn.mix), cls = rnd(ALL_CLASSES);
   return { id: 'h_' + Math.random().toString(36).slice(2, 8), cls, tier, spec: rnd(TREES[cls]).id, name: rnd(HIRE_NAMES) + (tier === 'elite' || Math.random() < 0.25 ? ' ' + rnd(HIRE_EPITHETS) : ''),
     look: randomLook(), level: Math.max(1, Math.min(innTop(inn), state.level + TIERS[tier].lvOff)),
     hpMul: +(0.88 + Math.random() * 0.27).toFixed(2), powMul: +(0.88 + Math.random() * 0.27).toFixed(2) };
@@ -6764,6 +7119,9 @@ function renderTrainerModal() {
   document.getElementById('trainerBody').innerHTML = `
     <div class="text-[11px] text-slate-400 italic">“${npc.idleLine}”</div>
     <div class="flex items-center justify-between text-xs bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2"><span>🪙 <b class="text-amber-300">${state.gold}g</b> · ${def.name} Lv ${state.level}</span><span class="text-slate-400">Ranks II/III/IV at Lv 12/16/20</span></div>
+    ${p.cls === 'ranger' && npc.id === 'ilse' ? `<div class="bg-slate-900/70 border border-lime-500/40 rounded-xl px-3 py-2 space-y-1.5"><div class="text-xs font-bold text-lime-300">🐾 The Lodge Kennels · choose your companion</div>
+      <div class="grid grid-cols-3 gap-1.5">${PET_KINDS.map(k => { const d = PET_DEFS[k], on = (state.petKind || 'hound') === k; return `<button onclick="choosePet('${k}')" class="text-left rounded-lg px-2 py-1.5 border ${on ? 'border-lime-400 bg-lime-900/40' : 'border-slate-700 bg-slate-800 hover:bg-slate-700'}"><div class="text-sm font-extrabold text-slate-100">${d.icon} ${d.name}${on ? ' ✓' : ''}</div><div class="text-[10px] text-slate-400 leading-tight">${d.blurb}</div></button>`; }).join('')}</div></div>` : ''}
+    ${p.cls === 'ranger' && npc.id !== 'ilse' ? `<div class="text-[11px] text-lime-300/80">🐾 Warden Ilse at Ranger’s Rest keeps the lodge kennels, if you want a different companion.</div>` : ''}
     <div class="space-y-1.5">${rows}</div>
     <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 border border-violet-500/30 rounded-xl px-3 py-2 text-xs">
       <span>✨ Talents: <b class="text-violet-300">${free}</b> unspent · ${spent} spent</span>
@@ -6897,7 +7255,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.16.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.17.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -6927,5 +7285,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

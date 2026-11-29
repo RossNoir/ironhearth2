@@ -24,7 +24,7 @@ function migrateLegacy() {
     const raw = localStorage.getItem(LEGACY_SAVE);
     if (raw) {
       const d = JSON.parse(raw);
-      const cls = ['vanguard', 'arcanist', 'mender'].includes(d.controlledId) ? d.controlledId : 'vanguard';
+      const cls = ['vanguard', 'arcanist', 'mender', 'ranger', 'con'].includes(d.controlledId) ? d.controlledId : 'vanguard';
       const meta = { id: 'c_' + uid(), name: 'Adventurer', classId: cls, look: { ...DEFAULT_LOOK }, level: d.level || 1, mapId: d.mapId || 'ironhearth', played: Date.now() };
       a.chars.push(meta); a.lastChar = meta.id;
       localStorage.setItem(saveKey(a.id, meta.id), raw);

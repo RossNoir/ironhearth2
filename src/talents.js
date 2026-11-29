@@ -94,6 +94,65 @@ export const TREES = {
       T('m_dstr', 'Divine Strength', '💪', 2, 2, { powerPct: 0.04 }, '+4% Power per rank.'),
       T('m_wrath', 'Wrath', '⚖️', 3, 1, { wrath: 1 }, 'CAPSTONE · Smite has a 25% chance to stun for 1.5s and heals your weakest ally for 50% of its damage.')
     ] }
+  ],
+  // v0.17
+  ranger: [
+    { id: 'beastmaster', name: 'Beastmaster', role: 'Pet', color: '#a3e635', talents: [
+      T('r_bond', 'Kindred Bond', '🐾', 0, 3, { petHpPct: 0.08 }, 'Your pet has +8% max HP per rank.'),
+      T('r_claws', 'Sharpened Claws', '🦴', 0, 3, { petDmgPct: 0.08 }, 'Your pet deals +8% damage per rank.'),
+      T('r_sic', 'Quick Command', '📣', 0, 3, { 'cdPct:sicEm': -0.08 }, 'Sic ’Em cooldown −8% per rank.'),
+      T('r_pounce', 'Savage Pounce', '💥', 1, 2, { 'dmgPct:sicEm': 0.15 }, 'Sic ’Em hits 15% harder per rank.'),
+      T('r_hide', 'Thick Hide', '🛡️', 1, 2, { petDmgTaken: -0.10 }, 'Your pet takes 10% less damage per rank.'),
+      T('r_pack', 'Pack Leader', '🐺', 2, 2, { petThreatPct: 0.25 }, 'Your pet draws 25% more attention per rank.'),
+      T('r_wrath', 'Bestial Wrath', '😤', 3, 1, { bestialWrath: 1 }, 'CAPSTONE · Sic ’Em sends your pet into a frenzy: double damage for 6s.')
+    ] },
+    { id: 'marksman', name: 'Marksman', role: 'Bow', color: '#facc15', talents: [
+      T('r_aim', 'Steady Aim', '🎯', 0, 3, { 'dmgPct:aimedShot': 0.06 }, 'Aimed Shot +6% damage per rank.'),
+      T('r_eye', 'Hawk Eye', '👁️', 0, 3, { critPct: 0.02 }, '+2% critical chance per rank.'),
+      T('r_long', 'Long Shot', '📏', 0, 3, { farDmgPct: 0.05 }, 'Aimed Shot +5% damage per rank against targets over 6 tiles away.'),
+      T('r_quick', 'Quick Draw', '⏱️', 1, 2, { 'cdPct:aimedShot': -0.10 }, 'Aimed Shot cooldown −10% per rank.'),
+      T('r_pin', 'Pinpoint', '📌', 1, 2, { 'cdPct:pinningShot': -0.15 }, 'Pinning Shot cooldown −15% per rank.'),
+      T('r_rain', 'Arrow Storm', '🌧️', 2, 2, { 'dmgPct:volley': 0.15 }, 'Volley +15% damage per rank.'),
+      T('r_trick', 'Trick Shot', '🏹', 3, 1, { trickShot: 1 }, 'CAPSTONE · Aimed Shot also strikes a second nearby enemy for half damage.')
+    ] },
+    { id: 'skirmisher', name: 'Skirmisher', role: 'Blade', color: '#fb923c', talents: [
+      T('r_blade', 'Blade Practice', '🗡️', 0, 3, { autoPct: 0.08 }, 'Basic attacks (bow and sword) +8% damage per rank.'),
+      T('r_hardy', 'Trail-Hardened', '🌲', 0, 3, { hpPct: 0.03 }, '+3% max HP per rank.'),
+      T('r_twin', 'Twin Fangs', '⚔️', 0, 3, { 'dmgPct:twinSlash': 0.10 }, 'Twin Slash +10% damage per rank.'),
+      T('r_nimble', 'Nimble', '💨', 1, 2, { 'cdPct:fallBack': -0.15 }, 'Fall Back cooldown −15% per rank.'),
+      T('r_blood', 'Bloodied Edge', '🩸', 1, 2, { lifestealPct: 0.03 }, 'Heal for 3% of damage dealt per rank.'),
+      T('r_evade', 'Evasion', '🍃', 2, 2, { dodgePct: 0.04 }, '4% chance per rank to dodge an attack entirely.'),
+      T('r_twinauto', 'Blademaster', '⚡', 3, 1, { twinAuto: 1 }, 'CAPSTONE · Sword basic attacks strike twice.')
+    ] }
+  ],
+  con: [
+    { id: 'shadowtree', name: 'Shadow', role: 'Openers', color: '#c4b5fd', talents: [
+      T('c_amb', 'Cruel Opener', '🗡️', 0, 3, { 'dmgPct:ambush': 0.10 }, 'Ambush +10% damage per rank.'),
+      T('c_creep', 'Creeping', '🐾', 0, 3, { stealthSpeed: 0.06 }, 'Move 6% faster in Shadow per rank.'),
+      T('c_smoke', 'Thick Smoke', '💭', 0, 3, { 'cdPct:smokeBomb': -0.08 }, 'Smoke Bomb cooldown −8% per rank.'),
+      T('c_stun', 'Sucker Punch', '👊', 1, 2, { stunDur: 0.5 }, 'Ambush and interrupts stun 0.5s longer per rank.'),
+      T('c_crit', 'Find the Gap', '✴️', 1, 2, { ambushCrit: 0.15 }, 'Ambush +15% critical chance per rank.'),
+      T('c_shivshadow', 'Twist the Knife', '🔪', 2, 2, { 'dmgPct:shiv': 0.10 }, 'Shiv +10% damage per rank.'),
+      T('c_vanish', 'Vanish', '🌫️', 3, 1, { vanish: 1 }, 'CAPSTONE · Smoke Bomb readies Ambush, and you can Ambush from the smoke.')
+    ] },
+    { id: 'knifework', name: 'Knife-work', role: 'Damage', color: '#f472b6', talents: [
+      T('c_edge', 'Keen Edge', '🔪', 0, 3, { 'dmgPct:shiv': 0.06 }, 'Shiv +6% damage per rank.'),
+      T('c_vital', 'Vital Spots', '🎯', 0, 3, { critPct: 0.02 }, '+2% critical chance per rank.'),
+      T('c_quick', 'Quick Hands', '✋', 0, 3, { autoPct: 0.08 }, 'Basic attacks +8% damage per rank.'),
+      T('c_poison', 'Coated Blades', '🧪', 1, 2, { poisonPct: 0.10 }, 'Shiv leaves a poison that bleeds the target for 4s (stronger per rank).'),
+      T('c_jab', 'Quick Jab', '⚡', 1, 2, { 'cdPct:throatJab': -0.15 }, 'Throat Jab cooldown −15% per rank.'),
+      T('c_flurry', 'Flurry', '🌪️', 2, 2, { 'dmgPct:thousandCuts': 0.15 }, 'Thousand Cuts +15% damage per rank.'),
+      T('c_cutthroat', 'Cutthroat', '☠️', 3, 1, { executePct: 0.30 }, 'CAPSTONE · +30% damage to enemies below 30% HP.')
+    ] },
+    { id: 'grift', name: 'Grift', role: 'Tricks', color: '#fde047', talents: [
+      T('c_purse', 'Deep Pockets', '🪙', 0, 3, { pickGoldPct: 0.15 }, 'Pick Pocket lifts 15% more gold per rank.'),
+      T('c_soft', 'Soft Touch', '🫳', 0, 3, { pickSafe: 0.03 }, '3% less chance per rank to be caught picking a pocket.'),
+      T('c_slip', 'Slippery', '🍃', 0, 3, { dodgePct: 0.03 }, '3% chance per rank to dodge an attack entirely.'),
+      T('c_tough', 'Street Tough', '🧱', 1, 2, { hpPct: 0.04 }, '+4% max HP per rank.'),
+      T('c_fog', 'Quick Smoke', '💨', 1, 2, { 'cdPct:smokeBomb': -0.12 }, 'Smoke Bomb cooldown −12% per rank.'),
+      T('c_dirty', 'Dirty Tricks', '🎲', 2, 2, { partyPowPct: 0.03 }, 'Party Power +3% per rank (aura): you soften them up.'),
+      T('c_fingers', 'Light Fingers', '💍', 3, 1, { lightFingers: 1 }, 'CAPSTONE · Pick Pocket finds goods twice as often and you are half as likely to be caught.')
+    ] }
   ]
 };
 

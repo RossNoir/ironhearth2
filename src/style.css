@@ -170,9 +170,9 @@ html.hud-compact #questTrackerBody { max-height: 6.5rem; }
 .t-name input, .t-newacct input { flex: 1; min-width: 0; background: #0f172a; border: 2px solid #334155; color: #fff; border-radius: 8px; padding: 8px 10px; font-size: 15px; font-weight: 700; }
 .t-mini { margin-left: 6px; background: #1e293b; border: 2px solid #334155; border-radius: 8px; width: 40px; font-size: 18px; cursor: pointer; }
 .t-cr { flex: 1; min-width: 0; }
-.t-classes { display: flex; margin-bottom: 8px; }
-.t-class { flex: 1; margin-right: 6px; display: flex; flex-direction: column; text-align: left; background: #111a2e; border: 2px solid transparent; border-radius: 10px; padding: 6px 8px; cursor: pointer; color: #cbd5e1; }
-.t-class:last-child { margin-right: 0; }
+.t-classes { display: flex; flex-wrap: wrap; margin-bottom: 2px; }
+.t-class { flex: 1 1 30%; margin-right: 6px; margin-bottom: 6px; display: flex; flex-direction: column; text-align: left; background: #111a2e; border: 2px solid transparent; border-radius: 10px; padding: 6px 8px; cursor: pointer; color: #cbd5e1; }
+.t-class:nth-child(3), .t-class:last-child { margin-right: 0; }
 .t-class.sel { background: #1b2742; }
 .t-class-n { font-size: 14px; font-weight: 900; } .t-class-r { font-size: 10px; color: #94a3b8; font-weight: 700; margin-bottom: 2px; } .t-class-d { font-size: 10px; line-height: 1.25; }
 .t-row { display: flex; align-items: center; margin-bottom: 7px; flex-wrap: wrap; }

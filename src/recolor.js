@@ -11,7 +11,9 @@ export const ACCENTS = [
 const BASE = {
   vanguard: { skin: '#d9a374', hair: null,      accents: ['#d98e1e'] },
   arcanist: { skin: '#f0c49c', hair: '#e8e4f4', accents: ['#4a3a96', '#8f7bf0', '#5a48b0', '#3a2d78'] },
-  mender:   { skin: '#a8704a', hair: '#4a2a1a', accents: ['#2f8f5a'] }
+  mender:   { skin: '#a8704a', hair: '#4a2a1a', accents: ['#2f8f5a'] },
+  ranger:   { skin: '#d9a374', hair: '#8a4a22', accents: ['#3f6b3a'] },
+  con:      { skin: '#f0c49c', hair: '#1d1a24', accents: ['#6b3fa0'] }
 };
 const F = [0.55, 0.6, 0.65, 0.7, 0.75, 0.78, 0.8, 0.82, 0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.12, 1.15, 1.2, 1.25, 1.3];
 

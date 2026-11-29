@@ -9,7 +9,9 @@ let draft = null, armedDelete = null;
 const BLURB = {
   vanguard: 'Holds the line. Builds Rage, taunts and interrupts.',
   arcanist: 'Heavy ranged damage with arcane bolts and bursts.',
-  mender: 'Keeps the party alive with heals, shields and renewals.'
+  mender: 'Keeps the party alive with heals, shields and renewals.',
+  ranger: 'Bow at range, sword up close, and an animal companion.',
+  con: 'Knives and stealth. Ambush from the shadows, pick pockets.'
 };
 const NAMES = ['Aldric', 'Brenna', 'Corvin', 'Dara', 'Edda', 'Fenn', 'Garrick', 'Hale', 'Isolde', 'Joren', 'Kaela', 'Lorne', 'Maren', 'Nolan', 'Orla', 'Pell', 'Quill', 'Rowan', 'Sable', 'Tobin', 'Ula', 'Vance', 'Wren', 'Yara'];
 const rollName = () => NAMES[Math.floor(Math.random() * NAMES.length)];
@@ -115,7 +117,7 @@ function render() {
       </div>`;
   } else if (view === 'create') {
     if (!draft) draft = { tutorial: Profile.chars().length === 0, name: rollName(), classId: 'vanguard', look: { skin: SKIN_TONES[2], hair: HAIR_COLORS[1], accent: null } };
-    const cls = ['vanguard', 'arcanist', 'mender'].map(id => {
+    const cls = ['vanguard', 'arcanist', 'mender', 'ranger', 'con'].map(id => {
       const d = classDef(id);
       return `<button class="t-class${draft.classId === id ? ' sel' : ''}" data-nav data-act="class" data-v="${id}" style="border-color:${draft.classId === id ? d.color : 'transparent'}">
         <span class="t-class-n" style="color:${d.color}">${d.name}</span><span class="t-class-r">${d.role} · ${d.resName}</span><span class="t-class-d">${BLURB[id]}</span></button>`;
@@ -170,7 +172,7 @@ function drawPreview(frame) {
   const img = spriteFor(draft.classId, draft.look);
   c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(72, 124, 40, 10, 0, 0, Math.PI * 2); c.fill();
   if (!img) { c.fillStyle = classDef(draft.classId).color; c.fillRect(48, 36, 48, 84); return; }
-  const fw = (img.naturalWidth || img.width) / 2, fh = img.naturalHeight || img.height;
+  const fh = img.naturalHeight || img.height, fw = fh;
   c.drawImage(img, frame * fw, 0, fw, fh, 0, 0, 144, 144);
 }
 function paintFaces() {
@@ -178,7 +180,7 @@ function paintFaces() {
     const meta = Profile.getChar(cv.dataset.cid); if (!meta) return;
     const img = spriteFor(meta.classId, meta.look), c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
     if (!img) return;
-    const fw = (img.naturalWidth || img.width) / 2, fh = img.naturalHeight || img.height;
+    const fh = img.naturalHeight || img.height, fw = fh;
     c.drawImage(img, 0, 0, fw, fh, 0, 0, 48, 48);
   });
 }
