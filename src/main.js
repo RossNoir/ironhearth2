@@ -136,6 +136,22 @@ const ASSET_MANIFEST = [
   { key: 'tile_cave_moss',    category: 'tiles', label: 'Mossy Cave Floor',  path: './assets/tiles/cave_moss.png',    sizeHint: '16×16 (or 64×16)' },
   { key: 'tile_cave_wall',    category: 'tiles', label: 'Cave Wall',         path: './assets/tiles/cave_wall.png',    sizeHint: '16×16 (or 64×16)' },
   { key: 'prop_timber',     category: 'props', label: 'Mine Timber Frame',   path: './assets/props/timber.png',     sizeHint: '34×40' },
+  { key: 'tile_inn_floor',    category: 'tiles', label: 'Inn Floorboards',   path: './assets/tiles/inn_floor.png',    sizeHint: '16×16 (or 64×16)' },
+  { key: 'tile_inn_wall',     category: 'tiles', label: 'Inn Wall',          path: './assets/tiles/inn_wall.png',     sizeHint: '16×16 (or 64×16)' },
+  { key: 'prop_inn_bar',      category: 'props', label: 'Inn Bar Counter',   path: './assets/props/inn_bar.png',      sizeHint: '192×26' },
+  { key: 'prop_inn_backbar',  category: 'props', label: 'Inn Back Bar',      path: './assets/props/inn_backbar.png',  sizeHint: '176×24' },
+  { key: 'prop_inn_fireplace', category: 'props', label: 'Inn Fireplace (2 frames)', path: './assets/props/inn_fireplace.png', sizeHint: '112×40' },
+  { key: 'prop_inn_stairs',   category: 'props', label: 'Inn Stairs',        path: './assets/props/inn_stairs.png',   sizeHint: '64×52' },
+  { key: 'prop_inn_table1',   category: 'props', label: 'Inn Table 1',       path: './assets/props/inn_table1.png',   sizeHint: '40×24' },
+  { key: 'prop_inn_table2',   category: 'props', label: 'Inn Table 2',       path: './assets/props/inn_table2.png',   sizeHint: '40×24' },
+  { key: 'prop_inn_table3',   category: 'props', label: 'Inn Table 3',       path: './assets/props/inn_table3.png',   sizeHint: '40×24' },
+  { key: 'prop_inn_stool',    category: 'props', label: 'Inn Stool',         path: './assets/props/inn_stool.png',    sizeHint: '10×10' },
+  { key: 'prop_inn_rug',      category: 'props', label: 'Inn Rug',           path: './assets/props/inn_rug.png',      sizeHint: '64×30' },
+  { key: 'prop_inn_barrel',   category: 'props', label: 'Inn Barrel',        path: './assets/props/inn_barrel.png',   sizeHint: '14×18' },
+  { key: 'npc_barkeep',       category: 'npcs',  label: 'Barkeep (inns)',    path: './assets/npcs/barkeep.png',       sizeHint: '48×24' },
+  { key: 'npc_patron_a',      category: 'npcs',  label: 'Inn Patron (miner)', path: './assets/npcs/patron_a.png',     sizeHint: '48×24' },
+  { key: 'npc_patron_b',      category: 'npcs',  label: 'Inn Patron (farmhand)', path: './assets/npcs/patron_b.png',  sizeHint: '48×24' },
+  { key: 'npc_patron_c',      category: 'npcs',  label: 'Inn Patron (traveller)', path: './assets/npcs/patron_c.png', sizeHint: '48×24' },
   { key: 'prop_minerubble', category: 'props', label: 'Mine Rubble',         path: './assets/props/mine_rubble.png', sizeHint: '30×18' },
   { key: 'prop_minelamp',   category: 'props', label: 'Mine Lamp',           path: './assets/props/minelamp.png',   sizeHint: '10×24' },
   { key: 'prop_stalagmite', category: 'props', label: 'Stalagmites',         path: './assets/props/stalagmite.png', sizeHint: '18×26' },
@@ -380,6 +396,11 @@ const MAPS = {
       { id: 'gd_tunnels', name: 'The Fallow Tunnels', sub: "Grimfang's Den",                    x1: 0, y1: 0, x2: 60 * TILE, y2: 40 * TILE }
     ]
   },
+  inn: {
+    id: 'inn', get name() { return curInn().name; }, get subtitle() { return `${MAPS[curInn().map].name} · Common Room`; }, interior: true,
+    cols: 26, rows: 16, w: 26 * TILE, h: 16 * TILE, dotColor: '#fbbf24',
+    subzones: [{ id: 'inn_room', get name() { return curInn().name; }, get sub() { return `Innkeeper: ${innBarkeep(curInn())}`; }, x1: 0, y1: 0, x2: 26 * TILE, y2: 16 * TILE }]
+  },
   anvil_reaches: {
     id: 'anvil_reaches', name: 'Anvil Reaches', subtitle: 'Deepvein Mining Country (Lv 12–17)',
     cols: 120, rows: 90, w: 120 * TILE, h: 90 * TILE, dotColor: '#fb923c',
@@ -545,7 +566,7 @@ const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.ac
 const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honeycomb', 'Vale Hearthbloom': 'valebloom', 'Blightcap': 'blightcap', 'Copper Vein': 'copper', 'Cinder Tin': 'tin',
   'Iron Seam': 'iron', 'Deepvein Silver': 'silver', 'Ember Mote': 'ember', 'Waystone Glow': 'glow', 'Vale Mote': 'vale', 'Hearthglass Shard': 'hearthglass',
   'Crag Sage': 'cragsage', 'Slagsteel Seam': 'slagsteel', 'Forge Mote': 'forgemote' };
-const DEV_SAFE = { anvil_reaches: { x: 32.5 * TILE, y: 73.6 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+const DEV_SAFE = { anvil_reaches: { x: 32.5 * TILE, y: 73.6 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
 // Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
@@ -616,8 +637,25 @@ const GD = {
   bones: [[50, 32], [54, 35.4], [45.4, 27], [4.4, 8.6], [8, 24.8], [34, 32.2]]
 };
 GD.walk = [...Object.values(GD.rooms), ...GD.halls];
+// ---------------- INN INTERIOR (v0.16.1) ----------------
+// Every inn's door opens into this common room (for now they share it); the sign and the barkeep follow state.currentInn.
+const INN_L = {
+  room: { x1: 1, y1: 3, x2: 25, y2: 15 },
+  bar: { x: 13, y: 5.5 }, keeper: { x: 13, y: 3.95 },
+  tables: [[5, 9.2, 1], [11.5, 11.5, 2], [16.8, 8.8, 3], [21.4, 11.8, 1]],
+  patrons: [[5, 8.35, 'a'], [16.8, 7.95, 'b'], [21.4, 10.95, 'c']],
+  barrels: [[1.7, 14.2], [24.3, 14.2], [20, 4.6]],
+  entry: { x: 13 * TILE, y: 13.1 * TILE },
+  exit: { x: 13 * TILE, y: 14.3 * TILE }
+};
+INN_L.walk = [INN_L.room];
+INN_L.blocks = [{ x1: 7, y1: 3, x2: 19, y2: 5.4 }, { x1: 2, y1: 3, x2: 5.8, y2: 4.4 }, { x1: 21, y1: 3, x2: 25, y2: 5.9 }, { x1: 19.6, y1: 3, x2: 20.4, y2: 4.5 },
+  ...INN_L.tables.map(([x, y]) => ({ x1: x - 1.15, y1: y - 0.55, x2: x + 1.15, y2: y + 0.45 }))];
+const curInn = () => INNS[state.currentInn] || INNS[state.hearth && state.hearth.bind] || INNS.ironhearth;
+const innBarkeep = inn => inn.barkeep || inn.keeper;
+const outerMapId = () => state.mapId === 'inn' ? curInn().map : state.mapId;
 // every walled-in map: what you can stand on, what's solid inside it, and the doors that bar while a boss fights
-const LAYOUTS = { millward: MD, slagborn_hollow: SH, grimfang_den: GD };
+const LAYOUTS = { millward: MD, slagborn_hollow: SH, grimfang_den: GD, inn: INN_L };
 const MD_SOLIDS = [{ x: MD.engine.x - 92, y: MD.engine.y - 50, w: 184, h: 46 }, { x: MD.rig.x - 114, y: MD.rig.y - 70, w: 228, h: 70 }]
   .concat(MD.racks.map(([x, y]) => ({ x: x * TILE - 26, y: y * TILE - 30, w: 52, h: 30 })))
   .concat(MD.coils.map(([x, y]) => ({ x: x * TILE - 12, y: y * TILE - 18, w: 24, h: 18 })));
@@ -692,7 +730,7 @@ const WW_DEN_ROCK = { x: 19.2 * TILE, y: 16.6 * TILE, w: 9.6 * TILE, h: 3.8 * TI
 const SOLIDS = {
   ironhearth: IH_WALLS.concat(IH_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))),
   whispering_woods: WW_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })).concat([WW_DEN_ROCK]),
-  slagborn_hollow: [], grimfang_den: [],
+  slagborn_hollow: [], grimfang_den: [], inn: [],
   millward: MD_SOLIDS,
   anvil_reaches: AR_SOLIDS,
   thornmere: TV_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
@@ -703,8 +741,8 @@ const SOLIDS = {
 const INNS = {
   // band = local talent level range (hires never exceed its top, nor your level); mix = odds of Green/Seasoned/Veteran/Elite
   ironhearth:   { id: 'ironhearth',   name: 'The Banked Ember', map: 'ironhearth',       door: IH_INN_DOOR, keeper: 'Innkeep Bramwell', band: [1, 20], mix: [15, 40, 30, 15], blurb: 'The capital draws the best blades in Kaldera.' },
-  hearthgate:   { id: 'hearthgate', name: 'The Coal-Lamp Canteen', map: 'hearthgate', door: HG_INN_DOOR, keeper: 'Matron Hesk', band: [1, 4], mix: [55, 40, 5, 0], blurb: 'Rail hands and farm kids looking for their first job.' },
-  rangers_rest: { id: 'rangers_rest', name: "Ranger's Rest Lodge", map: 'whispering_woods', door: RR_INN_DOOR, keeper: 'Warden Ilse', band: [1, 7], mix: [35, 45, 18, 2], blurb: 'Woodsfolk and wardens between patrols.' },
+  hearthgate:   { id: 'hearthgate', name: 'The Coal-Lamp Canteen', map: 'hearthgate', door: HG_INN_DOOR, keeper: 'Matron Hesk', barkeep: 'Pell, Canteen Cook', band: [1, 4], mix: [55, 40, 5, 0], blurb: 'Rail hands and farm kids looking for their first job.' },
+  rangers_rest: { id: 'rangers_rest', name: "Ranger's Rest Lodge", map: 'whispering_woods', door: RR_INN_DOOR, keeper: 'Warden Ilse', barkeep: 'Corin, Lodge Cook', band: [1, 7], mix: [35, 45, 18, 2], blurb: 'Woodsfolk and wardens between patrols.' },
   thornmere:    { id: 'thornmere', name: 'The Millrace Inn', map: 'thornmere', door: TV_INN_DOOR, keeper: 'Widow Fenn', band: [6, 12], mix: [25, 45, 24, 6], blurb: 'Vale militia and caravan guards, hardened by the Grid.' },
   brasshollow:  { id: 'brasshollow', name: 'The Paid-Up Pick', map: 'anvil_reaches', door: BH_INN_DOOR, keeper: 'Innkeep Dorrit Vane', band: [10, 17], mix: [15, 42, 33, 10], blurb: 'Free miners and Open Hearth smiths who know every switchback on the mountain.' }
 };
@@ -2142,7 +2180,7 @@ function initNewGame(cls) {
   state.controlledId = 'main'; state.stance = 'ENGAGE'; state.autoAttack = true; state.engagedId = null;
   state.bag = []; state.playerCast = null; state.selectedAllyId = null;
   state.quests = { active: {}, completed: {} };
-  state.inns = {}; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
+  state.inns = {}; state.currentInn = null; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
   state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; talentVer++;
   state.depot = mdDefaults(); state.wf = {}; state.dungeons = { slagborn_hollow: mdDefaults() }; state.denStash = false;
   state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= 1) state.known[i] = 1; });
@@ -2165,12 +2203,12 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
-      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(),
+      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, currentInn: state.currentInn || null, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
         share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y, wfUntil: m.wfUntil, wfWipes: m.wfWipes }))
     };
-    if (state.character) { Profile.writeSave(state.character.id, payload); Profile.touchChar(state.character.id, { level: state.level, mapId: state.mapId, played: Date.now() }); }
+    if (state.character) { Profile.writeSave(state.character.id, payload); Profile.touchChar(state.character.id, { level: state.level, mapId: outerMapId(), played: Date.now() }); }
     if (showMsg) showToast('💾 Game Saved Offline!');
   } catch (e) {}
 }
@@ -2180,7 +2218,7 @@ function loadGame(data, cls) {
     initNewGame(cls);
     if (!data) return;
     state.mapId = MAPS[data.mapId] ? data.mapId : 'ironhearth';
-    state.level = data.level || 1; state.xp = data.xp || 0; state.xpToNext = getXpForLevel(state.level);
+    state.level = data.level || 1; state.xp = Math.round(data.xp || 0); state.xpToNext = getXpForLevel(state.level);
     state.gold = data.gold ?? 25; state.dust = data.dust || 0; state.tokens = data.tokens || 0;
     state.potions = data.potions ?? 2;
     state.mats = data.mats || {};
@@ -2201,6 +2239,7 @@ function loadGame(data, cls) {
     state.visited[state.mapId] = true;
     if (data.inns) state.inns = data.inns;
     if (data.hearth) state.hearth = { bind: INNS[data.hearth.bind] ? data.hearth.bind : 'ironhearth', cd: data.hearth.cd || 0 };
+    state.currentInn = INNS[data.currentInn] ? data.currentInn : state.hearth.bind;
     state.playTime = data.playTime || 0;
     // abilities: pre-0.8 characters keep everything they had reached, free
     if (data.known) state.known = data.known;
@@ -2213,11 +2252,11 @@ function loadGame(data, cls) {
     spawnDungeon('slagborn_hollow'); state.denStash = !!data.denStash;
     if (state.xp >= state.xpToNext) state.xp = state.xpToNext - 1;   // XP curve changed in v0.8
     // Rested XP: 10% of a level per real hour logged out in a town/inn (a quarter of that in the wild), up to 1.5 levels
-    state.rested = data.rested || 0; restedGain = 0;
+    state.rested = Math.round(data.rested || 0); restedGain = 0;
     if (data.savedAt && state.level < 20) {
       const hrs = Math.max(0, (Date.now() - data.savedAt) / 3.6e6), cap = state.xpToNext * 1.5;
-      const add = Math.min(cap - state.rested, hrs * 0.10 * state.xpToNext * (data.restingAtInn ? 1 : 0.25));
-      if (add > 0) { state.rested += add; restedGain = Math.round(add); }
+      const add = Math.round(Math.min(cap - state.rested, hrs * 0.10 * state.xpToNext * (data.restingAtInn ? 1 : 0.25)));
+      if (add > 0) { state.rested += add; restedGain = add; }
     }
     const main = state.party[0];
     const fill = eq => ({ weapon: null, armor: null, boots: null, ring: null, ...(eq || {}) });
@@ -2225,7 +2264,7 @@ function loadGame(data, cls) {
       if (data.main) { main.x = data.main.x ?? main.x; main.y = data.main.y ?? main.y; main.equipment = fill(data.main.equipment); }
       (data.hirelings || []).forEach(h => {
         if (!CLASS_DEFS[h.cls]) return;
-        const m = createMember(h.cls, h.x ?? main.x, h.y ?? main.y, { id: h.id, spec: treeOf(h.cls, h.spec) ? h.spec : defaultSpec(h.cls), name: h.name, look: h.look, tier: h.tier, level: h.level || 1, xp: h.xp || 0,
+        const m = createMember(h.cls, h.x ?? main.x, h.y ?? main.y, { id: h.id, spec: treeOf(h.cls, h.spec) ? h.spec : defaultSpec(h.cls), name: h.name, look: h.look, tier: h.tier, level: h.level || 1, xp: Math.round(h.xp || 0),
           hpMul: h.hpMul || 1, powMul: h.powMul || 1, share: h.share || 0, earned: h.earned || 0, isAlt: !!h.isAlt, altId: h.altId || null, equipment: fill(h.equipment),
           wfUntil: h.wfUntil, wfWipes: h.wfWipes || 0 });
         state.party.push(m);
@@ -2249,7 +2288,7 @@ function loadGame(data, cls) {
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 let restedGain = 0;
 const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'zone_woods', thornmere: 'zone_thornmere', millward: 'dungeon_millward', anvil_reaches: 'zone_anvil_reaches' };
-function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); Music.play(ZONE_MUSIC[state.mapId], 2000); }
+function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); Music.play(ZONE_MUSIC[outerMapId()], 2000); }
 const defaultSpec = cls => cls === 'vanguard' ? 'bulwark' : cls === 'mender' ? 'dawn' : 'ember';
 function applyIdentity(meta) {
   const m = state.party[0];
@@ -2268,8 +2307,7 @@ function beginCharacter(meta, freshSave = false) {
   state.targetEnemyId = null; state.playerCast = null;
   buildHotbar(); renderQuestTracker(); applyHudMode(); closeModals(); refreshBagBadge(); partyFramesKey = '';
   const p = getPlayer(), map = MAPS[state.mapId];
-  state.camera.x = Math.max(0, Math.min(map.w - canvas.width, p.x - canvas.width / 2));
-  state.camera.y = Math.max(0, Math.min(map.h - canvas.height, p.y - canvas.height / 2));
+  state.camera.x = camAxis(p.x, map.w, canvas.width); state.camera.y = camAxis(p.y, map.h, canvas.height);
   if (!data) saveGame(false);
   if (restedGain > 0) setTimeout(() => showToast(`💤 You feel well rested: +${restedGain} bonus XP from kills.`), 900);
   refreshTalentBadge();
@@ -2284,6 +2322,8 @@ function startTutorial() {
 function returnToTitle() { saveGame(false); closeModals(); showTitle('main'); }
 
 // ==================== MAP TRANSITIONS, WAYSHRINES & SUBZONES ====================
+// camera along one axis: follow and clamp to the map, or centre a map smaller than the screen (inn interiors)
+const camAxis = (p, size, view) => size <= view ? (size - view) / 2 : Math.max(0, Math.min(size - view, p - view / 2));
 function transitionToMap(mapId, x, y, toastMsg = null) {
   if (state.mapId !== mapId) Sfx.play('zone');
   if (DUNGEON_DEFS[state.mapId]) dgStandDown(state.mapId);
@@ -2298,8 +2338,7 @@ function transitionToMap(mapId, x, y, toastMsg = null) {
   state.delayed = [];
   state.party.forEach((m, i) => { const o = FORMATION[i] || [0, 0]; m.x = x + o[0] * 0.7; m.y = y + o[1] * 0.7; });
   const map = MAPS[mapId];
-  state.camera.x = Math.max(0, Math.min(map.w - canvas.width, x - canvas.width / 2));
-  state.camera.y = Math.max(0, Math.min(map.h - canvas.height, y - canvas.height / 2));
+  state.camera.x = camAxis(x, map.w, canvas.width); state.camera.y = camAxis(y, map.h, canvas.height);
   state.lastSubzoneId = null;
   if (toastMsg) showToast(toastMsg);
   saveGame(false);
@@ -2551,6 +2590,23 @@ function openQuestLog(qId) {
   state.questLogFocus = qId || null; openModal('questLogModal');
   if (qId) requestAnimationFrame(() => { const el = document.getElementById('qlog_' + qId); if (el) el.scrollIntoView({ block: 'nearest' }); });
 }
+// Abandon (v0.16.1): first tap arms the button for 3 s, second tap drops the quest. Progress and the quest's world objects
+// (boulders, waystones, crates...) reset, and the giver offers it again.
+let qlArmed = null, qlArmT = null;
+function abandonQuest(qId) {
+  if (!state.quests.active[qId]) return;
+  if (qlArmed !== qId) {
+    qlArmed = qId; clearTimeout(qlArmT); qlArmT = setTimeout(() => { qlArmed = null; if (!document.getElementById('questLogModal').classList.contains('hidden')) renderQuestLogModal(); }, 3000);
+    renderQuestLogModal(); return;
+  }
+  qlArmed = null; clearTimeout(qlArmT);
+  delete state.quests.active[qId];
+  WORLD_OBJECTS.forEach(o => { if (o.quest === qId) delete state.objectsUsed[o.id]; });
+  if (state.questLogFocus === qId) state.questLogFocus = null;
+  questVersion++; renderQuestTracker(); saveGame(false);
+  showToast(`📜 Abandoned: ${QUEST_DEFS[qId].title}. Its giver can offer it again.`); Sfx.play('ui_error');
+  renderQuestLogModal();
+}
 function renderQuestLogModal() {
   const f = state.questLogFocus, activeIds = Object.keys(state.quests.active).sort((a, b) => (b === f) - (a === f)), completedIds = Object.keys(state.quests.completed);
   const activeHtml = activeIds.length === 0 ? `<div class="text-slate-400 py-3 text-center">No active quests.</div>`
@@ -2559,7 +2615,8 @@ function renderQuestLogModal() {
       return `<div id="qlog_${qId}" class="bg-slate-900/80 border ${ready ? 'border-amber-400' : 'border-slate-700'} ${qId === f ? 'quest-focus' : ''} rounded-xl p-3 space-y-1.5">
         <div class="flex items-center justify-between"><span class="font-extrabold text-sm ${q.repeatable ? 'text-sky-300' : 'text-amber-300'}">${q.title}</span><span class="text-[10px] text-slate-400">${giver ? giver.name : ''}</span></div>
         <div class="space-y-1">${q.objectives.map(o => { const c = act.progress[o.id] || 0; return `<div class="flex justify-between text-xs ${c >= o.required ? 'text-emerald-300' : 'text-slate-200'}"><span>${c >= o.required ? '✅' : '▫️'} ${o.label}</span><span class="font-mono font-bold">${c}/${o.required}</span></div>`; }).join('')}</div>
-        ${ready ? `<div class="text-[11px] font-bold text-yellow-300 pt-1">★ Return to ${giver.name} to claim your reward!</div>` : (q.dialogue && q.dialogue.progress ? `<div class="text-[11px] text-slate-400 italic pt-0.5">🧭 ${q.dialogue.progress}</div>` : '')}</div>`;
+        ${ready ? `<div class="text-[11px] font-bold text-yellow-300 pt-1">★ Return to ${giver.name} to claim your reward!</div>` : (q.dialogue && q.dialogue.progress ? `<div class="text-[11px] text-slate-400 italic pt-0.5">🧭 ${q.dialogue.progress}</div>` : '')}
+        <div class="flex justify-end pt-1"><button onclick="abandonQuest('${qId}')" class="text-[10px] px-2.5 py-1 rounded-lg font-bold ${qlArmed === qId ? 'bg-rose-600 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-400'}">${qlArmed === qId ? 'Tap again to abandon' : 'Abandon'}</button></div></div>`;
     }).join('');
   const compHtml = completedIds.length === 0 ? `<div class="text-slate-500 text-[11px]">None completed yet.</div>`
     : completedIds.map(qId => { const q = QUEST_DEFS[qId]; return q ? `<div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-900/50 border border-slate-800 text-slate-300"><span>✅ ${q.title}</span><span class="text-[10px] font-mono text-emerald-400">Done ×${state.quests.completed[qId]}</span></div>` : ''; }).join('');
@@ -2914,7 +2971,7 @@ let lastRestedBonus = 0;
 function gainXp(amount, fromKill = false) {
   let got = Math.max(1, Math.round(amount * settings.xpRate));
   lastRestedBonus = 0;
-  if (fromKill && state.rested > 0 && state.level < 20) { lastRestedBonus = Math.min(state.rested, got); state.rested -= lastRestedBonus; got += lastRestedBonus; }
+  if (fromKill && state.rested >= 1 && state.level < 20) { lastRestedBonus = Math.min(Math.floor(state.rested), got); state.rested = Math.max(0, Math.round(state.rested - lastRestedBonus)); got += lastRestedBonus; }
   // hired adventurers learn alongside you (capped a few levels above you)
   hirelings().forEach(m => {
     if (m.level >= Math.min(20, state.level)) return;
@@ -3655,11 +3712,19 @@ function checkInteractables() {
     }
   }
 
-  // 7. Tavern (The Banked Ember)
+  // 7. Inside an inn: the barkeep (hire, hearthstone) and the door out
+  if (!activeInteract && state.mapId === 'inn') {
+    const inn = curInn();
+    if (Math.hypot(p.x - INN_L.keeper.x * TILE, p.y - (INN_L.bar.y + 0.6) * TILE) < 84)
+      activeInteract = { type: 'keeper', x: INN_L.keeper.x * TILE, y: INN_L.keeper.y * TILE - 46, text: `[E / A] Talk to ${innBarkeep(inn)} (Hire Adventurers)`, pill: '[E / A] Hire', icon: '🍺' };
+    else if (Math.hypot(p.x - INN_L.exit.x, p.y - INN_L.exit.y) < 46)
+      activeInteract = { type: 'innexit', x: INN_L.exit.x, y: INN_L.exit.y - 24, text: `[E / A] Step outside to ${MAPS[inn.map].name}`, pill: '[E / A] Leave', icon: '🚪' };
+  }
   // 7. Inns (hire adventurers, bind Hearthstone) and the Quartermaster (sell)
-  if (!activeInteract) for (const inn of Object.values(INNS)) {
-    if (inn.map === state.mapId && Math.hypot(p.x - inn.door.x, p.y - (inn.door.y + 16)) < 62) {
-      activeInteract = { type: 'inn', inn, x: inn.door.x, y: inn.door.y - 30, text: `[E / A] Enter ${inn.name} (Hire Adventurers)`, pill: '[E / A] Inn', icon: '🍺' };
+  if (!activeInteract || activeInteract.type === 'wayfarer') for (const inn of Object.values(INNS)) {   // a door beats a passing wayfarer you're not closer to
+    const dd = Math.hypot(p.x - inn.door.x, p.y - (inn.door.y + 16));
+    if (inn.map === state.mapId && dd < 62 && (!activeInteract || dd < dist(p, activeInteract.w))) {
+      activeInteract = { type: 'inn', inn, x: inn.door.x, y: inn.door.y - 30, text: `[E / A] Enter ${inn.name}`, pill: '[E / A] Enter', icon: '🍺' };
       break;
     }
   }
@@ -3682,7 +3747,9 @@ function triggerInteract() {
     }
     transitionToMap(pt.toMap, pt.toX, pt.toY);
   } else if (activeInteract.type === 'node') gatherNode(activeInteract.node);
-  else if (activeInteract.type === 'inn') openInn(activeInteract.inn.id);
+  else if (activeInteract.type === 'inn') enterInn(activeInteract.inn.id);
+  else if (activeInteract.type === 'keeper') openInn(curInn().id);
+  else if (activeInteract.type === 'innexit') leaveInn();
   else if (activeInteract.type === 'console') openDepotConsole();
   else if (activeInteract.type === 'chest') dgOpenChest(curDg());
   else if (activeInteract.type === 'stash') denStash();
@@ -3923,8 +3990,7 @@ function update(dt) {
     else if (pr.kind === 'holy') burst(pr.x, pr.y, '#fef08a', 1, { speed: 20, life: 0.25, size: 2.5 });
   }
 
-  const targetCamX = Math.max(0, Math.min(Math.max(0, map.w - canvas.width), player.x - canvas.width / 2));
-  const targetCamY = Math.max(0, Math.min(Math.max(0, map.h - canvas.height), player.y - canvas.height / 2));
+  const targetCamX = camAxis(player.x, map.w, canvas.width), targetCamY = camAxis(player.y, map.h, canvas.height);
   state.camera.x += (targetCamX - state.camera.x) * Math.min(1, dt * 8);
   state.camera.y += (targetCamY - state.camera.y) * Math.min(1, dt * 8);
 
@@ -4541,8 +4607,7 @@ function devTeleport(mapId, x, y) {
   state.playerCast = null;
   if (state.mapId !== mapId) transitionToMap(mapId, x, y, `🛠 Teleported to ${MAPS[mapId].name}`);
   const p = getPlayer(), o = devFindOpen(x, y) || { x, y }; p.x = o.x; p.y = o.y; devGatherParty();
-  state.camera.x = Math.max(0, Math.min(MAPS[mapId].w - canvas.width, p.x - canvas.width / 2));
-  state.camera.y = Math.max(0, Math.min(MAPS[mapId].h - canvas.height, p.y - canvas.height / 2));
+  state.camera.x = camAxis(p.x, MAPS[mapId].w, canvas.width); state.camera.y = camAxis(p.y, MAPS[mapId].h, canvas.height);
   if (devOn('ghost')) devCalmEnemies();
 }
 function devTpSub(mapId, i) {
@@ -4873,7 +4938,7 @@ function useHearthstone() {
 function finishHearth() {
   const inn = INNS[state.hearth.bind]; state.hearth.cd = HEARTH_CD; Sfx.play('teleport'); levelBeam(getPlayer(), true);
   spawnParticles(getPlayer().x, getPlayer().y, '#38bdf8', 22);
-  transitionToMap(inn.map, inn.door.x, inn.door.y + 46);
+  state.currentInn = state.hearth.bind; transitionToMap('inn', INN_L.entry.x, INN_L.entry.y);
 }
 const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -5058,13 +5123,13 @@ function updateEnemy(e, dt) {
     const sp = e.slowTimer > 0 ? 60 : 112;
     const dx = ((target.x - e.x) / d) * sp * dt, dy = ((target.y - e.y) / d) * sp * dt;
     if (LAYOUTS[e.map]) {   // walled maps: slide along walls; if fully stuck (a slag channel, rubble), sidestep along it until clear
-      const x0 = e.x, y0 = e.y;
-      if (dgWalkable(e.map, e.x + dx, e.y)) e.x += dx; if (dgWalkable(e.map, e.x, e.y + dy)) e.y += dy;
+      const x0 = e.x, y0 = e.y, ok = (x, y) => !dgBlocked(e.map, x, y);   // v0.16.1: boss doors bar enemies too, so a boss can't follow someone out of its room
+      if (ok(e.x + dx, e.y)) e.x += dx; if (ok(e.x, e.y + dy)) e.y += dy;
       if (Math.abs(e.x - x0) + Math.abs(e.y - y0) < 0.05) {
         e._side = e._side || (Math.random() < 0.5 ? 1 : -1);
         let sx = -dy * e._side, sy = dx * e._side;
-        if (!dgWalkable(e.map, e.x + sx, e.y + sy)) { e._side = -e._side; sx = -sx; sy = -sy; }
-        if (dgWalkable(e.map, e.x + sx, e.y + sy)) { e.x += sx; e.y += sy; }
+        if (!ok(e.x + sx, e.y + sy)) { e._side = -e._side; sx = -sx; sy = -sy; }
+        if (ok(e.x + sx, e.y + sy)) { e.x += sx; e.y += sy; }
       } else if (Math.random() < 0.01) e._side = 0;
     }
     else if (e.map === 'anvil_reaches' && e.map === state.mapId) { if (!blockedAt(e.x + dx, e.y)) e.x += dx; if (!blockedAt(e.x, e.y + dy)) e.y += dy; }
@@ -5347,6 +5412,44 @@ function renderSlagborn(map) {
   [['THE CINDER RUN', 34.5, 8.4], ['PAYMASTER’S CACHE', 35, 32.4], ['THE COLLAPSED CROSSING', 58, 11.4], ['FOREMAN’S CHAMBER', 76, 7.4]]
     .forEach(([t, x, y]) => { if (onCam(x * TILE, y * TILE, 200)) ctx.fillText(t, x * TILE, y * TILE); });
 }
+function renderInn(map) {
+  const T = TILE, inn = curInn();
+  ctx.fillStyle = '#0e0906'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
+  drawWalledLayout(INN_L, 'tile_inn_wall', '#b8a882', () => ['tile_inn_floor', '#8a5e34']);
+  // the sign over the back bar
+  ctx.font = '800 12px Inter';
+  const tw = ctx.measureText(inn.name).width + 26, sx = 13 * T - tw / 2, sy = 0.35 * T;
+  ctx.fillStyle = '#4a2e1a'; ctx.fillRect(sx, sy, tw, 22); ctx.fillStyle = '#7a5232'; ctx.fillRect(sx, sy, tw, 3); ctx.fillStyle = '#2b1a0e'; ctx.fillRect(sx, sy + 19, tw, 3);
+  ctx.fillStyle = '#c9a24a'; ctx.fillRect(sx + 6, sy - 6, 2, 6); ctx.fillRect(sx + tw - 8, sy - 6, 2, 6);
+  ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(inn.name, 13 * T, sy + 15);
+  drawProp('prop_inn_backbar', 13 * T, 3 * T);
+  drawProp('prop_inn_rug', 4.4 * T, 6.9 * T);
+  drawProp('prop_inn_stairs', 23 * T, 6.05 * T);
+  const fp = AssetManager.get('prop_inn_fireplace');   // a 2-frame strip of wide frames: pick the half by hand
+  if (fp) { const fw = (fp.naturalWidth || fp.width) / 2, fh = fp.naturalHeight || fp.height, f = Math.floor(state.time * 7) % 2; ctx.drawImage(fp, f * fw, 0, fw, fh, Math.round(3.9 * T - fw), Math.round(4.45 * T - fh * 2), fw * 2, fh * 2); }
+  else { ctx.fillStyle = '#6a6460'; ctx.fillRect(2 * T, 1.9 * T, 3.6 * T, 2.6 * T); }
+  // the barkeep, then the counter in front of them
+  drawSpriteOrFallback('npc_barkeep', INN_L.keeper.x * T, INN_L.keeper.y * T - 4, 48, 48, 1, state.time * 1.5, () => { ctx.fillStyle = '#e6e0d0'; ctx.fillRect(INN_L.keeper.x * T - 10, INN_L.keeper.y * T - 16, 20, 24); });
+  if (!drawProp('prop_inn_bar', INN_L.bar.x * T, INN_L.bar.y * T)) { ctx.fillStyle = '#7a5232'; ctx.fillRect(7 * T, 4.2 * T, 12 * T, 1.3 * T); }
+  ctx.font = '700 10px Inter'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(14, 9, 6, 0.85)'; ctx.strokeText(innBarkeep(inn), INN_L.keeper.x * T, INN_L.keeper.y * T - 26); ctx.fillStyle = '#fef08a'; ctx.fillText(innBarkeep(inn), INN_L.keeper.x * T, INN_L.keeper.y * T - 26);
+  // warm light: the hearth, wall lamps, candles on the tables
+  const fl = 0.85 + Math.sin(state.time * 9) * 0.08 + Math.sin(state.time * 23) * 0.05;
+  lampGlow(3.9 * T, 3.6 * T, '255, 150, 60', 150 * fl); lampGlow(3.9 * T, 3.6 * T, '255, 200, 120', 70 * fl);
+  [[9, 2.1], [17, 2.1], [1.4, 9], [24.6, 9]].forEach(([x, y]) => lampGlow(x * T, y * T, '255, 211, 107', 60));
+  INN_L.tables.forEach(([x, y]) => lampGlow(x * T, (y - 0.3) * T, '255, 211, 107', 40));
+  // the way out: daylight in the doorway
+  ctx.fillStyle = 'rgba(255, 236, 190, 0.22)'; ctx.fillRect(12 * T, 14.6 * T, 2 * T, 0.4 * T);
+  ctx.fillStyle = '#2b1a0e'; ctx.fillRect(11.8 * T, 15 * T, 2.4 * T, 0.35 * T); ctx.fillStyle = '#fde68a'; ctx.font = '700 9px Inter'; ctx.fillText('EXIT', 13 * T, 15.75 * T);
+}
+// furniture and patrons sort with the party so you can walk in front of and behind them
+function innDrawables(list) {
+  const T = TILE;
+  INN_L.tables.forEach(([x, y, k]) => {
+    list.push({ y: (y + 0.3) * T, t: 5, o: () => { drawProp('prop_inn_stool', (x - 1.55) * T, (y + 0.55) * T); drawProp('prop_inn_stool', (x + 1.55) * T, (y + 0.55) * T); drawProp('prop_inn_table' + k, x * T, (y + 0.75) * T); } });
+  });
+  INN_L.patrons.forEach(([x, y, k], i) => list.push({ y: y * T, t: 5, o: () => drawSpriteOrFallback('npc_patron_' + k, x * T, y * T - 4, 48, 48, i % 2 ? -1 : 1, state.time * (1.1 + i * 0.3) + i, () => {}) }));
+  INN_L.barrels.forEach(([x, y]) => list.push({ y: y * T, t: 5, o: () => drawProp('prop_inn_barrel', x * T, (y + 0.3) * T) }));
+}
 function renderDen(map) {
   ctx.fillStyle = '#090a08'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
   drawWalledLayout(GD, 'tile_cave_wall', '#2a2b27', r => r === GD.rooms.spring || r === GD.rooms.lair ? ['tile_cave_moss', '#2e3a2a'] : ['tile_cave_floor', '#33342f']);
@@ -5561,6 +5664,8 @@ function renderMapTerrain() {
     renderMillward(map);
   } else if (state.mapId === 'anvil_reaches') {
     renderAnvil(map);
+  } else if (state.mapId === 'inn') {
+    renderInn(map);
   } else if (state.mapId === 'grimfang_den') {
     renderDen(map);
   } else {
@@ -5761,10 +5866,11 @@ function render() {
   for (const e of getMapEnemies()) if (e.alive && onScreen(e)) drawList.push({ y: e.y, t: 1, o: e });
   for (const m of state.party) drawList.push({ y: m.y, t: 2, o: m });
   for (const w of wfList()) if (onScreen(w)) drawList.push({ y: w.y, t: 4, o: w });
+  if (state.mapId === 'inn') innDrawables(drawList);
   const trees = TREE_SETS[state.mapId];
   if (trees) for (const t of trees) if (t.x > vx0 - 60 && t.x < vx1 + 60 && t.base > vy0 && t.base < vy1 + 140) drawList.push({ y: t.base - 14, t: 3, o: t });
   drawList.sort((a, b) => a.y - b.y);
-  for (const d of drawList) { if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); drawSayBubble(d.o); } }
+  for (const d of drawList) { if (d.t === 5) d.o(); else if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); drawSayBubble(d.o); } }
   state.party.forEach(drawSlash); wfList().forEach(drawSlash); drawHitFx();   // effects on top: canopies never hide a swing
 
   if (activeInteract && !isAnyModalOpen()) {
@@ -5817,7 +5923,7 @@ function render() {
 function renderMinimap(c, w, h, full) {
   const map = MAPS[state.mapId];
   const sx = w / map.w, sy = h / map.h;
-  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' || state.mapId === 'slagborn_hollow' ? '#0d0b0f' : state.mapId === 'grimfang_den' ? '#090a08' : state.mapId === 'anvil_reaches' ? '#57524a' : '#1c1917';
+  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' || state.mapId === 'slagborn_hollow' ? '#0d0b0f' : state.mapId === 'grimfang_den' ? '#090a08' : state.mapId === 'inn' ? '#0e0906' : state.mapId === 'anvil_reaches' ? '#57524a' : '#1c1917';
   c.fillRect(0, 0, w, h);
 
   const R = (r, col) => { c.fillStyle = col; c.fillRect(r.x1 * TILE * sx, r.y1 * TILE * sy, (r.x2 - r.x1) * TILE * sx, (r.y2 - r.y1) * TILE * sy); };
@@ -5903,6 +6009,7 @@ function renderMinimap(c, w, h, full) {
       c.fillText('Entry Adit', 9 * TILE * sx, 14.6 * TILE * sy); c.fillText('The Cinder Run', 34.5 * TILE * sx, 7.6 * TILE * sy); c.fillText('Cache', 35 * TILE * sx, 32.2 * TILE * sy);
       c.fillText('Crossing · Krell', 58 * TILE * sx, 10.6 * TILE * sy); c.fillText('Chamber · Varek', 76 * TILE * sx, 6.6 * TILE * sy); }
   }
+  if (state.mapId === 'inn') { R(INN_L.room, '#6a4528'); INN_L.blocks.forEach(b => R(b, '#2e1c10')); c.fillStyle = '#fbbf24'; c.fillRect(INN_L.exit.x * sx - 3, (INN_L.exit.y + 10) * sy - 2, 6, 4); }
   if (state.mapId === 'grimfang_den') {
     GD.walk.forEach(r => R(r, '#3e3f38')); R(GD.rooms.spring, '#3a5a2e'); R(GD.rooms.lair, '#3a5a2e');
     if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
@@ -5993,7 +6100,7 @@ const WORLD_ZONES = [   // big areas first so smaller ones sit on top for taps
   { id: 'ironhearth', name: 'Ironhearth',        sub: 'Hearth Capital', at: [740, 610, 150, 120], maps: ['ironhearth', 'hearthgate'], shrine: 'ironhearth', shrineName: 'Shrine Square' }
 ];
 WORLD_ZONES.forEach(z => { z.maps = z.maps || []; const [x, y, rx, ry] = z.at; z.x = x * WK; z.y = y * WK; z.rx = rx * WK; z.ry = ry * WK; });
-const zoneOfMap = mapId => WORLD_ZONES.find(z => z.maps.includes(mapId));
+const zoneOfMap = mapId => WORLD_ZONES.find(z => z.maps.includes(mapId === 'inn' ? curInn().map : mapId));
 const zoneExplored = z => z.maps.some(m => state.visited[m]);
 let worldImg = null, worldComp = null, worldCompKey = '', worldSel = null, worldRAF = 0, mapFromShrine = false, mapTab = 'zone';
 const wv = { z: 1, x: 0, y: 0 };
@@ -6101,7 +6208,7 @@ function worldSelect(id, fromPad) {
 function renderWorldCard() {
   const el = document.getElementById('worldCard'), z = WORLD_ZONES.find(q => q.id === worldSel);
   if (!z) { el.innerHTML = `<span class="text-slate-400">Tap a region${lastInput === 'pad' ? ' (d-pad to move, A to pick)' : ''} to see what's there. Drag to pan, pinch or use +/− to zoom.</span>`; return; }
-  const built = z.maps.length > 0, explored = zoneExplored(z), here = z.maps.includes(state.mapId), q = zoneQuestCount(z);
+  const built = z.maps.length > 0, explored = zoneExplored(z), here = z.maps.includes(outerMapId()), q = zoneQuestCount(z);
   const lv = z.lv ? `Lv ${z.lv[0]}–${z.lv[1]}` : z.sub;
   const beyond = z.lv && z.lv[0] >= 20 && z.lv[1] > 20;
   const status = here ? '<span class="chip bg-sky-900/80 text-sky-200">📍 You are here</span>' : explored ? '<span class="chip bg-emerald-900/80 text-emerald-200">Explored</span>'
@@ -6269,7 +6376,7 @@ function closeModals(clearQuestCtx = true, silent = false) {
 }
 
 const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '💍', junk: '🦴', use: '🧪' };
-const inTown = () => state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 440) || (state.mapId === 'anvil_reaches' && dist(getPlayer(), BH_HEARTH) < 440);
+const inTown = () => state.mapId === 'inn' || state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 440) || (state.mapId === 'anvil_reaches' && dist(getPlayer(), BH_HEARTH) < 440);
 function refreshBagBadge() {
   const n = state.bag.filter(it => (upgradeDelta(it) || 0) > 0).length;
   ['bagBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });
@@ -6505,6 +6612,13 @@ function innPool(innId, force = false) {
   }
   pool.list.forEach(c => { if (!treeOf(c.cls, c.spec)) c.spec = defaultSpec(c.cls); });
   return pool;
+}
+function enterInn(innId) {
+  state.currentInn = innId; Sfx.play('inn');
+  transitionToMap('inn', INN_L.entry.x, INN_L.entry.y);
+}
+function leaveInn() {
+  const inn = curInn(); transitionToMap(inn.map, inn.door.x, inn.door.y + 44);
 }
 function openInn(innId) {
   state.currentInn = innId;
@@ -6783,7 +6897,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.16.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.16.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -6813,5 +6927,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
