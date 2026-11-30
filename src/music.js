@@ -10,10 +10,11 @@ export const TRACKS = {
   zone_thornmere: './assets/audio/zone_thornmere.mp3',
   zone_thornmere_vale: './assets/audio/zone_thornmere_vale.mp3',   // alternate filename for the Thornmere song
   dungeon_millward: './assets/audio/dungeon_millward.mp3',
-  zone_anvil_reaches: './assets/audio/zone_anvil_reaches.mp3'
+  zone_anvil_reaches: './assets/audio/zone_anvil_reaches.mp3',
+  zone_ashen_quarry: './assets/audio/zone_ashen_quarry.mp3'
 };
 // a missing track falls back to another: new zones play a neighbour's song until their own file is added
-const FALLBACK = { dungeon_shaft_nine: 'zone_anvil_reaches', dungeon_millward: 'zone_thornmere', zone_anvil_reaches: 'zone_ironhearth', zone_thornmere: 'zone_thornmere_vale' };
+const FALLBACK = { zone_ashen_quarry: 'zone_anvil_reaches', dungeon_shaft_nine: 'zone_anvil_reaches', dungeon_millward: 'zone_thornmere', zone_anvil_reaches: 'zone_ironhearth', zone_thornmere: 'zone_thornmere_vale' };
 let cur = null, curKey = null, want = null, volume = 0.7, muted = false;
 const fades = new Set();
 
