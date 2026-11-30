@@ -3,6 +3,7 @@ import * as Profile from './profile.js';
 import { initTitle, showTitle, isTitleOpen } from './title.js';
 import * as Music from './music.js';
 import * as Sfx from './sfx.js';
+import * as Atmo from './atmo.js';
 import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 
@@ -1142,7 +1143,7 @@ function drawTree(t) {
   const hw = (t.pine ? (t.big ? 11 : 8) : t.big ? 14 : 11) * t.s, top = t.base - (t.pine ? (t.big ? 38 : 28) : t.big ? 32 : 26) * t.s;
   const hid = state.party.some(m => m.hp > 0 && m.y < t.base - 10 && m.y + 14 > top && Math.abs(m.x - t.x) < hw);
   if (hid) ctx.globalAlpha = 0.45;
-  const ok = drawProp(t.pine ? (t.snow && t.big ? 'prop_pine_snow' : t.big ? 'prop_pine_l' : 'prop_pine_s') : t.big ? 'prop_tree_l' : 'prop_tree_s', t.x, t.base, t.s);
+  const ok = drawProp(treeKey(t), t.x, t.base, t.s);
   ctx.globalAlpha = 1; if (ok) return;
   ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 2.5 * t.s, t.base - 9 * t.s, 5 * t.s, 9 * t.s);
   ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(t.x, t.base - 16 * t.s, 10 * t.s, 0, Math.PI * 2); ctx.fill();
@@ -2745,7 +2746,7 @@ function spawnWorldEntities() {
 
 function initNewGame(cls) {
   cls = CLASS_DEFS[cls] ? cls : (state.character ? state.character.classId : 'vanguard');
-  state.mapId = 'ironhearth'; state.lastSubzoneId = null;
+  state.mapId = 'ironhearth'; state.lastSubzoneId = null; state.clock = Atmo.START_CLOCK;
   state.level = 1; state.xp = 0; state.xpToNext = getXpForLevel(1);
   state.gold = 25; state.dust = 0; state.tokens = 0;
   state.potions = 2; state.potionCd = 0;
@@ -2778,7 +2779,7 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
-      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, currentInn: state.currentInn || null, petKind: state.petKind || null, stolen: state.stolen || 0, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow'), shaft_nine: dgState('shaft_nine') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(),
+      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, currentInn: state.currentInn || null, petKind: state.petKind || null, stolen: state.stolen || 0, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow'), shaft_nine: dgState('shaft_nine') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(), clock: Math.round(state.clock || 0),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
         share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y, wfUntil: m.wfUntil, wfWipes: m.wfWipes, petKind: m.petKind || null }))
@@ -2817,6 +2818,7 @@ function loadGame(data, cls) {
     state.currentInn = INNS[data.currentInn] ? data.currentInn : state.hearth.bind;
     state.petKind = PET_DEFS[data.petKind] ? data.petKind : null; state.stolen = data.stolen || 0;
     state.playTime = data.playTime || 0;
+    state.clock = typeof data.clock === 'number' ? data.clock % Atmo.DAY_LEN : Atmo.START_CLOCK;
     // abilities: pre-0.8 characters keep everything they had reached, free
     if (data.known) state.known = data.known;
     else { state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= state.level) state.known[i] = maxRankAt(state.level); }); }
@@ -3588,7 +3590,7 @@ function handleEnemyDeath(enemy) {
 
 // XP rate (Options slider) is a device-wide setting
 const SETTINGS_KEY = 'ironhearth_settings';
-const settings = { xpRate: 1, musicVol: 0.7, musicMuted: false, v: 2, sfxVol: 0.7, shake: true, effects: 'full' };
+const settings = { xpRate: 1, musicVol: 0.7, musicMuted: false, v: 2, sfxVol: 0.7, shake: true, effects: 'full', atmo: 'full' };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}); } catch (_) {}
 Sfx.setVolume(settings.sfxVol ?? 0.7); Sfx.init();
 if ((settings.v || 1) < 2) { settings.xpRate = 1; settings.v = 2; } // v0.8: 1× is now the designed pace
@@ -4826,6 +4828,8 @@ function update(dt) {
   const player = getPlayer(), gp = pollGamepad(), map = MAPS[state.mapId];
   if (state.potionCd > 0) state.potionCd = Math.max(0, state.potionCd - dt);
   state.playTime += dt;
+  if (!devOn('clockFreeze')) state.clock = ((state.clock || 0) + dt) % Atmo.DAY_LEN;
+  if (ATMO_MAPS.has(state.mapId)) Atmo.updateWeather(state.mapId, dt, state.clock / Atmo.DAY_LEN);
   for (const k of ['elixir', 'ward']) if (state[k] && state[k].until <= state.playTime) { const b = BUFFS[state[k].id]; state[k] = null; recalcPartyMaxStats(false); if (b) showToast(`⌛ ${b.name} wore off`); }
   if (state.hearth.cd > 0) state.hearth.cd = Math.max(0, state.hearth.cd - dt);
 
@@ -5688,7 +5692,7 @@ function partyWipe(prefix) {
 // ==================== GAME DEV MODE ====================
 // Device-wide (settings.dev). Ghost: nothing aggroes or hurts you. God: no damage, full resources, no cooldowns.
 // Noclip: walk through anything. Speed 1-3x. Overlay: coords, FPS, collision boxes, spawns, portals.
-const DEV_DEFAULT = { on: false, ghost: true, god: false, noclip: false, speed: 1, overlay: false };
+const DEV_DEFAULT = { on: false, ghost: true, god: false, noclip: false, speed: 1, overlay: false, clockFreeze: false };
 const dev = () => (settings.dev = Object.assign({}, DEV_DEFAULT, settings.dev || {}));
 const devOn = k => !!(settings.dev && settings.dev.on && (!k || settings.dev[k]));
 let devQIdx = 0, devTpMap = null, fpsAvg = 60;
@@ -5815,6 +5819,10 @@ function renderDevModal() {
       ${tg(d.ghost, '👻 Ghost', "devSet('ghost')")}${tg(d.god, '🛡️ God', "devSet('god')")}${tg(d.noclip, '🧱 Noclip', 'devToggleNoclip()')}
       ${tg(d.speed > 1, `👟 Speed ${d.speed}×`, 'devCycleSpeed()')}${tg(d.overlay, '📐 Overlay', "devSet('overlay')")}${btn('⏻ Dev Off', 'toggleDevMode(false)', 'text-rose-300')}</div>
       <div class="text-[10px] text-slate-500 mt-1">Ghost: nothing aggroes or hurts you (turn it off to fight). God: you can fight but can't be hurt, no cooldowns.</div>`) +
+    sec(`Atmosphere · ${clockText()} ${Atmo.phase((state.clock || 0) / Atmo.DAY_LEN)}${ATMO_MAPS.has(state.mapId) ? ' · ' + Atmo.WX[Atmo.weatherOf(state.mapId) || 'clear'].name : ' · indoors'} · ${settings.atmo || 'full'}`, `<div class="grid grid-cols-4 gap-1.5 mb-1.5">
+      ${['dawn', 'day', 'dusk', 'night'].map(ph => tg(Atmo.phase((state.clock || 0) / Atmo.DAY_LEN) === ph, Atmo.PHASE_ICON[ph] + ' ' + ph[0].toUpperCase() + ph.slice(1), `devTime('${ph}')`)).join('')}
+      ${btn('⏩ +1 hr', 'devTime(60)')}${btn('⏩ +3 hr', 'devTime(180)')}${tg(d.clockFreeze, '⏸ Freeze', "devSet('clockFreeze'); renderDevModal()")}${btn('🌦️ ' + { full: 'Full', low: 'Low', off: 'Off' }[settings.atmo || 'full'], 'cycleAtmo(); renderDevModal()')}</div>
+      <div class="flex flex-wrap gap-1">${Atmo.zoneWeathers(state.mapId).map(k => tg(Atmo.weatherOf(state.mapId) === k, Atmo.WX[k].icon + ' ' + Atmo.WX[k].name, `devWeather('${k}')`)).join('') || '<span class="text-slate-500">No weather indoors.</span>'}</div>`) +
     sec('Move', `<div class="grid grid-cols-2 gap-1.5 mb-1.5">${btn('🛟 Unstuck', 'devUnstuck(); closeModals()')}${btn('🚩 Zone Start', 'devZoneStart(); closeModals()')}</div>
       <div class="flex flex-wrap gap-1 mb-1.5">${Object.keys(MAPS).map(id => tg(id === mapId, MAPS[id].name, `setDevTpMap('${id}'); renderDevModal()`)).join('')}</div>
       <div class="grid grid-cols-2 gap-1">${MAPS[mapId].subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('${mapId}', ${i})`)).join('')}</div>`) +
@@ -6403,9 +6411,29 @@ function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, f
   ctx.restore();
 }
 
+// ---- v0.21 Atmosphere hooks: props cast sun shadows while the terrain pass draws them; lamps and fires add light
+// light: [height up the sprite (0-1), reach at 2x, "r, g, b", strength, flickers]
+const PROP_LIGHT = {
+  prop_lamp: [0.85, 130, '255, 196, 130', 1], prop_minelamp: [0.8, 110, '255, 190, 110', 1, true], prop_smelter: [0.3, 150, '255, 140, 60', 1, true],
+  prop_aq_lamptower: [0.87, 180, '207, 232, 255', 1], prop_tv_forge: [0.4, 140, '255, 140, 60', 1, true], prop_tv_lamprack: [0.7, 100, '255, 196, 130', 0.8, true],
+  prop_healshrine: [0.5, 120, '110, 231, 183', 0.8], prop_glowshroom: [0.5, 70, '190, 242, 100', 0.7], prop_signalbox: [0.75, 70, '255, 190, 110', 0.7],
+};
+const NO_SHADE = new Set(['prop_inn_rug', 'prop_tv_herbbed', 'prop_tv_herbbed_b', 'prop_glowshroom', 'prop_cavemouth', 'prop_liftplat', 'prop_chute', 'prop_bones']);
+// lit windows after dark: [reach, "r, g, b", strength, share of these buildings lit, flickers]
+const BLD_LIGHT = {};
+['prop_tavern', 'prop_vale_inn', 'prop_bh_inn', 'prop_aq_inn', 'prop_canteen', 'prop_lodge'].forEach(k => { BLD_LIGHT[k] = [150, '255, 196, 120', 1, 1]; });
+['prop_store', 'prop_bh_store', 'prop_aq_store', 'prop_apothecary', 'prop_tv_workshop', 'prop_tv_hall', 'prop_bh_hall', 'prop_aq_command', 'prop_st_office', 'prop_tv_cottage', 'prop_cabin', 'prop_mill'].forEach(k => { BLD_LIGHT[k] = [120, '255, 200, 130', 0.85, 1]; });
+['prop_house_0', 'prop_house_1', 'prop_house_2', 'prop_bh_house_0', 'prop_bh_house_1', 'prop_st_bunk'].forEach(k => { BLD_LIGHT[k] = [100, '255, 200, 130', 0.8, 0.65]; });
+BLD_LIGHT.prop_forge = [170, '255, 140, 60', 1, 1, true];
+const ATMO_MAPS = new Set(['ironhearth', 'hearthgate', 'whispering_woods', 'thornmere', 'anvil_reaches', 'ashen_quarry']);
+let atmoTerrain = false;   // true only while renderMapTerrain runs: props drawn then cast inline shadows
+const treeKey = t => (t.pine ? (t.snow && t.big ? 'prop_pine_snow' : t.big ? 'prop_pine_l' : 'prop_pine_s') : t.big ? 'prop_tree_l' : 'prop_tree_s');
+
 function drawProp(key, cx, bottomY, scale = 2) {
   const img = AssetManager.get(key); if (!img) return false;
   const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+  if (atmoTerrain && !NO_SHADE.has(key) && Atmo.shadeOn() && onCam(cx, bottomY, w + h)) Atmo.dropShadow(ctx, img, Math.round(cx - w / 2), Math.round(bottomY) - 2, w, h);
+  const L = PROP_LIGHT[key]; if (L) Atmo.addLight(cx, bottomY - h * L[0], L[1] * scale / 2, L[2], L[3], L[4]);
   ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true;
 }
 
@@ -6413,6 +6441,9 @@ const T2 = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) *
 function drawBuilding(b) {
   if (b.x > state.camera.x + canvas.width || b.x + b.w < state.camera.x || b.y > state.camera.y + canvas.height || b.y + b.h < state.camera.y - 24) return;
   const img = AssetManager.get(b.key);
+  if (img && atmoTerrain) Atmo.dropShadow(ctx, img, b.x, b.y + b.h - 4, b.w, b.h);
+  const BL = BLD_LIGHT[b.key];
+  if (BL && (BL[3] >= 1 || ((b.x * 7 + b.y * 13) % 100) / 100 < BL[3])) Atmo.addLight(b.x + b.w / 2, b.y + b.h * 0.75, BL[0], BL[1], BL[2], BL[4]);
   if (img) ctx.drawImage(img, b.x, b.y, b.w, b.h);
   else { ctx.fillStyle = '#3b2a20'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.strokeRect(b.x, b.y, b.w, b.h); }
   if (b.label) {
@@ -6448,6 +6479,7 @@ function renderThornmere(map) {
   const gp = 0.55 + Math.sin(state.time * 2.4) * 0.2;
   TV_POOLS.forEach(([x, y, r]) => {
     if (!onCam(x * TILE, y * TILE, r + 20)) return;
+    Atmo.addLight(x * TILE, y * TILE, r * 2, '155, 226, 46', 0.5);
     ctx.fillStyle = `rgba(155, 226, 46, ${0.32 * gp})`; ctx.beginPath(); ctx.ellipse(x * TILE, y * TILE, r, r * 0.6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(95, 158, 26, 0.9)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = 'rgba(212, 255, 122, 0.5)'; ctx.fillRect(x * TILE - r * 0.3 + Math.sin(state.time + x) * 6, y * TILE - 3, 6, 2);
@@ -6458,6 +6490,7 @@ function renderThornmere(map) {
   if (onCam(99.1 * TILE, 60 * TILE, 120)) drawProp('prop_chute', 99.1 * TILE, 60.9 * TILE, 1.5);
   // hub: brazier hearth (heals like Ranger's Rest campfire)
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
+  Atmo.addLight(TV_HEARTH.x, TV_HEARTH.y, 190, '255, 150, 70', 1, true);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(TV_HEARTH.x, TV_HEARTH.y, TV_HEARTH.r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#4a5166'; ctx.fillRect(TV_HEARTH.x - 12, TV_HEARTH.y - 2, 24, 12); ctx.fillStyle = '#6b7389'; ctx.fillRect(TV_HEARTH.x - 14, TV_HEARTH.y - 4, 28, 4);
   ctx.font = '20px Inter'; ctx.fillText('🔥', TV_HEARTH.x, TV_HEARTH.y);
@@ -6473,7 +6506,7 @@ function renderThornmere(map) {
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('CROSSING MILITIA YARD', (fx1 + fx2) / 2, fy1 - 26);
   }
   if (onCam(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 120)) {
-    const f2 = 0.8 + Math.sin(state.time * 9 + 1) * 0.2;
+    const f2 = 0.8 + Math.sin(state.time * 9 + 1) * 0.2; Atmo.addLight(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 150, '255, 140, 60', 1, true);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.18 * f2})`; ctx.beginPath(); ctx.arc(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 34, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#6b6658'; for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; ctx.fillRect(TV_CAMPFIRE.x + Math.cos(an) * 12 - 3, TV_CAMPFIRE.y + Math.sin(an) * 6 - 2, 6, 4); }
     ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', TV_CAMPFIRE.x, TV_CAMPFIRE.y + 4);
@@ -6520,6 +6553,7 @@ function renderAnvil(map) {
   const gp = 0.6 + Math.sin(state.time * 2.2) * 0.2;
   AR_POOLS.forEach(([x, y, r]) => {
     if (!onCam(x * TILE, y * TILE, r + 20)) return;
+    Atmo.addLight(x * TILE, y * TILE, r * 2.2, '255, 122, 42', 0.7, true);
     ctx.fillStyle = `rgba(255, 122, 42, ${0.28 * gp})`; ctx.beginPath(); ctx.ellipse(x * TILE, y * TILE, r, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(168, 50, 26, 0.9)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = 'rgba(255, 192, 74, 0.55)'; ctx.fillRect(x * TILE - r * 0.3 + Math.sin(state.time + x) * 6, y * TILE - 2, 7, 2);
@@ -6539,6 +6573,7 @@ function renderAnvil(map) {
   AR_CARTS_DECOR.forEach(c => { if (onCam(c.x, c.y)) drawProp('prop_orecart', c.x, c.y); });
   // Brasshollow hearth (heals like the other town hearths) and wayshrine
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
+  Atmo.addLight(BH_HEARTH.x, BH_HEARTH.y, 190, '255, 150, 70', 1, true);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(BH_HEARTH.x, BH_HEARTH.y, BH_HEARTH.r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#3a3940'; ctx.fillRect(BH_HEARTH.x - 14, BH_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#c9a24a'; ctx.fillRect(BH_HEARTH.x - 16, BH_HEARTH.y - 4, 32, 4);
   ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', BH_HEARTH.x, BH_HEARTH.y);
@@ -6587,12 +6622,13 @@ function renderQuarry(map) {
   // Fallow sludge: the lake breathes, the pools glint
   const gp = 0.6 + Math.sin(state.time * 1.8) * 0.2;
   if (onCam(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx + 40)) {
+    Atmo.addLight(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx * 1.4, '166, 200, 74', 0.5);
     ctx.fillStyle = '#3e5a26'; ctx.beginPath(); ctx.ellipse(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx, AQ_LAKE.ry, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = `rgba(166, 200, 74, ${0.35 * gp})`; ctx.beginPath(); ctx.ellipse(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx * 0.8, AQ_LAKE.ry * 0.7, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(74, 106, 42, 0.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx, AQ_LAKE.ry, 0, 0, Math.PI * 2); ctx.stroke();
     for (let i = 0; i < 5; i++) { const k = (state.time * 0.7 + i * 0.37) % 1; ctx.fillStyle = `rgba(200, 230, 120, ${0.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(AQ_LAKE.x + Math.sin(i * 2.3) * AQ_LAKE.rx * 0.6, AQ_LAKE.y + Math.cos(i * 1.7) * AQ_LAKE.ry * 0.5, 3 + k * 6, 0, Math.PI * 2); ctx.fill(); }
   }
-  AQ_POOLS.forEach(([x, y, r]) => { if (!onCam(x * TILE, y * TILE, r + 20)) return; ctx.fillStyle = `rgba(122, 154, 58, ${0.5 * gp + 0.2})`; ctx.beginPath(); ctx.ellipse(x * TILE, y * TILE, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(74, 106, 42, 0.9)'; ctx.lineWidth = 2; ctx.stroke(); });
+  AQ_POOLS.forEach(([x, y, r]) => { if (!onCam(x * TILE, y * TILE, r + 20)) return; Atmo.addLight(x * TILE, y * TILE, r * 2, '166, 200, 74', 0.45); ctx.fillStyle = `rgba(122, 154, 58, ${0.5 * gp + 0.2})`; ctx.beginPath(); ctx.ellipse(x * TILE, y * TILE, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(74, 106, 42, 0.9)'; ctx.lineWidth = 2; ctx.stroke(); });
   // Ashwatch palisade: stakes along each run (the south wall has the gate)
   AQ_PALISADE.forEach(p => {
     const x = p.x1 * TILE, y = p.y1 * TILE, w = (p.x2 - p.x1) * TILE, h = (p.y2 - p.y1) * TILE; if (!onCam(x + w / 2, y, Math.max(w, h) / 2 + 60)) return;
@@ -6607,13 +6643,14 @@ function renderQuarry(map) {
   AQ_DECOR.forEach(d => { if (d.k === 'prop_aq_lamptower' && onCam(d.x, d.y - 100, 80)) { ctx.fillStyle = 'rgba(207, 232, 255, 0.16)'; ctx.beginPath(); ctx.arc(d.x, d.y - 104, 54, 0, Math.PI * 2); ctx.fill(); } });
   // Ashwatch hearth and wayshrine
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
+  Atmo.addLight(AQ_HEARTH.x, AQ_HEARTH.y, 190, '255, 150, 70', 1, true);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(AQ_HEARTH.x, AQ_HEARTH.y, AQ_HEARTH.r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#4a443c'; ctx.fillRect(AQ_HEARTH.x - 14, AQ_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(AQ_HEARTH.x - 16, AQ_HEARTH.y - 4, 32, 4);
   ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', AQ_HEARTH.x, AQ_HEARTH.y);
   ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('ASHWATCH HEARTH', AQ_HEARTH.x, AQ_HEARTH.y + 26);
   drawWayshrineObj(AQ_WAYSHRINE.x, AQ_WAYSHRINE.y, state.wayshrines.ashwatch);
   AQ_BUILDINGS.forEach(b => { if (onCam(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h))) drawBuilding(b); });
-  if (onCam(AQ_VAULT.x, AQ_VAULT.y)) { const g = 0.5 + Math.sin(state.time * 3) * 0.2; ctx.fillStyle = `rgba(166, 200, 74, ${0.18 * g})`; ctx.beginPath(); ctx.arc(AQ_VAULT.x, AQ_VAULT.y - 30, 46, 0, Math.PI * 2); ctx.fill(); }
+  if (onCam(AQ_VAULT.x, AQ_VAULT.y)) { Atmo.addLight(AQ_VAULT.x, AQ_VAULT.y - 30, 120, '166, 200, 74', 0.6); const g = 0.5 + Math.sin(state.time * 3) * 0.2; ctx.fillStyle = `rgba(166, 200, 74, ${0.18 * g})`; ctx.beginPath(); ctx.arc(AQ_VAULT.x, AQ_VAULT.y - 30, 46, 0, Math.PI * 2); ctx.fill(); }
   AQ_LAMPS.forEach(l => { if (onCam(l.x, l.y) && drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = 'rgba(255, 190, 90, 0.1)'; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); } });
   ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
   if (onCam(4 * TILE, 19 * TILE)) ctx.fillText('← WEST TO THORNMERE VALE', 5 * TILE, 19.2 * TILE);
@@ -6877,19 +6914,19 @@ function renderMapTerrain() {
     [[0, 14.6 * TILE], [0, 20 * TILE]].forEach(([tx, ty]) => {
       ctx.fillStyle = '#323a50'; ctx.fillRect(tx, ty, 2.6 * TILE, 2.4 * TILE);
       ctx.fillStyle = '#58627f'; ctx.fillRect(tx, ty, 2.6 * TILE, 4);
-      ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 34, ty + 26, 10, 16); ctx.fillStyle = '#ffe08a'; ctx.fillRect(tx + 36, ty + 29, 6, 10);
+      ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 34, ty + 26, 10, 16); ctx.fillStyle = '#ffe08a'; ctx.fillRect(tx + 36, ty + 29, 6, 10); Atmo.addLight(tx + 39, ty + 34, 80, '255, 176, 59', 0.8);
       ctx.fillStyle = '#b8321e'; ctx.fillRect(tx + 52, ty - 16, 16, 10); ctx.fillStyle = '#17111f'; ctx.fillRect(tx + 50, ty - 18, 2, 20);
     });
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('THE GATEWALL', 2.6 * TILE, 14.2 * TILE);
     [[45.4 * TILE, 14.6 * TILE], [45.4 * TILE, 20 * TILE]].forEach(([tx, ty]) => {
       ctx.fillStyle = '#323a50'; ctx.fillRect(tx, ty, 2.6 * TILE, 2.4 * TILE); ctx.fillStyle = '#58627f'; ctx.fillRect(tx, ty, 2.6 * TILE, 4);
-      ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 34, ty + 26, 10, 16);
+      ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 34, ty + 26, 10, 16); Atmo.addLight(tx + 39, ty + 34, 80, '255, 176, 59', 0.8);
     });
     ctx.fillStyle = '#fde68a'; ctx.fillText('EAST GATE · RAIL YARD', 45.4 * TILE, 14.2 * TILE);
     // v0.14 North Gate: two squat towers over the alley road, barred until the Reeve's word comes
     [19.2, 24].forEach(tx => {
       ctx.fillStyle = '#323a50'; ctx.fillRect(tx * TILE, 0, 1.8 * TILE, 2.6 * TILE); ctx.fillStyle = '#58627f'; ctx.fillRect(tx * TILE, 2.6 * TILE - 4, 1.8 * TILE, 4);
-      ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx * TILE + 23, 1.1 * TILE, 10, 14); ctx.fillStyle = '#ffe08a'; ctx.fillRect(tx * TILE + 25, 1.1 * TILE + 3, 6, 8);
+      Atmo.addLight(tx * TILE + 28, 1.1 * TILE + 7, 80, '255, 176, 59', 0.8); ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx * TILE + 23, 1.1 * TILE, 10, 14); ctx.fillStyle = '#ffe08a'; ctx.fillRect(tx * TILE + 25, 1.1 * TILE + 3, 6, 8);
     });
     if (!northGateOpen()) { ctx.fillStyle = '#3b2418'; for (let i = 0; i < 5; i++) ctx.fillRect(21 * TILE + 6 + i * 19, 0, 6, 2.2 * TILE); ctx.fillStyle = '#7d5232'; ctx.fillRect(21 * TILE, 0.8 * TILE, 3 * TILE, 6); }
     ctx.fillStyle = '#fde68a'; ctx.fillText(northGateOpen() ? 'NORTH GATE · THE ORE ROAD' : 'NORTH GATE · BARRED', 22.5 * TILE, 3.3 * TILE);
@@ -6921,7 +6958,7 @@ function renderMapTerrain() {
 
     // Ranger's Rest
     ctx.fillStyle = 'rgba(251, 191, 36, 0.07)'; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 175, 0, Math.PI * 2); ctx.fill();
-    const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
+    const fl = 0.8 + Math.sin(state.time * 8) * 0.2; Atmo.addLight(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 190, '255, 150, 70', 1, true);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.25 * fl})`; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, WW_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
     ctx.font = '22px Inter'; ctx.fillText('🔥', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 7);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText("RANGER'S REST CAMPFIRE", WW_CAMPFIRE.x, WW_CAMPFIRE.y + 26);
@@ -6933,6 +6970,7 @@ function renderMapTerrain() {
     // Grimfang's Den: a mossy outcrop with the cave mouth at its foot (v0.16)
     if (onCam(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 80, 220)) {
       const gp = 0.5 + Math.sin(state.time * 3) * 0.25;
+      Atmo.addLight(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 10, 120, '132, 204, 22', 0.5);
       ctx.fillStyle = `rgba(132, 204, 22, ${0.16 * gp})`; ctx.beginPath(); ctx.ellipse(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y + 4, 90, 30, 0, 0, Math.PI * 2); ctx.fill();
       drawProp('prop_cavemouth', WW_DEN_MOUTH.x, WW_DEN_MOUTH.y + 4);
       ctx.fillStyle = '#d9f99d'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText("GRIMFANG'S DEN", WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 170);
@@ -6945,7 +6983,7 @@ function renderMapTerrain() {
         if (state.quests.active.q_waystones) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', ws.x, ws.y - 32 + Math.sin(state.time * 4 + ws.x) * 3); }
         return;
       }
-      ctx.fillStyle = 'rgba(251, 191, 36, 0.18)'; ctx.beginPath(); ctx.arc(ws.x, ws.y, 22, 0, Math.PI * 2); ctx.fill();
+      Atmo.addLight(ws.x, ws.y - 10, 70, '251, 191, 36', 0.6); ctx.fillStyle = 'rgba(251, 191, 36, 0.18)'; ctx.beginPath(); ctx.arc(ws.x, ws.y, 22, 0, Math.PI * 2); ctx.fill();
       if (!drawProp('prop_waystone', ws.x, ws.y + 8)) {
         ctx.fillStyle = '#64748b'; ctx.fillRect(ws.x - 5, ws.y - 12, 10, 16);
         ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ws.x, ws.y - 12, 4, 0, Math.PI * 2); ctx.fill();
@@ -6968,7 +7006,7 @@ function renderMapTerrain() {
     ctx.fillStyle = '#5a3822'; for (let x = dx; x <= dx + dw; x += 48) { ctx.fillRect(x - 3, dy - 6, 6, 12); ctx.fillRect(x - 3, dy + dh - 6, 6, 12); }
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('DRILL YARD', dx + dw / 2, dy + dh - 10);
     HG_WALLS.forEach(w => drawTiledArea('tile_citywall', w.x, w.y, w.w, w.h, '#3a3f4f', 32));
-    [[0, 11.6 * TILE], [0, 16 * TILE]].forEach(([tx, ty]) => { ctx.fillStyle = '#323a50'; ctx.fillRect(tx, ty, 1.6 * TILE, 1.4 * TILE); ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 18, ty + 14, 10, 14); });
+    [[0, 11.6 * TILE], [0, 16 * TILE]].forEach(([tx, ty]) => { ctx.fillStyle = '#323a50'; ctx.fillRect(tx, ty, 1.6 * TILE, 1.4 * TILE); ctx.fillStyle = '#ffb03b'; ctx.fillRect(tx + 18, ty + 14, 10, 14); Atmo.addLight(tx + 23, ty + 21, 80, '255, 176, 59', 0.8); });
     ctx.fillStyle = '#fde68a'; ctx.fillText('TO IRONHEARTH', 2.6 * TILE, 12.6 * TILE);
     const tr = AssetManager.get('prop_train');
     if (tr) ctx.drawImage(tr, HG_TRAIN.x, HG_TRAIN.y, HG_TRAIN.w, HG_TRAIN.h); else { ctx.fillStyle = '#2f3a52'; ctx.fillRect(HG_TRAIN.x, HG_TRAIN.y + 10, HG_TRAIN.w, HG_TRAIN.h - 10); }
@@ -7004,6 +7042,7 @@ function renderMapTerrain() {
 }
 
 function drawWayshrineObj(x, y, unlocked) {
+  Atmo.addLight(x, y - 6, unlocked ? 110 : 60, '150, 190, 255', unlocked ? 1 : 0.4);
   ctx.fillStyle = unlocked ? 'rgba(56, 189, 248, 0.22)' : 'rgba(100, 116, 139, 0.18)';
   ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = unlocked ? '#38bdf8' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
@@ -7095,7 +7134,11 @@ function drawEnemy(e) {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (e.burnTimer > 0 && Math.random() < 0.3) burst(e.x + (Math.random() - 0.5) * 20, e.y - 10, '#fb923c', 1, { angle: -Math.PI / 2, spread: 0.6, speed: 40, life: 0.4 });
   }
-  const bw = radius * 2.4;
+  atmoUi(() => enemyBars(e, radius));
+  if (e.dormant) ctx.globalAlpha = 1;
+}
+function enemyBars(e, radius) {
+  const bw = radius * 2.4, dispColor = e.disposition === 'neutral' && !e.inCombat ? '#facc15' : '#ef4444';
   ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw, 6);
   ctx.fillStyle = dispColor; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw * Math.max(0, e.hp / e.maxHp), 6);
   if (e.ward > 0) { const w = Math.min(1, e.ward / (e.maxHp * 0.2)); ctx.fillStyle = 'rgba(224, 242, 254, 0.9)'; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw * w, 3); }
@@ -7114,19 +7157,53 @@ function rrectPath(c, x, y, w, h, r) {
 }
 const drawList = [];
 let lastMiniT = -1, lastMiniMap = null;
+// ---- v0.21 Atmosphere: while the grade is on, world text (names, labels, markers, node icons) and a few overlays
+// (bars, telegraphs, speech) are queued and drawn after the light map, so night never makes them hard to read.
+let atmoQ = null;
+const _fillText = CanvasRenderingContext2D.prototype.fillText, _strokeText = CanvasRenderingContext2D.prototype.strokeText;
+function qText(stroke) { return function (s, x, y, mw) { atmoQ.push({ s, x, y, mw, stroke, m: this.getTransform(), font: this.font, st: stroke ? this.strokeStyle : this.fillStyle, lw: this.lineWidth, al: this.textAlign, bl: this.textBaseline, ga: this.globalAlpha }); }; }
+const qFill = qText(false), qStroke = qText(true);
+function atmoUi(fn) { if (atmoQ) atmoQ.push({ fn, m: ctx.getTransform(), ga: ctx.globalAlpha }); else fn(); }
+function atmoUnpatch() { delete ctx.fillText; delete ctx.strokeText; }
+function atmoFlush() {
+  const q = atmoQ; atmoQ = null; atmoUnpatch(); if (!q) return;
+  ctx.save();
+  for (const e of q) {
+    ctx.setTransform(e.m); ctx.globalAlpha = e.ga;
+    if (e.fn) { ctx.save(); e.fn(); ctx.restore(); continue; }
+    ctx.font = e.font; ctx.textAlign = e.al; ctx.textBaseline = e.bl;
+    if (e.stroke) { ctx.strokeStyle = e.st; ctx.lineWidth = e.lw; if (e.mw === undefined) ctx.strokeText(e.s, e.x, e.y); else ctx.strokeText(e.s, e.x, e.y, e.mw); }
+    else { ctx.fillStyle = e.st; if (e.mw === undefined) ctx.fillText(e.s, e.x, e.y); else ctx.fillText(e.s, e.x, e.y, e.mw); }
+  }
+  ctx.restore();
+}
+const subAt = (map, p) => map.subzones.find(z => p.x >= z.x1 && p.x <= z.x2 && p.y >= z.y1 && p.y <= z.y2);
+function atmoFrame(camX, camY) {
+  const map = MAPS[state.mapId], p = getPlayer(), id = state.mapId;
+  let pit = 1, heights = 1, bandY = null;
+  if (id === 'ashen_quarry' && p) { const z = subAt(map, p); pit = z && z.id === 'aq_floor' ? 1 : z && z.id === 'aq_benches' ? 0.7 : 0.3; }
+  if (id === 'anvil_reaches' && p) heights = Math.max(0.25, Math.min(1, 1 - (p.y / TILE - 12) / 30));
+  if (id === 'thornmere') bandY = (TV_RIVER.y1 + TV_RIVER.y2) / 2 * TILE;
+  Atmo.frame({ active: ATMO_MAPS.has(id), mode: settings.atmo || 'full', f: (state.clock || 0) / Atmo.DAY_LEN, zone: id, t: state.time, camX, camY, W: canvas.width, H: canvas.height, mapW: map.w, mapH: map.h, pit, heights, bandY });
+}
+
 function render() {
   placeToast();
   ctx.imageSmoothingEnabled = false;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; // self-heal: never inherit a broken transform
+  atmoUnpatch(); atmoQ = null;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.save();
   const sh = state.shakeT > 0 ? state.shakeMag * (state.shakeT / 0.14) : 0;
-  ctx.translate(-Math.round(state.camera.x + (Math.random() - 0.5) * sh * 2), -Math.round(state.camera.y + (Math.random() - 0.5) * sh * 2));
+  const camX = Math.round(state.camera.x + (Math.random() - 0.5) * sh * 2), camY = Math.round(state.camera.y + (Math.random() - 0.5) * sh * 2);
+  ctx.translate(-camX, -camY);
+  atmoFrame(camX, camY);
+  if (Atmo.frameOn()) { atmoQ = []; ctx.fillText = qFill; ctx.strokeText = qStroke; }
 
-  renderMapTerrain();
+  atmoTerrain = true; renderMapTerrain(); atmoTerrain = false;
 
-  // Telegraphs
-  state.telegraphs.forEach(drawTelegraph);
+  // Telegraphs (above the night grade when it is on)
+  state.telegraphs.forEach(tg => atmoUi(() => drawTelegraph(tg)));
 
   // Nodes
   for (const n of state.nodes) {
@@ -7135,6 +7212,7 @@ function render() {
     const m = MATS[n.mat], low = acc === 'low', glow = low ? 0.25 : 0.6 + Math.sin(state.time * 4 + n.x) * 0.3;
     if (n.type === 'essence') {
       const fy = n.y - 6 + Math.sin(state.time * 2 + n.x) * 4;
+      if (!low) Atmo.addLight(n.x, fy, 60, MAT_COLOR.essence, 0.7);
       ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${MAT_COLOR.essence}, ${glow * 0.5})`; ctx.beginPath(); ctx.arc(n.x, fy, 16, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = n.mat === 'ember' ? `rgba(255, 176, 59, ${glow})` : n.mat === 'hearthglass' ? `rgba(255, 224, 138, ${glow})` : n.mat === 'forgemote' ? `rgba(255, 122, 42, ${glow})` : `rgba(125, 211, 252, ${glow})`;
       ctx.beginPath(); ctx.arc(n.x, fy, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
@@ -7178,6 +7256,7 @@ function render() {
 
   // Portals
   PORTALS.filter(pt => pt.map === state.mapId).forEach(pt => {
+    Atmo.addLight(pt.x, pt.y, pt.r * 3, '120, 200, 255', 0.8);
     const pImg = AssetManager.get('tile_portal');
     if (pImg) ctx.drawImage(pImg, pt.x - pt.r, pt.y - pt.r, pt.r * 2, pt.r * 2);
     else {
@@ -7208,9 +7287,19 @@ function render() {
   if (state.mapId === 'inn') innDrawables(drawList);
   const trees = TREE_SETS[state.mapId];
   if (trees) for (const t of trees) if (t.x > vx0 - 60 && t.x < vx1 + 60 && t.base > vy0 && t.base < vy1 + 140) drawList.push({ y: t.base - 14, t: 3, o: t });
+  if (trees && Atmo.shadeOn()) for (const t of trees) {   // tree shadows go down before anyone stands on them
+    if (t.x < vx0 - 160 || t.x > vx1 + 160 || t.base < vy0 - 40 || t.base > vy1 + 60) continue;
+    const img = AssetManager.get(treeKey(t)); if (!img) continue;
+    const w = img.naturalWidth * t.s, h = img.naturalHeight * t.s; Atmo.dropShadow(ctx, img, Math.round(t.x - w / 2), Math.round(t.base) - 2, w, h);
+  }
+  if (Atmo.frameOn()) {   // the party carries a little light; fire bolts light the ground they cross
+    for (const m of state.party) if (m.hp > 0) Atmo.addLight(m.x, m.y - 6, m.id === state.controlledId ? 130 : 80, '190, 200, 230', m.id === state.controlledId ? 1 : 0.5);
+    for (const pr of state.projectiles) if (pr.kind === 'fire') Atmo.addLight(pr.x, pr.y, 90, '255, 150, 70', 0.8);
+  }
   drawList.sort((a, b) => a.y - b.y);
-  for (const d of drawList) { if (d.t === 5) d.o(); else if (d.t === 6) drawPet(d.o); else if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); drawSayBubble(d.o); } }
+  for (const d of drawList) { if (d.t === 5) d.o(); else if (d.t === 6) drawPet(d.o); else if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); const o = d.o; atmoUi(() => drawSayBubble(o)); } }
   state.party.forEach(drawSlash); wfList().forEach(drawSlash); drawHitFx();   // effects on top: canopies never hide a swing
+  if (atmoQ) { atmoUnpatch(); Atmo.apply(ctx); atmoFlush(); }   // v0.21 the grade, lights and weather, then the readable bits
 
   if (activeInteract && !isAnyModalOpen()) {
     const px = activeInteract.x, py = activeInteract.y - 58;
@@ -7697,6 +7786,13 @@ function updateHUD() {
 
   setTxt('zoneName', DUNGEON_DEFS[state.mapId] && dgState(state.mapId).mode === 'hard' ? map.name + ' · Hard' : map.name);
   const zd = $id('zoneDot'); if (zd._bg !== map.dotColor) { zd._bg = map.dotColor; zd.style.background = map.dotColor; }
+  const ti = $id('todIcon');
+  if (ti) {
+    const out = ATMO_MAPS.has(state.mapId), ph = Atmo.phase((state.clock || 0) / Atmo.DAY_LEN), wk = out ? Atmo.weatherOf(state.mapId) : null;
+    const ic = out ? Atmo.PHASE_ICON[ph] : '', tip = out ? `${ph[0].toUpperCase() + ph.slice(1)} · ${clockText()}${wk ? ' · ' + Atmo.WX[wk].name : ''}` : '';
+    if (ti._ic !== ic) { ti._ic = ic; ti.textContent = ic; ti.classList.toggle('hidden', !ic); }
+    if (ti._tip !== tip) { ti._tip = tip; ti.title = tip; }
+  }
   setTxt('goldVal', state.gold); setTxt('dustVal', state.dust); setTxt('tokenVal', state.tokens);
 
   setTxt('potionCount', state.potions);
@@ -8215,6 +8311,11 @@ function setMusicVol(v) {
 }
 function setSfxVol(v) { settings.sfxVol = Math.max(0, Math.min(1, Number(v))); saveSettings(); Sfx.setVolume(settings.sfxVol); document.getElementById('sfxVolLabel').textContent = settings.sfxVol === 0 ? 'Off' : Math.round(settings.sfxVol * 100) + '%'; Sfx.play('coin'); }
 function toggleShake() { settings.shake = settings.shake === false; saveSettings(); renderOptionsModal(); if (settings.shake) shake(5, 0.2); }
+// the 24-minute day maps onto a 24-hour clock face, starting at 5:00 (dawn)
+function clockText() { const m = Math.floor((((state.clock || 0) / Atmo.DAY_LEN) * 24 * 60 + 5 * 60) % (24 * 60)); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; }
+function cycleAtmo() { const order = ['full', 'low', 'off'], cur = settings.atmo || 'full'; settings.atmo = order[(order.indexOf(cur) + 1) % 3]; saveSettings(); renderOptionsModal(); }
+function devTime(ph) { if (Atmo.PHASE_AT[ph] != null) state.clock = Atmo.PHASE_AT[ph] * Atmo.DAY_LEN; else state.clock = ((state.clock || 0) + Number(ph)) % Atmo.DAY_LEN; renderDevModal(); }
+function devWeather(k) { Atmo.setWeather(state.mapId, k); renderDevModal(); }
 function toggleEffects() { settings.effects = settings.effects === 'reduced' ? 'full' : 'reduced'; saveSettings(); renderOptionsModal(); }
 function renderOptionsModal() {
   document.getElementById('devToggle').textContent = devOn() ? '🛠 Dev Mode: On' : '🛠 Dev Mode: Off';
@@ -8222,6 +8323,7 @@ function renderOptionsModal() {
   document.getElementById('sfxVolLabel').textContent = (settings.sfxVol ?? 0.7) === 0 ? 'Off' : Math.round((settings.sfxVol ?? 0.7) * 100) + '%';
   document.getElementById('shakeToggle').textContent = settings.shake === false ? '📳 Crit Shake: Off' : '📳 Crit Shake: On';
   document.getElementById('effectsToggle').textContent = settings.effects === 'reduced' ? '✨ Effects: Reduced' : '✨ Effects: Full';
+  const at = document.getElementById('atmoToggle'); if (at) at.textContent = `🌦️ Atmosphere: ${{ full: 'Full', low: 'Low', off: 'Off' }[settings.atmo || 'full']}`;
   const tb = document.getElementById('tipsToggle'); if (tb) tb.textContent = settings.tips === false ? '💡 Tips: Off' : '💡 Tips: On';
   document.getElementById('musicVolSlider').value = settings.musicMuted ? 0 : settings.musicVol;
   document.getElementById('musicVolLabel').textContent = settings.musicMuted || !settings.musicVol ? 'Off' : Math.round(settings.musicVol * 100) + '%';
@@ -8274,7 +8376,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.20.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.21.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8304,5 +8406,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

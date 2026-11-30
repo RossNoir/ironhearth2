@@ -54,6 +54,7 @@
         <div class="flex items-center gap-1.5">
           <span id="zoneDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
           <span id="zoneName" class="font-bold text-slate-100 truncate">Ironhearth</span>
+          <span id="todIcon" class="text-[11px] leading-none shrink-0 hidden"></span>
         </div>
         <div class="flex items-center gap-2.5 font-mono text-[11px] mt-0.5">
           <span class="text-amber-400" title="Gold">🪙<span id="goldVal">0</span></span>
@@ -414,6 +415,7 @@
           <button onclick="toggleTouchControls()" class="py-2 rounded-lg bg-slate-800 font-bold">🕹️ Touch Stick</button>
           <button id="shakeToggle" onclick="toggleShake()" class="py-2 rounded-lg bg-slate-800 font-bold">📳 Crit Shake: On</button>
           <button id="effectsToggle" onclick="toggleEffects()" class="py-2 rounded-lg bg-slate-800 font-bold">✨ Effects: Full</button>
+          <button id="atmoToggle" onclick="cycleAtmo()" class="py-2 rounded-lg bg-slate-800 font-bold">🌦️ Atmosphere: Full</button>
           <button id="tipsToggle" onclick="setTipsEnabled(settings.tips === false)" class="py-2 rounded-lg bg-slate-800 font-bold">💡 Tips: On</button>
           <button onclick="resetTips()" class="py-2 rounded-lg bg-slate-800 font-bold">💡 Show Tips Again</button>
           <button id="devToggle" onclick="toggleDevMode(); renderOptionsModal()" class="py-2 rounded-lg bg-slate-800 font-bold text-orange-300">🛠 Dev Mode: Off</button>
