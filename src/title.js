@@ -25,13 +25,19 @@ export function initTitle(o) {
   root.addEventListener('input', e => { if (e.target.id === 'tName' && draft) draft.name = e.target.value; });
   window.addEventListener('keydown', onKey, true);
   window.addEventListener('keyup', e => { if (open) e.stopPropagation(); }, true);
-  root.innerHTML = '<div id="tBgLayer"></div><div class="t-shade"></div><div id="tView"></div><div class="t-ver"></div><button id="tMute" class="t-mute" data-nav data-act="mute" aria-label="Music on/off">🔊</button>';
-  opts.assets.onLoad = cat => { if (open && cat === 'title') { mountBg(); render(); } };
+  root.innerHTML = '<div class="t-loadmsg">Loading…</div><div id="tBgLayer"></div><div class="t-shade"></div><div id="tView"></div><div class="t-ver"></div><button id="tMute" class="t-mute" data-nav data-act="mute" aria-label="Music on/off">🔊</button>';
+  root.classList.add('hidden');   // showTitle() un-hides it in the same task (no paint between); ?notitle leaves it hidden
+  opts.assets.onLoad = cat => { if (open && cat === 'title') { mountBg(); render(); if (artReady()) reveal(); } };
 }
+// v0.22.7: the title fades in once its logo and background have loaded (or after 3 s regardless), so nothing pops in
+const artReady = () => !!(opts.assets.get('title_logo') && opts.assets.get('title_bg'));
+let revealTimer = 0;
+function reveal() { clearTimeout(revealTimer); root.classList.add('t-ready'); }
 
 export function showTitle(v = 'main') {
   open = true; armedDelete = null; root.classList.remove('hidden');
   mountBg(); go(v); startGamepad();
+  if (artReady()) reveal(); else { clearTimeout(revealTimer); revealTimer = setTimeout(reveal, 3000); }
   Music.setVolume(opts.settings ? opts.settings.musicVol : 0.7); Music.setMuted(opts.settings && opts.settings.musicMuted);
   Music.play('title', 1800); syncMute();
 }
@@ -108,7 +114,7 @@ function render() {
     const cont = last
       ? nBtn('continue', `<span class="t-b1">Continue</span><span class="t-b2">${esc(last.name)} · Lv ${last.level || 1} ${esc(classDef(last.classId).name)}</span>`, 'data-default', 't-primary')
       : '';
-    body = `${logoHtml(false)}<div class="t-spacer"></div>
+    body = `${logoHtml(false)}
       <div class="t-panel t-main">
         ${cont}
         ${nBtn('new', '<span class="t-b1">New Character</span>', last ? '' : 'data-default', last ? '' : 't-primary')}

@@ -345,7 +345,8 @@ const AssetManager = {
   images: {}, status: {}, customData: {}, activeTab: 'tiles', pendingUploadKey: null, clearArmed: false,
   init() {
     try { const s = localStorage.getItem(CUSTOM_ASSETS_KEY); if (s) this.customData = JSON.parse(s); } catch (e) {}
-    ASSET_MANIFEST.forEach(item => this.loadAsset(item));
+    // v0.22.7: the title's art first, so the title screen is ready as early as possible
+    ASSET_MANIFEST.filter(i => i.category === 'title').concat(ASSET_MANIFEST.filter(i => i.category !== 'title')).forEach(item => this.loadAsset(item));
   },
   loadAsset(item) {
     const key = item.key;
@@ -8057,7 +8058,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.6', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.7', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 

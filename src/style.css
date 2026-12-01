@@ -146,13 +146,18 @@ html.hud-compact #questTrackerBody { max-height: 6.5rem; }
 .t-bg-fallback { background: linear-gradient(#141a3a, #2a1f3a 60%, #3a2a2a); }
 .t-shade { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(rgba(5,8,20,0) 45%, rgba(5,8,20,0.55)); pointer-events: none; }
 .t-wrap { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; padding: 3vh 12px 4vh; }
+/* v0.22.7: boot / loading. The title starts as a dark screen with a small "Loading…", then fades in whole once its art is ready */
+.t-loadmsg { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; letter-spacing: 2px; color: rgba(148, 163, 184, 0.8); transition: opacity 0.3s; pointer-events: none; }
+#titleScreen.t-ready .t-loadmsg { opacity: 0; }
+#tBgLayer, .t-shade, #tView, .t-ver, .t-mute { transition: opacity 0.45s; }
+#titleScreen:not(.t-ready) #tBgLayer, #titleScreen:not(.t-ready) .t-shade, #titleScreen:not(.t-ready) #tView, #titleScreen:not(.t-ready) .t-ver, #titleScreen:not(.t-ready) .t-mute { opacity: 0; pointer-events: none; }
 .t-wrap-sub { justify-content: center; }
-.t-logo { width: min(64vw, 640px); display: flex; justify-content: center; margin-top: 1vh; }
-.t-logo-img { width: 100%; height: auto; image-rendering: pixelated; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
+/* v0.22.7: the logo takes only the height left above the menu (it scales down to fit), so the menu can never be pushed off-screen */
+.t-logo { flex: 1 1 auto; min-height: 0; position: relative; width: min(64vw, 640px); display: flex; justify-content: center; margin: 1vh 0 1.5vh; }
+.t-logo-img { position: absolute; top: 0; left: 0; right: 0; margin: 0 auto; max-width: 100%; max-height: 100%; width: auto; height: auto; image-rendering: pixelated; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6)); }
 .t-logo-text { font-size: 56px; font-weight: 900; letter-spacing: 6px; color: #fbbf24; text-shadow: 0 4px 0 #7c2d12, 0 8px 18px rgba(0,0,0,0.7); }
-.t-spacer { flex: 1; }
 .t-panel { background: rgba(10, 14, 30, 0.9); border: 2px solid rgba(251, 191, 36, 0.45); border-radius: 16px; padding: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
-.t-main { width: min(88vw, 380px); display: flex; flex-direction: column; }
+.t-main { width: min(88vw, 380px); display: flex; flex-direction: column; flex-shrink: 0; }
 .t-main .t-btn { margin-bottom: 8px; }
 .t-main .t-btn:last-child { margin-bottom: 0; }
 .t-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 44px; padding: 6px 14px; border-radius: 10px; border: 2px solid #334155; background: #1e293b; color: #e2e8f0; font-weight: 800; cursor: pointer; }
@@ -191,7 +196,8 @@ html.hud-compact #questTrackerBody { max-height: 6.5rem; }
 .t-face { width: 48px; height: 48px; image-rendering: pixelated; margin-right: 10px; background: #0f172a; border-radius: 8px; }
 .t-info { flex: 1; min-width: 0; display: flex; flex-direction: column; } .t-info b { font-size: 14px; } .t-info span { font-size: 11px; color: #94a3b8; }
 .t-newacct .t-btn { margin-left: 8px; }
-@media (max-height: 560px) { .t-logo { width: min(46vw, 420px); } .t-logo-text { font-size: 40px; } .t-wrap { padding-top: 1.5vh; } }
+@media (max-height: 560px) { .t-logo { width: min(64vw, 560px); } .t-logo-text { font-size: 40px; } .t-wrap { padding-top: 1.5vh; padding-bottom: 3vh; } }
+@media (max-height: 460px) { .t-btn { min-height: 38px; padding: 4px 14px; } .t-main .t-btn { margin-bottom: 6px; } .t-main { padding: 9px; } .t-logo-text { font-size: 32px; } }
 
 /* v0.7: upgrade badges & highlights */
 .up-badge { position: absolute; top: -6px; right: -6px; background: #16a34a; color: #fff; font-size: 9px; font-weight: 900; line-height: 1; padding: 2px 4px; border-radius: 8px; border: 1px solid #86efac; }

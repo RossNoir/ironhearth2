@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0f17" />
   <title>Project Ironhearth — Offline Pocket MMORPG (v0.4)</title>
+  <!-- v0.22.7: the boot screen is dark from the very first paint, before any stylesheet or script has loaded -->
+  <style>#titleScreen{position:fixed;top:0;left:0;right:0;bottom:0;z-index:70;background:#0b1020}#titleScreen.hidden{display:none}html,body{background:#0b1020}</style>
 </head>
 <body>
   <!-- Main Game Canvas -->
@@ -465,7 +467,8 @@
   </div>
 
   <!-- TITLE SCREEN (built by src/title.js) -->
-  <div id="titleScreen" class="hidden"></div>
+  <!-- v0.22.7: starts visible (a dark "Loading…" screen) so the game HUD never shows before the title -->
+  <div id="titleScreen"><div class="t-loadmsg">Loading…</div></div>
 
   <!-- ERROR BANNER (shows the first runtime error instead of failing silently) -->
   <div id="errBanner" class="hidden fixed bottom-16 left-2 z-50 max-w-[70vw] bg-rose-950/95 border border-rose-500 text-rose-100 text-[10px] font-mono p-2 rounded-lg"></div>
