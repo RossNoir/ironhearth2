@@ -10,6 +10,7 @@ import ZD_HG from './zones/hearthgate.json';
 import ZD_WW from './zones/whispering_woods.json';
 import ZD_TV from './zones/thornmere.json';
 import ZD_AR from './zones/anvil_reaches.json';
+import ZD_AQ from './zones/ashen_quarry.json';
 import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 
@@ -121,6 +122,8 @@ const ASSET_MANIFEST = [
   { key: 'prop_ih_banner', category: 'props', label: 'Open Hearth Banner', path: './assets/props/ih_banner.png', sizeHint: '14×34' },
   { key: 'prop_ww_hollowtree', category: 'props', label: 'The Old Hollow Tree', path: './assets/props/ww_hollowtree.png', sizeHint: '66×76' },
   { key: 'prop_ww_stones', category: 'props', label: 'Standing Stones', path: './assets/props/ww_stones.png', sizeHint: '58×30' },
+  { key: 'prop_aq_cablecar', category: 'props', label: 'The Old Cable Car',     path: './assets/props/aq_cablecar.png', sizeHint: '64×84' },
+  { key: 'prop_aq_cairns', category: 'props', label: "Miners' Cairns",        path: './assets/props/aq_cairns.png', sizeHint: '34×26' },
   { key: 'prop_ar_anvilrock', category: 'props', label: 'Anvil Rock',            path: './assets/props/ar_anvilrock.png', sizeHint: '72×56' },
   { key: 'prop_tv_windmill', category: 'props', label: 'Bramblewick Windmill',  path: './assets/props/tv_windmill.png', sizeHint: '52×70' },
   { key: 'prop_ww_ruintower', category: 'props', label: 'Fallen Ranger Tower', path: './assets/props/ww_ruintower.png', sizeHint: '40×52' },
@@ -492,14 +495,8 @@ const MAPS = {
   },
   ashen_quarry: {
     id: 'ashen_quarry', name: 'Ashen Quarry', subtitle: 'Shared Ground · The Last Deposits (Lv 15–18)',
-    cols: 120, rows: 90, w: 120 * TILE, h: 90 * TILE, dotColor: '#d6d3d1',
-    subzones: [
-      { id: 'aq_ashwatch', name: 'Ashwatch',                 sub: 'Open Hearth Militia Outpost · Inn, Store & Wayshrine', x1: 2 * TILE, y1: 0, x2: 32 * TILE, y2: 20 * TILE },
-      { id: 'aq_camp',     name: 'Halcyon Expedition Camp',  sub: 'Compact Surveyors & Wardens (Lv 17)',                  x1: 100 * TILE, y1: 22 * TILE, x2: 120 * TILE, y2: 74 * TILE },
-      { id: 'aq_floor',    name: 'The Ash Pit',              sub: 'Fallow Sludge & the Plaugist (Lv 17–18)',              x1: 46 * TILE, y1: 38 * TILE, x2: 84 * TILE, y2: 72 * TILE },
-      { id: 'aq_benches',  name: 'The Benches',              sub: 'Deepvein Blasting Terraces (Lv 16)',                   x1: 32 * TILE, y1: 24 * TILE, x2: 98 * TILE, y2: 86 * TILE },
-      { id: 'aq_rim',      name: 'The Ashen Rim',            sub: 'Vultures, Goats & Rim Works (Lv 15)',                  x1: 0, y1: 0, x2: 120 * TILE, y2: 90 * TILE }
-    ]
+    cols: ZD_AQ.cols, rows: ZD_AQ.rows, w: ZD_AQ.cols * TILE, h: ZD_AQ.rows * TILE, dotColor: '#d6d3d1',
+    subzones: zsubs(ZD_AQ)
   },
   millward: {
     id: 'millward', name: 'Millward Depot', subtitle: 'Dungeon (Lv 10–12 · Hard 14–16)', dungeon: true,
@@ -517,7 +514,19 @@ const MAPS = {
 // ---------------- v0.22.1: Ironhearth and Hearthgate come from their zone files ----------------
 // scripts/maps/ironhearth.py and hearthgate.py write src/zones/*.json: the ground grid plus buildings, props, lamps, trees,
 // named spots (NPCs, doors, shrines, gates), subzones and minimap labels. The constants below keep their old names.
-function zsubs(zd) { return zd.subzones.map(([id, name, sub, x1, y1, x2, y2]) => ({ id, name, sub, x1: x1 * TILE, y1: y1 * TILE, x2: x2 * TILE, y2: y2 * TILE })); }
+function zsubs(zd) { return zd.subzones.map(([id, name, sub, x1, y1, x2, y2, poly]) => ({ id, name, sub, x1: x1 * TILE, y1: y1 * TILE, x2: x2 * TILE, y2: y2 * TILE,
+  poly: poly ? poly.map(([px, py]) => [px * TILE, py * TILE]) : null })); }
+// v0.22.5: a subzone is its rect, or (when it has one) the polygon inside that rect, so a round pit can have round terraces
+function inSub(z, x, y) {
+  if (x < z.x1 || x > z.x2 || y < z.y1 || y > z.y2) return false;
+  if (!z.poly) return true;
+  let inside = false;
+  for (let i = 0, j = z.poly.length - 1; i < z.poly.length; j = i++) {
+    const [xi, yi] = z.poly[i], [xj, yj] = z.poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
 const ZSPOT = (zd, k) => ({ x: zd.spots[k][0] * TILE, y: zd.spots[k][1] * TILE });
 const ZPTS = list => (list || []).map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
 const BSIZE = { prop_canteen: [128, 84], prop_shed_0: [96, 72], prop_shed_1: [96, 72], prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
@@ -586,7 +595,7 @@ const NODE_FIELDS = {
       tv_farms: [[['blightcap', 1], ['valebloom', 1]], [['iron', 1]], [['vale', 1]]], tv_ridge: [[['valebloom', 1]], [['iron', 1]], [['vale', 1]]],
       tv_seep: [[['blightcap', 1]], [['silver', 1], ['iron', 1]], [['vale', 1], ['hearthglass', 1]]], tv_yard: [[['blightcap', 1]], [['silver', 1]], [['hearthglass', 1]]],
       tv_road: [[['valebloom', 1]], [['iron', 1]], [['vale', 1]]] } },
-  ashen_quarry: { n: 34, roads: () => AQ_ROADS.concat(AQ_HAUL), no: ['aq_ashwatch'], start: () => AQ_WAYSHRINE, avoid: () => [AQ_FORT],
+  ashen_quarry: { n: 50, roads: () => [], no: ['aq_ashwatch'], start: () => AQ_WAYSHRINE, avoid: () => [AQ_FORT],
     zones: { aq_camp: [[['cragsage', 1]], [['silver', 1]], [['hearthglass', 1]]], aq_floor: [[['blightcap', 1], ['cragsage', 1]], [['slagsteel', 1], ['silver', 1]], [['hearthglass', 1], ['forgemote', 1]]],
       aq_benches: [[['cragsage', 1]], [['slagsteel', 2], ['silver', 1]], [['forgemote', 1]]], aq_rim: [[['cragsage', 1], ['valebloom', 1]], [['silver', 1], ['iron', 1]], [['forgemote', 1], ['vale', 1]]] } },
   anvil_reaches: { n: 50, roads: () => [], no: ['ar_brass', 'ar_station'], start: () => BH_WAYSHRINE, avoid: () => [AR_STATION],
@@ -624,7 +633,7 @@ function scatterNodes() {
       if (pts.some(p => Math.hypot(p.x - x, p.y - y) < 2.6 * TILE) || homes.some(e => Math.hypot(e.homeX - x, e.homeY - y) < 56)) continue;
       if (trees.some(t => Math.hypot(t.x - x, (t.base || t.y + 24) - y) < 40)) continue;
       if (placed.some(n => Math.hypot(n.x - x, n.y - y) < 6.5 * TILE)) continue;
-      const zone = M.subzones.find(z => x >= z.x1 && x <= z.x2 && y >= z.y1 && y <= z.y2), list = (F.zones[zone && zone.id] || F.zones[M.subzones[M.subzones.length - 1].id]);
+      const zone = M.subzones.find(z => inSub(z, x, y)), list = (F.zones[zone && zone.id] || F.zones[M.subzones[M.subzones.length - 1].id]);
       const type = NODE_TYPES[made % 3], opts = list[made % 3];
       let r = rand() * opts.reduce((a, o) => a + o[1], 0), mat = opts[0][0]; for (const [k, w] of opts) { r -= w; if (r <= 0) { mat = k; break; } }
       const n = { id: `node_${map}_${made}`, map, x: Math.round(x), y: Math.round(y), type, name: NODE_NAME[mat], mat, respawn: 0 };
@@ -632,7 +641,7 @@ function scatterNodes() {
     }
   }
 }
-const DEV_SAFE = { shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: 16.2 * TILE, y: 12.8 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+const DEV_SAFE = { shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: ZSPOT(ZD_AQ, 'wayshrine').x, y: ZSPOT(ZD_AQ, 'wayshrine').y + 60 }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
 // Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
@@ -795,84 +804,27 @@ const northGateOpen = () => !!state.quests.completed.tv9_nine;
 const southGateOpen = () => !!state.quests.completed.tv1_slide;
 const AR_TOUGH = { hp: 3.2, dmg: 1.45, rareHp: 1.75 };   // Anvil Reaches enemies vs the base formula (rares: on top of their usual double health)
 
-// ---------------- ASHEN QUARRY (v0.20 · Lv 15–18, tile coords) ----------------
+// ---------------- ASHEN QUARRY (v0.22.5: from src/zones/ashen_quarry.json) ----------------
 // Shared ground east of Thornmere where the three cartels and the Halcyon Compact race for the last deposits. A terraced open
-// pit: the Rim (Ashwatch, the Open Hearth militia outpost, north-west; rim works west), two Benches cut by Deepvein blasters,
-// and the Ash Pit floor flooded with Fallow sludge, where the Plaugist live and the Assay House keeps its vault. The Halcyon
-// Expedition Camp holds the east rim. Ramps (gaps in the wall bands) switchback down: north → west → north → floor.
-const AQ_RINGS = [{ x1: 32, y1: 24, x2: 98, y2: 86 }, { x1: 39, y1: 31, x2: 91, y2: 79 }, { x1: 46, y1: 38, x2: 84, y2: 72 }];
-const AQ_RAMPS = [[0, 'top', 41, 46], [0, 'right', 48, 54], [1, 'left', 49, 55], [1, 'bottom', 62, 68], [2, 'top', 62, 68], [2, 'right', 52, 57]];
-const AQ_WALLS = [];   // wall bands (2 tiles thick) cut by the ramps: { x1, y1, x2, y2, side }
-AQ_RINGS.forEach((r, i) => {
-  const sides = { top: [r.x1, r.y1, r.x2, r.y1 + 2], bottom: [r.x1, r.y2 - 2, r.x2, r.y2], left: [r.x1, r.y1 + 2, r.x1 + 2, r.y2 - 2], right: [r.x2 - 2, r.y1 + 2, r.x2, r.y2 - 2] };
-  for (const side in sides) {
-    const [x1, y1, x2, y2] = sides[side], horiz = side === 'top' || side === 'bottom';
-    const gaps = AQ_RAMPS.filter(g => g[0] === i && g[1] === side).map(g => [g[2], g[3]]).sort((p, q) => p[0] - q[0]);
-    let s = horiz ? x1 : y1; const end = horiz ? x2 : y2;
-    gaps.forEach(([ga, gb]) => { if (ga > s) AQ_WALLS.push(horiz ? { x1: s, y1, x2: ga, y2, side } : { x1, y1: s, x2, y2: ga, side }); s = gb; });
-    if (s < end) AQ_WALLS.push(horiz ? { x1: s, y1, x2: end, y2, side } : { x1, y1: s, x2, y2: end, side });
-  }
-});
-const AQ_ROADS = [
-  { x1: 0, y1: 15, x2: 104, y2: 18 },    // the Rim Road: west from Thornmere's ridge road, past Ashwatch's gate, east to the Compact camp
-  { x1: 41, y1: 18, x2: 46, y2: 26 },    // down to the first ramp
-  { x1: 100, y1: 18, x2: 104, y2: 56 },  // the Compact's camp road
-  { x1: 96, y1: 48, x2: 100, y2: 54 },   // camp spur onto the east ramp
-  { x1: 14, y1: 18, x2: 18, y2: 86 },    // west rim track past the rim works
-  { x1: 14, y1: 86, x2: 64, y2: 89 }     // south rim track (ends at the Drowned Basin cliffs)
-];
-const AQ_HAUL = [   // Deepvein haul roads down the benches (follow them to the floor)
-  { x1: 34, y1: 27, x2: 46, y2: 30 }, { x1: 34.5, y1: 30, x2: 38, y2: 55 }, { x1: 38, y1: 50, x2: 42, y2: 54 }, { x1: 42, y1: 34, x2: 45.5, y2: 54 },
-  { x1: 42, y1: 34, x2: 68, y2: 37 }, { x1: 62.5, y1: 37, x2: 67.5, y2: 41 }, { x1: 91, y1: 49, x2: 96, y2: 53 }, { x1: 85, y1: 52.5, x2: 91, y2: 56.5 }
-];
-const AQ_FORT = { x1: 4, y1: 2, x2: 30, y2: 14 };
-const AQ_PALISADE = [{ x1: 3.5, y1: 1.6, x2: 30.5, y2: 2.2 }, { x1: 3.5, y1: 1.6, x2: 4.1, y2: 14.4 }, { x1: 29.9, y1: 1.6, x2: 30.5, y2: 14.4 },
-  { x1: 3.5, y1: 13.8, x2: 14.6, y2: 14.4 }, { x1: 19.4, y1: 13.8, x2: 30.5, y2: 14.4 }];   // gate in the south wall at x 14.6–19.4
-const AQ_CAMP = { x1: 101, y1: 24, x2: 119, y2: 72 };
-const AQ_BUILDINGS = [
-  mkB('prop_aq_inn', 5, 7.6, { label: 'THE PICKET · CANTEEN & INN', color: '#fde68a' }),
-  mkB('prop_aq_command', 13.2, 7.6, { label: 'COMMAND POST · CAPT. MARR', color: '#fdba74' }),
-  mkB('prop_aq_store', 20.6, 7.6, { label: 'ASHWATCH QUARTERMASTER', color: '#fde68a' }),
-  mkB('prop_aq_assay', 61.4, 52, { label: 'THE ASSAY HOUSE · SEALED', color: '#fca5a5' })
-];
-const AQ_INN_DOOR = { x: 5 * TILE + 78, y: 7.6 * TILE + 18 };
-const AQ_STORE_DOOR = { x: 20.6 * TILE + 70, y: 7.6 * TILE + 18 };
-const AQ_HEARTH = { x: 16.2 * TILE, y: 11.0 * TILE, r: 58 };
-const AQ_WAYSHRINE = { x: 9.6 * TILE, y: 10.6 * TILE, r: 30, map: 'ashen_quarry', name: 'Ashwatch Wayshrine' };
-const AQ_ENTRY = { x: 2.6 * TILE, y: 16.5 * TILE };
-const AQ_VAULT = { x: 64.0 * TILE, y: 52.6 * TILE };
-const AQ_LAKE = { x: 65 * TILE, y: 63.5 * TILE, rx: 8.5 * TILE, ry: 3.6 * TILE };   // Fallow sludge: solid
-const AQ_POOLS = [[51.5, 58, 26], [79, 49, 22], [55, 69, 20], [76, 61, 18]];   // little sludge pools (walkable, just grim)
-const AQ_DECOR = [   // [prop, x, bottom y, solid?]
-  ['prop_aq_tower', 12.8, 14.6, true], ['prop_aq_tower', 21.2, 14.6, true], ['prop_aq_tent_flag', 26.4, 13.2, true], ['prop_aq_tent', 27.8, 7.4, true], ['prop_aq_tent', 6.6, 13.4, true],
-  ['prop_aq_shed', 8.5, 30, true], ['prop_aq_shed', 24.5, 42, true], ['prop_aq_shed', 8.5, 56, true], ['prop_aq_shed', 24, 70, true], ['prop_aq_shed', 36.6, 37.4, true],
-  ['prop_aq_drillrig', 20, 28, true], ['prop_aq_drillrig', 10, 46, true], ['prop_aq_drillrig', 26, 58, true], ['prop_aq_drillrig', 12, 78, true],
-  ['prop_aq_drillrig', 36.6, 66, true], ['prop_aq_drillrig', 72, 29, true], ['prop_aq_drillrig', 93.6, 40, true], ['prop_aq_drillrig', 87, 44, true], ['prop_aq_drillrig', 56, 76.6, true],
-  ['prop_aq_htent', 106, 30, true], ['prop_aq_htent', 113, 30, true], ['prop_aq_htent', 108, 40, true], ['prop_aq_htent', 116, 44, true], ['prop_aq_htent', 105, 61, true], ['prop_aq_htent', 113, 65, true],
-  ['prop_aq_lamptower', 103.8, 27, true], ['prop_aq_lamptower', 118, 36, true], ['prop_aq_lamptower', 106, 47, true], ['prop_aq_lamptower', 118, 57, true], ['prop_aq_lamptower', 110, 71, true],
-  ['prop_aq_tripod', 110, 50], ['prop_aq_tripod', 115.4, 52.6], ['prop_halcrate', 108.4, 56.4, true], ['prop_halcrate', 114.6, 36.6, true], ['prop_halcrate', 103.4, 66.4, true],
-  ['prop_aq_tripod', 106, 35], ['prop_aq_tripod', 114.4, 57.2], ['prop_aq_tripod', 108.6, 67.2],
-  ['prop_aq_cellheap', 70.5, 45.6], ['prop_aq_cellheap', 56.5, 57.4], ['prop_aq_cellheap', 79, 69.4]
-].map(([k, x, y, s]) => ({ k, x: x * TILE, y: y * TILE, solid: !!s }));
-const AQ_TREES_DEAD = [];   // dead trees on the rim (decor, not solid)
-(function seedDeadTrees() {
-  let sd = 2027; const rand = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
-  const inR = (tx, ty, r, mg = 0) => tx >= r.x1 - mg && tx <= r.x2 + mg && ty >= r.y1 - mg && ty <= r.y2 + mg;
-  for (let i = 0; i < 160 && AQ_TREES_DEAD.length < 34; i++) {
-    const tx = 2 + rand() * 116, ty = 2 + rand() * 85;
-    if (inR(tx, ty, AQ_RINGS[0], 1.5) || inR(tx, ty, AQ_CAMP, 1) || inR(tx, ty, { x1: 2, y1: 0, x2: 32, y2: 20 }) || AQ_ROADS.some(q => inR(tx, ty, q, 1.5))) continue;
-    if (AQ_DECOR.some(d => Math.hypot(d.x / TILE - tx, d.y / TILE - ty) < 3)) continue;
-    AQ_TREES_DEAD.push({ x: tx * TILE, y: ty * TILE, k: rand() < 0.5 ? 'prop_aq_deadtree' : 'prop_aq_deadtree_b' });
-  }
-})();
-const AQ_BOULDERS = [[34, 8], [62, 10], [90, 12], [114, 14], [6, 38], [28, 30], [4, 64], [28, 80], [40, 88], [104, 80], [116, 84], [110, 76]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const AQ_LAMPS = [[14.2, 15.6], [19.8, 15.6], [6, 8.6], [29, 8.6], [40.4, 18.6], [46.6, 18.6], [99.4, 18.6], [104.6, 18.6]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const AQ_SOLIDS = AQ_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
-  .concat(AQ_WALLS.map(w => ({ x: w.x1 * TILE, y: w.y1 * TILE - (w.side === 'top' ? 4 : 0), w: (w.x2 - w.x1) * TILE, h: (w.y2 - w.y1) * TILE - (w.side === 'top' ? 4 : 10) })))
-  .concat(AQ_PALISADE.map(p => ({ x: p.x1 * TILE, y: p.y1 * TILE - 6, w: (p.x2 - p.x1) * TILE, h: (p.y2 - p.y1) * TILE + 6 })))
-  .concat(AQ_DECOR.filter(d => d.solid).map(d => ({ x: d.x - 20, y: d.y - 14, w: 40, h: 12 })))
-  .concat([{ x: AQ_LAKE.x - AQ_LAKE.rx * 0.95, y: AQ_LAKE.y - AQ_LAKE.ry * 0.55 - 14, w: AQ_LAKE.rx * 1.9, h: AQ_LAKE.ry * 1.1 },
-    { x: AQ_LAKE.x - AQ_LAKE.rx * 0.7, y: AQ_LAKE.y - AQ_LAKE.ry * 0.9 - 14, w: AQ_LAKE.rx * 1.4, h: AQ_LAKE.ry * 1.8 }]);
+// pit ringed by the Rim Road: Ashwatch (the Open Hearth militia outpost) on the north-west rim, the rim works along the west,
+// the Halcyon Expedition Camp on the east rim. Wall bands cut the pit into the upper bench, the lower bench and the Ash Pit
+// floor around the Fallow lake, where the Plaugist live and the Assay House keeps its vault. Two ramp routes switch back down:
+// from the north-west (west bench, then onto the floor from the south) and from the camp (north-east, onto the floor from the east).
+const ZRECT = ([x1, y1, x2, y2]) => ({ x1, y1, x2, y2 });
+const AQ_FORT = ZRECT(ZD_AQ.lists.fort);
+const AQ_CAMP = ZRECT(ZD_AQ.lists.camp);
+const AQ_BUILDINGS = zBuildings(ZD_AQ);
+const AQ_INN_DOOR = ZSPOT(ZD_AQ, 'inn_door');
+const AQ_STORE_DOOR = ZSPOT(ZD_AQ, 'store_door');
+const AQ_HEARTH = { ...ZSPOT(ZD_AQ, 'hearth'), r: 58 };
+const AQ_WAYSHRINE = { ...ZSPOT(ZD_AQ, 'wayshrine'), r: 30, map: 'ashen_quarry', name: 'Ashwatch Wayshrine' };
+const AQ_ENTRY = ZSPOT(ZD_AQ, 'in_tv');
+const AQ_EXIT = ZSPOT(ZD_AQ, 'gate_tv');
+const AQ_VAULT = ZSPOT(ZD_AQ, 'vault');
+const AQ_LAKE = (([x, y, rx, ry]) => ({ x: x * TILE, y: y * TILE, rx: rx * TILE, ry: ry * TILE }))(ZD_AQ.lists.lake);   // Fallow sludge: solid in the grid
+const AQ_POOLS = ZD_AQ.lists.pools;   // little sludge pools (walkable, just grim)
+const AQ_LAMPS = ZPTS(ZD_AQ.lamps);
+const AQ_SOLIDS = zoneSolids(ZD_AQ, AQ_BUILDINGS);   // wall bands, palisade, cliffs and the lake are solid in the grid
 const AQ_TOUGH = { hp: 3.9, dmg: 1.7, rareHp: 1.6 };   // a notch above the Reaches
 
 const RR_INN_DOOR = ZSPOT(ZD_WW, 'lodge_door');
@@ -939,7 +891,7 @@ const PORTALS = [
   { id: 'tv_to_ih', map: 'thornmere', x: TV_FROM_IH.x, y: TV_FROM_IH.y, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_south').x, toY: ZSPOT(ZD_IH, 'in_south').y, label: '[E / A] North up the Vale Road to Ironhearth (South Gate)', pill: '[E / A] Ironhearth', icon: '🏰',
     locked: () => !southGateOpen(), lockedLabel: 'Vale Road: the South Gate is barred', lockedMsg: '🚧 Ironhearth’s South Gate is barred from the inside. The Reeve can send word to open it.' },
   { id: 'tv_to_aq', map: 'thornmere', x: ZSPOT(ZD_TV, 'gate_aq').x, y: ZSPOT(ZD_TV, 'gate_aq').y, r: 36, toMap: 'ashen_quarry', toX: AQ_ENTRY.x, toY: AQ_ENTRY.y, label: '[E / A] East along the ridge road: Ashen Quarry (Lv 15–18)', pill: '[E / A] Ashen Quarry', icon: '⛰️' },
-  { id: 'aq_to_tv', map: 'ashen_quarry', x: 0.9 * TILE, y: 16.5 * TILE, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_aq').x, toY: ZSPOT(ZD_TV, 'in_aq').y, label: '[E / A] West to Thornmere Vale', pill: '[E / A] Thornmere Vale', icon: '🌾' },
+  { id: 'aq_to_tv', map: 'ashen_quarry', x: AQ_EXIT.x, y: AQ_EXIT.y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_aq').x, toY: ZSPOT(ZD_TV, 'in_aq').y, label: '[E / A] West to Thornmere Vale', pill: '[E / A] Thornmere Vale', icon: '🌾' },
   { id: 'ar_to_ih', map: 'anvil_reaches', x: AR_EXIT.x, y: AR_EXIT.y, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_north').x, toY: ZSPOT(ZD_IH, 'in_north').y, label: '[E / A] South through the North Gate to Ironhearth', pill: '[E / A] Ironhearth', icon: '🏰' }
 ];
 
@@ -1091,21 +1043,21 @@ const QUEST_GIVERS = [
 
   // ---- ASHEN QUARRY (v0.20) ----
   { id: 'marr', map: 'ashen_quarry', name: 'Captain Ysolde Marr', title: 'Ashwatch · Open Hearth Militia', assetKey: 'npc_aq_marr', icon: '🛡️', color: '#fb923c', accent: '#8d929e',
-    x: 15.2 * TILE, y: 8.9 * TILE, kind: 'npc', get idleLine() { return state.quests.completed.aq11_vault ? 'Three seals and a sun on one door. Get ready. When that door opens, every cartel in Kaldera will want to be standing in front of it.' : 'Ashwatch holds the rim for the Open Hearth. Nobody owns this pit. That is the problem, and it is about to get worse.'; } },
+    x: ZSPOT(ZD_AQ, 'marr').x, y: ZSPOT(ZD_AQ, 'marr').y, kind: 'npc', get idleLine() { return state.quests.completed.aq11_vault ? 'Three seals and a sun on one door. Get ready. When that door opens, every cartel in Kaldera will want to be standing in front of it.' : 'Ashwatch holds the rim for the Open Hearth. Nobody owns this pit. That is the problem, and it is about to get worse.'; } },
   { id: 'kesh', map: 'ashen_quarry', name: 'Kesh-Tamar', title: 'Hajat Assayer · Tamar Caravans', assetKey: 'npc_aq_kesh', icon: '⚖️', color: '#fdba74', accent: '#3a6a8a',
-    x: 23.0 * TILE, y: 12.4 * TILE, kind: 'npc', idleLine: 'Sesh-Ri is my cousin. She weighs gossip. I weigh rock. Both of us are worried.' },
+    x: ZSPOT(ZD_AQ, 'kesh').x, y: ZSPOT(ZD_AQ, 'kesh').y, kind: 'npc', idleLine: 'Sesh-Ri is my cousin. She weighs gossip. I weigh rock. Both of us are worried.' },
   { id: 'aqboard', map: 'ashen_quarry', name: 'Ashwatch Duty Board', title: 'Militia Warrants', assetKey: 'npc_board', icon: '📋', color: '#38bdf8', accent: '#1e3a8a',
-    x: 19.0 * TILE, y: 9.6 * TILE, kind: 'board', idleLine: 'Watch rotas, ration counts, and a long list of things not to touch in the pit.' },
+    x: ZSPOT(ZD_AQ, 'aqboard').x, y: ZSPOT(ZD_AQ, 'aqboard').y, kind: 'board', idleLine: 'Watch rotas, ration counts, and a long list of things not to touch in the pit.' },
   { id: 'orrin', map: 'ashen_quarry', name: 'Field-Medic Orrin', title: 'Ashwatch · Herbalism & Apothecary', assetKey: 'npc_aq_orrin', icon: '🌿', color: '#4ade80', accent: '#5a7a4a',
-    x: 6.6 * TILE, y: 10.9 * TILE, kind: 'npc', prof: 'herbalism', idleLine: 'Crag sage grows in the ash if you know where the wind drops it. Half my kit is sage. The other half is bandages.' },
+    x: ZSPOT(ZD_AQ, 'orrin').x, y: ZSPOT(ZD_AQ, 'orrin').y, kind: 'npc', prof: 'herbalism', idleLine: 'Crag sage grows in the ash if you know where the wind drops it. Half my kit is sage. The other half is bandages.' },
   { id: 'gruda', map: 'ashen_quarry', name: 'Sapper Gruda', title: 'Ashwatch · Mining & Smithing', assetKey: 'npc_aq_gruda', icon: '⛏️', color: '#fbbf24', accent: '#6a5a46',
-    x: 25.8 * TILE, y: 10.2 * TILE, kind: 'npc', prof: 'mining', idleLine: 'Deepvein blasts the benches like they’re late for something. Slagsteel runs in the scars. Pick it before they bury it.' },
+    x: ZSPOT(ZD_AQ, 'gruda').x, y: ZSPOT(ZD_AQ, 'gruda').y, kind: 'npc', prof: 'mining', idleLine: 'Deepvein blasts the benches like they’re late for something. Slagsteel runs in the scars. Pick it before they bury it.' },
   { id: 'teo', map: 'ashen_quarry', name: 'Lampwarden Teo', title: 'Ashwatch · Essence & Hearthwright', assetKey: 'npc_aq_teo', icon: '🔮', color: '#c084fc', accent: '#3a3a5a',
-    x: 10.4 * TILE, y: 12.6 * TILE, kind: 'npc', prof: 'essence', idleLine: 'Forge motes drift up out of the pit at night. The Compact’s lamps draw them like moths. I draw them better.' },
+    x: ZSPOT(ZD_AQ, 'teo').x, y: ZSPOT(ZD_AQ, 'teo').y, kind: 'npc', prof: 'essence', idleLine: 'Forge motes drift up out of the pit at night. The Compact’s lamps draw them like moths. I draw them better.' },
   { id: 'corik', map: 'ashen_quarry', name: 'Blastman Corik', title: 'Ex-Deepvein · The West Bench', assetKey: 'npc_aq_corik', icon: '🧨', color: '#fca5a5', accent: '#3f6a8a',
-    x: 36.6 * TILE, y: 39.2 * TILE, kind: 'npc', idleLine: 'I cut the patch off my coat with my own knife. Best thing I ever blew up.' },
+    x: ZSPOT(ZD_AQ, 'corik').x, y: ZSPOT(ZD_AQ, 'corik').y, kind: 'npc', idleLine: 'I cut the patch off my coat with my own knife. Best thing I ever blew up.' },
   { id: 'wren', map: 'ashen_quarry', name: 'Wren of the Ash', title: 'Plaugist · Water-Carrier', assetKey: 'npc_aq_wren', icon: '🏺', color: '#bef264', accent: '#6a6252',
-    x: 72.5 * TILE, y: 35.8 * TILE, kind: 'npc', get idleLine() { return state.quests.completed.aq10_mother ? 'She sleeps now. The others are quieter. I still carry water. Somebody has to.' : 'Don’t look at my hands. Look at the water. Clean water is the only thing anybody down here wants.'; } },
+    x: ZSPOT(ZD_AQ, 'wren').x, y: ZSPOT(ZD_AQ, 'wren').y, kind: 'npc', get idleLine() { return state.quests.completed.aq10_mother ? 'She sleeps now. The others are quieter. I still carry water. Somebody has to.' : 'Don’t look at my hands. Look at the water. Clean water is the only thing anybody down here wants.'; } },
   { id: 'hild', map: 'anvil_reaches', name: 'Forewoman Hild Torin', title: "Brasshollow · Free Miners' Hall", assetKey: 'npc_hild', icon: '⛏️', color: '#fb923c', accent: '#3f8f5a',
     x: ZSPOT(ZD_AR, 'hild').x, y: ZSPOT(ZD_AR, 'hild').y, kind: 'npc', get idleLine() { return state.quests.completed.ar15_down ? 'Bram sleeps fourteen hours a day and eats like a furnace. The Free Miners’ Hall has never been this loud. Thank you.' : 'My brother went down Shaft Nine with five others and the cartel wrote them off as yield loss. I never signed that.'; } },
   { id: 'bram', map: 'anvil_reaches', name: 'Bram Torin', title: 'Brasshollow · Back from Shaft Nine', assetKey: 'sprite_miner0', icon: '⛏️', color: '#86efac', accent: '#14532d',   // v0.18
@@ -2166,10 +2118,10 @@ const WORLD_OBJECTS = [
   ...[0, 2, 4].map(i => ({ id: 'stack_' + i, map: 'anvil_reaches', kind: 'stack', quest: 'ar7_stacks', verb: 'Jam the Damper', icon: '🔧', x: AR_SMELTERS[i].x + 30, y: AR_SMELTERS[i].y + 6 })),
   ...[1, 3, 4, 6].map(i => ({ id: 'core_' + i, map: 'anvil_reaches', kind: 'core', quest: 'ar11_cores', verb: 'Pull a Memory Core', icon: '🔶', x: AR_SCRAPS[i].x + 26, y: AR_SCRAPS[i].y + 8 })),
   { id: 'lift', map: 'anvil_reaches', kind: 'lift', quest: 'ar13_shafthead', verb: 'Examine the Cage Lift', icon: '⛓️', x: AR_SHAFT.x, y: AR_SHAFT.y + 30 },
-  ...[[8.5, 30.8], [24.5, 42.8], [8.5, 56.8], [24, 70.8]].map(([x, y], i) => ({ id: 'aqshed_' + i, map: 'ashen_quarry', kind: 'shed', quest: 'aq2_charges', verb: 'Search the Blasting Shed', icon: '🧨', x: x * TILE, y: y * TILE })),
-  ...[[36.5, 41], [62, 29.6], [93.5, 46], [75, 82.2], [43.5, 57]].map(([x, y], i) => ({ id: 'aqcharge_' + i, map: 'ashen_quarry', kind: 'charge', quest: 'aq4_fuses', verb: 'Pull the Fuse', icon: '🧯', x: x * TILE, y: y * TILE })),
-  ...[[106, 35.7], [114.4, 57.9], [108.6, 67.9]].map(([x, y], i) => ({ id: 'aqplate_' + i, map: 'ashen_quarry', kind: 'plate', quest: 'aq5_camp', verb: 'Take the Survey Plate', icon: '🪧', x: x * TILE, y: y * TILE })),
-  ...[[52.6, 45], [77.6, 44.6], [52.6, 66.4], [78.4, 67]].map(([x, y], i) => ({ id: 'aqcells_' + i, map: 'ashen_quarry', kind: 'cells', quest: 'aq9_cells', verb: 'Read the Cell Stamps', icon: '🔋', x: x * TILE, y: y * TILE })),
+  ...ZD_AQ.objs.sheds.map(([x, y], i) => ({ id: 'aqshed_' + i, map: 'ashen_quarry', kind: 'shed', quest: 'aq2_charges', verb: 'Search the Blasting Shed', icon: '🧨', x: x * TILE, y: y * TILE })),
+  ...ZD_AQ.objs.charges.map(([x, y], i) => ({ id: 'aqcharge_' + i, map: 'ashen_quarry', kind: 'charge', quest: 'aq4_fuses', verb: 'Pull the Fuse', icon: '🧯', x: x * TILE, y: y * TILE })),
+  ...ZD_AQ.objs.plates.map(([x, y], i) => ({ id: 'aqplate_' + i, map: 'ashen_quarry', kind: 'plate', quest: 'aq5_camp', verb: 'Take the Survey Plate', icon: '🪧', x: x * TILE, y: y * TILE })),
+  ...ZD_AQ.objs.cells.map(([x, y], i) => ({ id: 'aqcells_' + i, map: 'ashen_quarry', kind: 'cells', quest: 'aq9_cells', verb: 'Read the Cell Stamps', icon: '🔋', x: x * TILE, y: y * TILE })),
   { id: 'aqvault', map: 'ashen_quarry', kind: 'vault', quest: 'aq11_vault', verb: 'Examine the Vault Door', icon: '🔒', x: AQ_VAULT.x, y: AQ_VAULT.y },
   { id: 'sn_chain', map: 'anvil_reaches', kind: 'chain', quest: 'ar14_lift', verb: 'Cut the Cartel Chain', icon: '⛓️', x: AR_SHAFT.x + 44, y: AR_SHAFT.y + 40 }
 ];
@@ -2533,21 +2485,22 @@ function spawnWorldEntities() {
     if (e.ai === 'gas') e.gasT = 3 + Math.random() * 4;
     state.enemies.push(e); return e; };
   const BLAST = { ai: 'pour', aiText: 'BLASTING CHARGE!', aiCol: '#fca5a5' }, CRUSH = { special: { name: 'Crushing Blow', every: 9, dur: 2.2 } }, BASH = { special: { name: 'Shield Bash', every: 8, dur: 2.0 } };
-  [[38, 7], [52, 10], [66, 6], [80, 10], [92, 6], [110, 8], [116, 20], [6, 88], [112, 86]].forEach(([x, y], i) => Q(`aq_goat_${i}`, 'Ash Goat', 'ashgoat', 'sprite_cragram', 15, x, y, 'normal', 'neutral'));
-  [[6, 24], [24, 24], [28, 36], [3, 48], [28, 50], [5, 68], [28, 64], [22, 80], [8, 84], [52, 21], [80, 21.5], [114, 12], [108, 82], [116, 78]].forEach(([x, y], i) => {
-    const e = Q(`aq_vulture_${i}`, 'Ash Vulture', 'vulture', 'sprite_aq_vulture', 15, x, y, 'normal', 'hostile', { fast: true }); e.maxHp = e.hp = Math.round(e.maxHp * 0.8); });
-  [[11.5, 32], [21.5, 44], [11.5, 58.4], [21, 72.4], [6, 44], [26, 31]].forEach(([x, y], i) => Q(`aq_rimblast_${i}`, 'Deepvein Blaster', 'blaster', 'sprite_aq_blaster', 15 + (i % 2), x, y, 'normal', 'hostile', BLAST));
-  [[50, 28.5], [66, 28.5], [84, 28.5], [36.5, 34], [36.5, 62], [36.5, 72], [93.5, 36], [93.5, 64], [48, 81.5], [60, 81.5], [80, 81.5]].forEach(([x, y], i) => Q(`aq_blast_${i}`, 'Deepvein Blaster', 'blaster', 'sprite_aq_blaster', 16, x, y, 'normal', 'hostile', BLAST));
-  [[93.5, 58], [70, 81.5], [56, 28.5], [50, 35.5], [76, 35.5], [86.5, 46], [86.5, 62], [43.5, 62], [43.5, 68], [52, 74.5], [64, 74.5], [76, 74.5]].forEach(([x, y], i) => Q(`aq_crush_${i}`, 'Hollowforged Crusher', 'crusher', 'sprite_aq_crusher', 16 + (i > 2 ? 1 : 0), x, y, 'normal', 'hostile', CRUSH));
-  [[104, 33], [111, 34.6], [115, 40], [106, 52], [112, 59.6], [117, 66]].forEach(([x, y], i) => Q(`aq_surv_${i}`, 'Halcyon Surveyor', 'surveyor', 'sprite_aq_surveyor', 17, x, y, 'normal', 'hostile', { ai: 'mend', aiText: 'Recalibrate' }));
-  [[102.5, 31], [109, 44.6], [117, 48], [103, 57], [110, 62], [115.6, 69]].forEach(([x, y], i) => Q(`aq_cward_${i}`, 'Compact Warden', 'cwarden', 'sprite_aq_cwarden', 17, x, y, 'normal', 'hostile', BASH));
-  [[109.5, 26.5], [118.4, 42], [103, 40], [107, 70]].forEach(([x, y], i) => { const e = Q(`aq_rifle_${i}`, 'Halcyon Rifleman', 'rifleman', 'sprite_rifleman', 17, x, y, 'normal', 'hostile');
+  const QE = ZD_AQ.enemies;
+  QE.goat.forEach(([x, y, lv], i) => Q(`aq_goat_${i}`, 'Ash Goat', 'ashgoat', 'sprite_cragram', lv, x, y, 'normal', 'neutral'));
+  QE.vulture.forEach(([x, y, lv], i) => {
+    const e = Q(`aq_vulture_${i}`, 'Ash Vulture', 'vulture', 'sprite_aq_vulture', lv, x, y, 'normal', 'hostile', { fast: true }); e.maxHp = e.hp = Math.round(e.maxHp * 0.8); });
+  QE.rimblast.forEach(([x, y, lv], i) => Q(`aq_rimblast_${i}`, 'Deepvein Blaster', 'blaster', 'sprite_aq_blaster', lv, x, y, 'normal', 'hostile', BLAST));
+  QE.blast.forEach(([x, y, lv], i) => Q(`aq_blast_${i}`, 'Deepvein Blaster', 'blaster', 'sprite_aq_blaster', lv, x, y, 'normal', 'hostile', BLAST));
+  QE.crush.forEach(([x, y, lv], i) => Q(`aq_crush_${i}`, 'Hollowforged Crusher', 'crusher', 'sprite_aq_crusher', lv, x, y, 'normal', 'hostile', CRUSH));
+  QE.surv.forEach(([x, y, lv], i) => Q(`aq_surv_${i}`, 'Halcyon Surveyor', 'surveyor', 'sprite_aq_surveyor', lv, x, y, 'normal', 'hostile', { ai: 'mend', aiText: 'Recalibrate' }));
+  QE.cward.forEach(([x, y, lv], i) => Q(`aq_cward_${i}`, 'Compact Warden', 'cwarden', 'sprite_aq_cwarden', lv, x, y, 'normal', 'hostile', BASH));
+  QE.rifle.forEach(([x, y, lv], i) => { const e = Q(`aq_rifle_${i}`, 'Halcyon Rifleman', 'rifleman', 'sprite_rifleman', lv, x, y, 'normal', 'hostile');
     e.maxHp = e.hp = Math.round(e.maxHp * 0.85); e.ranged = 200; e.special = { name: 'Aimed Shot', every: 9, dur: 2.2 }; e.firstSpecial = 2.5; });
-  [[50, 43], [58, 42], [74, 42], [80.5, 52], [50, 52], [56, 55], [77, 56], [68, 69], [60, 69.4]].forEach(([x, y], i) => Q(`aq_lung_${i}`, 'Plaugist Ashlung', 'ashlung', 'sprite_aq_ashlung', 17 + (i % 2), x, y, 'normal', 'hostile', { ai: 'gas', aiText: 'ASH COUGH!' }));
-  [[53, 62], [80.5, 63], [71, 54], [50, 48], [80.5, 45]].forEach(([x, y], i) => { const e = Q(`aq_eater_${i}`, 'Plaugist Cell-Eater', 'celleater', 'sprite_aq_celleater', 18, x, y, 'normal', 'hostile', { ai: 'pounce' }); e.maxHp = e.hp = Math.round(e.maxHp * 1.2); });
-  [Q('rare_ninefold', 'Old Ninefold', 'ninefold', 'sprite_aq_ninefold', 17, 86.5, 68.4, 'rare', 'hostile', { castName: 'Bucket Sweep', castType: 'volley' }),
-   Q('rare_corvane', 'Surveyor-Captain Corvane', 'corvane', 'sprite_aq_corvane_s', 17, 112.4, 48.6, 'rare', 'hostile', { castName: 'Lamp Barrage', castType: 'volley', ranged: 190 }),
-   Q('rare_motherash', 'Mother Ash', 'motherash', 'sprite_aq_motherash', 18, 75.5, 49.8, 'rare', 'hostile', { castName: 'Fallow Bloom', castType: 'volley' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+  QE.lung.forEach(([x, y, lv], i) => Q(`aq_lung_${i}`, 'Plaugist Ashlung', 'ashlung', 'sprite_aq_ashlung', lv, x, y, 'normal', 'hostile', { ai: 'gas', aiText: 'ASH COUGH!' }));
+  QE.eater.forEach(([x, y, lv], i) => { const e = Q(`aq_eater_${i}`, 'Plaugist Cell-Eater', 'celleater', 'sprite_aq_celleater', lv, x, y, 'normal', 'hostile', { ai: 'pounce' }); e.maxHp = e.hp = Math.round(e.maxHp * 1.2); });
+  [Q('rare_ninefold', 'Old Ninefold', 'ninefold', 'sprite_aq_ninefold', 17, ...ZD_AQ.rares.ninefold, 'rare', 'hostile', { castName: 'Bucket Sweep', castType: 'volley' }),
+   Q('rare_corvane', 'Surveyor-Captain Corvane', 'corvane', 'sprite_aq_corvane_s', 17, ...ZD_AQ.rares.corvane, 'rare', 'hostile', { castName: 'Lamp Barrage', castType: 'volley', ranged: 190 }),
+   Q('rare_motherash', 'Mother Ash', 'motherash', 'sprite_aq_motherash', 18, ...ZD_AQ.rares.motherash, 'rare', 'hostile', { castName: 'Fallow Bloom', castType: 'volley' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
 
   // ---- SLAGBORN HOLLOW: spawned by the dungeon system (spawnDungeon) ----
 
@@ -2770,7 +2723,7 @@ function fastTravelWayshrine(dest) {
 function checkSubzoneBanner() {
   const p = getPlayer();
   const map = MAPS[state.mapId];
-  const sz = map.subzones.find(s => p.x >= s.x1 && p.x <= s.x2 && p.y >= s.y1 && p.y <= s.y2) || map.subzones[0];
+  const sz = map.subzones.find(s => inSub(s, p.x, p.y)) || map.subzones[0];
   if (sz && sz.id !== state.lastSubzoneId) {
     state.lastSubzoneId = sz.id;
     if (sz.id !== 'ww_rangers') updateQuestProgress('visit', sz.id);
@@ -4600,15 +4553,14 @@ function breakCombat() {
 // ---- v0.22 remap groundwork ----
 // Rebuilt zones keep their ground as a tile grid (src/zones/<id>.json, made by scripts/maps/*.py, read by src/zone.js).
 // ZONE_DEFS fills in as each zone is rebuilt; until then a map keeps its hand-placed layout.
-const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW, thornmere: ZD_TV, anvil_reaches: ZD_AR };
+const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW, thornmere: ZD_TV, anvil_reaches: ZD_AR, ashen_quarry: ZD_AQ };
 const ZONE_RENDER = {};
-const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS, thornmere: TV_BUILDINGS, anvil_reaches: AR_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
+const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS, thornmere: TV_BUILDINGS, anvil_reaches: AR_BUILDINGS, ashen_quarry: AQ_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
 const ZONE_GRIDS = {};
 const zoneGrid = id => { if (!ZONE_DEFS[id]) return null; return ZONE_GRIDS[id] || (ZONE_GRIDS[id] = Zone.loadZone(ZONE_DEFS[id], TILE)); };
 // Roads are a little quicker to walk (party and wayfarers, not enemies). Old maps: their road rectangles, rasterized once.
 const ROAD_SPEED = 1.1;
-const ROAD_RECTS = () => ({
-  ashen_quarry: [...AQ_ROADS, ...AQ_HAUL] });
+const ROAD_RECTS = () => ({});   // v0.22.5: every open map is a zone grid now; roads come from its road flag
 const roadMasks = {};
 function onRoad(id, x, y) {
   const z = zoneGrid(id); if (z) return Zone.roadAt(z, x, y);
@@ -4624,7 +4576,7 @@ function onRoad(id, x, y) {
   return tx >= 0 && ty >= 0 && tx < m.cols && !!m.a[ty * m.cols + tx];
 }
 // Each open map has a layout version. A save made on an older layout wakes you somewhere safe on the new one.
-const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 2, anvil_reaches: 2, ashen_quarry: 1 };
+const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 2, anvil_reaches: 2, ashen_quarry: 2 };
 const MAP_SAFE = {
   hearthgate: () => HG_ARRIVAL, ironhearth: () => ({ x: IH_WAYSHRINE.x, y: IH_WAYSHRINE.y + 44 }),
   whispering_woods: () => ({ x: WW_WAYSHRINE.x, y: WW_WAYSHRINE.y + 44 }), thornmere: () => ({ x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 44 }),
@@ -5616,8 +5568,14 @@ function devTeleport(mapId, x, y) {
   if (devOn('ghost')) devCalmEnemies();
 }
 function devTpSub(mapId, i) {
-  const z = MAPS[mapId].subzones[i];
-  devTeleport(mapId, (z.x1 + z.x2) / 2, (z.y1 + z.y2) / 2); closeModals();
+  const subs = MAPS[mapId].subzones, z = subs[i];
+  let tx = (z.x1 + z.x2) / 2, ty = (z.y1 + z.y2) / 2;
+  if (z.poly) {   // a round subzone's centre can be another place (the Benches' centre is the Fallow lake): spiral out to a spot that is really this one
+    const ok = (x, y) => inSub(z, x, y) && !subs.slice(0, i).some(o => inSub(o, x, y)) && !blockedAt(x, y);
+    for (let r = 0, found = false; r < 90 * TILE && !found; r += TILE) for (let a = 0; a < 24 && !found; a++) {
+      const x = tx + Math.cos(a / 24 * Math.PI * 2) * r, y = ty + Math.sin(a / 24 * Math.PI * 2) * r; if (ok(x, y)) { tx = x; ty = y; found = true; } }
+  }
+  devTeleport(mapId, tx, ty); closeModals();
   showToast(`🛠 ${z.name}`);
 }
 function devHealAll() {
@@ -5736,7 +5694,7 @@ function drawDevOverlay() {
 }
 function drawDevReadout() {
   const p = getPlayer(), map = MAPS[state.mapId];
-  const sz = map.subzones.find(z => p.x >= z.x1 && p.x <= z.x2 && p.y >= z.y1 && p.y <= z.y2) || map.subzones[0];
+  const sz = map.subzones.find(z => inSub(z, p.x, p.y)) || map.subzones[0];
   const lines = [`${map.name} · ${sz.name}`, `tile ${(p.x / TILE).toFixed(1)}, ${(p.y / TILE).toFixed(1)}  (px ${p.x | 0}, ${p.y | 0})`,
     `${fpsAvg.toFixed(0)} fps · ${getMapEnemies().filter(e => e.alive).length} enemies · ${state.particles.length} particles${blockedAt(p.x, p.y) ? ' · INSIDE SOLID' : ''}`];
   ctx.font = '700 11px monospace'; ctx.textAlign = 'left';
@@ -6427,66 +6385,36 @@ ZONE_RENDER.anvil_reaches = () => {
   });
 };
 
-// ---- v0.20 Ashen Quarry: ash rim, two benches and the pit floor; wall bands drawn as rock faces with a lit lip
-function renderQuarry(map) {
-  const RR = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];
-  drawTiledArea('tile_aq_ash', 0, 0, map.w, map.h, '#7d7a74', 32);
-  drawTiledArea('tile_aq_bench', ...RR(AQ_RINGS[0]), '#a39d90', 32);
-  ctx.fillStyle = 'rgba(20, 18, 14, 0.16)'; ctx.fillRect(...RR(AQ_RINGS[1]));   // each bench a little deeper in shadow
-  drawTiledArea('tile_aq_floor', ...RR(AQ_RINGS[2]), '#4a4844', 32);
-  drawTiledArea('tile_aq_bench', ...RR(AQ_CAMP), '#a39d90', 32); ctx.fillStyle = 'rgba(232, 236, 242, 0.12)'; ctx.fillRect(...RR(AQ_CAMP));
-  drawTiledArea('tile_aq_fort', ...RR(AQ_FORT), '#7a6a52', 32);
-  AQ_ROADS.forEach(r => drawTiledArea('tile_haulroad', ...RR(r), '#6a6255', 32));
-  ctx.globalAlpha = 0.65; AQ_HAUL.forEach(r => drawTiledArea('tile_haulroad', ...RR(r), '#6a6255', 32)); ctx.globalAlpha = 1;
-  // wall bands: rock strata; a lit lip along the top edge and a shadow at the foot of the south-facing faces
-  AQ_WALLS.forEach(w => {
-    const [x, y, ww, hh] = RR(w); if (!onCam(x + ww / 2, y + hh / 2, Math.max(ww, hh) / 2 + 80)) return;
-    drawTiledArea('tile_aq_wall', x, y, ww, hh, '#7a756a', 32);
-    if (w.side === 'top') { ctx.fillStyle = 'rgba(190, 184, 170, 0.9)'; ctx.fillRect(x, y - 3, ww, 4); ctx.fillStyle = 'rgba(20, 16, 12, 0.4)'; ctx.fillRect(x, y + hh, ww, 10); }
-    else if (w.side === 'bottom') { ctx.fillStyle = 'rgba(20, 16, 12, 0.35)'; ctx.fillRect(x, y, ww, hh); ctx.fillStyle = 'rgba(190, 184, 170, 0.8)'; ctx.fillRect(x, y - 3, ww, 4); }
-    else { ctx.fillStyle = w.side === 'left' ? 'rgba(20, 16, 12, 0.28)' : 'rgba(240, 232, 215, 0.08)'; ctx.fillRect(x, y, ww, hh); ctx.fillStyle = 'rgba(190, 184, 170, 0.7)'; ctx.fillRect(w.side === 'left' ? x : x + ww - 3, y, 3, hh); }
-  });
+// ---- Ashen Quarry (v0.22.5): the ground, walls, palisade and roads come from the zone grid
+ZONE_RENDER.ashen_quarry = () => {
   // Fallow sludge: the lake breathes, the pools glint
   const gp = 0.6 + Math.sin(state.time * 1.8) * 0.2;
   if (onCam(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx + 40)) {
     Atmo.addLight(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx * 1.4, '166, 200, 74', 0.5);
-    ctx.fillStyle = '#3e5a26'; ctx.beginPath(); ctx.ellipse(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx, AQ_LAKE.ry, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = `rgba(166, 200, 74, ${0.35 * gp})`; ctx.beginPath(); ctx.ellipse(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx * 0.8, AQ_LAKE.ry * 0.7, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(74, 106, 42, 0.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx, AQ_LAKE.ry, 0, 0, Math.PI * 2); ctx.stroke();
-    for (let i = 0; i < 5; i++) { const k = (state.time * 0.7 + i * 0.37) % 1; ctx.fillStyle = `rgba(200, 230, 120, ${0.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(AQ_LAKE.x + Math.sin(i * 2.3) * AQ_LAKE.rx * 0.6, AQ_LAKE.y + Math.cos(i * 1.7) * AQ_LAKE.ry * 0.5, 3 + k * 6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = `rgba(166, 200, 74, ${0.3 * gp})`; ctx.beginPath(); ctx.ellipse(AQ_LAKE.x, AQ_LAKE.y, AQ_LAKE.rx * 0.72, AQ_LAKE.ry * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 8; i++) { const k = (state.time * 0.7 + i * 0.37) % 1; ctx.fillStyle = `rgba(200, 230, 120, ${0.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(AQ_LAKE.x + Math.sin(i * 2.3) * AQ_LAKE.rx * 0.6, AQ_LAKE.y + Math.cos(i * 1.7) * AQ_LAKE.ry * 0.5, 3 + k * 9, 0, Math.PI * 2); ctx.fill(); }
   }
-  AQ_POOLS.forEach(([x, y, r]) => { if (!onCam(x * TILE, y * TILE, r + 20)) return; Atmo.addLight(x * TILE, y * TILE, r * 2, '166, 200, 74', 0.45); ctx.fillStyle = `rgba(122, 154, 58, ${0.5 * gp + 0.2})`; ctx.beginPath(); ctx.ellipse(x * TILE, y * TILE, r, r * 0.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(74, 106, 42, 0.9)'; ctx.lineWidth = 2; ctx.stroke(); });
-  // Ashwatch palisade: stakes along each run (the south wall has the gate)
-  AQ_PALISADE.forEach(p => {
-    const x = p.x1 * TILE, y = p.y1 * TILE, w = (p.x2 - p.x1) * TILE, h = (p.y2 - p.y1) * TILE; if (!onCam(x + w / 2, y, Math.max(w, h) / 2 + 60)) return;
-    if (w > h) drawTiledArea('tile_aq_palisade', x, y - 26, w, 32, '#6a4a2c', 32); else drawTiledArea('tile_aq_palisade', x - 2, y - 26, w + 4, h + 26, '#6a4a2c', 32);
-  });
-  AQ_TREES_DEAD.forEach(t => { if (onCam(t.x, t.y)) drawProp(t.k, t.x, t.y); });
-  AQ_BOULDERS.forEach(b => { if (onCam(b.x, b.y)) drawProp('prop_boulder', b.x, b.y); });
-  AQ_DECOR.forEach(d => { if (onCam(d.x, d.y - 40, 90)) drawProp(d.k, d.x, d.y); });
+  AQ_POOLS.forEach(([x, y, r]) => { if (!onCam(x * TILE, y * TILE, r + 20)) return; Atmo.addLight(x * TILE, y * TILE, r * 2, '166, 200, 74', 0.45);
+    ctx.fillStyle = `rgba(122, 154, 58, ${0.5 * gp + 0.2})`; ctx.beginPath(); ctx.ellipse(x * TILE, y * TILE, r, r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(74, 106, 42, 0.9)'; ctx.lineWidth = 2; ctx.stroke(); });
   WORLD_OBJECTS.forEach(o => { if (o.map !== 'ashen_quarry' || !onCam(o.x, o.y)) return;
     if (o.kind === 'charge') drawProp('prop_aq_charges', o.x, o.y + 10); else if (o.kind === 'cells') drawProp('prop_aq_cellheap', o.x, o.y + 10); });
+  renderZoneCommon(ZD_AQ, AQ_BUILDINGS, AQ_LAMPS, 0);
   // Halcyon lamp-towers burn day and night
-  AQ_DECOR.forEach(d => { if (d.k === 'prop_aq_lamptower' && onCam(d.x, d.y - 100, 80)) { ctx.fillStyle = 'rgba(207, 232, 255, 0.16)'; ctx.beginPath(); ctx.arc(d.x, d.y - 104, 54, 0, Math.PI * 2); ctx.fill(); } });
+  ZD_AQ.props.forEach(([k, x, y]) => { if (k !== 'prop_aq_lamptower' || !onCam(x * TILE, y * TILE - 100, 80)) return;
+    Atmo.addLight(x * TILE, y * TILE - 104, 130, '207, 232, 255', 0.6, true); ctx.fillStyle = 'rgba(207, 232, 255, 0.16)'; ctx.beginPath(); ctx.arc(x * TILE, y * TILE - 104, 54, 0, Math.PI * 2); ctx.fill(); });
   // Ashwatch hearth and wayshrine
-  const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
-  Atmo.addLight(AQ_HEARTH.x, AQ_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(AQ_HEARTH.x, AQ_HEARTH.y - 14);
-  ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(AQ_HEARTH.x, AQ_HEARTH.y, AQ_HEARTH.r, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#4a443c'; ctx.fillRect(AQ_HEARTH.x - 14, AQ_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(AQ_HEARTH.x - 16, AQ_HEARTH.y - 4, 32, 4);
-  ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', AQ_HEARTH.x, AQ_HEARTH.y);
-  ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('ASHWATCH HEARTH', AQ_HEARTH.x, AQ_HEARTH.y + 26);
-  drawWayshrineObj(AQ_WAYSHRINE.x, AQ_WAYSHRINE.y, state.wayshrines.ashwatch);
-  AQ_BUILDINGS.forEach(b => { if (onCam(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h))) drawBuilding(b); });
-  if (onCam(AQ_VAULT.x, AQ_VAULT.y)) { Atmo.addLight(AQ_VAULT.x, AQ_VAULT.y - 30, 120, '166, 200, 74', 0.6); const g = 0.5 + Math.sin(state.time * 3) * 0.2; ctx.fillStyle = `rgba(166, 200, 74, ${0.18 * g})`; ctx.beginPath(); ctx.arc(AQ_VAULT.x, AQ_VAULT.y - 30, 46, 0, Math.PI * 2); ctx.fill(); }
-  AQ_LAMPS.forEach(l => { if (onCam(l.x, l.y) && drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = 'rgba(255, 190, 90, 0.1)'; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); } });
-  ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
-  if (onCam(4 * TILE, 19 * TILE)) ctx.fillText('← WEST TO THORNMERE VALE', 5 * TILE, 19.2 * TILE);
-  if (onCam(17 * TILE, 15 * TILE)) ctx.fillText('ASHWATCH · OPEN HEARTH MILITIA', 17 * TILE, 15.1 * TILE - 2);
-  if (onCam(43.5 * TILE, 21 * TILE)) ctx.fillText('THE BENCHES ↓ · DEEPVEIN BLASTING', 43.5 * TILE, 21.2 * TILE);
-  if (onCam(102 * TILE, 21 * TILE)) { ctx.fillStyle = '#bfdbfe'; ctx.fillText('HALCYON COMPACT SURVEY · KEEP OUT', 102 * TILE, 21.2 * TILE); }
-  if (onCam(60 * TILE, 88 * TILE)) { ctx.fillStyle = '#94a3b8'; ctx.fillText('THE DROWNED BASIN LIES BELOW · NO ROAD YET', 52 * TILE, 88.6 * TILE); }
-  if (onCam(65 * TILE, 41 * TILE)) { ctx.fillStyle = '#d9f99d'; ctx.fillText('THE ASH PIT', 65 * TILE, 42 * TILE); }
-}
+  if (onCam(AQ_HEARTH.x, AQ_HEARTH.y, 260)) {
+    const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
+    Atmo.addLight(AQ_HEARTH.x, AQ_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(AQ_HEARTH.x, AQ_HEARTH.y - 14);
+    ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(AQ_HEARTH.x, AQ_HEARTH.y, AQ_HEARTH.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4a443c'; ctx.fillRect(AQ_HEARTH.x - 14, AQ_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(AQ_HEARTH.x - 16, AQ_HEARTH.y - 4, 32, 4);
+    ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', AQ_HEARTH.x, AQ_HEARTH.y);
+    ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('ASHWATCH HEARTH', AQ_HEARTH.x, AQ_HEARTH.y + 26);
+    drawWayshrineObj(AQ_WAYSHRINE.x, AQ_WAYSHRINE.y, state.wayshrines.ashwatch);
+  }
+  if (onCam(AQ_VAULT.x, AQ_VAULT.y)) { Atmo.addLight(AQ_VAULT.x, AQ_VAULT.y - 30, 120, '166, 200, 74', 0.6); const g = 0.5 + Math.sin(state.time * 3) * 0.2; ctx.fillStyle = `rgba(166, 200, 74, ${0.18 * g})`; ctx.beginPath(); ctx.arc(AQ_VAULT.x, AQ_VAULT.y - 20, 40, 0, Math.PI * 2); ctx.fill(); }
+};
 
 // ---- v0.16 walled maps share one look: wall faces above every room and hall, floor over them, a soft top shadow
 function drawWalledLayout(L, wallKey, wallCol, floorFor) {
@@ -6730,8 +6658,6 @@ function renderMapTerrain() {
   if (false) {
   } else if (state.mapId === 'millward') {
     renderMillward(map);
-  } else if (state.mapId === 'ashen_quarry') {
-    renderQuarry(map);
   } else if (state.mapId === 'shaft_nine') {
     renderShaft(map);
   } else if (state.mapId === 'inn') {
@@ -6987,7 +6913,7 @@ function atmoFlush() {
   }
   ctx.restore();
 }
-const subAt = (map, p) => map.subzones.find(z => p.x >= z.x1 && p.x <= z.x2 && p.y >= z.y1 && p.y <= z.y2);
+const subAt = (map, p) => map.subzones.find(z => inSub(z, p.x, p.y));
 function atmoFrame(camX, camY) {
   const map = MAPS[state.mapId], p = getPlayer(), id = state.mapId;
   let pit = 1, heights = 1, bandY = null;
@@ -7197,20 +7123,8 @@ function renderMinimap(c, w, h, full) {
     c.fillStyle = 'rgba(155, 226, 46, 0.35)'; TV_POOLS.forEach(([x, y, r]) => { c.beginPath(); c.arc(x * TILE * sx, y * TILE * sy, r * sx * 1.2, 0, Math.PI * 2); c.fill(); });
     if (full && state.quests.completed.tv7_depot) { const ch = ZSPOT(ZD_TV, 'chute'); c.fillStyle = '#d8b4fe'; c.font = '700 12px Inter'; c.textAlign = 'center'; c.fillText('⛏ Coal Chute: Millward Depot', ch.x * sx, (ch.y + 3 * TILE) * sy); }
   }
-  if (state.mapId === 'ashen_quarry') {
-    R(AQ_RINGS[0], '#9a9486'); R(AQ_RINGS[1], '#878174'); R(AQ_RINGS[2], '#45433f'); R(AQ_CAMP, '#b8bcc4'); R(AQ_FORT, '#7a6a52');
-    AQ_ROADS.forEach(r => R(r, '#8a8070')); AQ_HAUL.forEach(r => R(r, '#a0957f'));
-    AQ_WALLS.forEach(w => R(w, '#4e4a42')); AQ_PALISADE.forEach(p => R(p, '#5a4028'));
-    c.fillStyle = '#4a6a2a'; c.beginPath(); c.ellipse(AQ_LAKE.x * sx, AQ_LAKE.y * sy, AQ_LAKE.rx * sx, AQ_LAKE.ry * sy, 0, 0, Math.PI * 2); c.fill();
-    AQ_BUILDINGS.forEach(b => B(b, b.key === 'prop_aq_assay' ? '#6e6a62' : '#8a6a46'));
-    if (full) {
-      c.fillStyle = '#f1f5f9'; c.font = '700 12px Inter'; c.textAlign = 'center';
-      c.fillText('Ashwatch', 17 * TILE * sx, 1.4 * TILE * sy + 10); c.fillText('The Ashen Rim (Lv 15)', 16 * TILE * sx, 50 * TILE * sy);
-      c.fillText('The Benches (Lv 16)', 65 * TILE * sx, 28.6 * TILE * sy); c.fillText('The Ash Pit (Lv 17–18)', 65 * TILE * sx, 44 * TILE * sy);
-      c.fillStyle = '#1e3a8a'; c.fillText('Halcyon Camp (Lv 17)', 110 * TILE * sx, 26 * TILE * sy);
-      c.fillStyle = '#fca5a5'; c.fillText('Assay House', 64 * TILE * sx, 55 * TILE * sy); c.fillStyle = '#f1f5f9'; c.fillText('← Thornmere', 5 * TILE * sx, 20 * TILE * sy);
-    }
-  }
+  if (state.mapId === 'ashen_quarry') { c.fillStyle = '#fca5a5'; c.fillRect(AQ_VAULT.x * sx - 2, AQ_VAULT.y * sy - 2, full ? 6 : 3, full ? 6 : 3);
+    if (full) { c.font = '700 12px Inter'; c.textAlign = 'center'; c.fillText('Assay House', AQ_VAULT.x * sx, (AQ_VAULT.y + 2.6 * TILE) * sy); } }
   if (state.mapId === 'anvil_reaches') {
     c.fillStyle = '#fb923c'; AR_SMELTERS.forEach(p => c.fillRect(p.x * sx - 1, p.y * sy - 1, full ? 4 : 2, full ? 4 : 2));
     c.fillStyle = '#fca5a5'; c.fillRect(AR_SHAFT.x * sx - 2, AR_SHAFT.y * sy - 2, full ? 6 : 3, full ? 6 : 3);
@@ -8143,7 +8057,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.4', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.6', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8173,5 +8087,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, ZD_AQ_RAW: ZD_AQ, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

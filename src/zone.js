@@ -27,6 +27,32 @@ export const waterAt = (z, x, y) => { const c = cellAt(z, x, y); return !!(c && 
 // a small deterministic hash so tile variants and speckle never shimmer between frames
 const hash = (x, y) => (((x * 73856093) ^ (y * 19349663)) >>> 0);
 
+// v0.22.6 rounded corners. Wherever a tile corner is shared by three tiles of one ground and one of another (a stair
+// step on a river bank, the end of a path, a bend), the odd tile's corner is rounded off into the majority ground, so
+// curves read as curves. Built things stay square. Collision is untouched (still per tile).
+const SHARP = new Set(['tile_bridge', 'tile_rail', 'tile_citywall', 'tile_aq_palisade', 'tile_grate', 'tile_plaza', 'tile_stone', 'tile_bh_flag', 'tile_aq_fort']);
+const ROUND = 0.48, ROUND_LONG = 0.95;   // corner radii, in tiles: a corner stretches along a side unless the next corner along it is rounded too
+function cornerInfo(z, qx, qy) {   // tile-corner point (qx, qy): which of its four tiles is the odd one out, if any
+  if (qx <= 0 || qy <= 0 || qx >= z.cols || qy >= z.rows) return null;
+  const vk = z.vk || (z.vk = z.L.map(e => (e.tile || e.color) + '|' + (e.tint || '')));
+  const at = (x, y) => z.cells[y * z.cols + x];
+  const q = [[qx - 1, qy - 1], [qx, qy - 1], [qx - 1, qy], [qx, qy]], ci = q.map(([x, y]) => at(x, y)), k = ci.map(i => vk[i]);
+  for (let lone = 0; lone < 4; lone++) {
+    const others = [0, 1, 2, 3].filter(i => i !== lone);
+    if (k[others[0]] !== k[others[1]] || k[others[0]] !== k[others[2]] || k[lone] === k[others[0]]) continue;
+    const a = z.L[ci[lone]], b = z.L[ci[others[0]]];
+    if (SHARP.has(a.tile) || SHARP.has(b.tile)) return null;
+    return { lone, tx: q[lone][0], ty: q[lone][1], a, b, maj: ci[others[0]] };
+  }
+  return null;
+}
+function drawTile(g, e, img, tx, ty, px, py, T) {
+  if (img) { const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv;
+    g.drawImage(img, nv > 1 ? (hash(tx, ty) % nv) * fw : 0, 0, fw, img.naturalHeight, px, py, T, T); }
+  else { g.fillStyle = e.color || '#2a3a2a'; g.fillRect(px, py, T, T); }
+  if (e.tint) { g.fillStyle = e.tint; g.fillRect(px, py, T, T); }
+}
+
 function buildChunk(z, cx, cy, getImg) {
   const T = z.TILE, c = document.createElement('canvas'); c.width = c.height = CH * T;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -41,16 +67,47 @@ function buildChunk(z, cx, cy, getImg) {
     } else { if (e.tile) missing = true; g.fillStyle = e.color || '#2a3a2a'; g.fillRect(px, py, T, T); }
     if (e.tint) { g.fillStyle = e.tint; g.fillRect(px, py, T, T); }
   }
+  // round the odd corners off: paint the majority ground into the corner, outside a quarter circle
+  const memo = new Map(), radii = new Map();
+  const corner = (qx, qy) => { const key = qx * 4099 + qy; if (!memo.has(key)) memo.set(key, cornerInfo(z, qx, qy)); return memo.get(key); };
+  const radius = (qx, qy) => {   // [rx, ry] in px for a rounded corner (null if it isn't): long along a side whose far end stays square
+    const key = qx * 4099 + qy; if (radii.has(key)) return radii.get(key);
+    const ci = corner(qx, qy); let r = null;
+    if (ci) { const sx = ci.tx === qx ? 1 : -1, sy = ci.ty === qy ? 1 : -1;
+      r = [T * (corner(qx + sx, qy) ? ROUND : ROUND_LONG), T * (corner(qx, qy + sy) ? ROUND : ROUND_LONG)]; }
+    radii.set(key, r); return r;
+  };
+  const arcs = [];
+  for (let ty = y0; ty < Math.min(y0 + CH, z.rows); ty++) for (let tx = x0; tx < Math.min(x0 + CH, z.cols); tx++) {
+    for (const [qx, qy, sx, sy] of [[tx, ty, 1, 1], [tx + 1, ty, -1, 1], [tx, ty + 1, 1, -1], [tx + 1, ty + 1, -1, -1]]) {
+      const ci = corner(qx, qy); if (!ci || ci.tx !== tx || ci.ty !== ty) continue;
+      const [rx, ry] = radius(qx, qy), px = (qx - x0) * T, py = (qy - y0) * T, cx = px + sx * rx, cy = py + sy * ry;
+      const a0 = sy > 0 ? -Math.PI / 2 : Math.PI / 2, a1 = sx > 0 ? Math.PI : 0, acw = sx * sy > 0;
+      g.save(); g.beginPath(); g.moveTo(px, py); g.lineTo(cx, py); g.ellipse(cx, cy, rx, ry, 0, a0, a1, acw); g.closePath(); g.clip();
+      const img = ci.b.tile ? getImg(ci.b.tile) : null; if (ci.b.tile && !img) missing = true;
+      drawTile(g, ci.b, img, tx, ty, (tx - x0) * T, (ty - y0) * T, T);
+      g.restore();
+      arcs.push([cx, cy, rx, ry, a0, a1, acw, ci]);
+    }
+  }
   // edges: a soft dark lip where a road, water or cliff meets something else, so stair-stepped shapes read as one shape
   for (let ty = y0; ty < Math.min(y0 + CH, z.rows); ty++) for (let tx = x0; tx < Math.min(x0 + CH, z.cols); tx++) {
     const ci = z.cells[ty * z.cols + tx], e = z.L[ci]; if (!e.edge) continue;
     const px = (tx - x0) * T, py = (ty - y0) * T;
     const other = (dx, dy) => { const nx = tx + dx, ny = ty + dy; if (nx < 0 || ny < 0 || nx >= z.cols || ny >= z.rows) return false; return z.cells[ny * z.cols + nx] !== ci && !z.L[z.cells[ny * z.cols + nx]].edge; };
     g.fillStyle = e.edge;
-    if (other(0, -1)) g.fillRect(px, py, T, 3);
-    if (other(0, 1)) g.fillRect(px, py + T - 3, T, 3);
-    if (other(-1, 0)) g.fillRect(px, py, 3, T);
-    if (other(1, 0)) g.fillRect(px + T - 3, py, 3, T);
+    const tr = (qx, qy, i) => { const r = radius(qx, qy); return r ? r[i] : 0; };   // a lip stops where its corner was rounded off
+    if (other(0, -1)) { const a = tr(tx, ty, 0), b = tr(tx + 1, ty, 0); if (T - a - b > 0) g.fillRect(px + a, py, T - a - b, 3); }
+    if (other(0, 1)) { const a = tr(tx, ty + 1, 0), b = tr(tx + 1, ty + 1, 0); if (T - a - b > 0) g.fillRect(px + a, py + T - 3, T - a - b, 3); }
+    if (other(-1, 0)) { const a = tr(tx, ty, 1), b = tr(tx, ty + 1, 1); if (T - a - b > 0) g.fillRect(px, py + a, 3, T - a - b); }
+    if (other(1, 0)) { const a = tr(tx + 1, ty, 1), b = tr(tx + 1, ty + 1, 1); if (T - a - b > 0) g.fillRect(px + T - 3, py + a, 3, T - a - b); }
+  }
+  // ...and carries on round the curve, on the same side of it as before
+  for (const [cx, cy, rx, ry, a0, a1, acw, ci] of arcs) {
+    const lone = ci.a.edge && !ci.b.edge, maj = ci.b.edge && !ci.a.edge; if (!lone && !maj) continue;
+    const d = lone ? -1.5 : 1.5;
+    g.strokeStyle = lone ? ci.a.edge : ci.b.edge; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(cx, cy, rx + d, ry + d, 0, a0, a1, acw); g.stroke();
   }
   return { c, missing, used: 0 };
 }

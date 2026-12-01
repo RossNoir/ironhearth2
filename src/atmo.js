@@ -17,9 +17,9 @@ function kf(rows, f) {   // rows: [f, ...numbers or arrays]; linear between the 
 }
 // [f, grade rgb, light strength, vignette, dusk sky]
 const GRADE = [
-  [0.000, [112, 118, 166], 0.85, 0.34, 0], [0.040, [238, 196, 182], 0.4, 0.14, 0.5], [DAWN_END, [255, 255, 255], 0, 0, 0],
-  [DUSK_START, [255, 255, 255], 0, 0, 0], [0.625, [244, 196, 168], 0.55, 0.22, 1], [NIGHT_START, [92, 104, 152], 1, 0.4, 0],
-  [0.960, [92, 104, 152], 1, 0.4, 0], [1.000, [112, 118, 166], 0.85, 0.34, 0],
+  [0.000, [104, 114, 174], 0.85, 0.36, 0], [0.040, [244, 190, 174], 0.4, 0.16, 0.5], [DAWN_END, [255, 255, 255], 0, 0, 0],
+  [DUSK_START, [255, 255, 255], 0, 0, 0], [0.625, [250, 184, 148], 0.55, 0.26, 1], [NIGHT_START, [84, 100, 164], 1, 0.42, 0],
+  [0.960, [84, 100, 164], 1, 0.42, 0], [1.000, [104, 114, 174], 0.85, 0.36, 0],
 ];
 // [f, skew, length, alpha]: long morning shadows west, short at noon, long east at dusk, a faint moon shadow at night.
 // The swings between sun and moon happen while the shadow is nearly gone.
@@ -92,6 +92,13 @@ const DAYMOOD = {
   ironhearth: { mul: [[184, 200, 226], [210, 214, 222], [238, 208, 176]], sun: '255, 186, 120', cool: '30, 50, 96', soft: 0.6, vig: 0.3, motes: 0.8, smoke: 1, birds: 0.7, beams: 0.55 },
   hearthgate: { mul: [[184, 200, 226], [210, 214, 222], [238, 208, 176]], sun: '255, 186, 120', cool: '30, 50, 96', soft: 0.6, vig: 0.3, motes: 0.8, smoke: 1, birds: 0.7, beams: 0.55 },
 };
+// v0.22.6: the painterly grade, stronger by default: each zone's tint pushed 1.5x further from its own grey (same brightness),
+// a stronger warm/cool sun wash and a slightly heavier vignette
+const GRADE_BOOST = 1.5, SOFT_BOOST = 1.3, VIG_ADD = 0.06;
+for (const z of Object.values(DAYMOOD)) {
+  z.mul = z.mul.map(m => { const avg = (m[0] + m[1] + m[2]) / 3; return m.map(c => Math.max(0, Math.min(255, avg + (c - avg) * GRADE_BOOST))); });
+  z.soft = Math.min(0.85, z.soft * SOFT_BOOST); z.vig += VIG_ADD;
+}
 const F = { on: false, full: false, lit: false, shade: false };
 const smokes = [], sparks = [];
 // forge sparks: any time of day, Full only
@@ -127,6 +134,7 @@ export function frame(o) {
   const w = F.w || (F.w = {});
   for (const k of NUM) w[k] = lerp(A[k] || 0, B[k] || 0, bt);
   w.sun = lerp(A.sun ?? 1, B.sun ?? 1, bt); w.clouds = lerp(A.clouds || 0, B.clouds || 0, bt);
+  F.sunny = clamp01((w.sun - 0.35) / 0.55);   // v0.22.6: 1 clear or partly cloudy, ~0 in showers, rain and overcast
   const ta = A.tint ? 1 : 0, tb = B.tint ? 1 : 0, tA = A.tint || [255, 255, 255], tB = B.tint || [255, 255, 255];
   const tint = [0, 1, 2].map(i => lerp(lerp(255, tA[i], (A.tintA || 0) * ta), lerp(255, tB[i], (B.tintA || 0) * tb), bt));
   const hA = A.hazeC || [0, 0, 0], hB = B.hazeC || [0, 0, 0], ha = A.haze || 0, hb = B.haze || 0;
@@ -228,6 +236,56 @@ function clouds(mapW, mapH) {
   cloudField.set(key, c); return c;
 }
 
+// v0.22.6: weather particles (mist banks, steam, rain, grit, snow, ash) are drawn after the night grade, straight onto the
+// frame, so they never get crushed to nothing in the dark: moonlit at night (cooler, a little dimmer) instead.
+function drawWeather(ctx, W, H, camX, camY, t, w) {
+  const k = F.k, nf = 1 - 0.3 * k, mix = (a, b) => a.map((c, i) => Math.round(c + (b[i] - c) * k)).join(', ');
+  if (w.mist > 0.01) {   // drifting banks (over the water in Thornmere, everywhere in the Woods)
+    const onWater = F.isWater && w.band > 0.01, blob = softBlob(false), band = !onWater && F.bandY != null && w.band > 0.01 ? F.bandY - camY : null, ma = 1 - 0.45 * k;
+    ctx.globalAlpha = 0.42 * w.mist * ma;
+    if (onWater) waterPts(200, 3100, 260).forEach(([x, y, q]) => { ctx.globalAlpha = 0.5 * w.mist * ma; ctx.drawImage(blob, x - 260 + mod(t * (9 + (q % 4) * 3), 120) - 60, y - 75, 520, 150); });
+    else for (let i = 0; i < 12; i++) {
+      const span = W + 700, fx = mod(i * 271 + t * (9 + (i % 4) * 3) - camX * 1, span) - 350;
+      const fy = band != null ? band + Math.sin(i * 1.7 + t * 0.3) * 40 - 30 + (i % 3) * 30 : mod(i * 157 - camY, H + 300) - 150 + Math.sin(i + t * 0.2) * 30;
+      if (band != null && (fy < -150 || fy > H + 150)) continue;
+      ctx.drawImage(blob, fx - 260, fy - 75, 520, 150);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (w.steam > 0.01) {   // steam & smog: puffs drifting up out of the streets
+    const blob = softBlob(false);
+    for (let i = 0; i < 16; i++) {
+      const life = mod(t * 0.07 + rnd(i), 1), px = mod(rnd(i + 40) * 3000 - camX + Math.sin(t * 0.4 + i) * 20, W + 200) - 100, py = mod(rnd(i + 80) * 2000 - camY, H + 200) - 100 - life * 160, sz = 40 + life * 90;
+      ctx.globalAlpha = 0.22 * w.steam * Math.sin(life * Math.PI) * (1 - 0.4 * k); ctx.drawImage(blob, px - sz, py - sz * 0.7, sz * 2, sz * 1.4);
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (w.rain > 0.01) {   // streaks and splash rings
+    const n = Math.round(260 * Math.min(1, w.rain + 0.15));
+    ctx.strokeStyle = `rgba(${mix([200, 214, 236], [158, 182, 228])}, ${0.5 * Math.min(1, w.rain + 0.2) * (1 - 0.2 * k)})`; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i < n; i++) { const v = 0.8 + rnd(i + 200) * 0.5, y = mod(rnd(i + 600) * H + t * 620 * v - camY, H + 40) - 20, x = mod(rnd(i) * W - t * 140 * v - camX, W); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 15); }
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(${mix([210, 222, 240], [158, 182, 228])}, ${0.3 * w.rain * (1 - 0.2 * k)})`; ctx.beginPath();
+    for (let i = 0; i < Math.round(60 * w.rain); i++) { const ph = mod(t * 1.7 + i * 0.137, 1), cyc = Math.floor(t * 1.7 + i * 0.137), sx = mod(i * 397.3 + cyc * 131 - camX, W), sy = mod(i * 211.7 + cyc * 97 - camY, H), rx = 2 + ph * 7;
+      ctx.moveTo(sx + rx, sy); ctx.ellipse(sx, sy, rx, 1 + ph * 3, 0, 0, Math.PI * 2); }
+    ctx.stroke();
+  }
+  if (w.grit > 0.01) {   // fast low streaks in gusts
+    const gust = 0.35 + 0.65 * Math.pow(Math.sin(t * 0.45) * 0.5 + 0.5, 2);
+    ctx.strokeStyle = `rgba(206, 178, 136, ${0.45 * w.grit * gust * nf})`; ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i < 110; i++) { const v = 0.7 + rnd(i + 300) * 0.6, x = mod(rnd(i + 900) * W + t * 520 * v - camX, W + 60) - 30, y = mod(rnd(i + 1000) * H + Math.sin(t * 2 + i) * 6 - camY, H); ctx.moveTo(x, y); ctx.lineTo(x - 14 - 10 * gust, y + 2); }
+    ctx.stroke();
+  }
+  const flakes = (amt, n, col, speed, sway, drift) => {   // snow, ash: small flakes drifting down
+    ctx.fillStyle = col; ctx.globalAlpha = nf;
+    for (let i = 0; i < Math.round(n * amt); i++) { const v = 0.5 + rnd(i + 400) * 0.6, y = mod(rnd(i + 1200) * H + t * speed * v - camY, H + 20) - 10, x = mod(rnd(i + 1300) * W + Math.sin(t * 0.8 + i) * sway + t * drift - camX, W); ctx.fillRect(x, y, i % 3 ? 2 : 3, i % 3 ? 2 : 3); }
+    ctx.globalAlpha = 1;
+  };
+  if (w.snow > 0.01) flakes(w.snow, 170, `rgba(${mix([240, 246, 255], [200, 216, 246])}, 0.85)`, 60, 22, -10);
+  if (w.ash > 0.01) flakes(w.ash, 160, 'rgba(210, 205, 196, 0.7)', 36, 18, 12);
+  else if (F.mood && F.mood.ashmotes && F.dm > 0.02) flakes(0.3 * F.dm, 160, 'rgba(214, 206, 192, 0.6)', 18, 26, 8);   // a little ash always on the wind
+}
+
 // ---- the screen-space pass: after the world, before names, bars and effects
 export function apply(ctx) {
   if (!F.on) return;
@@ -323,56 +381,9 @@ export function apply(ctx) {
     }
     // haze (smog, grit, dust, ash, Fallow)
     if (w.haze > 0.005) { ctx.fillStyle = `rgba(${w.hazeC.map(Math.round)}, ${w.haze})`; ctx.fillRect(0, 0, W, H); }
-    // mist: drifting banks (a river band in Thornmere, everywhere in the Woods)
-    if (w.mist > 0.01) {
-      const onWater = F.isWater && w.band > 0.01, blob = softBlob(false), band = !onWater && F.bandY != null && w.band > 0.01 ? F.bandY - camY : null;
-      ctx.globalAlpha = 0.42 * w.mist;
-      if (onWater) waterPts(200, 3100, 260).forEach(([x, y, k]) => { ctx.globalAlpha = 0.5 * w.mist; ctx.drawImage(blob, x - 260 + mod(t * (9 + (k % 4) * 3), 120) - 60, y - 75, 520, 150); });
-      else for (let i = 0; i < 12; i++) {
-        const span = W + 700, fx = mod(i * 271 + t * (9 + (i % 4) * 3) - camX * 1, span) - 350;
-        const fy = band != null ? band + Math.sin(i * 1.7 + t * 0.3) * 40 - 30 + (i % 3) * 30 : mod(i * 157 - camY, H + 300) - 150 + Math.sin(i + t * 0.2) * 30;
-        if (band != null && (fy < -150 || fy > H + 150)) continue;
-        ctx.drawImage(blob, fx - 260, fy - 75, 520, 150);
-      }
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = `rgba(214, 222, 234, ${0.13 * w.mist * (band != null || onWater ? 0.6 : 1)})`; ctx.fillRect(0, 0, W, H);
-    }
-    // steam & smog: puffs drifting up out of the streets
-    if (w.steam > 0.01) {
-      const blob = softBlob(false); ctx.globalAlpha = 0.2 * w.steam;
-      for (let i = 0; i < 16; i++) {
-        const life = mod(t * 0.07 + rnd(i), 1), px = mod(rnd(i + 40) * 3000 - camX + Math.sin(t * 0.4 + i) * 20, W + 200) - 100, py = mod(rnd(i + 80) * 2000 - camY, H + 200) - 100 - life * 160, sz = 40 + life * 90;
-        ctx.globalAlpha = 0.22 * w.steam * Math.sin(life * Math.PI); ctx.drawImage(blob, px - sz, py - sz * 0.7, sz * 2, sz * 1.4);
-      }
-      ctx.globalAlpha = 1;
-    }
-    // rain: streaks, splash rings, a cool wash
-    if (w.rain > 0.01) {
-      const n = Math.round(260 * Math.min(1, w.rain + 0.15));
-      ctx.strokeStyle = `rgba(200, 214, 236, ${0.5 * Math.min(1, w.rain + 0.2)})`; ctx.lineWidth = 1; ctx.beginPath();
-      for (let i = 0; i < n; i++) { const v = 0.8 + rnd(i + 200) * 0.5, y = mod(rnd(i + 600) * H + t * 620 * v - camY, H + 40) - 20, x = mod(rnd(i) * W - t * 140 * v - camX, W); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 15); }
-      ctx.stroke();
-      ctx.strokeStyle = `rgba(210, 222, 240, ${0.3 * w.rain})`; ctx.beginPath();
-      for (let i = 0; i < Math.round(60 * w.rain); i++) { const ph = mod(t * 1.7 + i * 0.137, 1), cyc = Math.floor(t * 1.7 + i * 0.137), sx = mod(i * 397.3 + cyc * 131 - camX, W), sy = mod(i * 211.7 + cyc * 97 - camY, H), rx = 2 + ph * 7;
-        ctx.moveTo(sx + rx, sy); ctx.ellipse(sx, sy, rx, 1 + ph * 3, 0, 0, Math.PI * 2); }
-      ctx.stroke();
-      ctx.fillStyle = `rgba(60, 72, 96, ${0.08 * w.rain})`; ctx.fillRect(0, 0, W, H);
-    }
-    // grit: fast low streaks in gusts
-    if (w.grit > 0.01) {
-      const gust = 0.35 + 0.65 * Math.pow(Math.sin(t * 0.45) * 0.5 + 0.5, 2);
-      ctx.strokeStyle = `rgba(206, 178, 136, ${0.45 * w.grit * gust})`; ctx.lineWidth = 1; ctx.beginPath();
-      for (let i = 0; i < 110; i++) { const v = 0.7 + rnd(i + 300) * 0.6, x = mod(rnd(i + 900) * W + t * 520 * v - camX, W + 60) - 30, y = mod(rnd(i + 1000) * H + Math.sin(t * 2 + i) * 6 - camY, H); ctx.moveTo(x, y); ctx.lineTo(x - 14 - 10 * gust, y + 2); }
-      ctx.stroke();
-    }
-    // snow, ash: small flakes drifting down
-    const flakes = (amt, n, col, speed, sway, drift) => {
-      ctx.fillStyle = col;
-      for (let i = 0; i < Math.round(n * amt); i++) { const v = 0.5 + rnd(i + 400) * 0.6, y = mod(rnd(i + 1200) * H + t * speed * v - camY, H + 20) - 10, x = mod(rnd(i + 1300) * W + Math.sin(t * 0.8 + i) * sway + t * drift - camX, W); ctx.fillRect(x, y, i % 3 ? 2 : 3, i % 3 ? 2 : 3); }
-    };
-    if (w.snow > 0.01) flakes(w.snow, 170, 'rgba(240, 246, 255, 0.85)', 60, 22, -10);
-    if (w.ash > 0.01) flakes(w.ash, 160, 'rgba(210, 205, 196, 0.7)', 36, 18, 12);
-    else if (F.mood && F.mood.ashmotes && F.dm > 0.02) flakes(0.3 * F.dm, 160, 'rgba(214, 206, 192, 0.6)', 18, 26, 8);   // a little ash always on the wind
+    // the weather's washes tint the scene, so they go under the grade; the particles go over it (drawWeather, below)
+    if (w.mist > 0.01) { const thin = F.isWater && w.band > 0.01 || (F.bandY != null && w.band > 0.01); ctx.fillStyle = `rgba(214, 222, 234, ${0.13 * w.mist * (thin ? 0.6 : 1)})`; ctx.fillRect(0, 0, W, H); }
+    if (w.rain > 0.01) { ctx.fillStyle = `rgba(60, 72, 96, ${0.08 * w.rain})`; ctx.fillRect(0, 0, W, H); }
   }
   // the grade and light map: multiply the frame by a quarter-resolution light canvas
   if (!F.white) {
@@ -400,41 +411,42 @@ export function apply(ctx) {
     // soft-light wash: warm toward the sun (north, swinging east to west through the day), cool away from it
     const gr = ctx.createRadialGradient(sx, -H * 0.35, H * 0.2, sx, -H * 0.35, Math.max(W, H) * 1.35);
     gr.addColorStop(0, `rgba(${dm.sun}, 1)`); gr.addColorStop(0.45, `rgba(${dm.sun}, 0.5)`); gr.addColorStop(1, `rgba(${dm.cool}, 0.9)`);
-    ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = dm.soft * d; ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = dm.soft * d * (0.45 + 0.55 * F.sunny); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-    if (F.full && dm.beams) {   // light shafts slanting through the canopy, leaning with the sun
+    if (F.full && dm.beams && F.sunny > 0.02) {   // light shafts slanting through the canopy, leaning with the sun (not under cloud)
       const img = beam(dm.sun), ang = Math.atan(F.sun.skew * 0.45);
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 7; i++) {
         const span = W + 500, bx = mod(rnd(i + 800) * 2600 - camX * 0.85, span) - 250, bw = 60 + rnd(i + 810) * 90, br = Math.sin(t * 0.25 + i * 1.9) * 0.5 + 0.5;
-        ctx.save(); ctx.translate(bx, -30); ctx.rotate(ang); ctx.globalAlpha = (0.1 + 0.12 * br) * d * dm.beams; ctx.drawImage(img, -bw / 2, 0, bw, H * 1.25); ctx.restore();
+        ctx.save(); ctx.translate(bx, -30); ctx.rotate(ang); ctx.globalAlpha = (0.1 + 0.12 * br) * d * dm.beams * F.sunny; ctx.drawImage(img, -bw / 2, 0, bw, H * 1.25); ctx.restore();
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
   }
+  if (F.full) drawWeather(ctx, W, H, camX, camY, t, w);
   if (F.full) {
     if (F.mood && F.dm > 0.02 && F.mood.motes) {   // dust and pollen drifting in the sun
       const g = glow(F.mood.sun), n = Math.round(46 * F.mood.motes); ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < n; i++) {
         const x = mod(rnd(i + 1600) * 2400 + Math.sin(t * 0.21 + i) * 50 + t * 6 - camX, W + 40) - 20, y = mod(rnd(i + 1700) * 1800 + Math.cos(t * 0.17 + i * 1.3) * 40 - t * 4 - camY, H + 40) - 20;
-        const tw = Math.sin(t * 0.9 + i * 2.3) * 0.5 + 0.5; ctx.globalAlpha = (0.25 + 0.5 * tw) * F.dm; ctx.drawImage(g, x - 4, y - 4, 8, 8);
+        const tw = Math.sin(t * 0.9 + i * 2.3) * 0.5 + 0.5; ctx.globalAlpha = (0.25 + 0.5 * tw) * F.dm * F.sunny; ctx.drawImage(g, x - 4, y - 4, 8, 8);
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
-    if (F.mood && F.mood.glints && F.dm > 0.02 && F.isWater) {   // sun glinting on the water, wherever it runs
+    if (F.mood && F.mood.glints && F.dm * F.sunny > 0.02 && F.isWater) {   // sun glinting on the water, wherever it runs
       const g = glow('255, 246, 214'); ctx.globalCompositeOperation = 'lighter';
       for (const [x0, y0, k] of waterPts(44, 2100, 0)) {
         const tw = Math.pow(Math.max(0, Math.sin(t * (1.5 + rnd(k + 1) * 2) + k * 0.37)), 6); if (tw < 0.05) continue;
         const x = x0 + Math.sin(t * 0.3 + k) * 6, y = y0;
-        ctx.globalAlpha = tw * F.dm; ctx.drawImage(g, x - 9, y - 5, 18, 10); ctx.fillStyle = '#fffbe6'; ctx.fillRect(x - 3, y, 7, 1); ctx.fillRect(x, y - 2, 1, 5);
+        ctx.globalAlpha = tw * F.dm * F.sunny; ctx.drawImage(g, x - 9, y - 5, 18, 10); ctx.fillStyle = '#fffbe6'; ctx.fillRect(x - 3, y, 7, 1); ctx.fillRect(x, y - 2, 1, 5);
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
-    } else if (F.mood && F.mood.glints && F.dm > 0.02 && F.bandY != null) {   // sun glinting on the river
+    } else if (F.mood && F.mood.glints && F.dm * F.sunny > 0.02 && F.bandY != null) {   // sun glinting on the river
       const top = F.bandY - F.bandH / 2 - camY, g = glow('255, 246, 214'); ctx.globalCompositeOperation = 'lighter';
       if (top > -F.bandH && top < H) for (let i = 0; i < 90; i++) {
         const tw = Math.pow(Math.max(0, Math.sin(t * (1.5 + rnd(i + 2100) * 2) + i * 4.7)), 6); if (tw < 0.05) continue;
         const x = mod(rnd(i + 2110) * 4000 + t * 10 - camX, W + 20) - 10, y = top + 6 + rnd(i + 2120) * (F.bandH - 12);
-        ctx.globalAlpha = tw * F.dm; ctx.drawImage(g, x - 9, y - 5, 18, 10); ctx.fillStyle = '#fffbe6'; ctx.fillRect(x - 3, y, 7, 1); ctx.fillRect(x, y - 2, 1, 5);
+        ctx.globalAlpha = tw * F.dm * F.sunny; ctx.drawImage(g, x - 9, y - 5, 18, 10); ctx.fillStyle = '#fffbe6'; ctx.fillRect(x - 3, y, 7, 1); ctx.fillRect(x, y - 2, 1, 5);
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }

@@ -198,9 +198,58 @@ def anvil_rock():
     return c.outline()
 
 
+def cable_car():
+    """The old cable car: a rusted lattice pylon with its bull-wheel, the cable running off downhill, a car still hanging."""
+    W, H = 64, 84
+    c = C(W, H)
+    RU = hx('#7a4a2a'); RU_D = hx('#4a2a18'); RU_L = hx('#a8683a')
+    # lattice pylon: two legs narrowing to the top, cross-bracing
+    for y in range(14, H - 2):
+        k = (y - 14) * 7 // (H - 16)
+        c.r(14 - k, y, 2, 1, RU_D); c.r(26 + k, y, 2, 1, RU_D)
+    for y in range(18, H - 6, 10):
+        k0, k1 = (y - 14) * 7 // (H - 16), (y + 9 - 14) * 7 // (H - 16)
+        for i in range(10):
+            xa = 15 - k0 + (12 + k0 + k1) * i // 10
+            c.p(xa, y + i, RU); c.p(27 + k0 - (12 + k0 + k1) * i // 10, y + i, RU)
+        c.r(14 - k0, y, 14 + 2 * k0, 1, RU)
+    c.r(4, H - 3, 32, 3, STONE_D); c.r(6, H - 4, 28, 1, STONE)   # footing
+    # head and bull-wheel
+    c.r(10, 10, 22, 5, RU); c.r(10, 10, 22, 1, RU_L); c.r(10, 14, 22, 1, RU_D)
+    for a in range(0, 360, 12):
+        import math as _m
+        c.p(21 + round(_m.cos(_m.radians(a)) * 6), 7 + round(_m.sin(_m.radians(a)) * 4), IRON)
+    c.r(20, 6, 3, 3, IRON_L)
+    # the cable sags away to the right; the car hangs from it
+    for x in range(22, W):
+        y = 4 + ((x - 22) * (x - 22)) // 70
+        c.p(x, y, IRON); c.p(x, y + 1, hx('#2a2c33'))
+    cx = 48; cy = 4 + ((cx - 22) ** 2) // 70
+    c.r(cx, cy + 1, 1, 8, IRON)
+    c.r(cx - 7, cy + 9, 15, 12, RU); c.r(cx - 7, cy + 9, 15, 1, RU_L); c.r(cx - 7, cy + 20, 15, 1, RU_D)
+    c.r(cx - 5, cy + 12, 4, 4, hx('#2a2c33')); c.r(cx + 1, cy + 12, 4, 4, hx('#2a2c33'))
+    c.p(cx - 4, cy + 13, hx('#5a6a7a')); c.p(cx + 2, cy + 13, hx('#5a6a7a'))
+    return c.outline()
+
+
+def cairns():
+    """Miners' cairns: stacked stones for the ones the pit kept, a pick handle and a strip of red cloth."""
+    W, H = 34, 26
+    c = C(W, H)
+    for bx, h in [(2, 3), (13, 4), (24, 3)]:
+        y = H - 2
+        for i in range(h):
+            w = 9 - i * 2
+            c.r(bx + i, y - 3, w, 3, STONE if i % 2 else STONE_L); c.r(bx + i, y - 1, w, 1, STONE_D)
+            y -= 3
+    c.r(17, 2, 1, 9, WOOD); c.r(14, 2, 7, 2, IRON); c.r(18, 4, 4, 2, hx('#b3302a')); c.p(22, 5, hx('#b3302a'))
+    return c.outline()
+
+
 ART = {'ih_waterwheel.png': waterwheel, 'ih_pilings.png': pilings, 'ih_banner.png': banner,
        'ww_hollowtree.png': hollow_tree, 'ww_stones.png': standing_stones, 'ww_ruintower.png': ruin_tower, 'ww_lookout.png': lookout, 'tv_windmill.png': windmill,
-       'ar_anvilrock.png': anvil_rock}
+       'ar_anvilrock.png': anvil_rock,
+       'aq_cablecar.png': cable_car, 'aq_cairns.png': cairns}
 
 
 def gen_all():
