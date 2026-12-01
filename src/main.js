@@ -7,6 +7,7 @@ import * as Atmo from './atmo.js';
 import * as Zone from './zone.js';
 import ZD_IH from './zones/ironhearth.json';
 import ZD_HG from './zones/hearthgate.json';
+import ZD_WW from './zones/whispering_woods.json';
 import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 
@@ -116,6 +117,10 @@ const ASSET_MANIFEST = [
   { key: 'prop_ih_waterwheel', category: 'props', label: 'Forge Row Waterwheel', path: './assets/props/ih_waterwheel.png', sizeHint: '34×38' },
   { key: 'prop_ih_pilings', category: 'props', label: 'Dock Pilings', path: './assets/props/ih_pilings.png', sizeHint: '30×20' },
   { key: 'prop_ih_banner', category: 'props', label: 'Open Hearth Banner', path: './assets/props/ih_banner.png', sizeHint: '14×34' },
+  { key: 'prop_ww_hollowtree', category: 'props', label: 'The Old Hollow Tree', path: './assets/props/ww_hollowtree.png', sizeHint: '66×76' },
+  { key: 'prop_ww_stones', category: 'props', label: 'Standing Stones', path: './assets/props/ww_stones.png', sizeHint: '58×30' },
+  { key: 'prop_ww_ruintower', category: 'props', label: 'Fallen Ranger Tower', path: './assets/props/ww_ruintower.png', sizeHint: '40×52' },
+  { key: 'prop_ww_lookout', category: 'props', label: "Hunter's Lookout", path: './assets/props/ww_lookout.png', sizeHint: '34×50' },
   { key: 'prop_pylon',     category: 'props', label: 'Meridian Pylon',      path: './assets/props/pylon.png',     sizeHint: '18×46' },
   { key: 'prop_barn',      category: 'props', label: 'Bramblewick Barn',    path: './assets/props/barn.png',      sizeHint: '64×46' },
   { key: 'prop_vale_inn',  category: 'props', label: 'The Millrace Inn',    path: './assets/props/vale_inn.png',  sizeHint: '76×50' },
@@ -425,15 +430,8 @@ const MAPS = {
   },
   whispering_woods: {
     id: 'whispering_woods', name: 'Whispering Woods', subtitle: 'Open Hearth Territory (Lv 1–6)',
-    cols: 120, rows: 90, w: 120 * TILE, h: 90 * TILE, dotColor: '#fbbf24',
-    subzones: [
-      { id: 'ww_rangers',   name: "Ranger's Rest",    sub: 'Lodge, Campfire & Wayshrine',     x1: 52*TILE, y1: 38*TILE, x2: 68*TILE, y2: 56*TILE },
-      { id: 'ww_hollow',    name: "Hollis's Hollow",  sub: 'Hermit Cabin & Wild Hives (Lv 3)', x1: 86*TILE, y1: 54*TILE, x2: 110*TILE, y2: 76*TILE },
-      { id: 'ww_mill',      name: 'Mossgrave Mill',   sub: 'Abandoned Sawmill (Lv 2–3)',      x1: 64*TILE, y1: 6*TILE,  x2: 98*TILE, y2: 34*TILE },
-      { id: 'ww_grimfang',  name: "Grimfang's Den",   sub: 'Cave Mouth · Fallow-Tainted (Lv 4–5)', x1: 8*TILE, y1: 8*TILE, x2: 40*TILE, y2: 34*TILE },
-      { id: 'ww_cinder',    name: 'Cinder Run',       sub: 'Slagborn Camp (Lv 3–5)',          x1: 12*TILE, y1: 58*TILE, x2: 76*TILE, y2: 86*TILE },
-      { id: 'ww_road',      name: 'Lamplight Road',   sub: 'Hand-Lit Waystone Highway',       x1: 0, y1: 0, x2: 120*TILE, y2: 90*TILE }
-    ]
+    cols: ZD_WW.cols, rows: ZD_WW.rows, w: ZD_WW.cols * TILE, h: ZD_WW.rows * TILE, dotColor: '#fbbf24',
+    subzones: zsubs(ZD_WW)
   },
   hearthgate: {
     id: 'hearthgate', name: 'Hearthgate Rail Yard', subtitle: 'Open Hearth Rail Terminus (Lv 1–3)',
@@ -555,24 +553,8 @@ const IH_CHARTER    = { ...ZSPOT(ZD_IH, 'charter'), r: 28 };
 const IH_LAMPS      = ZPTS(ZD_IH.lamps);
 const IH_GARDEN_TREES = ZPTS(ZD_IH.trees);
 
-// ---------------- WHISPERING WOODS ----------------
-// Lamplight Road segments (tile coords)
-const WW_ROADS = [
-  { x1: 36, y1: 43, x2: 118, y2: 47 },   // main East-West spine: Ironhearth Gate -> Ranger's Rest -> West Junction
-  { x1: 78, y1: 24, x2: 82, y2: 43 },    // north branch: ends at Mossgrave Mill's door
-  { x1: 36, y1: 24, x2: 40, y2: 43 },    // northwest branch to Grimfang's Den
-  { x1: 26, y1: 22, x2: 40, y2: 26 },
-  { x1: 66, y1: 47, x2: 70, y2: 74 },    // south branch to Cinder Run & Slagborn Hollow
-  { x1: 66, y1: 74, x2: 70, y2: 86 },    // v0.10: on past the rockslide to Thornmere Vale
-  { x1: 18, y1: 70, x2: 70, y2: 74 },
-  { x1: 95, y1: 47, x2: 97, y2: 60 }     // footpath to Hollis's Hollow
-];
-const WW_CLEARINGS = [{ x: 60 * TILE, y: 50 * TILE, r: 190 }, { x: 96 * TILE, y: 63 * TILE, r: 150 }];
-const WW_BUILDINGS = [
-  mkB('prop_lodge', 56, 43, { label: "RANGER'S REST LODGE · INN", color: '#fde68a' }),
-  mkB('prop_mill', 80 - 74 / TILE * 1, 24, { label: 'MOSSGRAVE MILL', color: '#d6d3d1' }),
-  mkB('prop_cabin', 96 - 44 / TILE, 60, { label: "HOLLIS'S CABIN", color: '#d9f99d' })
-];
+// ---------------- WHISPERING WOODS (v0.22.2: from src/zones/whispering_woods.json) ----------------
+const WW_BUILDINGS = zBuildings(ZD_WW);
 // ---------------- HEARTHGATE RAIL YARD (starting zone; from src/zones/hearthgate.json) ----------------
 const HG_BUILDINGS = zBuildings(ZD_HG);
 const HG_TRAIN = { x: ZD_HG.spots.train[0] * TILE, y: (ZD_HG.spots.train[1] + 1) * TILE + 6 - 90, w: 450, h: 90 };
@@ -648,7 +630,7 @@ const TV_TREES = [];
   }
 })();
 // Woods side: the south branch runs on past Cinder Run to the rockslide (and the vale road beyond it)
-const WW_SLIDE = { x: 68 * TILE, y: 79.4 * TILE };
+const WW_SLIDE = ZSPOT(ZD_WW, 'slide');
 const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.active.tv1_slide && state.quests.active.tv1_slide.progress.rubble >= 3));
 const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honeycomb', 'Vale Hearthbloom': 'valebloom', 'Blightcap': 'blightcap', 'Copper Vein': 'copper', 'Cinder Tin': 'tin',
   'Iron Seam': 'iron', 'Deepvein Silver': 'silver', 'Ember Mote': 'ember', 'Waystone Glow': 'glow', 'Vale Mote': 'vale', 'Hearthglass Shard': 'hearthglass',
@@ -660,9 +642,10 @@ const NODE_NAME = { hearthbloom: 'Hearthbloom', valebloom: 'Vale Hearthbloom', b
   iron: 'Iron Seam', silver: 'Deepvein Silver', slagsteel: 'Slagsteel Seam', ember: 'Ember Mote', glow: 'Waystone Glow', vale: 'Vale Mote', hearthglass: 'Hearthglass Shard', forgemote: 'Forge Mote' };
 const NODE_TYPES = ['herb', 'ore', 'essence'];
 const NODE_FIELDS = {
-  whispering_woods: { n: 34, roads: () => WW_ROADS, no: ['ww_rangers'], start: () => WW_WAYSHRINE, avoid: () => [],
+  whispering_woods: { n: 46, roads: () => [], no: ['ww_rangers'], start: () => WW_WAYSHRINE, avoid: () => [],
     zones: { ww_mill: [[['hearthbloom', 1]], [['copper', 1]], [['ember', 1]]], ww_hollow: [[['hearthbloom', 1]], [['copper', 1]], [['ember', 1]]],
       ww_grimfang: [[['hearthbloom', 1]], [['tin', 1]], [['glow', 1]]], ww_cinder: [[['hearthbloom', 1]], [['tin', 2], ['copper', 1]], [['glow', 2], ['ember', 1]]],
+      ww_deep: [[['hearthbloom', 1]], [['copper', 1], ['tin', 1]], [['ember', 1], ['glow', 1]]], ww_meadows: [[['hearthbloom', 1]], [['copper', 1]], [['ember', 1]]],
       ww_road: [[['hearthbloom', 1]], [['copper', 2], ['tin', 1]], [['ember', 3], ['glow', 2]]] } },
   thornmere: { n: 32, roads: () => TV_ROADS, no: ['tv_crossing'], start: () => TV_WAYSHRINE, avoid: () => TV_FIELDS, extra: (tx, ty) => ty >= TV_RIVER.y1 - 2 && ty <= TV_RIVER.y2 + 1.5,
     zones: { tv_meadow: [[['valebloom', 1]], [['iron', 3], ['tin', 2]], [['vale', 3], ['glow', 2]]], tv_millrace: [[['valebloom', 1]], [['iron', 1]], [['vale', 1]]],
@@ -683,7 +666,9 @@ function scatterNodes() {
     const F = NODE_FIELDS[map], M = MAPS[map], solids = SOLIDS_BASE[map] || SOLIDS[map] || [];
     let sd = 0; for (const ch of map) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
     const rand = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    const solidAt = (x, y, pad = 0) => { const fy = y + 14; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
+    const zg = zoneGrid(map);
+    const solidAt = (x, y, pad = 0) => { const fy = y + 14; if (zg && (Zone.solidAt(zg, x - pad, fy) || Zone.solidAt(zg, x + pad, fy) || Zone.solidAt(zg, x, fy - pad) || Zone.solidAt(zg, x, fy + pad))) return true; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
+    const nearRoad = (x, y) => zg && [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([dx, dy]) => Zone.roadAt(zg, x + dx * TILE, y + dy * TILE));
     // reachable tiles: flood from the hub over everything that isn't solid
     const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / TILE) * cols + Math.floor(s0.x / TILE)];
     seen[q[0]] = 1;
@@ -699,7 +684,7 @@ function scatterNodes() {
     let made = 0;
     for (let tries = 0; tries < 6000 && made < F.n; tries++) {
       const tx = 3 + rand() * (cols - 6), ty = 3 + rand() * (rows - 6), x = tx * TILE, y = ty * TILE;
-      if (roads.some(r => inR(tx, ty, r, 1.5)) || avoid.some(r => inR(tx, ty, r, 1)) || (F.extra && F.extra(tx, ty))) continue;
+      if (roads.some(r => inR(tx, ty, r, 1.5)) || nearRoad(x, y) || avoid.some(r => inR(tx, ty, r, 1)) || (F.extra && F.extra(tx, ty))) continue;
       if (noZones.some(z => x > z.x1 - TILE && x < z.x2 + TILE && y > z.y1 - TILE && y < z.y2 + TILE)) continue;
       if (!seen[Math.floor(ty) * cols + Math.floor(tx)] || solidAt(x, y, 12)) continue;
       if (pts.some(p => Math.hypot(p.x - x, p.y - y) < 2.6 * TILE) || homes.some(e => Math.hypot(e.homeX - x, e.homeY - y) < 56)) continue;
@@ -994,11 +979,11 @@ const AQ_SOLIDS = AQ_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, 
     { x: AQ_LAKE.x - AQ_LAKE.rx * 0.7, y: AQ_LAKE.y - AQ_LAKE.ry * 0.9 - 14, w: AQ_LAKE.rx * 1.4, h: AQ_LAKE.ry * 1.8 }]);
 const AQ_TOUGH = { hp: 3.9, dmg: 1.7, rareHp: 1.6 };   // a notch above the Reaches
 
-const RR_INN_DOOR = { x: 56 * TILE + 70, y: 43 * TILE + 18 };
-const WW_DEN_ROCK = { x: 19.2 * TILE, y: 16.6 * TILE, w: 9.6 * TILE, h: 3.8 * TILE };   // v0.16: the outcrop over Grimfang's Den
+const RR_INN_DOOR = ZSPOT(ZD_WW, 'lodge_door');
+const WW_DEN_ROCK = { x: (ZD_WW.spots.den_mouth[0] - 4.8) * TILE, y: (ZD_WW.spots.den_mouth[1] - 4.4) * TILE, w: 9.6 * TILE, h: 3.8 * TILE };   // the outcrop over Grimfang's Den   // v0.16: the outcrop over Grimfang's Den
 const SOLIDS = {
   ironhearth: zoneSolids(ZD_IH, IH_BUILDINGS),   // walls and the river are solid in the grid
-  whispering_woods: WW_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 })).concat([WW_DEN_ROCK]),
+  whispering_woods: zoneSolids(ZD_WW, WW_BUILDINGS).concat([WW_DEN_ROCK]),
   slagborn_hollow: [], grimfang_den: [], inn: [], shaft_nine: [],
   millward: MD_SOLIDS,
   anvil_reaches: AR_SOLIDS,
@@ -1022,43 +1007,25 @@ const INNS = {
 };
 
 // Hand-lit Waystones along Lamplight Road
-const WW_WAYSTONES = [
-  [112,42],[100,42],[88,42],[74,42],[64,42],[48,42],[38,42],
-  [77,32],[65,58],[65,66],[50,69],[30,69],[94,53]
-].map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
+const WW_WAYSTONES = ZPTS(ZD_WW.waystones.at);
+// v0.22.2: the Woods' trees come from the zone file (dense in the Deepwood and round the den, thin in the meadows)
+const WW_TREES = ZD_WW.trees.map(([tx, ty, r]) => ({ x: tx * TILE, y: ty * TILE, r }));
 
-// Decorative trees in Whispering Woods (avoiding roads/hubs)
-const WW_TREES = [];
-(function seedTrees() {
-  let s = 42;
-  const rand = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-  for (let i = 0; i < 210; i++) {
-    const tx = 4 + Math.floor(rand() * 112);
-    const ty = 4 + Math.floor(rand() * 82);
-    const onRoad = WW_ROADS.some(r => tx >= r.x1 - 3 && tx <= r.x2 + 3 && ty >= r.y1 - 3 && ty <= r.y2 + 3);
-    const inHub = tx >= 50 && tx <= 70 && ty >= 36 && ty <= 56;
-    const inMill = tx >= 72 && tx <= 90 && ty >= 14 && ty <= 26;
-    const inDen = tx >= 16 && tx <= 30 && ty >= 14 && ty <= 28;
-    const inHollow = tx >= 89 && tx <= 104 && ty >= 55 && ty <= 70;
-    if (!onRoad && !inHub && !inMill && !inDen && !inHollow) WW_TREES.push({ x: tx * TILE, y: ty * TILE, r: 22 + Math.floor(rand() * 10) });
-  }
-})();
-
-const WW_CAMPFIRE   = { x: 60 * TILE, y: 50.5 * TILE, r: 58 };
-const WW_DEN_MOUTH  = { x: 24 * TILE, y: 21 * TILE };   // v0.16: the cave mouth into Grimfang's Den
-const WW_WAYSHRINE  = { x: 55.5 * TILE, y: 50 * TILE, r: 30, map: 'whispering_woods', name: "Ranger's Rest Wayshrine" };
+const WW_CAMPFIRE   = { ...ZSPOT(ZD_WW, 'campfire'), r: 58 };
+const WW_DEN_MOUTH  = ZSPOT(ZD_WW, 'den_mouth');   // the cave mouth into Grimfang's Den
+const WW_WAYSHRINE  = { ...ZSPOT(ZD_WW, 'wayshrine'), r: 30, map: 'whispering_woods', name: "Ranger's Rest Wayshrine" };
 
 // Portals / Zone Transitions
 const PORTALS = [
-  { id: 'ih_to_ww', map: 'ironhearth',       x: ZSPOT(ZD_IH, 'gate_west').x, y: ZSPOT(ZD_IH, 'gate_west').y, r: 36, toMap: 'whispering_woods', toX: 114 * TILE, toY: 45 * TILE, label: '[E / A] Exit Gatewall to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
-  { id: 'ww_to_ih', map: 'whispering_woods', x: 117 * TILE, y: 45 * TILE, r: 36, toMap: 'ironhearth',       toX: ZSPOT(ZD_IH, 'in_west').x, toY: ZSPOT(ZD_IH, 'in_west').y, label: '[E / A] Enter Ironhearth Gatewall',         pill: '[E / A] Ironhearth',       icon: '🏰' },
-  { id: 'ww_to_sh', map: 'whispering_woods', x: 18 * TILE,  y: 72 * TILE, r: 36, toMap: 'slagborn_hollow',  toX: SH.entry.x, toY: SH.entry.y, label: '[E / A] Enter Slagborn Hollow (Lv 6–8)',    pill: '[E / A] Slagborn Hollow',  icon: '⛏️' },
+  { id: 'ih_to_ww', map: 'ironhearth',       x: ZSPOT(ZD_IH, 'gate_west').x, y: ZSPOT(ZD_IH, 'gate_west').y, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_ih').x, toY: ZSPOT(ZD_WW, 'in_ih').y, label: '[E / A] Exit Gatewall to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
+  { id: 'ww_to_ih', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'gate_ih').x, y: ZSPOT(ZD_WW, 'gate_ih').y, r: 36, toMap: 'ironhearth',       toX: ZSPOT(ZD_IH, 'in_west').x, toY: ZSPOT(ZD_IH, 'in_west').y, label: '[E / A] Enter Ironhearth Gatewall',         pill: '[E / A] Ironhearth',       icon: '🏰' },
+  { id: 'ww_to_sh', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'hollow_door').x, y: ZSPOT(ZD_WW, 'hollow_door').y, r: 36, toMap: 'slagborn_hollow',  toX: SH.entry.x, toY: SH.entry.y, label: '[E / A] Enter Slagborn Hollow (Lv 6–8)',    pill: '[E / A] Slagborn Hollow',  icon: '⛏️' },
   { id: 'ih_to_hg', map: 'ironhearth',       x: ZSPOT(ZD_IH, 'gate_east').x, y: ZSPOT(ZD_IH, 'gate_east').y, r: 36, toMap: 'hearthgate',       toX: ZSPOT(ZD_HG, 'in_west').x, toY: ZSPOT(ZD_HG, 'in_west').y, label: '[E / A] East Gate to Hearthgate Rail Yard',  pill: '[E / A] Rail Yard', icon: '🚂' },
   { id: 'hg_to_ih', map: 'hearthgate',       x: ZSPOT(ZD_HG, 'gate_west').x, y: ZSPOT(ZD_HG, 'gate_west').y, r: 36, toMap: 'ironhearth',       toX: ZSPOT(ZD_IH, 'in_east').x, toY: ZSPOT(ZD_IH, 'in_east').y, label: '[E / A] Enter Ironhearth (East Gate)',      pill: '[E / A] Ironhearth', icon: '🏰' },
-  { id: 'ww_to_tv', map: 'whispering_woods', x: 68 * TILE, y: 84.6 * TILE, r: 36, toMap: 'thornmere', toX: 60 * TILE, toY: 4.6 * TILE, label: '[E / A] Take the vale road to Thornmere Vale (Lv 7–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
+  { id: 'ww_to_tv', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'gate_tv').x, y: ZSPOT(ZD_WW, 'gate_tv').y, r: 36, toMap: 'thornmere', toX: 60 * TILE, toY: 4.6 * TILE, label: '[E / A] Take the vale road to Thornmere Vale (Lv 7–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
     locked: () => !slideClear(), lockedLabel: 'Rockslide: the vale road is blocked', lockedMsg: '🪨 The rockslide still blocks the vale road. Lamplighter Tessa at Ranger’s Rest knows who’s clearing it.' },
-  { id: 'tv_to_ww', map: 'thornmere',        x: 60 * TILE, y: 1.7 * TILE, r: 36, toMap: 'whispering_woods', toX: 68 * TILE, toY: 82.4 * TILE, label: '[E / A] North to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
-  { id: 'sh_to_ww', map: 'slagborn_hollow',  x: SH.exit.x, y: SH.exit.y, r: 36, toMap: 'whispering_woods', toX: 21 * TILE,  toY: 72 * TILE, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' },
+  { id: 'tv_to_ww', map: 'thornmere',        x: 60 * TILE, y: 1.7 * TILE, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_tv').x, toY: ZSPOT(ZD_WW, 'in_tv').y, label: '[E / A] North to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
+  { id: 'sh_to_ww', map: 'slagborn_hollow',  x: SH.exit.x, y: SH.exit.y, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_hollow').x, toY: ZSPOT(ZD_WW, 'in_hollow').y, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' },
   { id: 'tv_to_md', map: 'thornmere', x: 99.1 * TILE, y: 61.6 * TILE, r: 30, toMap: 'millward', toX: MD.entry.x, toY: MD.entry.y, label: '[E / A] Drop down the coal chute: Millward Depot (Lv 10–12 · party of 3)', pill: '[E / A] Coal Chute', icon: '⛏️', dungeon: true,
     locked: () => !state.quests.completed.tv7_depot, lockedLabel: 'Coal chute: jammed solid', lockedMsg: '⛏️ The coal chute is jammed with clinker. Reeve Maddock wants you to look at the depot doors first, then find Signalman Osk.' },
   { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: 97.2 * TILE, toY: 62.6 * TILE, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' },
@@ -1161,7 +1128,7 @@ const QUEST_GIVERS = [
   {
     id: 'tessa', map: 'whispering_woods', name: 'Lamplighter Tessa', title: "Ranger's Rest Waystone Keeper",
     assetKey: 'npc_tessa', icon: '🏮', color: '#fbbf24', accent: '#78350f',
-    x: 64 * TILE, y: 49 * TILE, kind: 'npc',
+    x: ZSPOT(ZD_WW, 'tessa').x, y: ZSPOT(ZD_WW, 'tessa').y, kind: 'npc',
     idleLine: 'Every waystone along Lamplight Road is lit by hand. Stick to the cobbles when you just want to travel.'
   },
   {
@@ -1197,13 +1164,13 @@ const QUEST_GIVERS = [
   {
     id: 'ilse', map: 'whispering_woods', name: 'Warden Ilse', title: "Ranger's Rest Trainer",
     assetKey: 'npc_ilse', icon: '🏹', color: '#86efac', accent: '#14532d',
-    x: 61.4 * TILE, y: 42.4 * TILE, kind: 'trainer',
+    x: ZSPOT(ZD_WW, 'ilse').x, y: ZSPOT(ZD_WW, 'ilse').y, kind: 'trainer',
     idleLine: 'Kova taught me in the old drill yard. I teach out here, where the lessons bite back.'
   },
   {
     id: 'hollis', map: 'whispering_woods', name: 'Old Hollis', title: 'Hedge-Hermit of the Hollow',
     assetKey: 'npc_hollis', icon: '🍯', color: '#a3e635', accent: '#3f6212',
-    x: 98.2 * TILE, y: 61 * TILE, kind: 'npc',
+    x: ZSPOT(ZD_WW, 'hollis').x, y: ZSPOT(ZD_WW, 'hollis').y, kind: 'npc',
     idleLine: 'Bees don\'t care about cartels or charters. They just want their flowers and a bit of quiet. Can\'t fault them.'
   },
   // ---- Thornmere Vale ----
@@ -2278,12 +2245,12 @@ QUEST_ORDER.push('aq0_east', 'aq1_picket', 'aq2_charges', 'aq_goats', 'aq3_corik
 const DARK_WAYSTONES = [2, 3, 5, 6];   // indexes into WW_WAYSTONES
 const WORLD_OBJECTS = [
   ...DARK_WAYSTONES.map(i => ({ id: 'ws_' + i, map: 'whispering_woods', kind: 'waystone', quest: 'q_waystones', verb: 'Relight Waystone', icon: '🕯️', ref: i })),
-  ...[[73, 19], [86, 20], [91, 27], [70, 25], [84, 14], [76, 29]].map(([x, y], i) => ({ id: 'stake_' + i, map: 'whispering_woods', kind: 'stake', quest: 'q_stakes', verb: 'Pull Survey Stake', icon: '📍', x: x * TILE, y: y * TILE })),
-  ...[[34, 64], [46, 60], [58, 66], [28, 77], [50, 79]].map(([x, y], i) => ({ id: 'crate_' + i, map: 'whispering_woods', kind: 'crate', quest: 'q_crates', verb: 'Search Crate', icon: '📦', x: x * TILE, y: y * TILE })),
+  ...ZD_WW.stakes.at.map(([x, y], i) => ({ id: 'stake_' + i, map: 'whispering_woods', kind: 'stake', quest: 'q_stakes', verb: 'Pull Survey Stake', icon: '📍', x: x * TILE, y: y * TILE })),
+  ...ZD_WW.crates.at.map(([x, y], i) => ({ id: 'crate_' + i, map: 'whispering_woods', kind: 'crate', quest: 'q_crates', verb: 'Search Crate', icon: '📦', x: x * TILE, y: y * TILE })),
   { id: 'spring', map: 'grimfang_den', kind: 'spring', quest: 'q_trail', verb: 'Examine the Spring', icon: '💧', x: 22.6 * TILE, y: 3.6 * TILE },
   ...[[27, 11.4], [43.4, 30.2], [33, 36.2], [60.6, 14.2]].map(([x, y], i) => ({ id: 'scrip_' + i, map: 'slagborn_hollow', kind: 'scrip', quest: 'q_scrip', verb: 'Open Strongbox', icon: '🧰', x: x * TILE, y: y * TILE })),
   // v0.10 Thornmere Vale
-  ...[[65.6, 80.6], [68, 81.4], [70.4, 80.6]].map(([x, y], i) => ({ id: 'rubble_' + i, map: 'whispering_woods', kind: 'rubble', quest: 'tv1_slide', verb: 'Shift Boulder', icon: '🪨', x: x * TILE, y: y * TILE })),
+  ...ZD_WW.rubble.at.map(([x, y], i) => ({ id: 'rubble_' + i, map: 'whispering_woods', kind: 'rubble', quest: 'tv1_slide', verb: 'Shift Boulder', icon: '🪨', x: x * TILE, y: y * TILE })),
   ...[[69.6, 15.2], [77.6, 15.2], [85.6, 15.2]].map(([x, y], i) => ({ id: 'meter_' + i, map: 'thornmere', kind: 'meter', quest: 'tv2_power', verb: 'Smash Lock-Box', icon: '🔨', x: x * TILE, y: y * TILE })),
   ...[[32, 54], [42, 57], [38, 51.5], [8, 70], [17, 76], [40, 74], [34, 78]].map(([x, y], i) => ({ id: 'crop_' + i, map: 'thornmere', kind: 'crop', quest: 'tv_b2', verb: 'Cut Blighted Stalk', icon: '🌾', x: x * TILE, y: y * TILE })),
   ...[[87.5, 58], [95, 63.6], [113, 71], [90, 75], [106, 80]].map(([x, y], i) => ({ id: 'manifest_' + i, map: 'thornmere', kind: 'manifest', quest: 'tv4_manifest', verb: 'Tear Off Manifest', icon: '📄', x: x * TILE, y: y * TILE })),
@@ -2595,26 +2562,14 @@ function spawnWorldEntities() {
   state.nodes = [];
 
   // ---- WHISPERING WOODS ----
-  // Forest Wolves (Yellow / Neutral, Lv 1-2) — kept well off Lamplight Road!
-  [[104,31],[94,34],[110,54],[86,55],[82,56],[72,33],[46,32],[44,56]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`ww_wolf_${i}`, 'whispering_woods', 'Forest Wolf', 'wolf', 'sprite_wolf', 1 + (i % 2), tx, ty, 'normal', 'neutral'));
-  });
-
-  // Mossgrave Mill (North, Lv 2-3) — Neutral Boars + Hostile Meridian Surveyors
-  [[68,20],[74,14],[88,28],[92,16]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`ww_boar_${i}`, 'whispering_woods', 'Forest Boar', 'boar', 'sprite_boar', 2 + (i % 2), tx, ty, 'normal', 'neutral'));
-  });
-  [[76,22],[84,18],[86,24],[72,26],[90,22]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`ww_surv_${i}`, 'whispering_woods', 'Meridian Surveyor', 'surveyor', 'sprite_surveyor', 2 + (i % 2), tx, ty, 'normal', 'hostile'));
-  });
-
-  // Cinder Run (South, Lv 3-5) — Neutral Slagborn Scouts + Hostile Slagborn Enforcers
-  [[74,63],[52,62],[44,64],[36,62],[48,80]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`ww_scout_${i}`, 'whispering_woods', 'Slagborn Scout', 'slagborn', 'sprite_slagborn', 3 + (i % 2), tx, ty, 'normal', 'neutral'));
-  });
-  [[56,78],[40,78],[30,78],[26,66],[32,68]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`ww_enf_${i}`, 'whispering_woods', 'Slagborn Enforcer', 'slagborn', 'sprite_slagborn', 4 + (i % 2), tx, ty, 'normal', 'hostile'));
-  });
+  // v0.22.2: the Woods' camps come from the zone file ([x, y, level]); same kinds and levels as before, plus a tainted pack round the den
+  const WWE = ZD_WW.enemies;
+  WWE.wolf.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_wolf_${i}`, 'whispering_woods', 'Forest Wolf', 'wolf', 'sprite_wolf', lv, tx, ty, 'normal', 'neutral')));
+  WWE.boar.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_boar_${i}`, 'whispering_woods', 'Forest Boar', 'boar', 'sprite_boar', lv, tx, ty, 'normal', 'neutral')));
+  WWE.surveyor.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_surv_${i}`, 'whispering_woods', 'Meridian Surveyor', 'surveyor', 'sprite_surveyor', lv, tx, ty, 'normal', 'hostile')));
+  WWE.scout.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_scout_${i}`, 'whispering_woods', 'Slagborn Scout', 'slagborn', 'sprite_slagborn', lv, tx, ty, 'normal', 'neutral')));
+  WWE.enforcer.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_enf_${i}`, 'whispering_woods', 'Slagborn Enforcer', 'slagborn', 'sprite_slagborn', lv, tx, ty, 'normal', 'hostile')));
+  WWE.tainted.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_taint_${i}`, 'whispering_woods', 'Fallow-Touched Wolf', 'wolf', 'sprite_wolf', lv, tx, ty, 'normal', 'hostile')));
 
   // Hearthgate Rail Yard (starting zone)
   ZD_HG.rats.at.forEach(([tx, ty], i) => {
@@ -2628,10 +2583,8 @@ function spawnWorldEntities() {
   { const e = makeEnemy('hg_saboteur', 'hearthgate', 'Slagborn Saboteur', 'saboteur', 'sprite_slagborn', 2, ZD_HG.saboteur.at[0], ZD_HG.saboteur.at[1], 'normal', 'neutral');
     e.maxHp = e.hp = 460; e.damage = 12; e.specialTimer = 2.5; state.enemies.push(e); }
 
-  // Hollis's Hollow (Southeast, Lv 3) — Bramble Boars are a recoloured boar: same body, new palette
-  [[90,64],[101,65],[105,60],[93,69],[100,71],[88,59]].forEach(([tx, ty], i) => {
-    state.enemies.push(makeEnemy(`ww_bramble_${i}`, 'whispering_woods', 'Bramble Boar', 'bramble', 'sprite_boar_ash', 3, tx, ty, 'normal', 'hostile'));
-  });
+  // Hollis's Hollow (Lv 3): Bramble Boars, a recoloured boar
+  WWE.bramble.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_bramble_${i}`, 'whispering_woods', 'Bramble Boar', 'bramble', 'sprite_boar_ash', lv, tx, ty, 'normal', 'hostile')));
 
   // Grimfang's Den (v0.16: a cave off the north-west Woods; Lv 4-5, Grimfang in the lair at the bottom)
   [[4, 20.4, 4], [7.6, 23.4, 4], [3.6, 24, 4], [20, 16, 4], [18, 4, 5], [27.6, 4.2, 5], [36, 31, 5], [46, 34.4, 5]].forEach(([tx, ty, lv], i) => {
@@ -2708,7 +2661,7 @@ function spawnWorldEntities() {
   // v0.19: hand-placed ones are only the quest-only Hearthgate herbs, Hollis's hives and the dungeon seams; scatterNodes() does the open maps
   [
     ...ZD_HG.herbs.at.map(([tx, ty]) => ({ map: 'hearthgate', tx, ty, type: 'herb', name: 'Hearthbloom', questOnly: true })),   // "picked between the rails" (A Crew of Your Own)
-    ...[[91, 61], [103, 62], [97, 67], [89, 68], [104, 69]].map(([tx, ty]) => ({ map: 'whispering_woods', tx, ty, type: 'honey', name: 'Wild Honeycomb' })),
+    ...ZD_WW.hives.at.map(([tx, ty]) => ({ map: 'whispering_woods', tx, ty, type: 'honey', name: 'Wild Honeycomb' })),
     { map: 'slagborn_hollow', tx: 30, ty: 8, type: 'ore', name: 'Deepvein Silver' }, { map: 'slagborn_hollow', tx: 40, ty: 28, type: 'ore', name: 'Deepvein Silver' },
     { map: 'millward', tx: 20.4, ty: 30.6, type: 'ore', name: 'Deepvein Silver' }, { map: 'millward', tx: 114, ty: 36, type: 'ore', name: 'Deepvein Silver' },
     { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }
@@ -4753,14 +4706,14 @@ function breakCombat() {
 // ---- v0.22 remap groundwork ----
 // Rebuilt zones keep their ground as a tile grid (src/zones/<id>.json, made by scripts/maps/*.py, read by src/zone.js).
 // ZONE_DEFS fills in as each zone is rebuilt; until then a map keeps its hand-placed layout.
-const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG };
+const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW };
 const ZONE_RENDER = {};
-const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
+const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
 const ZONE_GRIDS = {};
 const zoneGrid = id => { if (!ZONE_DEFS[id]) return null; return ZONE_GRIDS[id] || (ZONE_GRIDS[id] = Zone.loadZone(ZONE_DEFS[id], TILE)); };
 // Roads are a little quicker to walk (party and wayfarers, not enemies). Old maps: their road rectangles, rasterized once.
 const ROAD_SPEED = 1.1;
-const ROAD_RECTS = () => ({ whispering_woods: WW_ROADS, thornmere: TV_ROADS,
+const ROAD_RECTS = () => ({ thornmere: TV_ROADS,
   anvil_reaches: AR_ROADS, ashen_quarry: [...AQ_ROADS, ...AQ_HAUL] });
 const roadMasks = {};
 function onRoad(id, x, y) {
@@ -4777,7 +4730,7 @@ function onRoad(id, x, y) {
   return tx >= 0 && ty >= 0 && tx < m.cols && !!m.a[ty * m.cols + tx];
 }
 // Each open map has a layout version. A save made on an older layout wakes you somewhere safe on the new one.
-const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 1, thornmere: 1, anvil_reaches: 1, ashen_quarry: 1 };
+const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 1, anvil_reaches: 1, ashen_quarry: 1 };
 const MAP_SAFE = {
   hearthgate: () => HG_ARRIVAL, ironhearth: () => ({ x: IH_WAYSHRINE.x, y: IH_WAYSHRINE.y + 44 }),
   whispering_woods: () => ({ x: WW_WAYSHRINE.x, y: WW_WAYSHRINE.y + 44 }), thornmere: () => ({ x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 44 }),
@@ -6921,49 +6874,6 @@ function renderMapTerrain() {
   const zg = zoneGrid(state.mapId);
   if (zg) { Zone.drawZone(zg, ctx, state.camera.x, state.camera.y, canvas.width, canvas.height, k => AssetManager.get(k)); if (ZONE_RENDER[state.mapId]) ZONE_RENDER[state.mapId](map, zg); return; }
   if (false) {
-  } else if (state.mapId === 'whispering_woods') {
-    drawTiledArea('tile_grass', 0, 0, map.w, map.h, '#143322', 32);
-    WW_CLEARINGS.forEach(c => { ctx.fillStyle = 'rgba(110, 86, 52, 0.28)'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); });
-    WW_ROADS.forEach(r => drawTiledArea('tile_path', ...T2(r), '#3f3424', 32));
-
-    // Ranger's Rest
-    ctx.fillStyle = 'rgba(251, 191, 36, 0.07)'; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 175, 0, Math.PI * 2); ctx.fill();
-    const fl = 0.8 + Math.sin(state.time * 8) * 0.2; Atmo.addLight(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(WW_CAMPFIRE.x, WW_CAMPFIRE.y - 10);
-    ctx.fillStyle = `rgba(249, 115, 22, ${0.25 * fl})`; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, WW_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
-    ctx.font = '22px Inter'; ctx.fillText('🔥', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 7);
-    ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText("RANGER'S REST CAMPFIRE", WW_CAMPFIRE.x, WW_CAMPFIRE.y + 26);
-    drawWayshrineObj(WW_WAYSHRINE.x, WW_WAYSHRINE.y, state.wayshrines.rangers_rest);
-    WW_BUILDINGS.forEach(drawBuilding);
-
-    // Cinder Run burned stream
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.7)'; ctx.fillRect(16 * TILE, 75 * TILE, 50 * TILE, 26);
-    // Grimfang's Den: a mossy outcrop with the cave mouth at its foot (v0.16)
-    if (onCam(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 80, 220)) {
-      const gp = 0.5 + Math.sin(state.time * 3) * 0.25;
-      Atmo.addLight(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 10, 120, '132, 204, 22', 0.5);
-      ctx.fillStyle = `rgba(132, 204, 22, ${0.16 * gp})`; ctx.beginPath(); ctx.ellipse(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y + 4, 90, 30, 0, 0, Math.PI * 2); ctx.fill();
-      drawProp('prop_cavemouth', WW_DEN_MOUTH.x, WW_DEN_MOUTH.y + 4);
-      ctx.fillStyle = '#d9f99d'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText("GRIMFANG'S DEN", WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 170);
-    }
-
-    WW_WAYSTONES.forEach((ws, wi) => {
-      if (!onCam(ws.x, ws.y, 40)) return;
-      if (waystoneDark(wi)) {
-        ctx.fillStyle = '#4b5563'; ctx.fillRect(ws.x - 7, ws.y - 18, 14, 24); ctx.fillStyle = '#1f2937'; ctx.fillRect(ws.x - 5, ws.y - 24, 10, 7);
-        if (state.quests.active.q_waystones) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', ws.x, ws.y - 32 + Math.sin(state.time * 4 + ws.x) * 3); }
-        return;
-      }
-      Atmo.addLight(ws.x, ws.y - 10, 70, '251, 191, 36', 0.6); ctx.fillStyle = 'rgba(251, 191, 36, 0.18)'; ctx.beginPath(); ctx.arc(ws.x, ws.y, 22, 0, Math.PI * 2); ctx.fill();
-      if (!drawProp('prop_waystone', ws.x, ws.y + 8)) {
-        ctx.fillStyle = '#64748b'; ctx.fillRect(ws.x - 5, ws.y - 12, 10, 16);
-        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ws.x, ws.y - 12, 4, 0, Math.PI * 2); ctx.fill();
-      }
-    });
-    if (onCam(WW_SLIDE.x, WW_SLIDE.y, 200)) {
-      if (!slideClear()) { drawProp('prop_rubble', WW_SLIDE.x, WW_SLIDE.y + 22); ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('ROCKSLIDE · RAIL CREW AT WORK', WW_SLIDE.x, WW_SLIDE.y - 62); }
-      else { drawProp('prop_rubble', WW_SLIDE.x - 120, WW_SLIDE.y + 18, 1.2); drawProp('prop_rubble', WW_SLIDE.x + 124, WW_SLIDE.y + 14, 1.1); ctx.fillStyle = '#d9f99d'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('THE VALE ROAD → THORNMERE', WW_SLIDE.x, WW_SLIDE.y - 34); }
-    }
-
   } else if (state.mapId === 'thornmere') {
     renderThornmere(map);
   } else if (state.mapId === 'millward') {
@@ -7038,6 +6948,41 @@ ZONE_RENDER.ironhearth = () => {
   drawWayshrineObj(IH_WAYSHRINE.x, IH_WAYSHRINE.y, true);
   // the Emberrun's name where it comes in
   ctx.fillStyle = 'rgba(191, 219, 254, 0.85)'; ctx.font = 'italic 700 10px Inter'; ctx.fillText('the Emberrun', 55.6 * TILE, 6 * TILE);
+};
+ZONE_RENDER.whispering_woods = () => {
+  renderZoneCommon(ZD_WW, WW_BUILDINGS, [], 0);
+  // Ranger's Rest
+  ctx.fillStyle = 'rgba(251, 191, 36, 0.07)'; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 175, 0, Math.PI * 2); ctx.fill();
+  const fl = 0.8 + Math.sin(state.time * 8) * 0.2; Atmo.addLight(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(WW_CAMPFIRE.x, WW_CAMPFIRE.y - 10);
+  ctx.fillStyle = `rgba(249, 115, 22, ${0.25 * fl})`; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, WW_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = 'center'; ctx.font = '22px Inter'; ctx.fillText('🔥', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 7);
+  ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText("RANGER'S REST CAMPFIRE", WW_CAMPFIRE.x, WW_CAMPFIRE.y + 26);
+  drawWayshrineObj(WW_WAYSHRINE.x, WW_WAYSHRINE.y, state.wayshrines.rangers_rest);
+  // Grimfang's Den: a mossy outcrop with the cave mouth at its foot
+  if (onCam(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 80, 220)) {
+    const gp = 0.5 + Math.sin(state.time * 3) * 0.25;
+    Atmo.addLight(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 10, 120, '132, 204, 22', 0.5);
+    ctx.fillStyle = `rgba(132, 204, 22, ${0.16 * gp})`; ctx.beginPath(); ctx.ellipse(WW_DEN_MOUTH.x, WW_DEN_MOUTH.y + 4, 90, 30, 0, 0, Math.PI * 2); ctx.fill();
+    drawProp('prop_cavemouth', WW_DEN_MOUTH.x, WW_DEN_MOUTH.y + 4);
+    ctx.fillStyle = '#d9f99d'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText("GRIMFANG'S DEN", WW_DEN_MOUTH.x, WW_DEN_MOUTH.y - 170);
+  }
+  const hd = ZSPOT(ZD_WW, 'hollow_door');
+  if (onCam(hd.x, hd.y, 160)) { ctx.fillStyle = '#fca5a5'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('SLAGBORN HOLLOW · DEEPVEIN ADIT', hd.x, hd.y - 54); }
+  WW_WAYSTONES.forEach((ws, wi) => {
+    if (!onCam(ws.x, ws.y, 40)) return;
+    if (waystoneDark(wi)) {
+      ctx.fillStyle = '#4b5563'; ctx.fillRect(ws.x - 7, ws.y - 18, 14, 24); ctx.fillStyle = '#1f2937'; ctx.fillRect(ws.x - 5, ws.y - 24, 10, 7);
+      if (state.quests.active.q_waystones) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', ws.x, ws.y - 32 + Math.sin(state.time * 4 + ws.x) * 3); }
+      return;
+    }
+    Atmo.addLight(ws.x, ws.y - 10, 70, '251, 191, 36', 0.6); ctx.fillStyle = 'rgba(251, 191, 36, 0.18)'; ctx.beginPath(); ctx.arc(ws.x, ws.y, 22, 0, Math.PI * 2); ctx.fill();
+    if (!drawProp('prop_waystone', ws.x, ws.y + 8)) { ctx.fillStyle = '#64748b'; ctx.fillRect(ws.x - 5, ws.y - 12, 10, 16); ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ws.x, ws.y - 12, 4, 0, Math.PI * 2); ctx.fill(); }
+  });
+  if (onCam(WW_SLIDE.x, WW_SLIDE.y, 200)) {
+    ctx.textAlign = 'center'; ctx.font = '800 10px Inter';
+    if (!slideClear()) { drawProp('prop_rubble', WW_SLIDE.x, WW_SLIDE.y + 22); ctx.fillStyle = '#fde68a'; ctx.fillText('ROCKSLIDE · RAIL CREW AT WORK', WW_SLIDE.x, WW_SLIDE.y - 62); }
+    else { drawProp('prop_rubble', WW_SLIDE.x - 120, WW_SLIDE.y + 18, 1.2); drawProp('prop_rubble', WW_SLIDE.x + 124, WW_SLIDE.y + 14, 1.1); ctx.fillStyle = '#d9f99d'; ctx.fillText('THE MILL-RACE ROAD · TO THORNMERE VALE', WW_SLIDE.x, WW_SLIDE.y - 40); }
+  }
 };
 ZONE_RENDER.hearthgate = () => {
   // the Greyspine tunnel mouth the line runs into
@@ -7393,21 +7338,7 @@ function renderMinimap(c, w, h, full) {
       if (state.mapId === 'ironhearth') { c.fillText(northGateOpen() ? '↑ North Gate' : '↑ North Gate (barred)', 34.5 * TILE * sx, 4.6 * TILE * sy); c.fillText(southGateOpen() ? '↓ South Gate' : '↓ South Gate (barred)', 39.5 * TILE * sx, 51.4 * TILE * sy); c.fillText('Rail Yard →', 66 * TILE * sx, 27 * TILE * sy); c.fillText('← Woods', 4 * TILE * sx, 31 * TILE * sy); }
     }
   }
-  if (state.mapId === 'whispering_woods') {
-    WW_ROADS.forEach(r => R(r, '#574a35'));
-    WW_BUILDINGS.forEach(b => B(b, '#a0603a'));
-    // Subzone highlights
-    c.fillStyle = 'rgba(132, 204, 22, 0.25)'; c.beginPath(); c.arc(22 * TILE * sx, 19 * TILE * sy, 140 * sx, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(251, 191, 36, 0.2)'; c.beginPath(); c.arc(WW_CAMPFIRE.x * sx, WW_CAMPFIRE.y * sy, 180 * sx, 0, Math.PI * 2); c.fill();
-    if (full) {
-      c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
-      c.fillText("Ranger's Rest", 60 * TILE * sx, 40 * TILE * sy);
-      c.fillText('Mossgrave Mill (Lv 2–3)', 81 * TILE * sx, 13 * TILE * sy);
-      c.fillText("Grimfang's Den (Lv 5)", 23 * TILE * sx, 13 * TILE * sy);
-      c.fillText('Cinder Run (Lv 3–5)', 46 * TILE * sx, 64 * TILE * sy);
-      c.fillText('Lamplight Road', 92 * TILE * sx, 42 * TILE * sy);
-      c.fillText("Hollis's Hollow (Lv 3)", 96 * TILE * sx, 56 * TILE * sy);
-    }
+  {
   }
 
 
@@ -7491,7 +7422,7 @@ function renderMinimap(c, w, h, full) {
       c.fillText('Coal Bunker', 12 * TILE * sx, 14.8 * TILE * sy); c.fillText('Engine Shed · Old Nine', 40 * TILE * sx, 10.8 * TILE * sy); c.fillText('Charging Hall · Ivet', 70 * TILE * sx, 10.8 * TILE * sy);
       c.fillText('Storage Bay', 70 * TILE * sx, 51.4 * TILE * sy); c.fillText('Extraction Chamber · Prest', 102.5 * TILE * sx, 6.8 * TILE * sy); }
   }
-  if (state.mapId === 'whispering_woods' && full) { c.fillStyle = '#d9f99d'; c.font = '700 12px Inter'; c.textAlign = 'center'; c.fillText(slideClear() ? 'To Thornmere Vale ↓' : 'Rockslide ↓', 68 * TILE * sx, 78 * TILE * sy); }
+  if (state.mapId === 'whispering_woods' && full) { c.fillStyle = '#d9f99d'; c.font = '700 12px Inter'; c.textAlign = 'center'; c.fillText(slideClear() ? 'To Thornmere Vale ↓' : 'Rockslide ↓', WW_SLIDE.x * sx, (WW_SLIDE.y - 3 * TILE) * sy); }
 
   // Portals
   PORTALS.filter(pt => pt.map === state.mapId).forEach(pt => {
@@ -8383,7 +8314,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.2', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8413,5 +8344,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

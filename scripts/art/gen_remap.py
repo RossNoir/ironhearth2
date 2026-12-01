@@ -64,7 +64,77 @@ def banner():
     return c.outline()
 
 
-ART = {'ih_waterwheel.png': waterwheel, 'ih_pilings.png': pilings, 'ih_banner.png': banner}
+LEAF = hx('#2f5d34'); LEAF_D = hx('#1e3f24'); LEAF_L = hx('#4a7d45'); BARK = hx('#5a3e2a'); BARK_D = hx('#3a281c'); BARK_L = hx('#7a5a3e')
+MOSS = hx('#6b8a3a'); RUNE = hx('#ffd27a')
+
+
+def hollow_tree():
+    """The Old Hollow Tree: a vast oak, trunk split by a doorway-sized hollow with a lantern glow inside."""
+    W, H = 66, 76
+    c = C(W, H)
+    import random as _r; R = _r.Random(7)
+    # canopy: big overlapping lobes
+    for (cx, cy, r) in [(33, 22, 22), (16, 28, 15), (50, 28, 15), (24, 12, 13), (44, 13, 13), (33, 34, 16)]:
+        c.e(cx - r, cy - r, cx + r, cy + r, LEAF)
+    for _ in range(260):
+        x, y = R.randint(4, 62), R.randint(2, 48)
+        if c.im.getpixel((x, y))[3]: c.p(x, y, LEAF_L if R.random() < 0.5 else LEAF_D)
+    # trunk + roots
+    c.r(24, 40, 18, 30, BARK); c.r(24, 40, 2, 30, BARK_L); c.r(40, 40, 2, 30, BARK_D)
+    for (x, w) in [(18, 8), (40, 9), (14, 6), (45, 6)]: c.r(x, 66, w, 4, BARK); c.r(x, 66, w, 1, BARK_L)
+    c.r(10, 70, 46, 4, BARK_D)
+    # the hollow
+    c.e(27, 48, 39, 68, BARK_D); c.r(29, 58, 8, 10, hx('#1a120c')); c.e(29, 50, 37, 62, hx('#1a120c'))
+    c.r(31, 57, 3, 4, RUNE); c.p(32, 56, hx('#fff3c4'))
+    for x in range(24, 42, 3): c.p(x, 44 + (x % 2), MOSS)
+    return c.outline()
+
+
+def standing_stones():
+    """A ring of old standing stones (seen side-on: five weathered menhirs, one fallen)."""
+    W, H = 58, 30
+    c = C(W, H)
+    ST = hx('#8a8576'); ST_D = hx('#5e5a4f'); ST_L = hx('#b3ae9e')
+    for (x, h, w) in [(4, 18, 7), (14, 24, 8), (26, 27, 8), (38, 22, 8), (49, 16, 6)]:
+        c.r(x, H - 2 - h, w, h, ST); c.r(x, H - 2 - h, w, 1, ST_L); c.r(x, H - 2 - h, 1, h, ST_L); c.r(x + w - 1, H - 2 - h, 1, h, ST_D)
+        c.p(x + 2, H - h + 3, MOSS); c.p(x + 3, H - h + 4, MOSS)
+    c.r(31, 23, 3, 2, hx('#e8c25a'))
+    c.r(0, H - 3, W, 3, hx('#4a6a32'))
+    return c.outline()
+
+
+def ruin_tower():
+    """A fallen ranger watchtower: a broken stone stump, a tilted timber frame and a torn green pennant."""
+    W, H = 40, 52
+    c = C(W, H)
+    ST = hx('#7d7a70'); ST_D = hx('#55524a'); ST_L = hx('#a29e92')
+    c.box(6, 26, 22, 24, ST)
+    for y in range(29, 48, 4): c.r(7, y, 20, 1, ST_D)
+    c.r(6, 26, 4, 3, (0, 0, 0, 0)); c.r(20, 26, 8, 5, (0, 0, 0, 0)); c.r(24, 31, 4, 3, (0, 0, 0, 0))
+    for i in range(22):   # leaning timber frame
+        c.p(12 + i // 2, 26 - i, BARK); c.p(22 + i // 3, 26 - i, BARK)
+    c.r(15, 12, 13, 2, BARK); c.r(17, 6, 9, 2, BARK_D)
+    c.r(26, 2, 1, 10, BARK_D); c.r(27, 3, 8, 4, hx('#3f6b3a')); c.p(34, 7, hx('#3f6b3a'))
+    c.r(26, 46, 12, 4, ST_D); c.r(28, 44, 5, 2, ST)
+    return c.outline()
+
+
+def lookout():
+    """A hunter's lookout: a timber platform on four legs with a ladder and a hide roof."""
+    W, H = 34, 50
+    c = C(W, H)
+    for x in (5, 26): c.r(x, 18, 3, 32, BARK); c.r(x, 18, 1, 32, BARK_L)
+    for y in range(22, 48, 6):
+        for i in range(21): c.p(8 + i, y + i // 6, BARK_D)
+    c.box(2, 16, 30, 4, WOOD); c.r(4, 8, 2, 8, BARK_D); c.r(28, 8, 2, 8, BARK_D)
+    c.r(2, 4, 30, 5, hx('#8a6a42')); c.r(2, 4, 30, 1, hx('#b08a5a')); c.r(0, 8, 34, 1, hx('#5a4028'))
+    c.r(12, 20, 2, 30, BARK_L); c.r(16, 20, 2, 30, BARK_L)
+    for y in range(22, 50, 4): c.r(12, y, 6, 1, BARK_D)
+    return c.outline()
+
+
+ART = {'ih_waterwheel.png': waterwheel, 'ih_pilings.png': pilings, 'ih_banner.png': banner,
+       'ww_hollowtree.png': hollow_tree, 'ww_stones.png': standing_stones, 'ww_ruintower.png': ruin_tower, 'ww_lookout.png': lookout}
 
 
 def gen_all():
