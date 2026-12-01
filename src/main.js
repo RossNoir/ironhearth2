@@ -4,6 +4,7 @@ import { initTitle, showTitle, isTitleOpen } from './title.js';
 import * as Music from './music.js';
 import * as Sfx from './sfx.js';
 import * as Atmo from './atmo.js';
+import * as Zone from './zone.js';
 import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 
@@ -943,6 +944,8 @@ const AR_SOLIDS = AR_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, 
   .concat(AR_SMELTERS.map(p => ({ x: p.x - 26, y: p.y - 22, w: 52, h: 22 })))
   .concat([{ x: AR_HEADFRAME.x - 36, y: AR_HEADFRAME.y - 20, w: 72, h: 20 }, { x: AR_SHAFT.x - 38, y: AR_SHAFT.y - 22, w: 76, h: 22 }]);
 const northGateOpen = () => !!state.quests.completed.tv9_nine;
+// v0.22 remap: Ironhearth's South Gate (Vale Road to Thornmere) opens once you have reached the Reeve (The Mill-Race Road turned in)
+const southGateOpen = () => !!state.quests.completed.tv1_slide;
 const AR_TOUGH = { hp: 3.2, dmg: 1.45, rareHp: 1.75 };   // Anvil Reaches enemies vs the base formula (rares: on top of their usual double health)
 
 // ---------------- ASHEN QUARRY (v0.20 · Lv 15–18, tile coords) ----------------
@@ -2779,7 +2782,7 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
-      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, currentInn: state.currentInn || null, petKind: state.petKind || null, stolen: state.stolen || 0, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow'), shaft_nine: dgState('shaft_nine') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(), clock: Math.round(state.clock || 0),
+      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, currentInn: state.currentInn || null, petKind: state.petKind || null, stolen: state.stolen || 0, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow'), shaft_nine: dgState('shaft_nine') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(), layouts: { ...MAP_LAYOUT }, clock: Math.round(state.clock || 0),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
         share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y, wfUntil: m.wfUntil, wfWipes: m.wfWipes, petKind: m.petKind || null }))
@@ -2859,6 +2862,9 @@ function loadGame(data, cls) {
     // nudge anyone standing inside a building (old saves used the old town layout)
     state.party.forEach(m => { if (blockedAt(m.x, m.y)) { m.x = 5.5 * TILE; m.y = 18.5 * TILE; if (state.mapId !== 'ironhearth') { m.x = main.x; m.y = main.y; } } });
     if (blockedAt(main.x, main.y)) { state.mapId = 'ironhearth'; state.party.forEach(m => { m.x = 5.5 * TILE; m.y = 18.5 * TILE; }); }
+    // v0.22: saved on an older layout of this map (a remapped zone)? wake by its wayshrine (or the platform) instead
+    const lv = (data.layouts || {})[state.mapId] ?? 1;
+    if (MAP_SAFE[state.mapId] && lv !== MAP_LAYOUT[state.mapId]) { const sp = MAP_SAFE[state.mapId](); state.party.forEach((m, i) => { m.x = sp.x + (i % 3 - 1) * 26; m.y = sp.y + Math.floor(i / 3) * 22; }); }
     recalcPartyMaxStats(true);
   } catch (e) { console.error(e); initNewGame(cls); }
 }
@@ -4773,7 +4779,41 @@ function breakCombat() {
 }
 
 // ==================== UPDATE LOOP ====================
+// ---- v0.22 remap groundwork ----
+// Rebuilt zones keep their ground as a tile grid (src/zones/<id>.json, made by scripts/maps/*.py, read by src/zone.js).
+// ZONE_DEFS fills in as each zone is rebuilt; until then a map keeps its hand-placed layout.
+const ZONE_DEFS = {};
+const ZONE_RENDER = {};   // per rebuilt zone: draws its buildings, props and landmarks over the grid
+const ZONE_GRIDS = {};
+const zoneGrid = id => { if (!ZONE_DEFS[id]) return null; return ZONE_GRIDS[id] || (ZONE_GRIDS[id] = Zone.loadZone(ZONE_DEFS[id], TILE)); };
+// Roads are a little quicker to walk (party and wayfarers, not enemies). Old maps: their road rectangles, rasterized once.
+const ROAD_SPEED = 1.1;
+const ROAD_RECTS = () => ({ ironhearth: [...IH_ROADS, IH_PLAZA], hearthgate: [HG_ROAD, HG_LANE], whispering_woods: WW_ROADS, thornmere: TV_ROADS,
+  anvil_reaches: AR_ROADS, ashen_quarry: [...AQ_ROADS, ...AQ_HAUL] });
+const roadMasks = {};
+function onRoad(id, x, y) {
+  const z = zoneGrid(id); if (z) return Zone.roadAt(z, x, y);
+  let m = roadMasks[id];
+  if (m === undefined) {
+    const rects = ROAD_RECTS()[id], map = MAPS[id];
+    if (!rects || !map) { roadMasks[id] = null; return false; }
+    m = roadMasks[id] = { cols: map.cols, a: new Uint8Array(map.cols * map.rows) };
+    for (const r of rects) for (let ty = Math.floor(r.y1); ty < Math.ceil(r.y2); ty++) for (let tx = Math.floor(r.x1); tx < Math.ceil(r.x2); tx++) if (tx >= 0 && ty >= 0 && tx < map.cols && ty < map.rows) m.a[ty * map.cols + tx] = 1;
+  }
+  if (!m) return false;
+  const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+  return tx >= 0 && ty >= 0 && tx < m.cols && !!m.a[ty * m.cols + tx];
+}
+// Each open map has a layout version. A save made on an older layout wakes you somewhere safe on the new one.
+const MAP_LAYOUT = { hearthgate: 1, ironhearth: 1, whispering_woods: 1, thornmere: 1, anvil_reaches: 1, ashen_quarry: 1 };
+const MAP_SAFE = {
+  hearthgate: () => HG_ARRIVAL, ironhearth: () => ({ x: IH_WAYSHRINE.x, y: IH_WAYSHRINE.y + 44 }),
+  whispering_woods: () => ({ x: WW_WAYSHRINE.x, y: WW_WAYSHRINE.y + 44 }), thornmere: () => ({ x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 44 }),
+  anvil_reaches: () => ({ x: BH_WAYSHRINE.x, y: BH_WAYSHRINE.y + 44 }), ashen_quarry: () => ({ x: AQ_WAYSHRINE.x, y: AQ_WAYSHRINE.y + 44 }),
+};
+
 function blockedAt(x, y) {
+  const zg = zoneGrid(state.mapId); if (zg && Zone.solidAt(zg, x, y + 14)) return true;
   if (LAYOUTS[state.mapId] && dgBlocked(state.mapId, x, y)) return true;
   const solids = SOLIDS[state.mapId]; if (!solids) return false;
   const fy = y + 14; // feet
@@ -4782,6 +4822,7 @@ function blockedAt(x, y) {
 }
 function moveEntity(ent, dx, dy) {
   const map = MAPS[state.mapId];
+  if (!ent.threat && onRoad(state.mapId, ent.x, ent.y + 14)) { dx *= ROAD_SPEED; dy *= ROAD_SPEED; }   // v0.22: roads are a little quicker
   const nx = Math.max(36, Math.min(map.w - 36, ent.x + dx)), ny = Math.max(48, Math.min(map.h - 48, ent.y + dy));
   if (ent.id === 'main' && devOn('noclip')) { ent.x = nx; ent.y = ny; if (Math.abs(dx) > 0.2) ent.facing = dx > 0 ? 1 : -1; return; }
   const stuck = blockedAt(ent.x, ent.y); // let anyone already inside a wall walk out
@@ -6905,6 +6946,8 @@ function renderMillward(map) {
 function renderMapTerrain() {
   const map = MAPS[state.mapId];
   ctx.textAlign = 'center';
+  const zg = zoneGrid(state.mapId);
+  if (zg) { Zone.drawZone(zg, ctx, state.camera.x, state.camera.y, canvas.width, canvas.height, k => AssetManager.get(k)); if (ZONE_RENDER[state.mapId]) ZONE_RENDER[state.mapId](map, zg); return; }
   if (state.mapId === 'ironhearth') {
     const drew = drawTiledArea('tile_stone', 0, 0, map.w, map.h, '#1e293b', 32);
     if (!drew) {
@@ -8384,7 +8427,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.21.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8414,5 +8457,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

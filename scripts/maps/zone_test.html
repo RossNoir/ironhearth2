@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="889" height="500"></canvas>
+<script type="module">
+import { loadZone, drawZone, solidAt, roadAt } from '/src/zone.js';
+import def from '/src/zones/test_zone.json';
+const imgs = {}; const keys = [...new Set(Object.values(def.legend).map(e => e.tile))];
+await Promise.all(keys.map(k => new Promise(r => { const i = new Image(); i.onload = r; i.onerror = r; i.src = '/assets/tiles/' + k.replace('tile_', '') + '.png'; imgs[k] = i; })));
+const z = loadZone(def); const c = document.getElementById('c'), ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+window.result = { solidRiver: solidAt(z, 30.5 * 32, 30 * 32), road: roadAt(z, 10 * 32, 20 * 32), grass: roadAt(z, 10 * 32, 30 * 32), bridgeRoad: roadAt(z, 30 * 32, 20 * 32), bridgeSolid: solidAt(z, 30 * 32, 20 * 32) };
+ctx.translate(-500, -380); drawZone(z, ctx, 500, 380, 889, 500, k => imgs[k]);
+const t0 = performance.now(); for (let i = 0; i < 200; i++) drawZone(z, ctx, 500, 380, 889, 500, k => imgs[k]); window.result.ms = (performance.now() - t0) / 200; window.result.chunks = z.chunks.size;
+</script>

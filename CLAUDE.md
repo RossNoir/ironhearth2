@@ -274,3 +274,17 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
   - **Forge sparks**: `Atmo.addSparks(x, y)` from smelters, Tobin's field forge and Forge Row; day and night, Full only, drawn after the grade.
 - **Partly Cloudy** (`WX.partly`): bigger, darker cloud shadows (`csc` scale, alpha up to 0.34). Added to every zone's table, so plain Clear comes up less often.
 - Perf (headless, 889×500): about +0.3–0.5 ms over v0.21 by day; the whole frame stays ~1–2 ms on Full. Probes: `_mood.mjs` (before/after), `_mood2.mjs` (every zone morning/noon/afternoon + timings).
+
+## v0.22.0 Remap groundwork (no visible change)
+**The remap (agreed with Ross, Nov 30 2026).** Every open map is rebuilt bigger and hand-designed, one zone per update, in this order: Hearthgate + Ironhearth → Whispering Woods → Thornmere Vale → Anvil Reaches → Ashen Quarry. Quests, NPCs, enemies and loot stay; places move. Concept sheets (approved) live in `docs/remap/` (`00_world_links` plus one per zone). Rules:
+- Zones are 1.5× each way (Woods/Reaches/Quarry 180×135, Thornmere 180×126, Ironhearth 72×54); Hearthgate stays small (64×36) because the intro was already too quick.
+- Connections follow the Kaldera map: Ironhearth West Gate → Woods, North Gate → Reaches, East Gate → Hearthgate (rail), **new South Gate → Thornmere (Vale Road), barred until `tv1_slide` is turned in** (`southGateOpen()`); the Woods' Mill-Race Road stays the story route to Thornmere; Thornmere Ridge Road → Quarry. Closed for future zones: Woods/Reaches cliffs, Thornmere → Drowned Basin (flooded causeway), Quarry east pass (Coilwater), Reaches → Greyspine.
+- Wayshrines only in towns. Roads slightly faster. Slagborn Hollow stays in Cinder Run (south-west Woods). Enemies live in camps with quiet ground between; landmarks every screen or two. New landmark props are fine (existing pixel style); ground textures stay the same.
+- One river ties the world: the Emberrun rises as frozen falls in the Reaches, runs through Ironhearth (Forge Row waterwheel) and out the South Gate, meets Mosswater Creek (from the Woods) at Thornmere Crossing, and becomes the River Thorn.
+
+**What this update adds**
+- `src/zone.js`: a rebuilt zone's ground is a tile grid (`legend` char → `{tile, color, solid, road, water, edge, tint}`), drawn from cached 16×16-tile chunk canvases (≤20 kept, least-recently-drawn dropped; chunks with a missing texture rebuild later), plus `solidAt/roadAt/waterAt/cellAt`.
+- `scripts/maps/zonekit.py`: author a zone as shapes (`rect`, `blob`, `path` with catmull-rom smoothing, `poly`, `speckle`), add object lists (`add`, `put`), `save()` writes `src/zones/<id>.json` and a preview PNG (`scripts/maps/previews/`). `test_zone.py` + `zone_test.html` exercise it (not in the game).
+- main.js: `ZONE_DEFS` (import a zone's JSON here when it is rebuilt) → `zoneGrid(id)`; `renderMapTerrain` draws the grid then `ZONE_RENDER[id](map, zone)`; `blockedAt` checks grid solids first.
+- **Roads**: `onRoad(id, x, y)` (grid road flag, or the old maps' road rectangles rasterized once from `ROAD_RECTS`); `moveEntity` multiplies steps by `ROAD_SPEED` 1.1 for anyone without `threat` (party, hires, wayfarers; never enemies).
+- **Layout versions**: `MAP_LAYOUT` (all 1 now) is saved as `layouts`; on load, if the save's version for its map differs (missing = 1), the party wakes at `MAP_SAFE[map]()` (the zone's wayshrine, or Hearthgate's arrival). Bump a map's number when it is rebuilt and keep its `MAP_SAFE` pointing at the new wayshrine.
