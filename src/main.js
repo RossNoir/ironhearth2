@@ -9,6 +9,7 @@ import ZD_IH from './zones/ironhearth.json';
 import ZD_HG from './zones/hearthgate.json';
 import ZD_WW from './zones/whispering_woods.json';
 import ZD_TV from './zones/thornmere.json';
+import ZD_AR from './zones/anvil_reaches.json';
 import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 
@@ -120,6 +121,7 @@ const ASSET_MANIFEST = [
   { key: 'prop_ih_banner', category: 'props', label: 'Open Hearth Banner', path: './assets/props/ih_banner.png', sizeHint: '14×34' },
   { key: 'prop_ww_hollowtree', category: 'props', label: 'The Old Hollow Tree', path: './assets/props/ww_hollowtree.png', sizeHint: '66×76' },
   { key: 'prop_ww_stones', category: 'props', label: 'Standing Stones', path: './assets/props/ww_stones.png', sizeHint: '58×30' },
+  { key: 'prop_ar_anvilrock', category: 'props', label: 'Anvil Rock',            path: './assets/props/ar_anvilrock.png', sizeHint: '72×56' },
   { key: 'prop_tv_windmill', category: 'props', label: 'Bramblewick Windmill',  path: './assets/props/tv_windmill.png', sizeHint: '52×70' },
   { key: 'prop_ww_ruintower', category: 'props', label: 'Fallen Ranger Tower', path: './assets/props/ww_ruintower.png', sizeHint: '40×52' },
   { key: 'prop_ww_lookout', category: 'props', label: "Hunter's Lookout", path: './assets/props/ww_lookout.png', sizeHint: '34×50' },
@@ -485,16 +487,8 @@ const MAPS = {
   },
   anvil_reaches: {
     id: 'anvil_reaches', name: 'Anvil Reaches', subtitle: 'Deepvein Mining Country (Lv 12–17)',
-    cols: 120, rows: 90, w: 120 * TILE, h: 90 * TILE, dotColor: '#fb923c',
-    subzones: [
-      { id: 'ar_brass',     name: 'Brasshollow',         sub: "Free Miners' Town · Inn, Store & Wayshrine", x1: 12 * TILE, y1: 56 * TILE, x2: 46 * TILE, y2: 80 * TILE },
-      { id: 'ar_shaft',     name: 'Shaft Nine',          sub: 'Sealed Deepvein Shaft Head (Lv 17)',      x1: 50 * TILE, y1: 0, x2: 70 * TILE, y2: 15 * TILE },
-      { id: 'ar_station',   name: 'Station Nine',        sub: 'Deepvein Company Town (Lv 13–15)',        x1: 42 * TILE, y1: 26 * TILE, x2: 82 * TILE, y2: 50 * TILE },
-      { id: 'ar_slag',      name: 'The Slag Terraces',   sub: 'Hollowforged Smelters (Lv 14–16)',        x1: 0, y1: 26 * TILE, x2: 42 * TILE, y2: 50 * TILE },
-      { id: 'ar_scrap',     name: 'The Scrapfield',      sub: 'Firstforged Graveyard (Lv 15–16)',        x1: 82 * TILE, y1: 26 * TILE, x2: 120 * TILE, y2: 50 * TILE },
-      { id: 'ar_foothills', name: 'Greyspine Foothills', sub: 'Snowline & Stalker Country (Lv 16–17)',   x1: 0, y1: 0, x2: 120 * TILE, y2: 26 * TILE },
-      { id: 'ar_road',      name: 'The Ore Road',        sub: 'Deepvein Haul Road (Lv 12–13)',           x1: 0, y1: 0, x2: 120 * TILE, y2: 90 * TILE }
-    ]
+    cols: ZD_AR.cols, rows: ZD_AR.rows, w: ZD_AR.cols * TILE, h: ZD_AR.rows * TILE, dotColor: '#fb923c',
+    subzones: zsubs(ZD_AR)
   },
   ashen_quarry: {
     id: 'ashen_quarry', name: 'Ashen Quarry', subtitle: 'Shared Ground · The Last Deposits (Lv 15–18)',
@@ -595,7 +589,7 @@ const NODE_FIELDS = {
   ashen_quarry: { n: 34, roads: () => AQ_ROADS.concat(AQ_HAUL), no: ['aq_ashwatch'], start: () => AQ_WAYSHRINE, avoid: () => [AQ_FORT],
     zones: { aq_camp: [[['cragsage', 1]], [['silver', 1]], [['hearthglass', 1]]], aq_floor: [[['blightcap', 1], ['cragsage', 1]], [['slagsteel', 1], ['silver', 1]], [['hearthglass', 1], ['forgemote', 1]]],
       aq_benches: [[['cragsage', 1]], [['slagsteel', 2], ['silver', 1]], [['forgemote', 1]]], aq_rim: [[['cragsage', 1], ['valebloom', 1]], [['silver', 1], ['iron', 1]], [['forgemote', 1], ['vale', 1]]] } },
-  anvil_reaches: { n: 34, roads: () => AR_ROADS, no: ['ar_brass', 'ar_station'], start: () => BH_WAYSHRINE, avoid: () => [AR_STATION],
+  anvil_reaches: { n: 50, roads: () => [], no: ['ar_brass', 'ar_station'], start: () => BH_WAYSHRINE, avoid: () => [AR_STATION],
     zones: { ar_road: [[['valebloom', 1]], [['iron', 3], ['silver', 2]], [['vale', 1], ['hearthglass', 1]]],
       ar_slag: [[['cragsage', 1]], [['slagsteel', 3], ['silver', 2]], [['forgemote', 1]]], ar_scrap: [[['cragsage', 1]], [['slagsteel', 1], ['silver', 1]], [['forgemote', 1], ['hearthglass', 1]]],
       ar_foothills: [[['cragsage', 1]], [['silver', 1], ['slagsteel', 1]], [['forgemote', 1]]], ar_shaft: [[['cragsage', 1]], [['silver', 1], ['slagsteel', 1]], [['forgemote', 1]]] } }
@@ -638,7 +632,7 @@ function scatterNodes() {
     }
   }
 }
-const DEV_SAFE = { shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: 32.5 * TILE, y: 73.6 * TILE }, ashen_quarry: { x: 16.2 * TILE, y: 12.8 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+const DEV_SAFE = { shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: 16.2 * TILE, y: 12.8 * TILE }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
 // Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
@@ -772,68 +766,30 @@ const MD_SOLIDS = [{ x: MD.engine.x - 92, y: MD.engine.y - 50, w: 184, h: 46 }, 
   .concat(MD.racks.map(([x, y]) => ({ x: x * TILE - 26, y: y * TILE - 30, w: 52, h: 30 })))
   .concat(MD.coils.map(([x, y]) => ({ x: x * TILE - 12, y: y * TILE - 18, w: 24, h: 18 })));
 
-// ---------------- ANVIL REACHES (v0.14 · Lv 12–17, tile coords) ----------------
-// Deepvein mining country north of Ironhearth. The Ore Road climbs from the North Gate (south edge) past Brasshollow (free
-// miners' town, south-west) through a cliff cut to Station Nine (company town, centre); the Slag Terraces lie west, the Scrapfield
-// east, and a second cliff band rises to the Greyspine Foothills and the sealed head of Shaft Nine.
-const AR_ROADS = [
-  { x1: 57, y1: 8, x2: 62, y2: 90 },     // the Ore Road: North Gate -> Brasshollow turn -> Station Nine -> Shaft Nine
-  { x1: 43, y1: 68, x2: 57, y2: 71 },    // Brasshollow road
-  { x1: 14, y1: 41, x2: 18, y2: 73 },    // Brasshollow north path, up through the west cliff cut
-  { x1: 14, y1: 70, x2: 22, y2: 73 },
-  { x1: 14, y1: 38, x2: 102, y2: 41 },   // Station Nine street: west to the Terraces, east to the Scrapfield
-  { x1: 98, y1: 18, x2: 102, y2: 38 },   // Scrapfield climb
-  { x1: 18, y1: 18, x2: 22, y2: 38 },    // Terraces climb
-  { x1: 18, y1: 18, x2: 102, y2: 21 }    // foothill trail
-];
-const AR_CLIFFS = [   // cliff bands: solid rock faces with cuts where the roads climb
-  { y1: 24.2, y2: 26.4, gaps: [[17, 23], [56, 63], [97, 103]] },
-  { y1: 50.6, y2: 52.8, gaps: [[12, 20], [56, 63]] }
-];
-AR_CLIFFS.forEach(c => { c.segs = []; let x = 0; c.gaps.forEach(([a, b]) => { if (a > x) c.segs.push([x, a]); x = b; }); if (x < 120) c.segs.push([x, 120]); });
-const AR_SNOW = { x1: 0, y1: 0, x2: 120, y2: 9 };
-const AR_SLAG = { x1: 1, y1: 27, x2: 40, y2: 49 };
-const AR_STATION = { x1: 43, y1: 27, x2: 81, y2: 50 };
-const AR_SCRAP = { x1: 84, y1: 27, x2: 119, y2: 50 };
-const BH_SQUARE = { x1: 22, y1: 66, x2: 43, y2: 77 };
-const AR_BUILDINGS = [
-  mkB('prop_bh_house_0', 17.5, 66), mkB('prop_bh_inn', 22, 66, { label: 'THE PAID-UP PICK · INN', color: '#fde68a' }),
-  mkB('prop_bh_hall', 28.6, 66, { label: "FREE MINERS' HALL", color: '#fdba74' }), mkB('prop_bh_store', 34.4, 66, { label: 'BRASSHOLLOW PROVISIONS', color: '#fde68a' }),
-  mkB('prop_bh_house_1', 39.4, 66),
-  mkB('prop_st_bunk', 44, 38), mkB('prop_st_bunk', 49, 38), mkB('prop_st_office', 63.5, 38, { label: 'DEEPVEIN DEBT OFFICE · STATION NINE', color: '#fca5a5' }), mkB('prop_st_bunk', 70.5, 38)
-];
-const BH_INN_DOOR = { x: 22 * TILE + 76, y: 66 * TILE + 18 };
-const BH_STORE_DOOR = { x: 34.4 * TILE + 56, y: 66 * TILE + 18 };
-const BH_HEARTH = { x: 32.5 * TILE, y: 71.4 * TILE, r: 58 };
-const BH_WAYSHRINE = { x: 24.6 * TILE, y: 70.4 * TILE, r: 30, map: 'anvil_reaches', name: 'Brasshollow Wayshrine' };
-const AR_ENTRY = { x: 59.5 * TILE, y: 86.2 * TILE };
-const AR_LAMPS = [[23, 76.6], [42, 76.6], [23, 67.6], [42, 67.6], [47, 71.6], [53, 71.6], [56.4, 66], [62.6, 66], [56.4, 80], [62.6, 80],
-  [56.4, 41.6], [62.6, 41.6], [56.4, 36.6], [62.6, 36.6], [17.2, 52.4], [13.2, 52.4]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const AR_SMELTERS = [[6, 31.2], [15, 29.6], [28, 31.2], [9, 42.4], [24, 44.4], [35, 34]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const AR_HEAPS = [[19, 33], [4, 46], [31.4, 43.6], [37, 47.4]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const AR_SCRAPS = [[88, 31], [96, 34], [106, 30], [114, 36], [92, 46], [110, 47], [102, 44], [117, 29.4]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const AR_POOLS = [[11, 36, 40], [20, 47.4, 34], [33, 29, 30], [3, 40, 26]];
-const AR_CARTS_DECOR = [[47, 46.7], [53, 46.7], [68, 46.7], [74, 46.7]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const AR_HEADFRAME = { x: 77.6 * TILE, y: 38 * TILE };
-const AR_SHAFT = { x: 59.5 * TILE, y: 6.6 * TILE };
-const AR_BOULDERS = [[70, 62], [86, 58], [102, 66], [94, 78], [110, 84], [76, 84], [46, 86], [34, 84], [8, 62], [6, 80], [40, 58], [80, 30], [44, 22], [72, 22], [88, 12], [12, 6], [108, 22], [30, 14]]
-  .map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const AR_TREES = [];
-(function seedPines() {
-  let sd = 9091; const rand = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
-  const inR = (tx, ty, r, m = 0) => tx >= r.x1 - m && tx <= r.x2 + m && ty >= r.y1 - m && ty <= r.y2 + m;
-  for (let i = 0; i < 300; i++) {
-    const tx = 2 + Math.floor(rand() * 116), ty = 2 + Math.floor(rand() * 85), r = 22 + Math.floor(rand() * 10);
-    if (AR_ROADS.some(q => inR(tx, ty, q, 2)) || inR(tx, ty, { x1: 10, y1: 54, x2: 46, y2: 80 }) || inR(tx, ty, AR_STATION, 1) || inR(tx, ty, AR_SLAG, 1) || inR(tx, ty, AR_SCRAP, 1)) continue;
-    if (AR_CLIFFS.some(c => ty >= c.y1 - 2 && ty <= c.y2 + 1) || inR(tx, ty, { x1: 50, y1: 0, x2: 70, y2: 15 })) continue;
-    if (ty > 54 && tx > 64 && rand() < 0.55) continue;   // the ram pastures stay open
-    AR_TREES.push({ x: tx * TILE, y: ty * TILE, r, snow: ty < 11 });
-  }
-})();
-const AR_SOLIDS = AR_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
-  .concat(...AR_CLIFFS.map(c => c.segs.map(([a, b]) => ({ x: a * TILE, y: c.y1 * TILE + 6, w: (b - a) * TILE, h: (c.y2 - c.y1) * TILE - 10 }))))
+// ---------------- ANVIL REACHES (v0.22.4: from src/zones/anvil_reaches.json) ----------------
+// You climb: the Ore Road switchbacks up from Ironhearth's North Gate past Brasshollow (under Anvil Rock) to Station Nine, whose
+// palisade is the only way through the lower cliff band; the terrace road runs west to the smelters, the scrap road east over the
+// Emberrun to the Firstforged graveyard; three climbs lead on up to the Greyspine Foothills and the sealed head of Shaft Nine.
+const AR_BUILDINGS = zBuildings(ZD_AR);
+const BH_INN_DOOR = ZSPOT(ZD_AR, 'inn_door');
+const BH_STORE_DOOR = ZSPOT(ZD_AR, 'store_door');
+const BH_HEARTH = { ...ZSPOT(ZD_AR, 'hearth'), r: 58 };
+const BH_WAYSHRINE = { ...ZSPOT(ZD_AR, 'wayshrine'), r: 30, map: 'anvil_reaches', name: 'Brasshollow Wayshrine' };
+const AR_ENTRY = ZSPOT(ZD_AR, 'in_ih');
+const AR_EXIT = ZSPOT(ZD_AR, 'gate_ih');
+const AR_LAMPS = ZPTS(ZD_AR.lamps);
+const AR_SMELTERS = ZPTS(ZD_AR.lists.smelters);
+const AR_SCRAPS = ZPTS(ZD_AR.lists.scraps);
+const AR_POOLS = ZD_AR.lists.pools;
+const AR_STATION = (([x1, y1, x2, y2]) => ({ x1, y1, x2, y2 }))(ZD_AR.lists.station);
+const AR_HEADFRAME = ZSPOT(ZD_AR, 'headframe');
+const AR_SHAFT = ZSPOT(ZD_AR, 'shaft');
+const AR_ANVILROCK = ZSPOT(ZD_AR, 'anvilrock');
+const AR_TREES = ZD_AR.trees.map(([tx, ty, r, snow]) => ({ x: tx * TILE, y: ty * TILE, r, snow: !!snow }));
+const AR_SOLIDS = zoneSolids(ZD_AR, AR_BUILDINGS)   // cliffs, palisade and the Emberrun are solid in the grid
   .concat(AR_SMELTERS.map(p => ({ x: p.x - 26, y: p.y - 22, w: 52, h: 22 })))
-  .concat([{ x: AR_HEADFRAME.x - 36, y: AR_HEADFRAME.y - 20, w: 72, h: 20 }, { x: AR_SHAFT.x - 38, y: AR_SHAFT.y - 22, w: 76, h: 22 }]);
+  .concat([{ x: AR_HEADFRAME.x - 36, y: AR_HEADFRAME.y - 20, w: 72, h: 20 }, { x: AR_SHAFT.x - 38, y: AR_SHAFT.y - 22, w: 76, h: 22 },
+    { x: AR_ANVILROCK.x - 64, y: AR_ANVILROCK.y - 34, w: 128, h: 30 }]);
 const northGateOpen = () => !!state.quests.completed.tv9_nine;
 // v0.22 remap: Ironhearth's South Gate (Vale Road to Thornmere) opens once you have reached the Reeve (The Mill-Race Road turned in)
 const southGateOpen = () => !!state.quests.completed.tv1_slide;
@@ -984,7 +940,7 @@ const PORTALS = [
     locked: () => !southGateOpen(), lockedLabel: 'Vale Road: the South Gate is barred', lockedMsg: '🚧 Ironhearth’s South Gate is barred from the inside. The Reeve can send word to open it.' },
   { id: 'tv_to_aq', map: 'thornmere', x: ZSPOT(ZD_TV, 'gate_aq').x, y: ZSPOT(ZD_TV, 'gate_aq').y, r: 36, toMap: 'ashen_quarry', toX: AQ_ENTRY.x, toY: AQ_ENTRY.y, label: '[E / A] East along the ridge road: Ashen Quarry (Lv 15–18)', pill: '[E / A] Ashen Quarry', icon: '⛰️' },
   { id: 'aq_to_tv', map: 'ashen_quarry', x: 0.9 * TILE, y: 16.5 * TILE, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_aq').x, toY: ZSPOT(ZD_TV, 'in_aq').y, label: '[E / A] West to Thornmere Vale', pill: '[E / A] Thornmere Vale', icon: '🌾' },
-  { id: 'ar_to_ih', map: 'anvil_reaches', x: 59.5 * TILE, y: 88.7 * TILE, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_north').x, toY: ZSPOT(ZD_IH, 'in_north').y, label: '[E / A] South through the North Gate to Ironhearth', pill: '[E / A] Ironhearth', icon: '🏰' }
+  { id: 'ar_to_ih', map: 'anvil_reaches', x: AR_EXIT.x, y: AR_EXIT.y, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_north').x, toY: ZSPOT(ZD_IH, 'in_north').y, label: '[E / A] South through the North Gate to Ironhearth', pill: '[E / A] Ironhearth', icon: '🏰' }
 ];
 
 
@@ -1151,26 +1107,26 @@ const QUEST_GIVERS = [
   { id: 'wren', map: 'ashen_quarry', name: 'Wren of the Ash', title: 'Plaugist · Water-Carrier', assetKey: 'npc_aq_wren', icon: '🏺', color: '#bef264', accent: '#6a6252',
     x: 72.5 * TILE, y: 35.8 * TILE, kind: 'npc', get idleLine() { return state.quests.completed.aq10_mother ? 'She sleeps now. The others are quieter. I still carry water. Somebody has to.' : 'Don’t look at my hands. Look at the water. Clean water is the only thing anybody down here wants.'; } },
   { id: 'hild', map: 'anvil_reaches', name: 'Forewoman Hild Torin', title: "Brasshollow · Free Miners' Hall", assetKey: 'npc_hild', icon: '⛏️', color: '#fb923c', accent: '#3f8f5a',
-    x: 30.6 * TILE, y: 68.2 * TILE, kind: 'npc', get idleLine() { return state.quests.completed.ar15_down ? 'Bram sleeps fourteen hours a day and eats like a furnace. The Free Miners’ Hall has never been this loud. Thank you.' : 'My brother went down Shaft Nine with five others and the cartel wrote them off as yield loss. I never signed that.'; } },
+    x: ZSPOT(ZD_AR, 'hild').x, y: ZSPOT(ZD_AR, 'hild').y, kind: 'npc', get idleLine() { return state.quests.completed.ar15_down ? 'Bram sleeps fourteen hours a day and eats like a furnace. The Free Miners’ Hall has never been this loud. Thank you.' : 'My brother went down Shaft Nine with five others and the cartel wrote them off as yield loss. I never signed that.'; } },
   { id: 'bram', map: 'anvil_reaches', name: 'Bram Torin', title: 'Brasshollow · Back from Shaft Nine', assetKey: 'sprite_miner0', icon: '⛏️', color: '#86efac', accent: '#14532d',   // v0.18
-    x: 28.2 * TILE, y: 69 * TILE, kind: 'npc', hidden: () => !state.quests.completed.ar15_down,
+    x: ZSPOT(ZD_AR, 'bram').x, y: ZSPOT(ZD_AR, 'bram').y, kind: 'npc', hidden: () => !state.quests.completed.ar15_down,
     idleLine: 'Nine years of their silver. The light up here hurts. I don’t care. Leave the door open, would you?' },
   { id: 'brin', map: 'anvil_reaches', name: 'Brin Torin', title: 'Lookout · Slag Terraces', assetKey: 'npc_brin', icon: '🔭', color: '#fdba74', accent: '#6a5a3e',
-    x: 20.2 * TILE, y: 49.2 * TILE, kind: 'npc', idleLine: 'Aunt Hild says I watch. So I watch. Smelters pour every forty breaths. Hounds come running when they do.' },
+    x: ZSPOT(ZD_AR, 'brin').x, y: ZSPOT(ZD_AR, 'brin').y, kind: 'npc', idleLine: 'Aunt Hild says I watch. So I watch. Smelters pour every forty breaths. Hounds come running when they do.' },
   { id: 'mott', map: 'anvil_reaches', name: 'Quiet Mott', title: 'Debt-Miner · Station Nine', assetKey: 'npc_mott', icon: '🏷️', color: '#cbd5e1', accent: '#5a5048',
-    x: 44.6 * TILE, y: 48 * TILE, kind: 'npc', idleLine: 'Tag four-four-one. Owe them eleven years. Talk low.' },
+    x: ZSPOT(ZD_AR, 'mott').x, y: ZSPOT(ZD_AR, 'mott').y, kind: 'npc', idleLine: 'Tag four-four-one. Owe them eleven years. Talk low.' },
   { id: 'slagg', map: 'anvil_reaches', name: 'Slagg', title: 'Firstforged · The Scrapfield', assetKey: 'npc_slagg', icon: '🔥', color: '#fbbf24', accent: '#6a4426',
-    x: 86.4 * TILE, y: 44.4 * TILE, kind: 'npc', get idleLine() { return state.quests.completed.ar15_down ? 'THE DOOR IS OPEN. I HELD IT SHUT FOR THEM FOR NINE YEARS. NOW I HOLD IT OPEN. IT IS LIGHTER.' : 'I WAS BUILT TO HOLD A DOOR. THEY TOLD ME TO HOLD IT SHUT. I STILL REMEMBER WHO WAS ON THE OTHER SIDE.'; } },
+    x: ZSPOT(ZD_AR, 'slagg').x, y: ZSPOT(ZD_AR, 'slagg').y, kind: 'npc', get idleLine() { return state.quests.completed.ar15_down ? 'THE DOOR IS OPEN. I HELD IT SHUT FOR THEM FOR NINE YEARS. NOW I HOLD IT OPEN. IT IS LIGHTER.' : 'I WAS BUILT TO HOLD A DOOR. THEY TOLD ME TO HOLD IT SHUT. I STILL REMEMBER WHO WAS ON THE OTHER SIDE.'; } },
   { id: 'ketta', map: 'anvil_reaches', name: 'Drillwarden Ketta', title: 'Brasshollow · Trainer', assetKey: 'npc_ketta', icon: '🔨', color: '#86efac', accent: '#14532d',
-    x: 41.4 * TILE, y: 73.6 * TILE, kind: 'trainer', idleLine: 'Kova sends me her worst. I send them back up the mountain. Most of them come down again.' },
+    x: ZSPOT(ZD_AR, 'ketta').x, y: ZSPOT(ZD_AR, 'ketta').y, kind: 'trainer', idleLine: 'Kova sends me her worst. I send them back up the mountain. Most of them come down again.' },
   { id: 'bhboard', map: 'anvil_reaches', name: 'Brasshollow Notice Stone', title: "The Free Miners' Warrants", assetKey: 'npc_board', icon: '📋', color: '#38bdf8', accent: '#1e3a8a',
-    x: 39.8 * TILE, y: 68.8 * TILE, kind: 'board', idleLine: 'Carved, not pinned: the wind up here takes paper. Bounties, a lost goat, a wedding.' },
+    x: ZSPOT(ZD_AR, 'bhboard').x, y: ZSPOT(ZD_AR, 'bhboard').y, kind: 'board', idleLine: 'Carved, not pinned: the wind up here takes paper. Bounties, a lost goat, a wedding.' },
   { id: 'venn', map: 'anvil_reaches', name: 'Crag-Herbalist Venn', title: 'Brasshollow · Herbalism & Apothecary', assetKey: 'npc_venn', icon: '🌿', color: '#4ade80', accent: '#5a4a3a',
-    x: 25.6 * TILE, y: 75.4 * TILE, kind: 'npc', prof: 'herbalism', idleLine: 'Crag Sage grows where nothing else will. Bitter as a foreman, and twice as useful.' },
+    x: ZSPOT(ZD_AR, 'venn').x, y: ZSPOT(ZD_AR, 'venn').y, kind: 'npc', prof: 'herbalism', idleLine: 'Crag Sage grows where nothing else will. Bitter as a foreman, and twice as useful.' },
   { id: 'durra', map: 'anvil_reaches', name: 'Seam-Boss Durra', title: 'Brasshollow · Mining & Smithing', assetKey: 'npc_durra', icon: '⛏️', color: '#fbbf24', accent: '#6a4a3a',
-    x: 31.6 * TILE, y: 75.6 * TILE, kind: 'npc', prof: 'mining', idleLine: 'Slagsteel is what you get when the smelters run too hot. The cartel calls it waste. I call it the best blade metal in Kaldera.' },
+    x: ZSPOT(ZD_AR, 'durra').x, y: ZSPOT(ZD_AR, 'durra').y, kind: 'npc', prof: 'mining', idleLine: 'Slagsteel is what you get when the smelters run too hot. The cartel calls it waste. I call it the best blade metal in Kaldera.' },
   { id: 'maelis', map: 'anvil_reaches', name: 'Forge-Sister Maelis', title: 'Brasshollow · Essence & Hearthwright', assetKey: 'npc_maelis', icon: '🔮', color: '#c084fc', accent: '#6a241c',
-    x: 37.6 * TILE, y: 75.4 * TILE, kind: 'npc', prof: 'essence', idleLine: 'A forge mote is a hearth’s spark that forgot to go out. They gather where the smelters breathe.' },
+    x: ZSPOT(ZD_AR, 'maelis').x, y: ZSPOT(ZD_AR, 'maelis').y, kind: 'npc', prof: 'essence', idleLine: 'A forge mote is a hearth’s spark that forgot to go out. They gather where the smelters breathe.' },
   { id: 'osk_depot', map: 'millward', name: 'Signalman Osk', title: 'Coal Bunker · Millward Depot', assetKey: 'npc_osk', icon: '🚦', color: '#f87171', accent: '#1e3a8a',
     x: 5.4 * TILE, y: 28.4 * TILE, kind: 'npc', idleLine: 'That console by the chute is my old lever frame. Throw the big red one and the whole shed starts over. Don’t ask how.' }
 ];
@@ -2202,11 +2158,11 @@ const WORLD_OBJECTS = [
   ...[[64, 46.6], [70, 47.8], [76, 46.6]].map(([x, y], i) => ({ id: 'cage_' + i, map: 'millward', kind: 'cage', quest: 'tvd_crew', verb: 'Short the Cell-Lock', icon: '🔓', x: x * TILE, y: y * TILE })),
   ...MD.racks.map(([x, y], i) => ({ id: 'cellrack_' + i, map: 'millward', kind: 'cellrack', quest: 'tvd_cells', verb: 'Pull a Charged Cell', icon: '🔋', x: x * TILE, y: (y + 0.7) * TILE })),
   // v0.14 Anvil Reaches
-  ...[[64.4, 82.2], [55, 76.4], [64.6, 60.4]].map(([x, y], i) => ({ id: 'cart_' + i, map: 'anvil_reaches', kind: 'cart', quest: 'ar2_convoy', verb: 'Dump the Ore Cart', icon: '⛏️', x: x * TILE, y: y * TILE })),
-  ...[[46.6, 42.6], [53.8, 42.6], [76.8, 42.6]].map(([x, y], i) => ({ id: 'notice_' + i, map: 'anvil_reaches', kind: 'notice', quest: 'ar3_station', verb: 'Read the Notices', icon: '📄', x: x * TILE, y: y * TILE })),
-  ...[[63.6, 43.4], [66.6, 43.4], [69.6, 43.4], [72.6, 43.4]].map(([x, y], i) => ({ id: 'desk_' + i, map: 'anvil_reaches', kind: 'desk', quest: 'ar4_scrip', verb: 'Burn the Tally Book', icon: '🔥', x: x * TILE, y: y * TILE })),
-  { id: 'contract', map: 'anvil_reaches', kind: 'contract', quest: 'ar_halcyon', verb: 'Open the Strongbox', icon: '🧰', x: 68.8 * TILE, y: 38.8 * TILE },
-  ...[[45.9, 38.7], [50.9, 38.7], [72.4, 38.7], [77.6, 38.9]].map(([x, y], i) => ({ id: 'bunk_' + i, map: 'anvil_reaches', kind: 'bunk', quest: 'ar5_escape', verb: i === 3 ? 'Call Down the Pit' : 'Knock on the Bunkhouse', icon: '✊', x: x * TILE, y: y * TILE })),
+  ...ZD_AR.objs.carts.map(([x, y], i) => ({ id: 'cart_' + i, map: 'anvil_reaches', kind: 'cart', quest: 'ar2_convoy', verb: 'Dump the Ore Cart', icon: '⛏️', x: x * TILE, y: y * TILE })),
+  ...ZD_AR.objs.notices.map(([x, y], i) => ({ id: 'notice_' + i, map: 'anvil_reaches', kind: 'notice', quest: 'ar3_station', verb: 'Read the Notices', icon: '📄', x: x * TILE, y: y * TILE })),
+  ...ZD_AR.objs.desks.map(([x, y], i) => ({ id: 'desk_' + i, map: 'anvil_reaches', kind: 'desk', quest: 'ar4_scrip', verb: 'Burn the Tally Book', icon: '🔥', x: x * TILE, y: y * TILE })),
+  { id: 'contract', map: 'anvil_reaches', kind: 'contract', quest: 'ar_halcyon', verb: 'Open the Strongbox', icon: '🧰', x: ZD_AR.objs.contract[0] * TILE, y: ZD_AR.objs.contract[1] * TILE },
+  ...ZD_AR.objs.bunks.map(([x, y], i) => ({ id: 'bunk_' + i, map: 'anvil_reaches', kind: 'bunk', quest: 'ar5_escape', verb: i === 3 ? 'Call Down the Pit' : 'Knock on the Bunkhouse', icon: '✊', x: x * TILE, y: y * TILE })),
   ...[0, 2, 4].map(i => ({ id: 'stack_' + i, map: 'anvil_reaches', kind: 'stack', quest: 'ar7_stacks', verb: 'Jam the Damper', icon: '🔧', x: AR_SMELTERS[i].x + 30, y: AR_SMELTERS[i].y + 6 })),
   ...[1, 3, 4, 6].map(i => ({ id: 'core_' + i, map: 'anvil_reaches', kind: 'core', quest: 'ar11_cores', verb: 'Pull a Memory Core', icon: '🔶', x: AR_SCRAPS[i].x + 26, y: AR_SCRAPS[i].y + 8 })),
   { id: 'lift', map: 'anvil_reaches', kind: 'lift', quest: 'ar13_shafthead', verb: 'Examine the Cage Lift', icon: '⛓️', x: AR_SHAFT.x, y: AR_SHAFT.y + 30 },
@@ -2554,19 +2510,19 @@ function spawnWorldEntities() {
     if (tier === 'normal' && (e.special || kind === 'smelter' || kind === 'stalker')) e.firstSpecial = 2.5;   // their trick comes early in the fight
     state.enemies.push(e); return e; };
   const PICK = { special: { name: 'Pick Swing', every: 10, dur: 2.0 } }, DEBT = { special: { name: 'Debt Lash', every: 8, dur: 2.4 } };
-  [[70, 60], [78, 66], [88, 62], [96, 70], [106, 64], [112, 74], [84, 80], [100, 84], [72, 76], [92, 56], [44, 84], [30, 86]].forEach(([x, y], i) => A(`ar_ram_${i}`, 'Crag Ram', 'cragram', 'sprite_cragram', 12 + (i % 2), x, y, 'normal', 'neutral'));
-  [[64.8, 80.2], [55.4, 77.6], [64, 72.6], [55.2, 62], [64, 57.6], [54.4, 56]].forEach(([x, y], i) => A(`ar_convoy_${i}`, "Foremen's Guard", 'foreguard', 'sprite_foreguard', 12 + (i % 2), x, y, 'normal', 'hostile', PICK));
-  [[52, 40.4], [66, 41.6], [75, 40.4], [51.4, 44.4], [71, 48], [60, 33]].forEach(([x, y], i) => A(`ar_guard_${i}`, "Foremen's Guard", 'foreguard', 'sprite_foreguard', 13 + (i % 3), x, y, 'normal', 'hostile', PICK));
-  [[55, 44.4], [62, 47.4], [64, 45], [78, 45], [58.4, 40.6], [50.2, 41]].forEach(([x, y], i) => A(`ar_tally_${i}`, 'Deepvein Tallyman', 'tallyman', 'sprite_tallyman', 13 + (i % 3), x, y, 'normal', 'hostile', DEBT));
-  [[8, 34.6], [17, 32.2], [26, 34.6], [12, 45.4], [27, 46.6], [36, 30.6], [31.6, 30]].forEach(([x, y], i) => A(`ar_smelt_${i}`, 'Hollowforged Smelter', 'smelter', 'sprite_smelter', 14 + (i % 3), x, y, 'normal', 'hostile'));
-  [[4, 37.6], [11, 39.6], [20, 35.6], [31, 36], [33.6, 44.2], [37, 41.6], [6, 28.6], [23, 29]].forEach(([x, y], i) => A(`ar_hound_${i}`, 'Slag Hound', 'slaghound', 'sprite_slaghound', 14 + (i % 2), x, y, 'normal', 'hostile'));
-  [[92, 30], [100, 31], [110, 33.6], [117, 41], [96, 47.6], [106, 41.6], [113, 47.4], [104, 35]].forEach(([x, y], i) => { const e = A(`ar_husk_${i}`, 'Firstforged Husk', 'husk', 'sprite_husk', 15 + (i % 2), x, y, 'normal', 'hostile'); e.maxHp = e.hp = Math.round(e.maxHp * 1.25); });
-  [[10, 14], [26, 12], [38, 16], [46, 6], [74, 14], [84, 8], [94, 15], [110, 12], [116, 20], [6, 21]].forEach(([x, y], i) => A(`ar_stalk_${i}`, 'Greyspine Stalker', 'stalker', 'sprite_stalker', 16 + (i % 2), x, y, 'normal', 'hostile'));
-  [[54, 10.4], [65, 10.4], [60, 14]].forEach(([x, y], i) => A(`ar_sentry_${i}`, 'Shaft Nine Sentry', 'foreguard', 'sprite_sentry', 17, x, y, 'normal', 'hostile', PICK));
+  ZD_AR.enemies.ram.forEach(([x, y, lv], i) => A(`ar_ram_${i}`, 'Crag Ram', 'cragram', 'sprite_cragram', lv, x, y, 'normal', 'neutral'));
+  ZD_AR.enemies.convoy.forEach(([x, y, lv], i) => A(`ar_convoy_${i}`, "Foremen's Guard", 'foreguard', 'sprite_foreguard', lv, x, y, 'normal', 'hostile', PICK));
+  ZD_AR.enemies.guard.forEach(([x, y, lv], i) => A(`ar_guard_${i}`, "Foremen's Guard", 'foreguard', 'sprite_foreguard', lv, x, y, 'normal', 'hostile', PICK));
+  ZD_AR.enemies.tally.forEach(([x, y, lv], i) => A(`ar_tally_${i}`, 'Deepvein Tallyman', 'tallyman', 'sprite_tallyman', lv, x, y, 'normal', 'hostile', DEBT));
+  ZD_AR.enemies.smelt.forEach(([x, y, lv], i) => A(`ar_smelt_${i}`, 'Hollowforged Smelter', 'smelter', 'sprite_smelter', lv, x, y, 'normal', 'hostile'));
+  ZD_AR.enemies.hound.forEach(([x, y, lv], i) => A(`ar_hound_${i}`, 'Slag Hound', 'slaghound', 'sprite_slaghound', lv, x, y, 'normal', 'hostile'));
+  ZD_AR.enemies.husk.forEach(([x, y, lv], i) => { const e = A(`ar_husk_${i}`, 'Firstforged Husk', 'husk', 'sprite_husk', lv, x, y, 'normal', 'hostile'); e.maxHp = e.hp = Math.round(e.maxHp * 1.25); });
+  ZD_AR.enemies.stalk.forEach(([x, y, lv], i) => A(`ar_stalk_${i}`, 'Greyspine Stalker', 'stalker', 'sprite_stalker', lv, x, y, 'normal', 'hostile'));
+  ZD_AR.enemies.sentry.forEach(([x, y, lv], i) => A(`ar_sentry_${i}`, 'Shaft Nine Sentry', 'foreguard', 'sprite_sentry', lv, x, y, 'normal', 'hostile', PICK));
   // named rares: double health like Thornmere's, so they're worth bringing your crew for
-  [A('rare_crane', 'Tallymaster Crane', 'crane', 'sprite_crane', 15, 66.2, 40.6, 'rare', 'hostile', { castName: 'Foreclosure' }),
-   A('rare_scrapking', 'The Scrapheap King', 'scrapking', 'sprite_scrapking', 16, 112, 30.4, 'rare', 'hostile', { castName: 'Scrap Storm', castType: 'volley' }),
-   A('rare_whitemane', 'Old Whitemane', 'whitemane', 'sprite_whitemane', 17, 28, 5, 'rare', 'hostile', { castName: 'Avalanche Roar', castType: 'volley', pounce: true })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+  [A('rare_crane', 'Tallymaster Crane', 'crane', 'sprite_crane', 15, ...ZD_AR.rares.crane, 'rare', 'hostile', { castName: 'Foreclosure' }),
+   A('rare_scrapking', 'The Scrapheap King', 'scrapking', 'sprite_scrapking', 16, ...ZD_AR.rares.scrapking, 'rare', 'hostile', { castName: 'Scrap Storm', castType: 'volley' }),
+   A('rare_whitemane', 'Old Whitemane', 'whitemane', 'sprite_whitemane', 17, ...ZD_AR.rares.whitemane, 'rare', 'hostile', { castName: 'Avalanche Roar', castType: 'volley', pounce: true })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
 
   // ---- ASHEN QUARRY (v0.20 · Lv 15-18) ----
   // a notch above the Reaches (AQ_TOUGH). New tricks reuse old ones by `ai`: 'pour' (red ground under someone), 'gas' (a
@@ -4644,15 +4600,15 @@ function breakCombat() {
 // ---- v0.22 remap groundwork ----
 // Rebuilt zones keep their ground as a tile grid (src/zones/<id>.json, made by scripts/maps/*.py, read by src/zone.js).
 // ZONE_DEFS fills in as each zone is rebuilt; until then a map keeps its hand-placed layout.
-const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW, thornmere: ZD_TV };
+const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW, thornmere: ZD_TV, anvil_reaches: ZD_AR };
 const ZONE_RENDER = {};
-const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS, thornmere: TV_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
+const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS, thornmere: TV_BUILDINGS, anvil_reaches: AR_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
 const ZONE_GRIDS = {};
 const zoneGrid = id => { if (!ZONE_DEFS[id]) return null; return ZONE_GRIDS[id] || (ZONE_GRIDS[id] = Zone.loadZone(ZONE_DEFS[id], TILE)); };
 // Roads are a little quicker to walk (party and wayfarers, not enemies). Old maps: their road rectangles, rasterized once.
 const ROAD_SPEED = 1.1;
 const ROAD_RECTS = () => ({
-  anvil_reaches: AR_ROADS, ashen_quarry: [...AQ_ROADS, ...AQ_HAUL] });
+  ashen_quarry: [...AQ_ROADS, ...AQ_HAUL] });
 const roadMasks = {};
 function onRoad(id, x, y) {
   const z = zoneGrid(id); if (z) return Zone.roadAt(z, x, y);
@@ -4668,7 +4624,7 @@ function onRoad(id, x, y) {
   return tx >= 0 && ty >= 0 && tx < m.cols && !!m.a[ty * m.cols + tx];
 }
 // Each open map has a layout version. A save made on an older layout wakes you somewhere safe on the new one.
-const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 2, anvil_reaches: 1, ashen_quarry: 1 };
+const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 2, anvil_reaches: 2, ashen_quarry: 1 };
 const MAP_SAFE = {
   hearthgate: () => HG_ARRIVAL, ironhearth: () => ({ x: IH_WAYSHRINE.x, y: IH_WAYSHRINE.y + 44 }),
   whispering_woods: () => ({ x: WW_WAYSHRINE.x, y: WW_WAYSHRINE.y + 44 }), thornmere: () => ({ x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 44 }),
@@ -6416,17 +6372,7 @@ ZONE_RENDER.thornmere = () => {
   }
 };
 
-function renderAnvil(map) {
-  drawTiledArea('tile_rock', 0, 0, map.w, map.h, '#5c574f', 32);
-  drawTiledArea('tile_scree', 0, 9 * TILE, map.w, 15 * TILE, '#76705f', 32);
-  drawTiledArea('tile_snow', ...T2(AR_SNOW), '#dfe6ee', 32);
-  if (onCam(state.camera.x + 10, 9 * TILE, 80)) { ctx.fillStyle = 'rgba(223, 230, 238, 0.85)'; for (let x = Math.floor(state.camera.x / 48) * 48; x < state.camera.x + canvas.width + 48; x += 48) { const h = 8 + ((x / 48) % 3) * 7; ctx.fillRect(x, 9 * TILE, 30, h); ctx.fillRect(x + 30, 9 * TILE, 18, h * 0.5); } }
-  drawTiledArea('tile_slag', ...T2(AR_SLAG), '#2a2220', 32);
-  drawTiledArea('tile_gravel', ...T2(AR_STATION), '#3d3a3a', 32);
-  drawTiledArea('tile_scrap', ...T2(AR_SCRAP), '#4e4238', 32);
-  drawTiledArea('tile_rail', AR_STATION.x1 * TILE, 46 * TILE, (AR_STATION.x2 - AR_STATION.x1) * TILE, TILE, '#5a4a3a', 32);
-  AR_ROADS.forEach(r => drawTiledArea('tile_haulroad', ...T2(r), '#6a6255', 32));
-  drawTiledArea('tile_bh_flag', ...T2(BH_SQUARE), '#55555e', 32);
+ZONE_RENDER.anvil_reaches = () => {
   // slag pools glow and breathe
   const gp = 0.6 + Math.sin(state.time * 2.2) * 0.2;
   AR_POOLS.forEach(([x, y, r]) => {
@@ -6436,47 +6382,50 @@ function renderAnvil(map) {
     ctx.strokeStyle = 'rgba(168, 50, 26, 0.9)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = 'rgba(255, 192, 74, 0.55)'; ctx.fillRect(x * TILE - r * 0.3 + Math.sin(state.time + x) * 6, y * TILE - 2, 7, 2);
   });
-  // cliff bands: a lit lip, the rock face, a shadow at the foot; cuts where the roads climb
-  AR_CLIFFS.forEach(c => c.segs.forEach(([a, b]) => {
-    const x = a * TILE, w = (b - a) * TILE, y = c.y1 * TILE, h = (c.y2 - c.y1) * TILE;
-    if (!onCam(x + w / 2, y + h / 2, w / 2 + 80)) return;
-    drawTiledArea('tile_cliff', x, y, w, h, '#4a443c', 32);
-    ctx.fillStyle = 'rgba(140, 133, 115, 0.9)'; ctx.fillRect(x, y - 3, w, 4);
-    ctx.fillStyle = 'rgba(20, 16, 12, 0.35)'; ctx.fillRect(x, y + h, w, 8);
-    ctx.fillStyle = '#3a352f'; ctx.fillRect(x, y, 4, h); ctx.fillRect(x + w - 4, y, 4, h);
-  }));
-  AR_BOULDERS.forEach(b => { if (onCam(b.x, b.y)) drawProp('prop_boulder', b.x, b.y); });
-  AR_HEAPS.forEach(h => { if (onCam(h.x, h.y)) drawProp('prop_slagheap', h.x, h.y); });
   AR_SCRAPS.forEach(h => { if (onCam(h.x, h.y)) drawProp('prop_scrapheap', h.x, h.y); });
-  AR_CARTS_DECOR.forEach(c => { if (onCam(c.x, c.y)) drawProp('prop_orecart', c.x, c.y); });
-  // Brasshollow hearth (heals like the other town hearths) and wayshrine
-  const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
-  Atmo.addLight(BH_HEARTH.x, BH_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(BH_HEARTH.x, BH_HEARTH.y - 14);
-  ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(BH_HEARTH.x, BH_HEARTH.y, BH_HEARTH.r, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#3a3940'; ctx.fillRect(BH_HEARTH.x - 14, BH_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#c9a24a'; ctx.fillRect(BH_HEARTH.x - 16, BH_HEARTH.y - 4, 32, 4);
-  ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', BH_HEARTH.x, BH_HEARTH.y);
-  ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('BRASSHOLLOW HEARTH', BH_HEARTH.x, BH_HEARTH.y + 26);
-  drawWayshrineObj(BH_WAYSHRINE.x, BH_WAYSHRINE.y, state.wayshrines.brasshollow);
-  drawProp('prop_anvil', 29.6 * TILE, 76.2 * TILE);
-  AR_BUILDINGS.forEach(b => { if (onCam(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h))) drawBuilding(b); });
+  // Station Nine's gates: two posts and a lantern each side of every opening in the palisade
+  ['st_gate_s', 'st_gate_n', 'st_gate_w', 'st_gate_e'].forEach(k => {
+    const g = ZSPOT(ZD_AR, k); if (!onCam(g.x, g.y, 140)) return;
+    const across = k === 'st_gate_s' || k === 'st_gate_n', half = across ? 2.9 * TILE : 2.1 * TILE;
+    [-1, 1].forEach(sd => {
+      const px = across ? g.x + sd * half : g.x, py = across ? g.y : g.y + sd * half;
+      ctx.fillStyle = '#3b2418'; ctx.fillRect(px - 6, py - 34, 12, 40); ctx.fillStyle = '#7d5232'; ctx.fillRect(px - 8, py - 38, 16, 6);
+      ctx.fillStyle = '#ffb03b'; ctx.fillRect(px - 3, py - 28, 6, 8); Atmo.addLight(px, py - 24, 70, '255, 176, 59', 0.7);
+    });
+  });
+  renderZoneCommon(ZD_AR, AR_BUILDINGS, AR_LAMPS, 0);
+  // Brasshollow hearth (heals like the other town hearths), wayshrine and Durra's anvil
+  if (onCam(BH_HEARTH.x, BH_HEARTH.y, 260)) {
+    const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
+    Atmo.addLight(BH_HEARTH.x, BH_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(BH_HEARTH.x, BH_HEARTH.y - 14);
+    ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(BH_HEARTH.x, BH_HEARTH.y, BH_HEARTH.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#3a3940'; ctx.fillRect(BH_HEARTH.x - 14, BH_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#c9a24a'; ctx.fillRect(BH_HEARTH.x - 16, BH_HEARTH.y - 4, 32, 4);
+    ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', BH_HEARTH.x, BH_HEARTH.y);
+    ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('BRASSHOLLOW HEARTH', BH_HEARTH.x, BH_HEARTH.y + 26);
+    drawWayshrineObj(BH_WAYSHRINE.x, BH_WAYSHRINE.y, state.wayshrines.brasshollow);
+    const av = ZSPOT(ZD_AR, 'anvil'); drawProp('prop_anvil', av.x, av.y);
+  }
+  ctx.textAlign = 'center';
   if (onCam(AR_HEADFRAME.x, AR_HEADFRAME.y - 60, 120)) drawProp('prop_headframe', AR_HEADFRAME.x, AR_HEADFRAME.y + 2);
   if (onCam(AR_SHAFT.x, AR_SHAFT.y - 60, 140)) {
     drawProp('prop_headframe_sealed', AR_SHAFT.x, AR_SHAFT.y + 2, 2.4);
     ctx.fillStyle = '#fca5a5'; ctx.font = '800 10px Inter'; ctx.fillText(snLiftOpen() ? 'SHAFT NINE · THE CAGE RUNS' : 'SHAFT NINE · SEALED BY DEEPVEIN', AR_SHAFT.x, AR_SHAFT.y - 168);
   }
+  { const f = ZSPOT(ZD_AR, 'falls'); if (onCam(f.x, f.y, 200)) {   // the frozen fall: icicle curtains, a glint running down them
+    for (let k = 0; k < 11; k++) {
+      const x = f.x - 1.7 * TILE + k * 0.34 * TILE, len = (3.6 + ((k * 37) % 5) * 0.55) * TILE, y0 = f.y - 3.4 * TILE;
+      ctx.fillStyle = 'rgba(246, 251, 255, 0.85)'; ctx.fillRect(x, y0, 3, len); ctx.fillStyle = 'rgba(120, 160, 196, 0.55)'; ctx.fillRect(x + 3, y0 + 4, 2, len - 8);
+      ctx.fillStyle = 'rgba(246, 251, 255, 0.85)'; ctx.fillRect(x + 1, y0 + len, 1, 5);
+    }
+    const gy = f.y - 3.4 * TILE + ((state.time * 40) % (5 * TILE)); ctx.fillStyle = 'rgba(255, 255, 255, 0.7)'; ctx.fillRect(f.x - 1.2 * TILE, gy, 2.4 * TILE, 2);
+  } }
   AR_SMELTERS.forEach((p, i) => {
     if (!onCam(p.x, p.y - 50, 90)) return;
     const jam = state.objectsUsed['stack_' + i];
     drawProp('prop_smelter', p.x, p.y + 2);
     if (!jam) { const k = (state.time * 14 + i * 9) % 50; ctx.fillStyle = `rgba(90, 85, 82, ${0.45 - k / 120})`; ctx.beginPath(); ctx.arc(p.x + Math.sin(state.time + i) * 6, p.y - 116 - k, 10 + k * 0.35, 0, Math.PI * 2); ctx.fill(); }
   });
-  AR_LAMPS.forEach(l => { if (onCam(l.x, l.y) && drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = 'rgba(255, 190, 90, 0.1)'; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); } });
-  ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
-  ctx.fillText('SOUTH TO IRONHEARTH · NORTH GATE', 59.5 * TILE, 87.2 * TILE);
-  if (onCam(60 * TILE, 53.6 * TILE)) ctx.fillText('STATION NINE ↑ · DEEPVEIN COMPANY LAND', 59.5 * TILE, 54.4 * TILE);
-  if (onCam(16 * TILE, 53.6 * TILE)) ctx.fillText('SLAG TERRACES ↑', 16 * TILE, 54.2 * TILE);
-  if (onCam(50 * TILE, 69 * TILE)) ctx.fillText('← BRASSHOLLOW', 50 * TILE, 67.6 * TILE);
-}
+};
 
 // ---- v0.20 Ashen Quarry: ash rim, two benches and the pit floor; wall bands drawn as rock faces with a lit lip
 function renderQuarry(map) {
@@ -6781,8 +6730,6 @@ function renderMapTerrain() {
   if (false) {
   } else if (state.mapId === 'millward') {
     renderMillward(map);
-  } else if (state.mapId === 'anvil_reaches') {
-    renderAnvil(map);
   } else if (state.mapId === 'ashen_quarry') {
     renderQuarry(map);
   } else if (state.mapId === 'shaft_nine') {
@@ -7045,7 +6992,7 @@ function atmoFrame(camX, camY) {
   const map = MAPS[state.mapId], p = getPlayer(), id = state.mapId;
   let pit = 1, heights = 1, bandY = null;
   if (id === 'ashen_quarry' && p) { const z = subAt(map, p); pit = z && z.id === 'aq_floor' ? 1 : z && z.id === 'aq_benches' ? 0.7 : 0.3; }
-  if (id === 'anvil_reaches' && p) heights = Math.max(0.25, Math.min(1, 1 - (p.y / TILE - 12) / 30));
+  if (id === 'anvil_reaches' && p) heights = Math.max(0.25, Math.min(1, 1 - (p.y / TILE - 20) / 34));   // the snowline down to the upper cliffs
   const zgw = zoneGrid(id), isWater = zgw ? (x, y) => Zone.waterAt(zgw, x, y) : null;
   const bandH = 0;
   Atmo.frame({ active: ATMO_MAPS.has(id), mode: settings.atmo || 'full', f: (state.clock || 0) / Atmo.DAY_LEN, zone: id, t: state.time, camX, camY, W: canvas.width, H: canvas.height, mapW: map.w, mapH: map.h, pit, heights, bandY, bandH, isWater });
@@ -7265,19 +7212,9 @@ function renderMinimap(c, w, h, full) {
     }
   }
   if (state.mapId === 'anvil_reaches') {
-    R({ x1: 0, y1: 9, x2: 120, y2: 24 }, '#6c6656'); R(AR_SNOW, '#d3dce6'); R(AR_SLAG, '#2e2522'); R(AR_STATION, '#4a4646'); R(AR_SCRAP, '#5a4a3e');
-    AR_ROADS.forEach(r => R(r, '#857b68')); R(BH_SQUARE, '#6a6a74');
-    AR_CLIFFS.forEach(cl => cl.segs.forEach(([a, b]) => R({ x1: a, y1: cl.y1, x2: b, y2: cl.y2 }, '#2e2a25')));
-    AR_BUILDINGS.forEach(b => B(b, b.key === 'prop_st_office' ? '#8a2a22' : b.key === 'prop_st_bunk' ? '#5a5e68' : '#a0603a'));
     c.fillStyle = '#fb923c'; AR_SMELTERS.forEach(p => c.fillRect(p.x * sx - 1, p.y * sy - 1, full ? 4 : 2, full ? 4 : 2));
     c.fillStyle = '#fca5a5'; c.fillRect(AR_SHAFT.x * sx - 2, AR_SHAFT.y * sy - 2, full ? 6 : 3, full ? 6 : 3);
-    if (full) {
-      c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
-      c.fillText('Brasshollow', 32 * TILE * sx, 64 * TILE * sy); c.fillText('The Ore Road (Lv 12–13)', 78 * TILE * sx, 76 * TILE * sy);
-      c.fillText('Station Nine (Lv 13–15)', 62 * TILE * sx, 31 * TILE * sy); c.fillText('Slag Terraces (Lv 14–16)', 20 * TILE * sx, 27.6 * TILE * sy);
-      c.fillText('The Scrapfield (Lv 15–16)', 101 * TILE * sx, 27.6 * TILE * sy); c.fillText('Greyspine Foothills (Lv 16–17)', 90 * TILE * sx, 4 * TILE * sy);
-      c.fillStyle = '#fca5a5'; c.fillText(snLiftOpen() ? 'Shaft Nine (cage lift)' : 'Shaft Nine (sealed)', 59.5 * TILE * sx, 2.4 * TILE * sy); c.fillStyle = '#e2e8f0'; c.fillText('↓ Ironhearth', 59.5 * TILE * sx, 89 * TILE * sy);
-    }
+    if (full) { c.font = '700 12px Inter'; c.textAlign = 'center'; c.fillText(snLiftOpen() ? 'Shaft Nine (cage lift)' : 'Shaft Nine (sealed)', AR_SHAFT.x * sx, (AR_SHAFT.y - 4 * TILE) * sy); }
   }
   if (state.mapId === 'slagborn_hollow') {
     SH.walk.forEach(r => R(r, '#4a3a36')); SH.blocks.forEach(b => R(b, b.k === 'slag' ? '#f97316' : '#2a2320'));
@@ -8206,7 +8143,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.3', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.4', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8236,5 +8173,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

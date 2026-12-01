@@ -158,8 +158,49 @@ def windmill():
     return c.outline()
 
 
+def anvil_rock():
+    """Anvil Rock: the crag the Reaches are named for. A flat-topped slab with a horn to the west, a pinched waist and a
+    broad scree foot; a miners' cairn and a little brass marker on top."""
+    W, H = 72, 56
+    c = C(W, H)
+    RK = hx('#6f685c'); RK_D = hx('#4a443c'); RK_L = hx('#968d7c'); RK_DD = hx('#36312b')
+    def row(y, x0, x1, base):
+        for x in range(x0, x1):
+            n = ((x * 73856093) ^ (y * 19349663)) % 13
+            c.p(x, y, RK_L if n == 0 else RK_D if n in (3, 7, 9) else base)
+    # broad foot (scree skirt)
+    for y in range(42, 56):
+        hw = 22 + (y - 42) * 9 // 13
+        row(y, 36 - hw, 36 + hw, RK_D if y > 50 else RK)
+    # pinched waist
+    for y in range(26, 42):
+        k = abs(y - 34)
+        hw = 12 + k * k // 10
+        row(y, 38 - hw, 38 + hw, RK)
+        c.p(38 + hw - 1, y, RK_DD); c.p(38 + hw - 2, y, RK_D)
+    # the face: a flat top slab with the horn tapering west
+    for y in range(12, 26):
+        row(y, 18, 66, RK)
+        c.p(65, y, RK_DD); c.p(64, y, RK_D)
+    for y in range(12, 25):   # the horn: a wedge tapering to a point at the west
+        x0 = 2 + (15 - y) * 16 // 3 if y < 15 else 2 if y < 18 else 2 + (y - 17) * 16 // 7
+        row(y, max(1, x0), 18, RK)
+    c.r(12, 12, 54, 2, RK_L); c.r(14, 11, 50, 1, hx('#b3a993'))
+    c.r(18, 25, 48, 1, RK_DD)
+    for x in range(22, 64, 9): c.r(x, 16, 1, 7, RK_D)   # strata cracks
+    for x in range(26, 52, 7): c.r(x, 31, 1, 6, RK_D)
+    # cairn + brass marker on the top
+    for i, (cx, cy, w) in enumerate([(44, 8, 8), (45, 5, 6), (46, 3, 4)]):
+        c.r(cx, cy, w, 3, STONE if i % 2 else STONE_L); c.r(cx, cy + 2, w, 1, STONE_D)
+    c.r(56, 3, 1, 8, IRON); c.r(56, 3, 5, 3, hx('#c9a24a')); c.p(57, 4, hx('#fde68a'))
+    # a little snow on the lip
+    for x in range(14, 62, 5): c.r(x, 11, 3, 1, hx('#e8eef4'))
+    return c.outline()
+
+
 ART = {'ih_waterwheel.png': waterwheel, 'ih_pilings.png': pilings, 'ih_banner.png': banner,
-       'ww_hollowtree.png': hollow_tree, 'ww_stones.png': standing_stones, 'ww_ruintower.png': ruin_tower, 'ww_lookout.png': lookout, 'tv_windmill.png': windmill}
+       'ww_hollowtree.png': hollow_tree, 'ww_stones.png': standing_stones, 'ww_ruintower.png': ruin_tower, 'ww_lookout.png': lookout, 'tv_windmill.png': windmill,
+       'ar_anvilrock.png': anvil_rock}
 
 
 def gen_all():
