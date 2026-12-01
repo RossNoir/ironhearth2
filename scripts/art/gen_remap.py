@@ -133,8 +133,33 @@ def lookout():
     return c.outline()
 
 
+def windmill():
+    """Bramblewick's windmill: a whitewashed tower, thatch cap, four lattice sails (one torn by the blight-wind)."""
+    W, H = 52, 70
+    c = C(W, H)
+    PL = hx('#d9c8a2'); PL_D = hx('#b3a07a'); TH = hx('#b08a4a'); TH_D = hx('#7a5a2e')
+    for y in range(30, 68):   # tapering tower
+        hw = 9 + (y - 30) * 4 // 38
+        c.r(26 - hw, y, hw * 2, 1, PL); c.p(26 - hw, y, PL_D); c.p(25 + hw, y, PL_D)
+    c.r(23, 56, 6, 12, hx('#5a3820')); c.r(24, 57, 4, 11, hx('#6a4228')); c.r(21, 40, 4, 4, hx('#2a1b12')); c.p(22, 41, hx('#ffd27a'))
+    for i in range(9): c.r(26 - 10 - i // 2 + i, 22 + i, 20 - i * 2 + i, 1, TH if i % 2 else TH_D)
+    c.r(15, 30, 22, 2, TH_D)
+    import math as _m
+    hub = (26, 26)
+    for k, a in enumerate((35, 125, 215, 305)):
+        r = _m.radians(a)
+        for t in range(2, 25):
+            x, y = round(hub[0] + _m.cos(r) * t), round(hub[1] + _m.sin(r) * t)
+            c.p(x, y, BARK_D)
+            if t > 5 and not (k == 2 and t > 16):
+                for d in (2, 4):
+                    c.p(round(x - _m.sin(r) * d), round(y + _m.cos(r) * d), hx('#e8dcc0') if t % 3 else BARK)
+    c.e(23, 23, 29, 29, IRON); c.p(25, 25, IRON_L)
+    return c.outline()
+
+
 ART = {'ih_waterwheel.png': waterwheel, 'ih_pilings.png': pilings, 'ih_banner.png': banner,
-       'ww_hollowtree.png': hollow_tree, 'ww_stones.png': standing_stones, 'ww_ruintower.png': ruin_tower, 'ww_lookout.png': lookout}
+       'ww_hollowtree.png': hollow_tree, 'ww_stones.png': standing_stones, 'ww_ruintower.png': ruin_tower, 'ww_lookout.png': lookout, 'tv_windmill.png': windmill}
 
 
 def gen_all():

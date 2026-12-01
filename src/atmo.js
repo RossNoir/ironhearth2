@@ -101,12 +101,26 @@ const lights = [];
 export const frameOn = () => F.on;
 export const shadeOn = () => F.shade;
 const NUM = ['rain', 'mist', 'band', 'steam', 'grit', 'snow', 'ash', 'fallow', 'haze', 'tintA'];
+
+// v0.22.3: rivers run any which way now, so river effects ask the zone grid where the water is.
+// Returns screen points over water, anchored to a world lattice of `step` px (jittered, so it doesn't read as a grid).
+function waterPts(step, seed, margin) {
+  const out = [], iw = F.isWater; if (!iw) return out;
+  const x0 = Math.floor((F.camX - margin) / step), x1 = Math.ceil((F.camX + F.W + margin) / step);
+  const y0 = Math.floor((F.camY - margin) / step), y1 = Math.ceil((F.camY + F.H + margin) / step);
+  for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
+    const k = Math.abs(gx * 73856 + gy * 19349 + seed), wx = (gx + rnd(k)) * step, wy = (gy + rnd(k + 7)) * step;
+    if (iw(wx, wy)) out.push([wx - F.camX, wy - F.camY, k]);
+  }
+  return out;
+}
+
 export function frame(o) {
-  // o: { active, mode, f, zone, t, camX, camY, W, H, mapW, mapH, pit, heights, bandY }
+  // o: { active, mode, f, zone, t, camX, camY, W, H, mapW, mapH, pit, heights, bandY, bandH, isWater(x, y) }
   lights.length = 0; smokes.length = 0; sparks.length = 0;
   F.on = !!o.active && o.mode !== 'off';
   if (!F.on) { F.shade = F.lit = false; return F; }
-  F.full = o.mode === 'full'; F.t = o.t; F.camX = o.camX; F.camY = o.camY; F.W = o.W; F.H = o.H; F.mapW = o.mapW; F.mapH = o.mapH; F.zone = o.zone; F.bandY = o.bandY; F.bandH = o.bandH || 0; F.pit = o.pit ?? 1; F.heights = o.heights ?? 1;
+  F.full = o.mode === 'full'; F.t = o.t; F.camX = o.camX; F.camY = o.camY; F.W = o.W; F.H = o.H; F.mapW = o.mapW; F.mapH = o.mapH; F.zone = o.zone; F.bandY = o.bandY; F.bandH = o.bandH || 0; F.isWater = o.isWater || null; F.pit = o.pit ?? 1; F.heights = o.heights ?? 1;
   const g = kf(GRADE, o.f), s = kf(SUN, o.f);
   // weather blend (from -> to over FADE seconds)
   const st = wx[o.zone], A = WX[st ? st.from : 'clear'], B = WX[st ? st.to : 'clear'], bt = st ? st.t : 1;
@@ -272,7 +286,14 @@ export function apply(ctx) {
           ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
         }
       }
-      if (dm.flies && F.bandY != null) {   // dragonflies darting over the river and the fields beside it
+      if (dm.flies && F.isWater) {   // dragonflies darting over the water and the banks beside it
+        waterPts(300, 1800, 120).forEach(([hx, hy, k], i) => {
+          const x = hx + Math.sin(t * 0.8 + k) * 50 + Math.sign(Math.sin(t * 2.3 + k * 3)) * 16, y = hy + Math.cos(t * 1.1 + k) * 24 - 10;
+          ctx.globalAlpha = d; ctx.fillStyle = k % 2 ? '#2dd4bf' : '#60a5fa'; ctx.fillRect(x - 3, y, 7, 2);
+          ctx.globalAlpha = 0.55 * d * (Math.sin(t * 40 + k) * 0.5 + 0.5); ctx.fillStyle = '#e0f2fe'; ctx.fillRect(x - 2, y - 3, 2, 3); ctx.fillRect(x + 1, y - 3, 2, 3);
+        });
+        ctx.globalAlpha = 1;
+      } else if (dm.flies && F.bandY != null) {   // dragonflies darting over the river and the fields beside it
         const by = F.bandY - camY;
         if (by > -200 && by < H + 200) for (let i = 0; i < 7; i++) {
           const hx = mod(rnd(i + 1800) * 2600 - camX, W + 100) - 50, hy = by + (rnd(i + 1810) - 0.5) * 220;
@@ -304,16 +325,17 @@ export function apply(ctx) {
     if (w.haze > 0.005) { ctx.fillStyle = `rgba(${w.hazeC.map(Math.round)}, ${w.haze})`; ctx.fillRect(0, 0, W, H); }
     // mist: drifting banks (a river band in Thornmere, everywhere in the Woods)
     if (w.mist > 0.01) {
-      const blob = softBlob(false), band = F.bandY != null && w.band > 0.01 ? F.bandY - camY : null;
+      const onWater = F.isWater && w.band > 0.01, blob = softBlob(false), band = !onWater && F.bandY != null && w.band > 0.01 ? F.bandY - camY : null;
       ctx.globalAlpha = 0.42 * w.mist;
-      for (let i = 0; i < 12; i++) {
+      if (onWater) waterPts(200, 3100, 260).forEach(([x, y, k]) => { ctx.globalAlpha = 0.5 * w.mist; ctx.drawImage(blob, x - 260 + mod(t * (9 + (k % 4) * 3), 120) - 60, y - 75, 520, 150); });
+      else for (let i = 0; i < 12; i++) {
         const span = W + 700, fx = mod(i * 271 + t * (9 + (i % 4) * 3) - camX * 1, span) - 350;
         const fy = band != null ? band + Math.sin(i * 1.7 + t * 0.3) * 40 - 30 + (i % 3) * 30 : mod(i * 157 - camY, H + 300) - 150 + Math.sin(i + t * 0.2) * 30;
         if (band != null && (fy < -150 || fy > H + 150)) continue;
         ctx.drawImage(blob, fx - 260, fy - 75, 520, 150);
       }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = `rgba(214, 222, 234, ${0.13 * w.mist * (band != null ? 0.6 : 1)})`; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = `rgba(214, 222, 234, ${0.13 * w.mist * (band != null || onWater ? 0.6 : 1)})`; ctx.fillRect(0, 0, W, H);
     }
     // steam & smog: puffs drifting up out of the streets
     if (w.steam > 0.01) {
@@ -399,7 +421,15 @@ export function apply(ctx) {
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }
-    if (F.mood && F.mood.glints && F.dm > 0.02 && F.bandY != null) {   // sun glinting on the river
+    if (F.mood && F.mood.glints && F.dm > 0.02 && F.isWater) {   // sun glinting on the water, wherever it runs
+      const g = glow('255, 246, 214'); ctx.globalCompositeOperation = 'lighter';
+      for (const [x0, y0, k] of waterPts(44, 2100, 0)) {
+        const tw = Math.pow(Math.max(0, Math.sin(t * (1.5 + rnd(k + 1) * 2) + k * 0.37)), 6); if (tw < 0.05) continue;
+        const x = x0 + Math.sin(t * 0.3 + k) * 6, y = y0;
+        ctx.globalAlpha = tw * F.dm; ctx.drawImage(g, x - 9, y - 5, 18, 10); ctx.fillStyle = '#fffbe6'; ctx.fillRect(x - 3, y, 7, 1); ctx.fillRect(x, y - 2, 1, 5);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    } else if (F.mood && F.mood.glints && F.dm > 0.02 && F.bandY != null) {   // sun glinting on the river
       const top = F.bandY - F.bandH / 2 - camY, g = glow('255, 246, 214'); ctx.globalCompositeOperation = 'lighter';
       if (top > -F.bandH && top < H) for (let i = 0; i < 90; i++) {
         const tw = Math.pow(Math.max(0, Math.sin(t * (1.5 + rnd(i + 2100) * 2) + i * 4.7)), 6); if (tw < 0.05) continue;

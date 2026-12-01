@@ -8,6 +8,7 @@ import * as Zone from './zone.js';
 import ZD_IH from './zones/ironhearth.json';
 import ZD_HG from './zones/hearthgate.json';
 import ZD_WW from './zones/whispering_woods.json';
+import ZD_TV from './zones/thornmere.json';
 import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 
@@ -119,6 +120,7 @@ const ASSET_MANIFEST = [
   { key: 'prop_ih_banner', category: 'props', label: 'Open Hearth Banner', path: './assets/props/ih_banner.png', sizeHint: '14×34' },
   { key: 'prop_ww_hollowtree', category: 'props', label: 'The Old Hollow Tree', path: './assets/props/ww_hollowtree.png', sizeHint: '66×76' },
   { key: 'prop_ww_stones', category: 'props', label: 'Standing Stones', path: './assets/props/ww_stones.png', sizeHint: '58×30' },
+  { key: 'prop_tv_windmill', category: 'props', label: 'Bramblewick Windmill',  path: './assets/props/tv_windmill.png', sizeHint: '52×70' },
   { key: 'prop_ww_ruintower', category: 'props', label: 'Fallen Ranger Tower', path: './assets/props/ww_ruintower.png', sizeHint: '40×52' },
   { key: 'prop_ww_lookout', category: 'props', label: "Hunter's Lookout", path: './assets/props/ww_lookout.png', sizeHint: '34×50' },
   { key: 'prop_pylon',     category: 'props', label: 'Meridian Pylon',      path: './assets/props/pylon.png',     sizeHint: '18×46' },
@@ -439,18 +441,9 @@ const MAPS = {
     subzones: zsubs(ZD_HG)
   },
   thornmere: {
-    id: 'thornmere', name: 'Thornmere Vale', subtitle: 'Open Hearth Farmland (Lv 7–12)',
-    cols: 120, rows: 84, w: 120 * TILE, h: 84 * TILE, dotColor: '#a3e635',
-    subzones: [
-      { id: 'tv_crossing', name: 'Thornmere Crossing', sub: "Reeve's Hall, Millrace Inn & Wayshrine", x1: 40 * TILE, y1: 10 * TILE, x2: 84 * TILE, y2: 37 * TILE },
-      { id: 'tv_ridge',    name: 'Pylon Ridge',        sub: 'Meridian Grid Line (Lv 8–10)',           x1: 64 * TILE, y1: 0, x2: 120 * TILE, y2: 36 * TILE },
-      { id: 'tv_yard',     name: 'Millward Yard',      sub: 'Seized Open Hearth Rail Depot (Lv 10–11)', x1: 84 * TILE, y1: 48 * TILE, x2: 120 * TILE, y2: 84 * TILE },
-      { id: 'tv_seep',     name: 'Seep Holding',       sub: 'Meridian Fallow Dump (Lv 10–11)',        x1: 52 * TILE, y1: 52 * TILE, x2: 84 * TILE, y2: 84 * TILE },
-      { id: 'tv_farms',    name: 'Bramblewick Farms',  sub: 'Blighted Fields (Lv 7–9)',               x1: 0, y1: 48 * TILE, x2: 50 * TILE, y2: 84 * TILE },
-      { id: 'tv_millrace', name: 'The Mill-Race',      sub: 'Old Mill & River Banks (Lv 8–9)',        x1: 0, y1: 29 * TILE, x2: 50 * TILE, y2: 48 * TILE },
-      { id: 'tv_meadow',   name: 'North Meadow',       sub: 'Sheep Pasture & Briar Wolves (Lv 6–7)',  x1: 0, y1: 0, x2: 47 * TILE, y2: 29 * TILE },
-      { id: 'tv_road',     name: 'The Vale Road',      sub: 'Thornmere Vale',                          x1: 0, y1: 0, x2: 120 * TILE, y2: 84 * TILE }
-    ]
+    id: 'thornmere', name: 'Thornmere Vale', subtitle: 'Open Hearth Farmland (Lv 6–12)',
+    cols: ZD_TV.cols, rows: ZD_TV.rows, w: ZD_TV.cols * TILE, h: ZD_TV.rows * TILE, dotColor: '#a3e635',
+    subzones: zsubs(ZD_TV)
   },
   slagborn_hollow: {
     id: 'slagborn_hollow', name: 'Slagborn Hollow', subtitle: 'Dungeon (Lv 6–8 · Hard 10–12)', dungeon: true,
@@ -562,73 +555,20 @@ const HG_INN_DOOR = ZSPOT(ZD_HG, 'inn_door');
 const HG_LAMPS = ZPTS(ZD_HG.lamps);
 const HG_ARRIVAL = ZSPOT(ZD_HG, 'arrival');
 
-// ---------------- THORNMERE VALE (Lv 7-12, tile coords) ----------------
-// Farm valley south of the Woods. A mill-race river cuts it east-west (two bridges). Crossing hub top-centre,
-// Meridian's Pylon Ridge north-east, Millward Yard (seized depot) south-east, the Seep dump south-centre, farms south-west.
-const TV_ROADS = [
-  { x1: 58, y1: 0, x2: 62, y2: 44 },     // vale road: Woods rockslide -> Crossing -> river bridge -> river road
-  { x1: 8, y1: 44, x2: 112, y2: 47 },    // river road (south bank), mill <-> yard
-  { x1: 62, y1: 15, x2: 120, y2: 18 },   // ridge road under the pylons (v0.20: on east to Ashen Quarry)
-  { x1: 42, y1: 15, x2: 58, y2: 18 },    // Crossing back lane (v0.19: on west to Tobin's stone yard)
-  { x1: 100, y1: 18, x2: 104, y2: 52 },  // ridge -> east bridge -> Millward Yard
-  { x1: 22, y1: 47, x2: 26, y2: 80 },    // farm track (Bramblewick)
-  { x1: 17, y1: 64, x2: 32, y2: 66 },    // farmyard
-  { x1: 66, y1: 47, x2: 70, y2: 58 }     // gravel cut down to the Seep
-];
-const TV_SQUARE = { x1: 48, y1: 23, x2: 74, y2: 32 };   // v0.19: the square grew; the quest givers moved out to their own places
-// v0.19 Thornmere Crossing: everyone has a place of their own around the square (tile coords)
-const TV_TOWN = { x1: 40, y1: 10, x2: 84, y2: 37 };
-const TV_MILITIA = { x1: 75.5, y1: 24.2, x2: 82.6, y2: 31.8 };   // Brask's fenced yard, open on the square side
-const TV_DECOR = [   // [prop, x, bottom y, solid?]
-  ['prop_tv_dummy', 77.6, 27.6], ['prop_tv_dummy', 80.4, 27.6], ['prop_tv_dummy', 79.0, 30.8], ['prop_tv_rack', 81.5, 25.9, true],
-  ['prop_tv_wagon', 65.6, 35.9, true], ['prop_tv_wagon_b', 69.6, 34.9, true], ['prop_tv_crates', 71.6, 36.2, true],
-  ['prop_tv_herbbed', 43.4, 30.9], ['prop_tv_herbbed_b', 46.6, 30.9], ['prop_tv_herbbed_b', 43.4, 32.7], ['prop_tv_herbbed', 46.6, 32.7],
-  ['prop_tv_forge', 46.4, 21.6, true], ['prop_tv_stones', 42.6, 21.9, true], ['prop_tv_stones', 43.4, 19.9, true], ['prop_anvil', 44.6, 22.4],
-  ['prop_tv_lamprack', 50.2, 36.1, true]
-].map(([k, x, y, s]) => ({ k, x: x * TILE, y: y * TILE, solid: !!s }));
-const TV_CAMPFIRE = { x: 63.4 * TILE, y: 35.2 * TILE };
-const TV_RIVER = { y1: 37, y2: 40 };
-const TV_BRIDGES = [{ x1: 58, x2: 62 }, { x1: 100, x2: 104 }];
-const TV_FIELDS = [{ x1: 6, y1: 50, x2: 20, y2: 60, blight: false }, { x1: 30, y1: 50, x2: 46, y2: 60, blight: true },
-  { x1: 6, y1: 67, x2: 20, y2: 80, blight: true }, { x1: 30, y1: 67, x2: 46, y2: 80, blight: true }];
-const TV_SEEP = { x1: 53, y1: 55, x2: 83, y2: 83 };
-const TV_YARD = { x1: 84, y1: 50, x2: 120, y2: 84 };
-const TV_TRACKS = [61, 66];
-const TV_POOLS = [[60, 64, 64], [72, 70, 84], [64, 77, 58], [77, 60, 50]];
-const TV_PYLONS = [[68, 14.6], [76, 14.6], [84, 14.6], [92, 14.6], [106, 14.6], [113, 21], [113, 30]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const TV_BUILDINGS = [
-  mkB('prop_house_2', 49, 15), mkB('prop_house_0', 52.5, 15), mkB('prop_house_1', 63, 15), mkB('prop_house_2', 66.5, 15),
-  mkB('prop_vale_inn', 51.5, 23, { label: 'THE MILLRACE INN', color: '#fde68a' }),
-  mkB('prop_store', 63, 23, { label: 'CROSSING STORE', color: '#fde68a' }),
-  mkB('prop_tv_hall', 67.8, 23, { label: 'REEVE’S HALL', color: '#bef264' }),
-  mkB('prop_tv_cottage', 43, 28.6, { label: 'HEDGEWIFE’S COTTAGE', color: '#86efac' }),
-  mkB('prop_tv_workshop', 51.7, 36.2, { label: 'ISELLE’S LAMPWORKS', color: '#fde68a' }),
-  mkB('prop_mill', 14, 44, { label: 'MILL-RACE MILL', color: '#d6d3d1' }),
-  mkB('prop_house_2', 18, 64), mkB('prop_barn', 27, 64, { label: 'BRAMBLEWICK FARM', color: '#fde68a' }),
-  mkB('prop_shed_1', 80, 44), mkB('prop_depot', 100, 60, { label: 'MILLWARD DEPOT · SEALED BY MERIDIAN', color: '#7dd3fc' })
-];
-const TV_INN_DOOR = { x: 51.5 * TILE + 76, y: 23 * TILE + 18 };
-const TV_STORE_DOOR = { x: 63 * TILE + 56, y: 23 * TILE + 18 };
-const TV_HEARTH = { x: 64.6 * TILE, y: 28.6 * TILE, r: 58 };
-const TV_FROM_IH = { x: 64 * TILE, y: 1.7 * TILE };   // v0.22.1: until Thornmere is rebuilt, the Vale Road from Ironhearth's South Gate comes in at the top, beside the Woods road
-const TV_WAYSHRINE = { x: 55 * TILE, y: 27.4 * TILE, r: 30, map: 'thornmere', name: 'Thornmere Crossing Wayshrine' };
-const TV_LAMPS = [[49, 32.2], [57.3, 32.2], [62.7, 32.2], [73.4, 32.2], [57.3, 21.6], [62.7, 21.6], [57.3, 14.6], [62.7, 14.6], [74.6, 23.6], [48.2, 23.8], [47.8, 18.8], [74.8, 27.2]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const TV_HAY = [[23, 62], [31.5, 63.6], [8, 62.5], [12, 63], [33, 48.6]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const TV_THORNS = [[29, 52], [47, 55], [29, 70], [47, 72], [5, 72], [21, 76], [52, 60], [53, 70], [84, 64], [52, 79], [40, 63], [12, 64.5]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const TV_DRUMS = [[57, 62], [63, 69], [70, 61], [75, 74], [80, 67], [59, 78], [68, 81], [79, 57]].map(([x, y]) => ({ x: x * TILE, y: y * TILE }));
-const TV_SIGNAL = { x: 84.8 * TILE, y: 50 * TILE };
-const TV_TREES = [];
-(function seedValeTrees() {
-  let sd = 77; const rand = () => { sd = (sd * 16807) % 2147483647; return (sd - 1) / 2147483646; };
-  const inR = (tx, ty, r, m = 0) => tx >= r.x1 - m && tx <= r.x2 + m && ty >= r.y1 - m && ty <= r.y2 + m;
-  for (let i = 0; i < 260; i++) {
-    const tx = 2 + Math.floor(rand() * 116), ty = 2 + Math.floor(rand() * 80), r = 22 + Math.floor(rand() * 10);
-    if (TV_ROADS.some(q => inR(tx, ty, q, 2)) || inR(tx, ty, { x1: 40, y1: 10, x2: 84, y2: 37 }) || (ty >= TV_RIVER.y1 - 2 && ty <= TV_RIVER.y2 + 1)) continue;
-    if (TV_FIELDS.some(f => inR(tx, ty, f, 1)) || inR(tx, ty, TV_SEEP, 1) || inR(tx, ty, TV_YARD, 1) || inR(tx, ty, { x1: 12, y1: 40, x2: 34, y2: 66 })) continue;
-    if (inR(tx, ty, { x1: 64, y1: 6, x2: 118, y2: 34 }) && rand() < 0.75) continue;   // the ridge is mostly cleared for the pylons
-    TV_TREES.push({ x: tx * TILE, y: ty * TILE, r });
-  }
-})();
+// ---------------- THORNMERE VALE (v0.22.3: from src/zones/thornmere.json) ----------------
+// The Crossing stands in the wedge where Mosswater Creek and the Emberrun meet; below them runs the River Thorn.
+const TV_MILITIA = (([x1, y1, x2, y2]) => ({ x1, y1, x2, y2 }))(ZD_TV.militia.rect);   // Brask's fenced yard, open on the west
+const TV_CAMPFIRE = ZSPOT(ZD_TV, 'campfire');
+const TV_POOLS = ZD_TV.pools;
+const TV_PYLONS = ZPTS(ZD_TV.pylons.at);
+const TV_BUILDINGS = zBuildings(ZD_TV);
+const TV_INN_DOOR = ZSPOT(ZD_TV, 'inn_door');
+const TV_STORE_DOOR = ZSPOT(ZD_TV, 'store_door');
+const TV_HEARTH = { ...ZSPOT(ZD_TV, 'hearth'), r: 58 };
+const TV_FROM_IH = ZSPOT(ZD_TV, 'gate_ih');
+const TV_WAYSHRINE = { ...ZSPOT(ZD_TV, 'wayshrine'), r: 30, map: 'thornmere', name: 'Thornmere Crossing Wayshrine' };
+const TV_LAMPS = ZPTS(ZD_TV.lamps);
+const TV_TREES = ZD_TV.trees.map(([tx, ty, r]) => ({ x: tx * TILE, y: ty * TILE, r }));
 // Woods side: the south branch runs on past Cinder Run to the rockslide (and the vale road beyond it)
 const WW_SLIDE = ZSPOT(ZD_WW, 'slide');
 const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.active.tv1_slide && state.quests.active.tv1_slide.progress.rubble >= 3));
@@ -647,7 +587,7 @@ const NODE_FIELDS = {
       ww_grimfang: [[['hearthbloom', 1]], [['tin', 1]], [['glow', 1]]], ww_cinder: [[['hearthbloom', 1]], [['tin', 2], ['copper', 1]], [['glow', 2], ['ember', 1]]],
       ww_deep: [[['hearthbloom', 1]], [['copper', 1], ['tin', 1]], [['ember', 1], ['glow', 1]]], ww_meadows: [[['hearthbloom', 1]], [['copper', 1]], [['ember', 1]]],
       ww_road: [[['hearthbloom', 1]], [['copper', 2], ['tin', 1]], [['ember', 3], ['glow', 2]]] } },
-  thornmere: { n: 32, roads: () => TV_ROADS, no: ['tv_crossing'], start: () => TV_WAYSHRINE, avoid: () => TV_FIELDS, extra: (tx, ty) => ty >= TV_RIVER.y1 - 2 && ty <= TV_RIVER.y2 + 1.5,
+  thornmere: { n: 44, roads: () => [], no: ['tv_crossing'], start: () => TV_WAYSHRINE, avoid: () => [], extra: (tx, ty) => { const c = Zone.cellAt(zoneGrid('thornmere'), tx * TILE, ty * TILE); return !!c && (c.tile === 'tile_field' || c.tile === 'tile_field_blight' || c.tile === 'tile_rail'); },
     zones: { tv_meadow: [[['valebloom', 1]], [['iron', 3], ['tin', 2]], [['vale', 3], ['glow', 2]]], tv_millrace: [[['valebloom', 1]], [['iron', 1]], [['vale', 1]]],
       tv_farms: [[['blightcap', 1], ['valebloom', 1]], [['iron', 1]], [['vale', 1]]], tv_ridge: [[['valebloom', 1]], [['iron', 1]], [['vale', 1]]],
       tv_seep: [[['blightcap', 1]], [['silver', 1], ['iron', 1]], [['vale', 1], ['hearthglass', 1]]], tv_yard: [[['blightcap', 1]], [['silver', 1]], [['hearthglass', 1]]],
@@ -988,12 +928,10 @@ const SOLIDS = {
   millward: MD_SOLIDS,
   anvil_reaches: AR_SOLIDS,
   ashen_quarry: AQ_SOLIDS,
-  thornmere: TV_BUILDINGS.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
-    .concat([[0, 58], [62, 100], [104, 120]].map(([a, b]) => ({ x: a * TILE, y: TV_RIVER.y1 * TILE - 6, w: (b - a) * TILE, h: (TV_RIVER.y2 - TV_RIVER.y1) * TILE - 4 })))
+  thornmere: zoneSolids(ZD_TV, TV_BUILDINGS)   // water is solid in the grid
     .concat(TV_PYLONS.map(p => ({ x: p.x - 14, y: p.y - 10, w: 28, h: 10 })))
-    .concat(TV_DECOR.filter(d => d.solid).map(d => ({ x: d.x - 22, y: d.y - 14, w: 44, h: 12 })))
     .concat([[TV_MILITIA.x1, TV_MILITIA.y1, TV_MILITIA.x2, TV_MILITIA.y1], [TV_MILITIA.x1, TV_MILITIA.y2, TV_MILITIA.x2, TV_MILITIA.y2], [TV_MILITIA.x2, TV_MILITIA.y1, TV_MILITIA.x2, TV_MILITIA.y2],
-      [TV_MILITIA.x1, TV_MILITIA.y1, TV_MILITIA.x1, 26.6], [TV_MILITIA.x1, 29.6, TV_MILITIA.x1, TV_MILITIA.y2]].map(([a, b, c2, d]) => ({ x: a * TILE - 3, y: b * TILE - 8, w: (c2 - a) * TILE + 6, h: (d - b) * TILE + 10 }))),
+      [TV_MILITIA.x1, TV_MILITIA.y1, TV_MILITIA.x1, TV_MILITIA.y1 + 2.6], [TV_MILITIA.x1, TV_MILITIA.y1 + 5.4, TV_MILITIA.x1, TV_MILITIA.y2]].map(([a, b, c2, d]) => ({ x: a * TILE - 3, y: b * TILE - 8, w: (c2 - a) * TILE + 6, h: (d - b) * TILE + 10 }))),
   hearthgate: zoneSolids(ZD_HG, HG_BUILDINGS).concat([{ x: HG_TRAIN.x, y: HG_TRAIN.y + 30, w: HG_TRAIN.w, h: HG_TRAIN.h - 30 }])
 };
 const INNS = {
@@ -1022,13 +960,13 @@ const PORTALS = [
   { id: 'ww_to_sh', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'hollow_door').x, y: ZSPOT(ZD_WW, 'hollow_door').y, r: 36, toMap: 'slagborn_hollow',  toX: SH.entry.x, toY: SH.entry.y, label: '[E / A] Enter Slagborn Hollow (Lv 6–8)',    pill: '[E / A] Slagborn Hollow',  icon: '⛏️' },
   { id: 'ih_to_hg', map: 'ironhearth',       x: ZSPOT(ZD_IH, 'gate_east').x, y: ZSPOT(ZD_IH, 'gate_east').y, r: 36, toMap: 'hearthgate',       toX: ZSPOT(ZD_HG, 'in_west').x, toY: ZSPOT(ZD_HG, 'in_west').y, label: '[E / A] East Gate to Hearthgate Rail Yard',  pill: '[E / A] Rail Yard', icon: '🚂' },
   { id: 'hg_to_ih', map: 'hearthgate',       x: ZSPOT(ZD_HG, 'gate_west').x, y: ZSPOT(ZD_HG, 'gate_west').y, r: 36, toMap: 'ironhearth',       toX: ZSPOT(ZD_IH, 'in_east').x, toY: ZSPOT(ZD_IH, 'in_east').y, label: '[E / A] Enter Ironhearth (East Gate)',      pill: '[E / A] Ironhearth', icon: '🏰' },
-  { id: 'ww_to_tv', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'gate_tv').x, y: ZSPOT(ZD_WW, 'gate_tv').y, r: 36, toMap: 'thornmere', toX: 60 * TILE, toY: 4.6 * TILE, label: '[E / A] Take the vale road to Thornmere Vale (Lv 7–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
+  { id: 'ww_to_tv', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'gate_tv').x, y: ZSPOT(ZD_WW, 'gate_tv').y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_ww').x, toY: ZSPOT(ZD_TV, 'in_ww').y, label: '[E / A] Take the vale road to Thornmere Vale (Lv 7–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
     locked: () => !slideClear(), lockedLabel: 'Rockslide: the vale road is blocked', lockedMsg: '🪨 The rockslide still blocks the vale road. Lamplighter Tessa at Ranger’s Rest knows who’s clearing it.' },
-  { id: 'tv_to_ww', map: 'thornmere',        x: 60 * TILE, y: 1.7 * TILE, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_tv').x, toY: ZSPOT(ZD_WW, 'in_tv').y, label: '[E / A] North to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
+  { id: 'tv_to_ww', map: 'thornmere',        x: ZSPOT(ZD_TV, 'gate_ww').x, y: ZSPOT(ZD_TV, 'gate_ww').y, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_tv').x, toY: ZSPOT(ZD_WW, 'in_tv').y, label: '[E / A] North to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
   { id: 'sh_to_ww', map: 'slagborn_hollow',  x: SH.exit.x, y: SH.exit.y, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_hollow').x, toY: ZSPOT(ZD_WW, 'in_hollow').y, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' },
-  { id: 'tv_to_md', map: 'thornmere', x: 99.1 * TILE, y: 61.6 * TILE, r: 30, toMap: 'millward', toX: MD.entry.x, toY: MD.entry.y, label: '[E / A] Drop down the coal chute: Millward Depot (Lv 10–12 · party of 3)', pill: '[E / A] Coal Chute', icon: '⛏️', dungeon: true,
+  { id: 'tv_to_md', map: 'thornmere', x: ZSPOT(ZD_TV, 'chute').x, y: ZSPOT(ZD_TV, 'chute').y, r: 30, toMap: 'millward', toX: MD.entry.x, toY: MD.entry.y, label: '[E / A] Drop down the coal chute: Millward Depot (Lv 10–12 · party of 3)', pill: '[E / A] Coal Chute', icon: '⛏️', dungeon: true,
     locked: () => !state.quests.completed.tv7_depot, lockedLabel: 'Coal chute: jammed solid', lockedMsg: '⛏️ The coal chute is jammed with clinker. Reeve Maddock wants you to look at the depot doors first, then find Signalman Osk.' },
-  { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: 97.2 * TILE, toY: 62.6 * TILE, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' },
+  { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_chute').x, toY: ZSPOT(ZD_TV, 'in_chute').y, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' },
   // v0.16 Grimfang's Den is a cave now
   { id: 'ww_to_gd', map: 'whispering_woods', x: WW_DEN_MOUTH.x, y: WW_DEN_MOUTH.y + 6, r: 30, toMap: 'grimfang_den', toX: GD.entry.x, toY: GD.entry.y, label: "[E / A] Enter Grimfang's Den (Lv 4–5 cave)", pill: '[E / A] Enter Den', icon: '🕳️' },
   { id: 'gd_to_ww', map: 'grimfang_den', x: GD.exit.x, y: GD.exit.y, r: 34, toMap: 'whispering_woods', toX: WW_DEN_MOUTH.x, toY: WW_DEN_MOUTH.y + 1.6 * TILE, label: '[E / A] Climb out to the Whispering Woods', pill: '[E / A] Leave Den', icon: '🌲' },
@@ -1040,12 +978,12 @@ const PORTALS = [
     locked: () => !snLiftOpen(), lockedLabel: 'Cage lift: chained shut', lockedMsg: '⛓️ Cartel chain and a Deepvein seal hold the cage. Forewoman Hild Torin in Brasshollow is working on it.' },
   { id: 'sn_to_ar', map: 'shaft_nine', x: SN.exit.x, y: SN.exit.y + 20, r: 34, toMap: 'anvil_reaches', toX: AR_SHAFT.x, toY: AR_SHAFT.y + 74, label: '[E / A] Ride the cage up to the shaft head', pill: '[E / A] Surface', icon: '⛓️' },
   // v0.22.1 the South Gate and the Vale Road: barred until the Reeve has your word (The Mill-Race Road turned in)
-  { id: 'ih_to_tv', map: 'ironhearth', x: ZSPOT(ZD_IH, 'gate_south').x, y: ZSPOT(ZD_IH, 'gate_south').y, r: 36, toMap: 'thornmere', toX: TV_FROM_IH.x, toY: TV_FROM_IH.y + 2.4 * TILE, label: '[E / A] South Gate: the Vale Road to Thornmere Vale (Lv 6–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
+  { id: 'ih_to_tv', map: 'ironhearth', x: ZSPOT(ZD_IH, 'gate_south').x, y: ZSPOT(ZD_IH, 'gate_south').y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_ih').x, toY: ZSPOT(ZD_TV, 'in_ih').y, label: '[E / A] South Gate: the Vale Road to Thornmere Vale (Lv 6–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
     locked: () => !southGateOpen(), lockedLabel: 'South Gate: barred', lockedMsg: '🚧 The South Gate stays barred until the Reeve of Thornmere sends word. Marshal Thorne will point you the long way round, through the Woods.' },
   { id: 'tv_to_ih', map: 'thornmere', x: TV_FROM_IH.x, y: TV_FROM_IH.y, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_south').x, toY: ZSPOT(ZD_IH, 'in_south').y, label: '[E / A] North up the Vale Road to Ironhearth (South Gate)', pill: '[E / A] Ironhearth', icon: '🏰',
     locked: () => !southGateOpen(), lockedLabel: 'Vale Road: the South Gate is barred', lockedMsg: '🚧 Ironhearth’s South Gate is barred from the inside. The Reeve can send word to open it.' },
-  { id: 'tv_to_aq', map: 'thornmere', x: 118.8 * TILE, y: 16.5 * TILE, r: 36, toMap: 'ashen_quarry', toX: AQ_ENTRY.x, toY: AQ_ENTRY.y, label: '[E / A] East along the ridge road: Ashen Quarry (Lv 15–18)', pill: '[E / A] Ashen Quarry', icon: '⛰️' },
-  { id: 'aq_to_tv', map: 'ashen_quarry', x: 0.9 * TILE, y: 16.5 * TILE, r: 36, toMap: 'thornmere', toX: 116.6 * TILE, toY: 16.5 * TILE, label: '[E / A] West to Thornmere Vale', pill: '[E / A] Thornmere Vale', icon: '🌾' },
+  { id: 'tv_to_aq', map: 'thornmere', x: ZSPOT(ZD_TV, 'gate_aq').x, y: ZSPOT(ZD_TV, 'gate_aq').y, r: 36, toMap: 'ashen_quarry', toX: AQ_ENTRY.x, toY: AQ_ENTRY.y, label: '[E / A] East along the ridge road: Ashen Quarry (Lv 15–18)', pill: '[E / A] Ashen Quarry', icon: '⛰️' },
+  { id: 'aq_to_tv', map: 'ashen_quarry', x: 0.9 * TILE, y: 16.5 * TILE, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_aq').x, toY: ZSPOT(ZD_TV, 'in_aq').y, label: '[E / A] West to Thornmere Vale', pill: '[E / A] Thornmere Vale', icon: '🌾' },
   { id: 'ar_to_ih', map: 'anvil_reaches', x: 59.5 * TILE, y: 88.7 * TILE, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_north').x, toY: ZSPOT(ZD_IH, 'in_north').y, label: '[E / A] South through the North Gate to Ironhearth', pill: '[E / A] Ironhearth', icon: '🏰' }
 ];
 
@@ -1175,24 +1113,24 @@ const QUEST_GIVERS = [
   },
   // ---- Thornmere Vale ----
   { id: 'reeve', map: 'thornmere', name: 'Reeve Maddock', title: 'Reeve of Thornmere Crossing', assetKey: 'npc_reeve', icon: '📜', color: '#fbbf24', accent: '#7a3224',
-    x: 71.9 * TILE, y: 24.7 * TILE, kind: 'npc', idleLine: 'Thornmere fed Ironhearth through three bad winters. We\'d like to think Ironhearth remembers.' },
+    x: ZSPOT(ZD_TV, 'reeve').x, y: ZSPOT(ZD_TV, 'reeve').y, kind: 'npc', idleLine: 'Thornmere fed Ironhearth through three bad winters. We\'d like to think Ironhearth remembers.' },
   { id: 'tvboard', map: 'thornmere', name: 'Thornmere Notice Post', title: 'The Reeve\'s Warrants', assetKey: 'npc_board', icon: '📋', color: '#38bdf8', accent: '#1e3a8a',
-    x: 56.6 * TILE, y: 24.8 * TILE, kind: 'board', idleLine: 'Lost sheep, a stolen cart, and three warrants with the Reeve\'s seal pressed in hard.' },
+    x: ZSPOT(ZD_TV, 'tvboard').x, y: ZSPOT(ZD_TV, 'tvboard').y, kind: 'board', idleLine: 'Lost sheep, a stolen cart, and three warrants with the Reeve\'s seal pressed in hard.' },
   { id: 'sesh', map: 'thornmere', name: 'Sesh-Ri', title: 'Hajat Assayer · Tamar Caravans', assetKey: 'npc_sesh', icon: '🔍', color: '#a3e635', accent: '#7a5a2e',
-    x: 67.4 * TILE, y: 33.4 * TILE, kind: 'npc', idleLine: 'Glass, water-rights and honest measures. The Grid sells none of the three.' },
+    x: ZSPOT(ZD_TV, 'sesh').x, y: ZSPOT(ZD_TV, 'sesh').y, kind: 'npc', idleLine: 'Glass, water-rights and honest measures. The Grid sells none of the three.' },
   { id: 'brask', map: 'thornmere', name: 'Sergeant Brask', title: 'Crossing Militia · Trainer', assetKey: 'npc_brask', icon: '🛡️', color: '#86efac', accent: '#14532d',
-    x: 76.8 * TILE, y: 29.4 * TILE, kind: 'trainer', idleLine: 'Kova drilled me for six years. I drill farmers for six weeks. Guess which one hits harder.' },
+    x: ZSPOT(ZD_TV, 'brask').x, y: ZSPOT(ZD_TV, 'brask').y, kind: 'trainer', idleLine: 'Kova drilled me for six years. I drill farmers for six weeks. Guess which one hits harder.' },
   { id: 'pell', map: 'thornmere', name: 'Pell Ashby', title: 'Bramblewick Farm', assetKey: 'npc_pell', icon: '🌾', color: '#d9bf5a', accent: '#6b4a2c',
-    x: 29.2 * TILE, y: 65.2 * TILE, kind: 'npc', idleLine: 'Four generations on this land and it\'s never once tried to eat us. Until now.' },
+    x: ZSPOT(ZD_TV, 'pell').x, y: ZSPOT(ZD_TV, 'pell').y, kind: 'npc', idleLine: 'Four generations on this land and it\'s never once tried to eat us. Until now.' },
   { id: 'osk', map: 'thornmere', name: 'Signalman Osk', title: 'Millward Depot (in hiding)', assetKey: 'npc_osk', icon: '🚦', color: '#f87171', accent: '#1e3a8a',
-    x: 86.6 * TILE, y: 50.4 * TILE, kind: 'npc', idleLine: 'Twenty years I signalled trains into that shed. Now I count Wardens.' },
+    x: ZSPOT(ZD_TV, 'osk').x, y: ZSPOT(ZD_TV, 'osk').y, kind: 'npc', idleLine: 'Twenty years I signalled trains into that shed. Now I count Wardens.' },
   // ---- v0.14 profession trainers in the smaller towns (craft next to any trainer of your profession)
   { id: 'abra', map: 'thornmere', name: 'Hedgewife Abra', title: 'Thornmere · Herbalism & Apothecary', assetKey: 'npc_abra', icon: '🌿', color: '#4ade80', accent: '#3f6a2e',
-    x: 48.4 * TILE, y: 29.6 * TILE, kind: 'npc', prof: 'herbalism', idleLine: 'Mira taught me the Hearthbloom. The Blightcap I taught myself, the hard way.' },
+    x: ZSPOT(ZD_TV, 'abra').x, y: ZSPOT(ZD_TV, 'abra').y, kind: 'npc', prof: 'herbalism', idleLine: 'Mira taught me the Hearthbloom. The Blightcap I taught myself, the hard way.' },
   { id: 'tobin', map: 'thornmere', name: 'Quarryman Tobin', title: 'Thornmere · Mining & Smithing', assetKey: 'npc_tobin', icon: '⛏️', color: '#fbbf24', accent: '#5a4a3a',
-    x: 44.6 * TILE, y: 23.6 * TILE, kind: 'npc', prof: 'mining', idleLine: 'Iron in the ridge, silver under the depot. Meridian only ever wanted the cells.' },
+    x: ZSPOT(ZD_TV, 'tobin').x, y: ZSPOT(ZD_TV, 'tobin').y, kind: 'npc', prof: 'mining', idleLine: 'Iron in the ridge, silver under the depot. Meridian only ever wanted the cells.' },
   { id: 'iselle', map: 'thornmere', name: 'Lampwright Iselle', title: 'Thornmere · Essence & Hearthwright', assetKey: 'npc_iselle', icon: '🔮', color: '#c084fc', accent: '#3a4a6a',
-    x: 57.1 * TILE, y: 34.0 * TILE, kind: 'npc', prof: 'essence', idleLine: 'Vale motes drift off the hearth like sparks off a forge. Catch them before the Grid does.' },
+    x: ZSPOT(ZD_TV, 'iselle').x, y: ZSPOT(ZD_TV, 'iselle').y, kind: 'npc', prof: 'essence', idleLine: 'Vale motes drift off the hearth like sparks off a forge. Catch them before the Grid does.' },
   // ---- v0.14 Anvil Reaches
 
   // ---- ASHEN QUARRY (v0.20) ----
@@ -2251,15 +2189,15 @@ const WORLD_OBJECTS = [
   ...[[27, 11.4], [43.4, 30.2], [33, 36.2], [60.6, 14.2]].map(([x, y], i) => ({ id: 'scrip_' + i, map: 'slagborn_hollow', kind: 'scrip', quest: 'q_scrip', verb: 'Open Strongbox', icon: '🧰', x: x * TILE, y: y * TILE })),
   // v0.10 Thornmere Vale
   ...ZD_WW.rubble.at.map(([x, y], i) => ({ id: 'rubble_' + i, map: 'whispering_woods', kind: 'rubble', quest: 'tv1_slide', verb: 'Shift Boulder', icon: '🪨', x: x * TILE, y: y * TILE })),
-  ...[[69.6, 15.2], [77.6, 15.2], [85.6, 15.2]].map(([x, y], i) => ({ id: 'meter_' + i, map: 'thornmere', kind: 'meter', quest: 'tv2_power', verb: 'Smash Lock-Box', icon: '🔨', x: x * TILE, y: y * TILE })),
-  ...[[32, 54], [42, 57], [38, 51.5], [8, 70], [17, 76], [40, 74], [34, 78]].map(([x, y], i) => ({ id: 'crop_' + i, map: 'thornmere', kind: 'crop', quest: 'tv_b2', verb: 'Cut Blighted Stalk', icon: '🌾', x: x * TILE, y: y * TILE })),
-  ...[[87.5, 58], [95, 63.6], [113, 71], [90, 75], [106, 80]].map(([x, y], i) => ({ id: 'manifest_' + i, map: 'thornmere', kind: 'manifest', quest: 'tv4_manifest', verb: 'Tear Off Manifest', icon: '📄', x: x * TILE, y: y * TILE })),
-  { id: 'sluice', map: 'thornmere', kind: 'sluice', quest: 'tv_b3', verb: 'Check the Sluice', icon: '💧', x: 13 * TILE, y: 42.4 * TILE },
-  ...[[63.4, 58.2], [66, 56.6], [71.6, 57.6], [74, 56.4]].map(([x, y], i) => ({ id: 'cellcrate_' + i, map: 'thornmere', kind: 'cellcrate', quest: 'tv5_seep', verb: 'Log Cell Crate', icon: '📦', x: x * TILE, y: y * TILE })),
+  ...ZD_TV.objs.meters.map(([x, y], i) => ({ id: 'meter_' + i, map: 'thornmere', kind: 'meter', quest: 'tv2_power', verb: 'Smash Lock-Box', icon: '🔨', x: x * TILE, y: y * TILE })),
+  ...ZD_TV.objs.crops.map(([x, y], i) => ({ id: 'crop_' + i, map: 'thornmere', kind: 'crop', quest: 'tv_b2', verb: 'Cut Blighted Stalk', icon: '🌾', x: x * TILE, y: y * TILE })),
+  ...ZD_TV.objs.manifests.map(([x, y], i) => ({ id: 'manifest_' + i, map: 'thornmere', kind: 'manifest', quest: 'tv4_manifest', verb: 'Tear Off Manifest', icon: '📄', x: x * TILE, y: y * TILE })),
+  { id: 'sluice', map: 'thornmere', kind: 'sluice', quest: 'tv_b3', verb: 'Check the Sluice', icon: '💧', x: ZSPOT(ZD_TV, 'sluice').x, y: ZSPOT(ZD_TV, 'sluice').y },
+  ...ZD_TV.objs.cellcrates.map(([x, y], i) => ({ id: 'cellcrate_' + i, map: 'thornmere', kind: 'cellcrate', quest: 'tv5_seep', verb: 'Log Cell Crate', icon: '📦', x: x * TILE, y: y * TILE })),
   ...[3, 4, 5, 6].map(i => ({ id: 'pylon_' + i, map: 'thornmere', kind: 'pylon', quest: 'tv_c2', verb: 'Take a Reading', icon: '🔍', x: TV_PYLONS[i].x, y: TV_PYLONS[i].y + 16 })),
-  ...[[57, 62], [63, 69], [75, 74], [80, 67], [59, 78]].map(([x, y], i) => ({ id: 'drum_' + i, map: 'thornmere', kind: 'drum', quest: 'tv_seep2', verb: 'Seal Drum', icon: '🫙', x: x * TILE, y: y * TILE + 8 })),
-  { id: 'relay', map: 'thornmere', kind: 'relay', quest: 'tv_c3', verb: 'Open the Relay', icon: '⚡', x: 115.4 * TILE, y: 33.2 * TILE },
-  { id: 'gate', map: 'thornmere', kind: 'gate', quest: 'tv7_depot', verb: 'Examine the Doors', icon: '🚪', x: 104 * TILE, y: 60.6 * TILE },
+  ...ZD_TV.objs.drums.map(([x, y], i) => ({ id: 'drum_' + i, map: 'thornmere', kind: 'drum', quest: 'tv_seep2', verb: 'Seal Drum', icon: '🫙', x: x * TILE, y: y * TILE + 8 })),
+  { id: 'relay', map: 'thornmere', kind: 'relay', quest: 'tv_c3', verb: 'Open the Relay', icon: '⚡', x: ZSPOT(ZD_TV, 'relay').x, y: ZSPOT(ZD_TV, 'relay').y },
+  { id: 'gate', map: 'thornmere', kind: 'gate', quest: 'tv7_depot', verb: 'Examine the Doors', icon: '🚪', x: ZSPOT(ZD_TV, 'gate').x, y: ZSPOT(ZD_TV, 'gate').y },
   // v0.12 Millward Depot
   ...[[64, 46.6], [70, 47.8], [76, 46.6]].map(([x, y], i) => ({ id: 'cage_' + i, map: 'millward', kind: 'cage', quest: 'tvd_crew', verb: 'Short the Cell-Lock', icon: '🔓', x: x * TILE, y: y * TILE })),
   ...MD.racks.map(([x, y], i) => ({ id: 'cellrack_' + i, map: 'millward', kind: 'cellrack', quest: 'tvd_cells', verb: 'Pull a Charged Cell', icon: '🔋', x: x * TILE, y: (y + 0.7) * TILE })),
@@ -2595,19 +2533,19 @@ function spawnWorldEntities() {
   // ---- THORNMERE VALE (Lv 6-12) ----
   const V = (id, name, kind, sprite, lv, tx, ty, tier, disp, extra) => { const e = makeEnemy(id, 'thornmere', name, kind, sprite, lv, tx, ty, tier, disp); if (extra) Object.assign(e, extra); state.enemies.push(e); return e; };
   const ARC = { special: { name: 'Arc Lash', every: 9, dur: 2.2 } }, SPIT = { special: { name: 'Blight Spit', every: 10, dur: 2.0 } };
-  [[20, 10], [30, 7], [36, 11], [14, 21], [32, 22], [44, 5], [8, 12], [26, 27], [52, 7], [70, 7]].forEach(([x, y], i) => V(`tv_briar_${i}`, 'Briar Wolf', 'briarwolf', 'sprite_wolf_briar', 6 + (i % 2), x, y, 'normal', 'neutral'));
-  [[6, 32], [14, 30.5], [32, 33], [36, 32], [4, 42.5], [30, 42.5], [44, 42]].forEach(([x, y], i) => V(`tv_mire_${i}`, 'Seep-Mire Boar', 'mireboar', 'sprite_boar_mire', 8 + (i % 2), x, y, 'normal', 'neutral'));
-  [[56, 60], [80, 62], [62, 81]].forEach(([x, y], i) => V(`tv_mire2_${i}`, 'Seep-Mire Boar', 'mireboar', 'sprite_boar_mire', 10, x, y, 'normal', 'hostile'));
-  [[34, 52.6], [40, 55.4], [44, 51.4], [36, 58.4], [10, 69], [15, 72.6], [34, 69.4], [42, 71]].forEach(([x, y], i) => V(`tv_thorn_${i}`, 'Thornling', 'thornling', 'sprite_thornling', 7 + (i % 2), x, y, 'normal', 'hostile'));
-  [[12, 77.4], [18, 78.4], [38, 77], [44, 78.4]].forEach(([x, y], i) => V(`tv_thorn2_${i}`, 'Thornling', 'thornling', 'sprite_thornling', 9, x, y, 'normal', 'hostile'));
-  [[72, 10], [80, 9], [88, 10], [91, 27], [89, 21], [95, 21.6]].forEach(([x, y], i) => V(`tv_warden_${i}`, 'Meridian Line Warden', 'warden', 'sprite_warden', 8 + (i % 2), x, y, 'normal', 'hostile', ARC));
-  [[100, 8], [108, 7], [116, 10], [110, 24], [117, 26], [106, 30]].forEach(([x, y], i) => V(`tv_hollow_${i}`, 'Hollowforged Laborer', 'hollow', 'sprite_hollow', 9 + (i % 2), x, y, 'normal', 'neutral'));
-  [[90.5, 56], [96, 57], [112, 55], [116, 64], [96, 71], [88, 68.5], [108, 74], [92, 79]].forEach(([x, y], i) => V(`tv_ywarden_${i}`, 'Meridian Line Warden', 'warden', 'sprite_warden', 10 + (i % 2), x, y, 'normal', 'hostile', ARC));
-  [[90, 63.5], [110, 68], [117, 58], [100, 78]].forEach(([x, y], i) => V(`tv_yhollow_${i}`, 'Hollowforged Laborer', 'hollow', 'sprite_hollow', 10 + (i % 2), x, y, 'normal', 'hostile'));
-  [[58, 66], [62.5, 72.5], [70, 65.5], [76, 70], [80.5, 74.5], [66.5, 79], [74, 79.5], [56, 74]].forEach(([x, y], i) => V(`tv_plaug_${i}`, 'Plaugist Scavenger', 'plaugist', 'sprite_plaugist', 10 + (i % 2), x, y, 'normal', 'hostile', SPIT));
+  ZD_TV.enemies.briar.forEach(([x, y, lv], i) => V(`tv_briar_${i}`, 'Briar Wolf', 'briarwolf', 'sprite_wolf_briar', lv, x, y, 'normal', 'neutral'));
+  ZD_TV.enemies.mire.forEach(([x, y, lv], i) => V(`tv_mire_${i}`, 'Seep-Mire Boar', 'mireboar', 'sprite_boar_mire', lv, x, y, 'normal', 'neutral'));
+  ZD_TV.enemies.mire2.forEach(([x, y, lv], i) => V(`tv_mire2_${i}`, 'Seep-Mire Boar', 'mireboar', 'sprite_boar_mire', lv, x, y, 'normal', 'hostile'));
+  ZD_TV.enemies.thorn.forEach(([x, y, lv], i) => V(`tv_thorn_${i}`, 'Thornling', 'thornling', 'sprite_thornling', lv, x, y, 'normal', 'hostile'));
+  ZD_TV.enemies.thorn2.forEach(([x, y, lv], i) => V(`tv_thorn2_${i}`, 'Thornling', 'thornling', 'sprite_thornling', lv, x, y, 'normal', 'hostile'));
+  ZD_TV.enemies.warden.forEach(([x, y, lv], i) => V(`tv_warden_${i}`, 'Meridian Line Warden', 'warden', 'sprite_warden', lv, x, y, 'normal', 'hostile', ARC));
+  ZD_TV.enemies.hollow.forEach(([x, y, lv], i) => V(`tv_hollow_${i}`, 'Hollowforged Laborer', 'hollow', 'sprite_hollow', lv, x, y, 'normal', 'neutral'));
+  ZD_TV.enemies.ywarden.forEach(([x, y, lv], i) => V(`tv_ywarden_${i}`, 'Meridian Line Warden', 'warden', 'sprite_warden', lv, x, y, 'normal', 'hostile', ARC));
+  ZD_TV.enemies.yhollow.forEach(([x, y, lv], i) => V(`tv_yhollow_${i}`, 'Hollowforged Laborer', 'hollow', 'sprite_hollow', lv, x, y, 'normal', 'hostile'));
+  ZD_TV.enemies.plaug.forEach(([x, y, lv], i) => V(`tv_plaug_${i}`, 'Plaugist Scavenger', 'plaugist', 'sprite_plaugist', lv, x, y, 'normal', 'hostile', SPIT));
   // the two named rares are "bring a crew" fights: double the usual rare health
-  [V('rare_silt', 'Mother Silt', 'silt', 'sprite_silt', 11, 71, 71, 'rare', 'hostile', { castName: 'Fallow Surge', castType: 'volley' }),
-   V('rare_sorrel', 'Line-Captain Sorrel', 'sorrel', 'sprite_sorrel', 11, 104, 63.6, 'rare', 'hostile', { castName: 'Grid Discharge' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+  [V('rare_silt', 'Mother Silt', 'silt', 'sprite_silt', 11, ZD_TV.rares.silt[0], ZD_TV.rares.silt[1], 'rare', 'hostile', { castName: 'Fallow Surge', castType: 'volley' }),
+   V('rare_sorrel', 'Line-Captain Sorrel', 'sorrel', 'sprite_sorrel', 11, ZD_TV.rares.sorrel[0], ZD_TV.rares.sorrel[1], 'rare', 'hostile', { castName: 'Grid Discharge' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
 
   // ---- ANVIL REACHES (Lv 12-17) ----
   // the Reaches hit harder than the vale: a real step up at Lv 12 (see AR_TOUGH)
@@ -4706,14 +4644,14 @@ function breakCombat() {
 // ---- v0.22 remap groundwork ----
 // Rebuilt zones keep their ground as a tile grid (src/zones/<id>.json, made by scripts/maps/*.py, read by src/zone.js).
 // ZONE_DEFS fills in as each zone is rebuilt; until then a map keeps its hand-placed layout.
-const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW };
+const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW, thornmere: ZD_TV };
 const ZONE_RENDER = {};
-const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
+const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS, thornmere: TV_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
 const ZONE_GRIDS = {};
 const zoneGrid = id => { if (!ZONE_DEFS[id]) return null; return ZONE_GRIDS[id] || (ZONE_GRIDS[id] = Zone.loadZone(ZONE_DEFS[id], TILE)); };
 // Roads are a little quicker to walk (party and wayfarers, not enemies). Old maps: their road rectangles, rasterized once.
 const ROAD_SPEED = 1.1;
-const ROAD_RECTS = () => ({ thornmere: TV_ROADS,
+const ROAD_RECTS = () => ({
   anvil_reaches: AR_ROADS, ashen_quarry: [...AQ_ROADS, ...AQ_HAUL] });
 const roadMasks = {};
 function onRoad(id, x, y) {
@@ -4730,7 +4668,7 @@ function onRoad(id, x, y) {
   return tx >= 0 && ty >= 0 && tx < m.cols && !!m.a[ty * m.cols + tx];
 }
 // Each open map has a layout version. A save made on an older layout wakes you somewhere safe on the new one.
-const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 1, anvil_reaches: 1, ashen_quarry: 1 };
+const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 2, anvil_reaches: 1, ashen_quarry: 1 };
 const MAP_SAFE = {
   hearthgate: () => HG_ARRIVAL, ironhearth: () => ({ x: IH_WAYSHRINE.x, y: IH_WAYSHRINE.y + 44 }),
   whispering_woods: () => ({ x: WW_WAYSHRINE.x, y: WW_WAYSHRINE.y + 44 }), thornmere: () => ({ x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 44 }),
@@ -6426,28 +6364,8 @@ function drawBuilding(b) {
 }
 const onCam = (x, y, pad = 60) => x > state.camera.x - pad && x < state.camera.x + canvas.width + pad && y > state.camera.y - pad && y < state.camera.y + canvas.height + pad;
 
-function renderThornmere(map) {
-  drawTiledArea('tile_vale_grass', 0, 0, map.w, map.h, '#4a6a2e', 32);
-  TV_FIELDS.forEach(f => drawTiledArea(f.blight ? 'tile_field_blight' : 'tile_field', ...T2(f), f.blight ? '#5a5040' : '#8a7a3a', 32));
-  drawTiledArea('tile_blight', ...T2(TV_SEEP), '#3d4a2e', 32);
-  drawTiledArea('tile_gravel', ...T2(TV_YARD), '#3d3a3a', 32);
-  TV_TRACKS.forEach(ty => drawTiledArea('tile_rail', TV_YARD.x1 * TILE, ty * TILE, (TV_YARD.x2 - TV_YARD.x1) * TILE, TILE, '#5a4a3a', 32));
-  const ry = TV_RIVER.y1 * TILE, rh = (TV_RIVER.y2 - TV_RIVER.y1) * TILE;
-  if (onCam(state.camera.x + 10, ry, rh + 40)) {
-    drawTiledArea('tile_water', 0, ry, map.w, rh, '#2a5a78', 32);
-    ctx.fillStyle = 'rgba(58, 74, 36, 0.85)'; ctx.fillRect(state.camera.x - 40, ry - 5, canvas.width + 80, 5); ctx.fillRect(state.camera.x - 40, ry + rh, canvas.width + 80, 5);
-    ctx.fillStyle = 'rgba(159, 214, 234, 0.25)'; const sh = (state.time * 30) % 64;
-    for (let x = Math.floor(state.camera.x / 64) * 64; x < state.camera.x + canvas.width + 64; x += 64) ctx.fillRect(x + sh, ry + rh * 0.35 + ((x / 64) % 2) * 22, 18, 2);
-  }
-  TV_ROADS.forEach(r => drawTiledArea('tile_path', ...T2(r), '#6b5638', 32));
-  drawTiledArea('tile_plaza', ...T2(TV_SQUARE), '#a89878', 32);
-  TV_BRIDGES.forEach(b => {
-    const bx = (b.x1 - 0.4) * TILE, bw = (b.x2 - b.x1 + 0.8) * TILE, by = ry - 10, bh = rh + 20;
-    if (!onCam(bx + bw / 2, by + bh / 2, 200)) return;
-    drawTiledArea('tile_bridge', bx, by, bw, bh, '#8a6440', 32);
-    ctx.fillStyle = '#4a3020'; ctx.fillRect(bx - 4, by, 6, bh); ctx.fillRect(bx + bw - 2, by, 6, bh);
-    for (let y = by; y < by + bh; y += 24) { ctx.fillStyle = '#6a4a30'; ctx.fillRect(bx - 6, y, 10, 6); ctx.fillRect(bx + bw - 4, y, 10, 6); }
-  });
+ZONE_RENDER.thornmere = () => {
+  renderZoneCommon(ZD_TV, TV_BUILDINGS, TV_LAMPS, 0);
   // the Seep's Fallow pools
   const gp = 0.55 + Math.sin(state.time * 2.4) * 0.2;
   TV_POOLS.forEach(([x, y, r]) => {
@@ -6458,10 +6376,7 @@ function renderThornmere(map) {
     ctx.fillStyle = 'rgba(212, 255, 122, 0.5)'; ctx.fillRect(x * TILE - r * 0.3 + Math.sin(state.time + x) * 6, y * TILE - 3, 6, 2);
   });
   ctx.textAlign = 'center';
-  // Millward Yard: signal hut, crates, and Osk's coal chute on the depot's west wall
-  drawProp('prop_signalbox', TV_SIGNAL.x, TV_SIGNAL.y);
-  if (onCam(99.1 * TILE, 60 * TILE, 120)) drawProp('prop_chute', 99.1 * TILE, 60.9 * TILE, 1.5);
-  // hub: brazier hearth (heals like Ranger's Rest campfire)
+  // the Crossing hearth (heals like Ranger's Rest campfire)
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
   Atmo.addLight(TV_HEARTH.x, TV_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(TV_HEARTH.x, TV_HEARTH.y - 14);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(TV_HEARTH.x, TV_HEARTH.y, TV_HEARTH.r, 0, Math.PI * 2); ctx.fill();
@@ -6469,10 +6384,9 @@ function renderThornmere(map) {
   ctx.font = '20px Inter'; ctx.fillText('🔥', TV_HEARTH.x, TV_HEARTH.y);
   ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('CROSSING HEARTH', TV_HEARTH.x, TV_HEARTH.y + 26);
   drawWayshrineObj(TV_WAYSHRINE.x, TV_WAYSHRINE.y, state.wayshrines.thornmere);
-  // v0.19 Crossing: Brask's militia yard (packed earth, rail fence), Sesh-Ri's camp fire, then everyone's props
+  // Brask's militia yard: rail fence, open on the west
   if (onCam((TV_MILITIA.x1 + TV_MILITIA.x2) / 2 * TILE, (TV_MILITIA.y1 + TV_MILITIA.y2) / 2 * TILE, 260)) {
-    drawTiledArea('tile_path', ...T2(TV_MILITIA), '#6b5638', 32);
-    const fx1 = TV_MILITIA.x1 * TILE, fy1 = TV_MILITIA.y1 * TILE, fx2 = TV_MILITIA.x2 * TILE, fy2 = TV_MILITIA.y2 * TILE, gap1 = 26.6 * TILE, gap2 = 29.6 * TILE;
+    const fx1 = TV_MILITIA.x1 * TILE, fy1 = TV_MILITIA.y1 * TILE, fx2 = TV_MILITIA.x2 * TILE, fy2 = TV_MILITIA.y2 * TILE, gap1 = (TV_MILITIA.y1 + 2.6) * TILE, gap2 = (TV_MILITIA.y1 + 5.4) * TILE;
     const rail = (x1, y1, x2, y2) => { ctx.fillStyle = '#5a3820'; if (y1 === y2) { ctx.fillRect(x1, y1 - 16, x2 - x1, 3); ctx.fillRect(x1, y1 - 8, x2 - x1, 3); for (let x = x1; x <= x2; x += 32) ctx.fillRect(x - 2, y1 - 20, 5, 20); }
       else { ctx.fillRect(x1 - 2, y1 - 20, 5, y2 - y1 + 20); for (let y = y1; y <= y2; y += 32) { ctx.fillStyle = '#7d5232'; ctx.fillRect(x1 - 4, y - 4, 9, 4); ctx.fillStyle = '#5a3820'; } } };
     rail(fx1, fy1, fx2, fy1); rail(fx1, fy2, fx2, fy2); rail(fx2, fy1, fx2, fy2); rail(fx1, fy1, fx1, gap1); rail(fx1, gap2, fx1, fy2);
@@ -6483,14 +6397,9 @@ function renderThornmere(map) {
     ctx.fillStyle = `rgba(249, 115, 22, ${0.18 * f2})`; ctx.beginPath(); ctx.arc(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 34, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#6b6658'; for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; ctx.fillRect(TV_CAMPFIRE.x + Math.cos(an) * 12 - 3, TV_CAMPFIRE.y + Math.sin(an) * 6 - 2, 6, 4); }
     ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', TV_CAMPFIRE.x, TV_CAMPFIRE.y + 4);
-    ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('TAMAR CARAVAN CAMP', 67.6 * TILE, 36.75 * TILE);
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('TAMAR CARAVAN CAMP', TV_CAMPFIRE.x + 1.4 * TILE, TV_CAMPFIRE.y - 3.4 * TILE);
   }
-  if (onCam(44.6 * TILE, 20 * TILE, 200)) { drawTiledArea('tile_path', 41 * TILE, 18 * TILE, 7.6 * TILE, 5 * TILE, '#6b5638', 32); ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('TOBIN’S STONE YARD', 44.6 * TILE, 18.6 * TILE); }
-  TV_DECOR.forEach(d => { if (onCam(d.x, d.y)) drawProp(d.k, d.x, d.y); });
-  TV_HAY.forEach(h => { if (onCam(h.x, h.y)) drawProp('prop_hay', h.x, h.y); });
-  TV_THORNS.forEach(t => { if (onCam(t.x, t.y)) drawProp('prop_thorns', t.x, t.y); });
-  TV_DRUMS.forEach(d => { if (onCam(d.x, d.y)) drawProp('prop_drums', d.x, d.y + 8); });
-  TV_BUILDINGS.forEach(b => { if (onCam(b.x + b.w / 2, b.y + b.h / 2, Math.max(b.w, b.h))) drawBuilding(b); });
+  { const ty = ZSPOT(ZD_TV, 'tobin'); if (onCam(ty.x, ty.y, 200)) { ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText("TOBIN'S STONE YARD", ty.x, ty.y - 5.4 * TILE); } }
   // pylons + sagging cables (cyan pulses run toward the yard: the Grid is draining the vale)
   for (let i = 0; i < TV_PYLONS.length; i++) {
     const a = TV_PYLONS[i], b = TV_PYLONS[i + 1];
@@ -6505,11 +6414,7 @@ function renderThornmere(map) {
       ctx.fillStyle = `rgba(89, 230, 255, ${0.12 + Math.sin(state.time * 3 + i) * 0.05})`; ctx.beginPath(); ctx.arc(a.x, a.y - 84, 16, 0, Math.PI * 2); ctx.fill();
     }
   }
-  TV_LAMPS.forEach(l => { if (onCam(l.x, l.y) && drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = 'rgba(255, 190, 90, 0.1)'; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); } });
-  ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
-  ctx.fillText('NORTH TO WHISPERING WOODS', 60 * TILE, 3.4 * TILE);
-  if (onCam(66 * TILE, 50 * TILE)) ctx.fillText('SEEP HOLDING · KEEP OUT · MERIDIAN GRID', 68 * TILE, 49.2 * TILE);
-}
+};
 
 function renderAnvil(map) {
   drawTiledArea('tile_rock', 0, 0, map.w, map.h, '#5c574f', 32);
@@ -6874,8 +6779,6 @@ function renderMapTerrain() {
   const zg = zoneGrid(state.mapId);
   if (zg) { Zone.drawZone(zg, ctx, state.camera.x, state.camera.y, canvas.width, canvas.height, k => AssetManager.get(k)); if (ZONE_RENDER[state.mapId]) ZONE_RENDER[state.mapId](map, zg); return; }
   if (false) {
-  } else if (state.mapId === 'thornmere') {
-    renderThornmere(map);
   } else if (state.mapId === 'millward') {
     renderMillward(map);
   } else if (state.mapId === 'anvil_reaches') {
@@ -7143,9 +7046,9 @@ function atmoFrame(camX, camY) {
   let pit = 1, heights = 1, bandY = null;
   if (id === 'ashen_quarry' && p) { const z = subAt(map, p); pit = z && z.id === 'aq_floor' ? 1 : z && z.id === 'aq_benches' ? 0.7 : 0.3; }
   if (id === 'anvil_reaches' && p) heights = Math.max(0.25, Math.min(1, 1 - (p.y / TILE - 12) / 30));
-  if (id === 'thornmere') bandY = (TV_RIVER.y1 + TV_RIVER.y2) / 2 * TILE;
-  const bandH = id === 'thornmere' ? (TV_RIVER.y2 - TV_RIVER.y1) * TILE : 0;
-  Atmo.frame({ active: ATMO_MAPS.has(id), mode: settings.atmo || 'full', f: (state.clock || 0) / Atmo.DAY_LEN, zone: id, t: state.time, camX, camY, W: canvas.width, H: canvas.height, mapW: map.w, mapH: map.h, pit, heights, bandY, bandH });
+  const zgw = zoneGrid(id), isWater = zgw ? (x, y) => Zone.waterAt(zgw, x, y) : null;
+  const bandH = 0;
+  Atmo.frame({ active: ATMO_MAPS.has(id), mode: settings.atmo || 'full', f: (state.clock || 0) / Atmo.DAY_LEN, zone: id, t: state.time, camX, camY, W: canvas.width, H: canvas.height, mapW: map.w, mapH: map.h, pit, heights, bandY, bandH, isWater });
 }
 
 function render() {
@@ -7343,20 +7246,9 @@ function renderMinimap(c, w, h, full) {
 
 
   if (state.mapId === 'thornmere') {
-    TV_FIELDS.forEach(f => R(f, f.blight ? '#6a6248' : '#9a8a40')); R(TV_SEEP, '#4a5a30'); R(TV_YARD, '#555050');
-    R({ x1: 0, y1: TV_RIVER.y1, x2: 120, y2: TV_RIVER.y2 }, '#2f6a8c'); TV_ROADS.forEach(r => R(r, '#7a6445')); R(TV_SQUARE, '#a89878');
-    TV_BRIDGES.forEach(b => R({ x1: b.x1, y1: TV_RIVER.y1, x2: b.x2, y2: TV_RIVER.y2 }, '#8a6440'));
-    TV_BUILDINGS.forEach(b => B(b, b.key === 'prop_depot' ? '#3a4a63' : '#a0603a'));
     c.fillStyle = '#59e6ff'; TV_PYLONS.forEach(p => c.fillRect(p.x * sx - 1, p.y * sy - 1, full ? 4 : 2, full ? 4 : 2));
     c.fillStyle = 'rgba(155, 226, 46, 0.35)'; TV_POOLS.forEach(([x, y, r]) => { c.beginPath(); c.arc(x * TILE * sx, y * TILE * sy, r * sx * 1.2, 0, Math.PI * 2); c.fill(); });
-    if (full) {
-      c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
-      c.fillText('Thornmere Crossing', 60 * TILE * sx, 11 * TILE * sy); c.fillText('Pylon Ridge (Lv 8–10)', 92 * TILE * sx, 6 * TILE * sy);
-      c.fillText('North Meadow (Lv 6–7)', 24 * TILE * sx, 18 * TILE * sy); c.fillText('The Mill-Race (Lv 8–9)', 22 * TILE * sx, 35 * TILE * sy);
-      c.fillText('Bramblewick Farms (Lv 7–9)', 26 * TILE * sx, 63 * TILE * sy); c.fillText('Seep Holding (Lv 10–11)', 68 * TILE * sx, 69 * TILE * sy);
-      c.fillText('Millward Yard (Lv 10–11)', 102 * TILE * sx, 72 * TILE * sy); c.fillText('↑ Whispering Woods', 60 * TILE * sx, 3.5 * TILE * sy);
-      if (state.quests.completed.tv7_depot) { c.fillStyle = '#d8b4fe'; c.fillText('⛏ Coal Chute: Millward Depot', 98 * TILE * sx, 64.6 * TILE * sy); }
-    }
+    if (full && state.quests.completed.tv7_depot) { const ch = ZSPOT(ZD_TV, 'chute'); c.fillStyle = '#d8b4fe'; c.font = '700 12px Inter'; c.textAlign = 'center'; c.fillText('⛏ Coal Chute: Millward Depot', ch.x * sx, (ch.y + 3 * TILE) * sy); }
   }
   if (state.mapId === 'ashen_quarry') {
     R(AQ_RINGS[0], '#9a9486'); R(AQ_RINGS[1], '#878174'); R(AQ_RINGS[2], '#45433f'); R(AQ_CAMP, '#b8bcc4'); R(AQ_FORT, '#7a6a52');
@@ -8314,7 +8206,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.2', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.3', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8344,5 +8236,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, AR_CLIFFS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
