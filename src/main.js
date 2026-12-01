@@ -6425,6 +6425,10 @@ const BLD_LIGHT = {};
 ['prop_store', 'prop_bh_store', 'prop_aq_store', 'prop_apothecary', 'prop_tv_workshop', 'prop_tv_hall', 'prop_bh_hall', 'prop_aq_command', 'prop_st_office', 'prop_tv_cottage', 'prop_cabin', 'prop_mill'].forEach(k => { BLD_LIGHT[k] = [120, '255, 200, 130', 0.85, 1]; });
 ['prop_house_0', 'prop_house_1', 'prop_house_2', 'prop_bh_house_0', 'prop_bh_house_1', 'prop_st_bunk'].forEach(k => { BLD_LIGHT[k] = [100, '255, 200, 130', 0.8, 0.65]; });
 BLD_LIGHT.prop_forge = [170, '255, 140, 60', 1, 1, true];
+// v0.21.1 chimney tops (share of the building's width, height) for daytime smoke
+const CHIMNEY = { prop_house_0: [0.81, 0.06], prop_house_1: [0.81, 0.06], prop_house_2: [0.81, 0.06], prop_tavern: [0.82, 0.04], prop_forge: [0.8, 0.05],
+  prop_tv_cottage: [0.77, 0.03], prop_vale_inn: [0.83, 0.03], prop_tv_hall: [0.84, 0.03], prop_cabin: [0.77, 0.04], prop_lodge: [0.85, 0.03], prop_tv_workshop: [0.8, 0.03],
+  prop_bh_house_0: [0.78, 0.03], prop_bh_house_1: [0.22, 0.03], prop_bh_inn: [0.8, 0.03], prop_canteen: [0.82, 0.03], prop_st_bunk: [0.86, 0.04], prop_aq_inn: [0.89, 0.03] };
 const ATMO_MAPS = new Set(['ironhearth', 'hearthgate', 'whispering_woods', 'thornmere', 'anvil_reaches', 'ashen_quarry']);
 let atmoTerrain = false;   // true only while renderMapTerrain runs: props drawn then cast inline shadows
 const treeKey = t => (t.pine ? (t.snow && t.big ? 'prop_pine_snow' : t.big ? 'prop_pine_l' : 'prop_pine_s') : t.big ? 'prop_tree_l' : 'prop_tree_s');
@@ -6434,6 +6438,7 @@ function drawProp(key, cx, bottomY, scale = 2) {
   const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
   if (atmoTerrain && !NO_SHADE.has(key) && Atmo.shadeOn() && onCam(cx, bottomY, w + h)) Atmo.dropShadow(ctx, img, Math.round(cx - w / 2), Math.round(bottomY) - 2, w, h);
   const L = PROP_LIGHT[key]; if (L) Atmo.addLight(cx, bottomY - h * L[0], L[1] * scale / 2, L[2], L[3], L[4]);
+  if (key === 'prop_smelter' || key === 'prop_tv_forge') Atmo.addSparks(cx, bottomY - h * 0.45);
   ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true;
 }
 
@@ -6442,6 +6447,8 @@ function drawBuilding(b) {
   if (b.x > state.camera.x + canvas.width || b.x + b.w < state.camera.x || b.y > state.camera.y + canvas.height || b.y + b.h < state.camera.y - 24) return;
   const img = AssetManager.get(b.key);
   if (img && atmoTerrain) Atmo.dropShadow(ctx, img, b.x, b.y + b.h - 4, b.w, b.h);
+  if (CHIMNEY[b.key]) Atmo.addSmoke(b.x + b.w * CHIMNEY[b.key][0], b.y + b.h * CHIMNEY[b.key][1]);
+  if (b.key === 'prop_forge') Atmo.addSparks(b.x + b.w * 0.5, b.y + b.h * 0.72);
   const BL = BLD_LIGHT[b.key];
   if (BL && (BL[3] >= 1 || ((b.x * 7 + b.y * 13) % 100) / 100 < BL[3])) Atmo.addLight(b.x + b.w / 2, b.y + b.h * 0.75, BL[0], BL[1], BL[2], BL[4]);
   if (img) ctx.drawImage(img, b.x, b.y, b.w, b.h);
@@ -6490,7 +6497,7 @@ function renderThornmere(map) {
   if (onCam(99.1 * TILE, 60 * TILE, 120)) drawProp('prop_chute', 99.1 * TILE, 60.9 * TILE, 1.5);
   // hub: brazier hearth (heals like Ranger's Rest campfire)
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
-  Atmo.addLight(TV_HEARTH.x, TV_HEARTH.y, 190, '255, 150, 70', 1, true);
+  Atmo.addLight(TV_HEARTH.x, TV_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(TV_HEARTH.x, TV_HEARTH.y - 14);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(TV_HEARTH.x, TV_HEARTH.y, TV_HEARTH.r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#4a5166'; ctx.fillRect(TV_HEARTH.x - 12, TV_HEARTH.y - 2, 24, 12); ctx.fillStyle = '#6b7389'; ctx.fillRect(TV_HEARTH.x - 14, TV_HEARTH.y - 4, 28, 4);
   ctx.font = '20px Inter'; ctx.fillText('🔥', TV_HEARTH.x, TV_HEARTH.y);
@@ -6506,7 +6513,7 @@ function renderThornmere(map) {
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('CROSSING MILITIA YARD', (fx1 + fx2) / 2, fy1 - 26);
   }
   if (onCam(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 120)) {
-    const f2 = 0.8 + Math.sin(state.time * 9 + 1) * 0.2; Atmo.addLight(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 150, '255, 140, 60', 1, true);
+    const f2 = 0.8 + Math.sin(state.time * 9 + 1) * 0.2; Atmo.addLight(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 150, '255, 140, 60', 1, true); Atmo.addSmoke(TV_CAMPFIRE.x, TV_CAMPFIRE.y - 10);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.18 * f2})`; ctx.beginPath(); ctx.arc(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 34, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#6b6658'; for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; ctx.fillRect(TV_CAMPFIRE.x + Math.cos(an) * 12 - 3, TV_CAMPFIRE.y + Math.sin(an) * 6 - 2, 6, 4); }
     ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', TV_CAMPFIRE.x, TV_CAMPFIRE.y + 4);
@@ -6573,7 +6580,7 @@ function renderAnvil(map) {
   AR_CARTS_DECOR.forEach(c => { if (onCam(c.x, c.y)) drawProp('prop_orecart', c.x, c.y); });
   // Brasshollow hearth (heals like the other town hearths) and wayshrine
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
-  Atmo.addLight(BH_HEARTH.x, BH_HEARTH.y, 190, '255, 150, 70', 1, true);
+  Atmo.addLight(BH_HEARTH.x, BH_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(BH_HEARTH.x, BH_HEARTH.y - 14);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(BH_HEARTH.x, BH_HEARTH.y, BH_HEARTH.r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#3a3940'; ctx.fillRect(BH_HEARTH.x - 14, BH_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#c9a24a'; ctx.fillRect(BH_HEARTH.x - 16, BH_HEARTH.y - 4, 32, 4);
   ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', BH_HEARTH.x, BH_HEARTH.y);
@@ -6643,7 +6650,7 @@ function renderQuarry(map) {
   AQ_DECOR.forEach(d => { if (d.k === 'prop_aq_lamptower' && onCam(d.x, d.y - 100, 80)) { ctx.fillStyle = 'rgba(207, 232, 255, 0.16)'; ctx.beginPath(); ctx.arc(d.x, d.y - 104, 54, 0, Math.PI * 2); ctx.fill(); } });
   // Ashwatch hearth and wayshrine
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
-  Atmo.addLight(AQ_HEARTH.x, AQ_HEARTH.y, 190, '255, 150, 70', 1, true);
+  Atmo.addLight(AQ_HEARTH.x, AQ_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(AQ_HEARTH.x, AQ_HEARTH.y - 14);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(AQ_HEARTH.x, AQ_HEARTH.y, AQ_HEARTH.r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#4a443c'; ctx.fillRect(AQ_HEARTH.x - 14, AQ_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(AQ_HEARTH.x - 16, AQ_HEARTH.y - 4, 32, 4);
   ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', AQ_HEARTH.x, AQ_HEARTH.y);
@@ -6958,7 +6965,7 @@ function renderMapTerrain() {
 
     // Ranger's Rest
     ctx.fillStyle = 'rgba(251, 191, 36, 0.07)'; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 175, 0, Math.PI * 2); ctx.fill();
-    const fl = 0.8 + Math.sin(state.time * 8) * 0.2; Atmo.addLight(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 190, '255, 150, 70', 1, true);
+    const fl = 0.8 + Math.sin(state.time * 8) * 0.2; Atmo.addLight(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(WW_CAMPFIRE.x, WW_CAMPFIRE.y - 10);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.25 * fl})`; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, WW_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
     ctx.font = '22px Inter'; ctx.fillText('🔥', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 7);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText("RANGER'S REST CAMPFIRE", WW_CAMPFIRE.x, WW_CAMPFIRE.y + 26);
@@ -7184,7 +7191,8 @@ function atmoFrame(camX, camY) {
   if (id === 'ashen_quarry' && p) { const z = subAt(map, p); pit = z && z.id === 'aq_floor' ? 1 : z && z.id === 'aq_benches' ? 0.7 : 0.3; }
   if (id === 'anvil_reaches' && p) heights = Math.max(0.25, Math.min(1, 1 - (p.y / TILE - 12) / 30));
   if (id === 'thornmere') bandY = (TV_RIVER.y1 + TV_RIVER.y2) / 2 * TILE;
-  Atmo.frame({ active: ATMO_MAPS.has(id), mode: settings.atmo || 'full', f: (state.clock || 0) / Atmo.DAY_LEN, zone: id, t: state.time, camX, camY, W: canvas.width, H: canvas.height, mapW: map.w, mapH: map.h, pit, heights, bandY });
+  const bandH = id === 'thornmere' ? (TV_RIVER.y2 - TV_RIVER.y1) * TILE : 0;
+  Atmo.frame({ active: ATMO_MAPS.has(id), mode: settings.atmo || 'full', f: (state.clock || 0) / Atmo.DAY_LEN, zone: id, t: state.time, camX, camY, W: canvas.width, H: canvas.height, mapW: map.w, mapH: map.h, pit, heights, bandY, bandH });
 }
 
 function render() {
@@ -8376,7 +8384,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.21.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.21.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 

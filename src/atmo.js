@@ -34,6 +34,7 @@ export const PHASE_AT = { dawn: 0.02, day: 0.2, dusk: 0.6, night: 0.8 };   // de
 // ---- weather (visual only). tint multiplies the frame; sun scales the sun shadows; clouds = drifting cloud shadows
 export const WX = {
   clear:    { name: 'Clear', icon: '☀️', clouds: 1 },
+  partly:   { name: 'Partly Cloudy', icon: '⛅', clouds: 2.2, sun: 0.9 },
   drizzle:  { name: 'Drizzle', icon: '🌦️', rain: 0.45, tint: [216, 222, 232], tintA: 0.8, sun: 0.5, clouds: 0.3 },
   showers:  { name: 'Showers', icon: '🌧️', rain: 0.8, tint: [200, 208, 222], tintA: 1, sun: 0.3 },
   rain:     { name: 'Rain', icon: '🌧️', rain: 1, tint: [190, 198, 214], tintA: 1, sun: 0.2 },
@@ -48,12 +49,12 @@ export const WX = {
   fallow:   { name: 'Fallow Haze', icon: '☣️', fallow: 1, haze: 0.1, hazeC: [140, 196, 70], tint: [206, 228, 178], tintA: 0.8, sun: 0.6 },
 };
 const ZONES = {
-  whispering_woods: [['clear', 5], ['drizzle', 2], ['mist', 4]],
-  thornmere: [['clear', 5], ['showers', 2], ['rivermist', 2], ['overcast', 2]],
-  ironhearth: [['clear', 4], ['rain', 2], ['smog', 2]],
-  hearthgate: [['clear', 4], ['rain', 2], ['smog', 2]],
-  anvil_reaches: [['clear', 4], ['grit', 2], ['snow', 2]],
-  ashen_quarry: [['clear', 2], ['ash', 4], ['dust', 3], ['fallow', 3]],
+  whispering_woods: [['clear', 3], ['partly', 3], ['drizzle', 2], ['mist', 4]],
+  thornmere: [['clear', 3], ['partly', 3], ['showers', 2], ['rivermist', 2], ['overcast', 2]],
+  ironhearth: [['clear', 2], ['partly', 3], ['rain', 2], ['smog', 2]],
+  hearthgate: [['clear', 2], ['partly', 3], ['rain', 2], ['smog', 2]],
+  anvil_reaches: [['clear', 3], ['partly', 2], ['grit', 2], ['snow', 2]],
+  ashen_quarry: [['clear', 2], ['partly', 2], ['ash', 4], ['dust', 3], ['fallow', 3]],
 };
 export const zoneWeathers = zone => (ZONES[zone] || []).map(r => r[0]);
 const FADE = 20;
@@ -80,17 +81,32 @@ export function setWeather(zone, k) { if (!ZONES[zone] || !WX[k]) return; const 
 export function weatherOf(zone) { const s = wx[zone]; return s ? s.to : null; }
 
 // ---- per-frame state
+// v0.21.1 painterly days. Each zone keeps a colour grade all day (morning -> noon -> afternoon), a sun-side
+// soft-light wash (warm toward the sun, cool away from it), a day vignette, and zone life (beams, motes, leaves, smoke, birds).
+let MOOD = true; export function setMood(v) { MOOD = !!v; }
+const DAYMOOD = {
+  whispering_woods: { mul: [[200, 220, 192], [222, 236, 200], [244, 218, 168]], sun: '255, 206, 120', cool: '40, 80, 110', soft: 0.55, vig: 0.26, beams: 1, motes: 1, leaves: 1, birds: 1, smoke: 1 },
+  thornmere: { mul: [[194, 220, 222], [220, 236, 218], [246, 220, 170]], sun: '255, 212, 140', cool: '30, 80, 110', soft: 0.55, vig: 0.24, motes: 0.7, birds: 1, smoke: 1, glints: 1, flies: 1 },
+  anvil_reaches: { mul: [[194, 208, 236], [220, 226, 240], [242, 218, 192]], sun: '255, 230, 186', cool: '36, 56, 118', soft: 0.5, vig: 0.26, birds: 0.7, smoke: 1, drift: 1 },
+  ashen_quarry: { mul: [[226, 208, 184], [234, 218, 194], [244, 202, 156]], sun: '255, 198, 126', cool: '74, 58, 50', soft: 0.55, vig: 0.3, smoke: 1, shimmer: 1, vultures: 1, ashmotes: 1 },
+  ironhearth: { mul: [[184, 200, 226], [210, 214, 222], [238, 208, 176]], sun: '255, 186, 120', cool: '30, 50, 96', soft: 0.6, vig: 0.3, motes: 0.8, smoke: 1, birds: 0.7, beams: 0.55 },
+  hearthgate: { mul: [[184, 200, 226], [210, 214, 222], [238, 208, 176]], sun: '255, 186, 120', cool: '30, 50, 96', soft: 0.6, vig: 0.3, motes: 0.8, smoke: 1, birds: 0.7, beams: 0.55 },
+};
 const F = { on: false, full: false, lit: false, shade: false };
+const smokes = [], sparks = [];
+// forge sparks: any time of day, Full only
+export function addSparks(x, y) { if (!F.on || !F.full) return; const sx = x - F.camX, sy = y - F.camY; if (sx < -60 || sx > F.W + 60 || sy < -20 || sy > F.H + 120) return; sparks.push([sx, sy, x]); }
+export function addSmoke(x, y) { if (!F.on || !F.full || !F.mood || !F.mood.smoke) return; const sx = x - F.camX, sy = y - F.camY; if (sx < -80 || sx > F.W + 80 || sy < -40 || sy > F.H + 260) return; smokes.push([sx, sy, x]); }
 const lights = [];
 export const frameOn = () => F.on;
 export const shadeOn = () => F.shade;
 const NUM = ['rain', 'mist', 'band', 'steam', 'grit', 'snow', 'ash', 'fallow', 'haze', 'tintA'];
 export function frame(o) {
   // o: { active, mode, f, zone, t, camX, camY, W, H, mapW, mapH, pit, heights, bandY }
-  lights.length = 0;
+  lights.length = 0; smokes.length = 0; sparks.length = 0;
   F.on = !!o.active && o.mode !== 'off';
   if (!F.on) { F.shade = F.lit = false; return F; }
-  F.full = o.mode === 'full'; F.t = o.t; F.camX = o.camX; F.camY = o.camY; F.W = o.W; F.H = o.H; F.mapW = o.mapW; F.mapH = o.mapH; F.zone = o.zone; F.bandY = o.bandY;
+  F.full = o.mode === 'full'; F.t = o.t; F.camX = o.camX; F.camY = o.camY; F.W = o.W; F.H = o.H; F.mapW = o.mapW; F.mapH = o.mapH; F.zone = o.zone; F.bandY = o.bandY; F.bandH = o.bandH || 0; F.pit = o.pit ?? 1; F.heights = o.heights ?? 1;
   const g = kf(GRADE, o.f), s = kf(SUN, o.f);
   // weather blend (from -> to over FADE seconds)
   const st = wx[o.zone], A = WX[st ? st.from : 'clear'], B = WX[st ? st.to : 'clear'], bt = st ? st.t : 1;
@@ -110,6 +126,13 @@ export function frame(o) {
   F.day = 1 - clamp01(g[2] * 1.4);   // 1 in full daylight, 0 from mid-dusk to dawn
   F.lit = F.k > 0.02;
   F.shade = F.sun.a > 0.012;
+  // painterly day: zone grade through the day, faded out toward dawn and dusk
+  const dm = MOOD ? DAYMOOD[o.zone] : null; F.mood = dm; F.dm = 0;
+  if (dm) {
+    const u = clamp01((o.f - DAWN_END) / (DUSK_START - DAWN_END)), d = F.day * (1 - clamp01(dim * 1.4) * 0.6);
+    const mul = kf([[0, dm.mul[0]], [0.5, dm.mul[1]], [1, dm.mul[2]]], u)[1];
+    F.grade = F.grade.map((c, i) => c * lerp(255, mul[i], d) / 255); F.vig = Math.max(F.vig, dm.vig * d); F.dm = d; F.u = u;
+  }
   F.white = F.grade.every(c => c > 253.5) && F.vig < 0.01 && !F.lit;
   return F;
 }
@@ -144,6 +167,24 @@ function glow(c) {
   gr.addColorStop(0, `rgba(${c}, 0.85)`); gr.addColorStop(0.5, `rgba(${c}, 0.35)`); gr.addColorStop(1, `rgba(${c}, 0)`);
   x.fillStyle = gr; x.fillRect(0, 0, 64, 64); glows.set(c, g); return g;
 }
+let beamC = null, heatImg = null;
+function heat() {   // a tile of wavy light and dark ripples for the heat shimmer
+  if (heatImg) return heatImg;
+  const c = mk(256, 128), x = c.getContext('2d');
+  for (let r = 0; r < 8; r++) for (let px = 0; px < 256; px++) {
+    const y = r * 16 + 8 + Math.sin((px / 256) * Math.PI * 2 * 3 + r * 1.7) * 3;
+    x.fillStyle = 'rgba(255, 236, 200, 0.55)'; x.fillRect(px, y, 1, 2); x.fillStyle = 'rgba(40, 24, 10, 0.4)'; x.fillRect(px, y + 3, 1, 2);
+  }
+  return (heatImg = c);
+}
+function beam(c) {   // a soft vertical shaft of light, brightest near the top
+  if (beamC && beamC.c === c) return beamC.img;
+  const img = mk(64, 256), x = img.getContext('2d');
+  for (let i = 0; i < 64; i++) { const a = Math.exp(-Math.pow((i - 32) / 14, 2)); const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, `rgba(${c}, ${a})`); gr.addColorStop(0.6, `rgba(${c}, ${a * 0.45})`); gr.addColorStop(1, `rgba(${c}, 0)`); x.fillStyle = gr; x.fillRect(i, 0, 1, 256); }
+  beamC = { c, img }; return img;
+}
+let smokeImg = null;
+function smokeBlob() { if (smokeImg) return smokeImg; const c = mk(64, 64), x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(206, 202, 198, 0.95)'); gr.addColorStop(0.6, 'rgba(196, 192, 190, 0.45)'); gr.addColorStop(1, 'rgba(190, 186, 184, 0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return (smokeImg = c); }
 let soft = null;   // a soft dark blob for cloud shadows / a soft white blob for mist (white, tinted by alpha)
 function softBlob(dark) {
   if (!soft) soft = {};
@@ -180,15 +221,84 @@ export function apply(ctx) {
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   if (F.full) {
     // drifting cloud shadows (world space, wind east), daylight only
-    const ca = 0.16 * w.clouds * F.day * (F.sun.a / 0.26);
+    const ca = Math.min(0.34, 0.16 * w.clouds) * F.day * (F.sun.a / 0.26), csc = 1 + Math.max(0, w.clouds - 1) * 0.35;
     if (ca > 0.01) {
       const blob = softBlob(true), span = F.mapW + 1200;
       ctx.globalAlpha = ca;
       for (const [x0, y0, sc] of clouds(F.mapW, F.mapH)) {
         const x = mod(x0 + t * 22, span) - 600 - camX, y = y0 - camY; if (x < -520 || x > W + 520 || y < -400 || y > H + 400) continue;
-        for (const [dx, dy, r] of [[0, 0, 210], [150, 40, 160], [-140, 30, 150], [60, -70, 140]]) { const rr = r * sc; ctx.drawImage(blob, x + dx * sc - rr, y + dy * sc - rr * 0.62, rr * 2, rr * 1.24); }
+        for (const [dx, dy, r] of [[0, 0, 210], [150, 40, 160], [-140, 30, 150], [60, -70, 140]]) { const rr = r * sc * csc; ctx.drawImage(blob, x + dx * sc - rr, y + dy * sc - rr * 0.62, rr * 2, rr * 1.24); }
       }
       ctx.globalAlpha = 1;
+    }
+    const dm = F.mood, d = F.dm;
+    if (dm && d > 0.02) {
+      if (dm.smoke && smokes.length) {   // chimney smoke drifting east with the wind
+        const sb = smokeBlob();
+        for (const [sx, sy, wx0] of smokes) for (let j = 0; j < 7; j++) {
+          const life = mod(t * 0.16 + j / 7 + wx0 * 0.013, 1), sz = 7 + life * 34;
+          ctx.globalAlpha = 0.7 * Math.sin(life * Math.PI) * (1 - life * 0.35) * Math.max(0.4, d);
+          ctx.drawImage(sb, sx + life * 38 + Math.sin(t + j) * 3 - sz, sy - life * 110 - sz, sz * 2, sz * 2);
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (dm.leaves) {   // leaves tumbling down through the canopy
+        const cols = ['#d9a441', '#9cbf4a', '#c46a2e', '#b9c95a'];
+        for (let i = 0; i < 22; i++) {
+          const v = 0.6 + rnd(i + 700) * 0.6, y = mod(rnd(i + 710) * H + t * 34 * v - camY, H + 30) - 15, x = mod(rnd(i + 720) * W + Math.sin(t * 1.1 * v + i) * 26 + t * 14 - camX, W + 20) - 10, a = t * 3 * v + i;
+          ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, Math.abs(Math.cos(a * 0.7)) + 0.25); ctx.globalAlpha = 0.9 * d; ctx.fillStyle = cols[i % 4]; ctx.fillRect(-3, -2, 6, 4); ctx.restore();
+        }
+      }
+      if (dm.birds) {   // a small flock's shadows crossing now and then
+        const per = 26, cyc = Math.floor(t / per), ph = (t % per) / 9;
+        if (ph < 1) {
+          const sd = rnd(cyc * 7 + 3), y0 = H * (0.15 + sd * 0.6), dir = sd > 0.5 ? 1 : -1, x0 = dir > 0 ? -80 + ph * (W + 160) : W + 80 - ph * (W + 160);
+          ctx.strokeStyle = `rgba(10, 18, 30, ${0.32 * d * dm.birds})`; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath();
+          for (let b = 0; b < 5; b++) {
+            const bx = x0 - dir * (b === 0 ? 0 : 26 * Math.ceil(b / 2)), by = y0 + (b === 0 ? 0 : (b % 2 ? -1 : 1) * 18 * Math.ceil(b / 2)) + ph * 40, fl = Math.sin(t * 11 + b) * 5;
+            ctx.moveTo(bx - 9, by - fl); ctx.lineTo(bx, by); ctx.lineTo(bx + 9, by - fl);
+          }
+          ctx.stroke(); ctx.lineCap = 'butt';
+        }
+      }
+    }
+    if (dm && d > 0.02) {
+      if (dm.shimmer && F.pit > 0.5) {   // heat over the pit at midday: wavy bright/dark ripples rising (cheap: no pixel copies)
+        const amt = (F.pit - 0.5) * 2 * d * Math.sin(Math.PI * clamp01(F.u));
+        if (amt > 0.1) {
+          const img = heat(), off = mod(t * 26, 128), y0 = Math.round(H * 0.2);
+          ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = 0.5 * amt;
+          for (let y = y0 - off; y < H; y += 128) for (let x = -mod(camX * 0.5, 256) + Math.sin(t * 0.8 + y) * 6; x < W; x += 256) ctx.drawImage(img, x, y);
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+        }
+      }
+      if (dm.flies && F.bandY != null) {   // dragonflies darting over the river and the fields beside it
+        const by = F.bandY - camY;
+        if (by > -200 && by < H + 200) for (let i = 0; i < 7; i++) {
+          const hx = mod(rnd(i + 1800) * 2600 - camX, W + 100) - 50, hy = by + (rnd(i + 1810) - 0.5) * 220;
+          const x = hx + Math.sin(t * 0.8 + i) * 50 + Math.sign(Math.sin(t * 2.3 + i * 3)) * 16, y = hy + Math.cos(t * 1.1 + i) * 24;
+          ctx.globalAlpha = d; ctx.fillStyle = i % 2 ? '#2dd4bf' : '#60a5fa'; ctx.fillRect(x - 3, y, 7, 2);
+          ctx.globalAlpha = 0.55 * d * (Math.sin(t * 40 + i) * 0.5 + 0.5); ctx.fillStyle = '#e0f2fe'; ctx.fillRect(x - 2, y - 3, 2, 3); ctx.fillRect(x + 1, y - 3, 2, 3);
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (dm.drift && F.heights > 0.4) {   // spindrift off the peaks: thin wisps of snow racing east
+        const blob = softBlob(false), a = (F.heights - 0.4) / 0.6;
+        for (let i = 0; i < 9; i++) {
+          const sp = 160 + rnd(i + 1900) * 120, x = mod(rnd(i + 1910) * 3000 + t * sp - camX, W + 700) - 350, y = mod(rnd(i + 1920) * 1600 - camY * 0.9, H + 100) - 50 + Math.sin(t * 0.7 + i) * 12;
+          ctx.globalAlpha = 0.4 * a * d * (Math.sin(t * 0.5 + i * 2) * 0.4 + 0.6); ctx.drawImage(blob, x - 170, y - 12, 340, 24);
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (dm.vultures) {   // vulture shadows circling over the quarry
+        ctx.strokeStyle = `rgba(16, 12, 10, ${0.3 * d})`; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const cx = mod(rnd(i + 2000) * 2400 + t * 5 - camX * 0.92, W + 400) - 200, cy = mod(rnd(i + 2010) * 1600 - camY * 0.92, H + 300) - 150, a = t * (0.35 + i * 0.07) + i * 2.1, r = 90 + i * 30;
+          const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.6, h = a + Math.PI / 2, wx = Math.cos(h + Math.PI / 2) * 16, wy = Math.sin(h + Math.PI / 2) * 16, fl = Math.sin(t * 3 + i) * 2;
+          ctx.moveTo(x - wx, y - wy + fl); ctx.lineTo(x + Math.cos(h) * 4, y + Math.sin(h) * 4); ctx.lineTo(x + wx, y + wy + fl);
+        }
+        ctx.stroke(); ctx.lineCap = 'butt';
+      }
     }
     // haze (smog, grit, dust, ash, Fallow)
     if (w.haze > 0.005) { ctx.fillStyle = `rgba(${w.hazeC.map(Math.round)}, ${w.haze})`; ctx.fillRect(0, 0, W, H); }
@@ -240,6 +350,7 @@ export function apply(ctx) {
     };
     if (w.snow > 0.01) flakes(w.snow, 170, 'rgba(240, 246, 255, 0.85)', 60, 22, -10);
     if (w.ash > 0.01) flakes(w.ash, 160, 'rgba(210, 205, 196, 0.7)', 36, 18, 12);
+    else if (F.mood && F.mood.ashmotes && F.dm > 0.02) flakes(0.3 * F.dm, 160, 'rgba(214, 206, 192, 0.6)', 18, 26, 8);   // a little ash always on the wind
   }
   // the grade and light map: multiply the frame by a quarter-resolution light canvas
   if (!F.white) {
@@ -262,7 +373,50 @@ export function apply(ctx) {
     }
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
+  if (F.mood && F.dm > 0.02) {
+    const dm = F.mood, d = F.dm, sx = W / 2 - F.sun.skew * W * 0.45;
+    // soft-light wash: warm toward the sun (north, swinging east to west through the day), cool away from it
+    const gr = ctx.createRadialGradient(sx, -H * 0.35, H * 0.2, sx, -H * 0.35, Math.max(W, H) * 1.35);
+    gr.addColorStop(0, `rgba(${dm.sun}, 1)`); gr.addColorStop(0.45, `rgba(${dm.sun}, 0.5)`); gr.addColorStop(1, `rgba(${dm.cool}, 0.9)`);
+    ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = dm.soft * d; ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    if (F.full && dm.beams) {   // light shafts slanting through the canopy, leaning with the sun
+      const img = beam(dm.sun), ang = Math.atan(F.sun.skew * 0.45);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 7; i++) {
+        const span = W + 500, bx = mod(rnd(i + 800) * 2600 - camX * 0.85, span) - 250, bw = 60 + rnd(i + 810) * 90, br = Math.sin(t * 0.25 + i * 1.9) * 0.5 + 0.5;
+        ctx.save(); ctx.translate(bx, -30); ctx.rotate(ang); ctx.globalAlpha = (0.1 + 0.12 * br) * d * dm.beams; ctx.drawImage(img, -bw / 2, 0, bw, H * 1.25); ctx.restore();
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+  }
   if (F.full) {
+    if (F.mood && F.dm > 0.02 && F.mood.motes) {   // dust and pollen drifting in the sun
+      const g = glow(F.mood.sun), n = Math.round(46 * F.mood.motes); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < n; i++) {
+        const x = mod(rnd(i + 1600) * 2400 + Math.sin(t * 0.21 + i) * 50 + t * 6 - camX, W + 40) - 20, y = mod(rnd(i + 1700) * 1800 + Math.cos(t * 0.17 + i * 1.3) * 40 - t * 4 - camY, H + 40) - 20;
+        const tw = Math.sin(t * 0.9 + i * 2.3) * 0.5 + 0.5; ctx.globalAlpha = (0.25 + 0.5 * tw) * F.dm; ctx.drawImage(g, x - 4, y - 4, 8, 8);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+    if (F.mood && F.mood.glints && F.dm > 0.02 && F.bandY != null) {   // sun glinting on the river
+      const top = F.bandY - F.bandH / 2 - camY, g = glow('255, 246, 214'); ctx.globalCompositeOperation = 'lighter';
+      if (top > -F.bandH && top < H) for (let i = 0; i < 90; i++) {
+        const tw = Math.pow(Math.max(0, Math.sin(t * (1.5 + rnd(i + 2100) * 2) + i * 4.7)), 6); if (tw < 0.05) continue;
+        const x = mod(rnd(i + 2110) * 4000 + t * 10 - camX, W + 20) - 10, y = top + 6 + rnd(i + 2120) * (F.bandH - 12);
+        ctx.globalAlpha = tw * F.dm; ctx.drawImage(g, x - 9, y - 5, 18, 10); ctx.fillStyle = '#fffbe6'; ctx.fillRect(x - 3, y, 7, 1); ctx.fillRect(x, y - 2, 1, 5);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
+    if (sparks.length) {   // forge sparks: arcs that rise, fall and wink out
+      const g = glow('255, 170, 70'); ctx.globalCompositeOperation = 'lighter';
+      for (const [sx, sy, wx0] of sparks) for (let j = 0; j < 9; j++) {
+        const life = mod(t * 0.9 + j / 9 + wx0 * 0.017, 1), vx = (rnd(j + Math.round(wx0)) - 0.5) * 60, vy = -70 - rnd(j + 30) * 50;
+        const x = sx + vx * life, y = sy + vy * life + 120 * life * life; ctx.globalAlpha = 1 - life;
+        ctx.drawImage(g, x - 4, y - 4, 8, 8); ctx.fillStyle = '#ffe4a0'; ctx.fillRect(x - 1, y - 1, 2, 2);
+      }
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    }
     // glowing motes over the grade: fireflies in the Woods at dusk and night, Fallow spores over the Quarry pit
     const motes = (amt, n, c, sz, rise) => {
       ctx.globalCompositeOperation = 'lighter'; const g = glow(c);
