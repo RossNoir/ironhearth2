@@ -341,8 +341,9 @@ def hero(kind, frame):
 
 
 def gen_heroes():
-    for k in ('vanguard', 'arcanist', 'mender'):
-        strip([hero(k, 0), hero(k, 1)]).save('sprites', f'{k}.png')
+    # v0.23.4: the hero sheets (10 animation frames, every race) come from gen_heroes.py; hero() stays as the reference look
+    import gen_heroes
+    gen_heroes.gen_all()
 
 
 def gen_npcs():

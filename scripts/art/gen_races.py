@@ -32,8 +32,9 @@ def sheets(race):
 
 
 def gen_all():
-    for r in RACES:
-        for name, img in sheets(r).items(): img.save('sprites', name)
+    # v0.23.4: the race sheets now come from gen_heroes.py (10 animation frames); sheets() stays as the 2-frame reference
+    import gen_heroes
+    gen_heroes.gen_all()
 
 
 def preview(path='/tmp/races_preview.png'):

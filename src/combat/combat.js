@@ -216,6 +216,7 @@ export function fireProjectile(caster, target, color, dmg, isCrit, effect = null
   const kind = effect === 'burn' ? 'fire' : effect === 'smite' ? 'holy' : caster.cls === 'arcanist' ? 'arcane' : caster.cls === 'mender' ? 'holy' : caster.cls === 'ranger' ? 'arrow' : 'bolt';
   if (kind === 'arcane' && caster.id === 'main') Sfx.play('missile');
   state.projectiles.push({ x: caster.x, y: caster.y - 6, target, caster, color, dmg, isCrit, effect, kind, speed: kind === 'arrow' ? 640 : 430 });
+  caster.shotUntil = state.time + 0.3;   // v0.23.4: hero shot pose (bow drawn, staff thrust)
 }
 
 export function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = false) {
@@ -252,6 +253,7 @@ export function useSkill(caster, slotIdx, explicitTarget = null, bypassCast = fa
   }
 
   caster.res -= cost;
+  if (!(caster.swingT > 0)) caster.castUntil = state.time + 0.35;   // v0.23.4: a spell or shout flashes the cast pose (melee skills swing)
   if (skill.rageGain) caster.res = Math.min(caster.maxRes, caster.res + skill.rageGain * (1 + fx(caster, 'rageGenPct')));
   const cd = skill.cd * Math.max(0.4, 1 + fx(caster, 'cdPct:' + skill.id));
   caster.cooldowns[slotIdx] = cd; (caster.cdMax || (caster.cdMax = []))[slotIdx] = cd;

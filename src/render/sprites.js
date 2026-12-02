@@ -72,13 +72,17 @@ export function drawHitFx() {
 }
 
 // Sprite strips: 1 frame, 2 frames (walk), or 3+ frames (frame 3 = attack pose, shown during a swing). Frames are square.
-export function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, fallbackFn, attacking = false) {
+// v0.23.4 hero sheets (scripts/art/gen_heroes.py): 10 frames: 0-1 idle, 2-5 walk, 6-7 attack (wind-up, strike), 8-9 cast
+export const HERO_FRAMES = 10;
+export const isHeroSheet = img => !!img && (img.naturalWidth || img.width) >= (img.naturalHeight || img.height) * (HERO_FRAMES - 0.5);
+export function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, fallbackFn, attacking = false, frame = null) {
   const img = typeof assetKey === 'string' ? AssetManager.get(assetKey) : assetKey;
   if (!img) { fallbackFn(); return; }
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   const frames = iw >= ih * 1.8 ? Math.max(2, Math.round(iw / ih)) : 1;
   const frameW = Math.floor(iw / frames);
-  const frameIdx = attacking && frames >= 3 ? 2 : frames >= 2 ? (Math.floor(animPhase) % 2) : 0;
+  const frameIdx = frames >= HERO_FRAMES ? (frame != null ? frame : attacking ? 7 : Math.floor(animPhase) % 2)
+    : attacking && frames >= 3 ? 2 : frames >= 2 ? (Math.floor(animPhase) % 2) : 0;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   if (facing < 0) ctx.scale(-1, 1);
   ctx.drawImage(img, frameIdx * frameW, 0, frameW, ih, -drawW / 2, -drawH / 2, drawW, drawH);

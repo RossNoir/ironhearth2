@@ -169,7 +169,7 @@ function render() {
   document.getElementById('tView').innerHTML = `<div class="t-wrap${view === 'main' ? '' : ' t-wrap-sub'}">${body}</div>`;
   root.querySelector('.t-ver').textContent = opts.version;
   if (view === 'main') mountLogo();
-  if (view === 'create') { drawPreview(0); let f = 0; previewTimer = setInterval(() => drawPreview(f ^= 1), 380); }
+  if (view === 'create') { drawPreview(0); let f = 0; previewTimer = setInterval(() => drawPreview(++f), 170); }
   if (view === 'roster') paintFaces();
   focusEl = null; const first = root.querySelector('[data-default]') || root.querySelector('[data-nav]');
   if (first && (usedPad || usedKey)) setFocus(first);
@@ -185,8 +185,10 @@ function drawPreview(frame) {
   const img = spriteFor(draft.classId, draft.look);
   c.fillStyle = 'rgba(0,0,0,0.35)'; c.beginPath(); c.ellipse(72, 124, 40, 10, 0, 0, Math.PI * 2); c.fill();
   if (!img) { c.fillStyle = classDef(draft.classId).color; c.fillRect(48, 36, 48, 84); return; }
-  const fh = img.naturalHeight || img.height, fw = fh;
-  c.drawImage(img, frame * fw, 0, fw, fh, 0, 0, 144, 144);
+  const fh = img.naturalHeight || img.height, fw = fh, n = Math.round((img.naturalWidth || img.width) / fw);
+  // v0.23.4: a 10-frame hero sheet walks in place (frames 2-5); older 2-frame art alternates slowly as before
+  const fi = n >= 10 ? 2 + (frame % 4) : (Math.floor(frame / 2) % 2);
+  c.drawImage(img, fi * fw, 0, fw, fh, 0, 0, 144, 144);
 }
 function paintFaces() {
   root.querySelectorAll('canvas.t-face').forEach(cv => {

@@ -8,7 +8,7 @@ import { CLASS_DEFS } from '../data/classes.js';
 import { getNpcQuestStatus } from '../quests/engine.js';
 import { burst } from './fx.js';
 import { wading } from '../world/movement.js';
-import { drawProp, drawSpriteOrFallback, lunge, swingP } from './sprites.js';
+import { drawProp, drawSpriteOrFallback, isHeroSheet, lunge, swingP } from './sprites.js';
 import { drawAuger } from './interiors.js';
 import { atmoUi } from './render.js';
 import { AssetManager } from '../core/assets.js';
@@ -58,8 +58,32 @@ export function inWater(x, waterY, rx, fn, ring = true) {
   if (ring) { ctx.strokeStyle = 'rgba(224, 242, 254, 0.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(x, waterY, rx, rx * 0.3, 0, 0, Math.PI * 2); ctx.stroke(); }
   ctx.strokeStyle = `rgba(224, 242, 254, ${0.45 * (1 - k)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, waterY, rx * (1 + k * 0.7), rx * 0.3 * (1 + k * 0.7), 0, 0, Math.PI * 2); ctx.stroke();
 }
+// v0.23.4: which of the 10 hero frames to show. Walking steps by distance covered (so the feet keep pace at any speed),
+// standing breathes, attacks wind up then strike, ranged shots and spells flash their pose, a cast-bar cast holds the cast pose.
+const STRIDE = 20;   // px of travel per walk frame
+export function heroFrame(m) {
+  const t = state.time;
+  if (m.hp <= 0) return 0;
+  if (m.id === state.controlledId && state.playerCast) return 8 + (Math.floor(t * 4) % 2);
+  const p = swingP(m);
+  if (p >= 0) return m.cls === 'ranger' || p >= 0.35 ? 7 : 6;   // the Ranger's frame 6 is the bow draw, so up close it just cuts
+  if (t < (m.shotUntil || 0)) return m.cls === 'ranger' ? 6 : 7;
+  if (t < (m.castUntil || 0)) return m.castUntil - t > 0.17 ? 8 : 9;
+  if (t - (m._movedT == null ? -9 : m._movedT) < 0.12) return 2 + (Math.floor((m._stride || 0) / STRIDE) % 4);
+  if (m._seed == null) { let h = 0; const id = String(m.id || m.name || ''); for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997; m._seed = h / 498; }   // per character, no RNG
+  return Math.floor(t * 1.6 + m._seed) % 2;
+}
+// distance walked since the last frame drawn (party, hires and wayfarers all move differently, so measure it here)
+function trackStride(m) {
+  const dx = m.x - (m._lx == null ? m.x : m._lx), dy = m.y - (m._ly == null ? m.y : m._ly), d = Math.sqrt(dx * dx + dy * dy);
+  m._lx = m.x; m._ly = m.y;
+  if (d > 0.2 && d < 40) { m._stride = (m._stride || 0) + d; m._movedT = state.time; }
+}
 export function drawPartyMember(m) {
-  const def = CLASS_DEFS[m.cls], isPlayer = m.id === state.controlledId, bob = Math.sin(m.animPhase * 1.5) * 2, wet = wading(m);
+  trackStride(m);
+  const img = m.look ? lookSprite(AssetManager.get(heroKey(m.cls, m.look)) || AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : AssetManager.get(`sprite_${m.cls}`);
+  const hero = isHeroSheet(img);   // the new sheets carry their own bounce; older 2-frame art still gets the code bob
+  const def = CLASS_DEFS[m.cls], isPlayer = m.id === state.controlledId, bob = hero ? 0 : Math.sin(m.animPhase * 1.5) * 2, wet = wading(m);
   ctx.strokeStyle = isPlayer ? '#ffffff' : def.color; ctx.lineWidth = isPlayer ? 2.5 : 1.5;
   ctx.beginPath(); ctx.ellipse(m.x, wet ? m.y + 6 : m.y + 14, 16, wet ? 5 : 8, 0, 0, Math.PI * 2); ctx.stroke();   // wading: the ring sits on the water
   if (m.buffs.aegis > 0 || m.buffs.shield > 0) {
@@ -76,11 +100,11 @@ export function drawPartyMember(m) {
     ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(196, 181, 253, ${0.35 * pl})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y - 4, 18, 26, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 0.38;
   }
-  const body = () => drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(heroKey(m.cls, m.look)) || AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
+  const body = () => drawSpriteOrFallback(img || `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
     ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10 + lx, m.y - 12 + bob + ly, 20, 20);
     ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7 + lx, m.y - 22 + bob + ly, 14, 11);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + lx + (m.facing > 0 ? 1 : -5), m.y - 18 + bob + ly, 3, 3);
-  }, swingP(m) >= 0);
+  }, swingP(m) >= 0, hero ? heroFrame(m) : null);
   if (wet) inWater(m.x + lx, m.y + 6, 15, body, false); else body();
   ctx.globalAlpha = 1;
   if (m.hold) { ctx.fillStyle = '#c4b5fd'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center'; ctx.fillText('⏸ holding', m.x, m.y + 30); }

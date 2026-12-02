@@ -133,8 +133,7 @@ def vess(frame):
 
 
 def gen_all():
-    strip([ranger(0), ranger(1), ranger(2)]).save('sprites', 'ranger.png')
-    strip([con(0), con(1), con(2)]).save('sprites', 'con_thief.png')   # not con.png: CON is a reserved file name on Windows
+    # v0.23.4: ranger.png / con_thief.png (not con.png: CON is a reserved file name on Windows) now come from gen_heroes.py
     for name, fn in (('hound', hound), ('lynx', lynx), ('hawk', hawk)):
         strip([fn(0), fn(1)]).save('sprites', f'pet_{name}.png')
     strip([vess(0), vess(1)]).save('npcs', 'vess.png')
