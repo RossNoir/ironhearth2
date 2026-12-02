@@ -12,7 +12,24 @@ export function loadZone(def, TILE = 32) {
     const row = def.grid[y] || '';
     for (let x = 0; x < cols; x++) cells[y * cols + x] = idx[row[x]] ?? 0;
   }
-  return { def, id: def.id, cols, rows, TILE, L, cells, chunks: new Map(), w: cols * TILE, h: rows * TILE };
+  return { def, id: def.id, cols, rows, TILE, L, cells, wade: wadeMap(L, cells, cols, rows), chunks: new Map(), w: cols * TILE, h: rows * TILE };
+}
+// v0.23.2 wading: water is walkable (slowly) except where a river drops through a cliff or a wall: a short run of water
+// (≤ 8 tiles, across or down) with something solid at both ends stays solid, so nobody climbs a waterfall past a ridge.
+function wadeMap(L, cells, cols, rows) {
+  const out = new Uint8Array(cols * rows), water = i => !!L[cells[i]].water;
+  const hard = (x, y) => x < 0 || y < 0 || x >= cols || y >= rows || (!!L[cells[y * cols + x]].solid && !L[cells[y * cols + x]].water);
+  for (let i = 0; i < out.length; i++) if (water(i)) out[i] = 1;
+  const runs = (n, m, at) => {   // n lines of length m; at(line, pos) -> [x, y]
+    for (let a = 0; a < n; a++) for (let b = 0; b < m;) {
+      const [x, y] = at(a, b); if (!water(y * cols + x)) { b++; continue; }
+      const b0 = b; while (b < m && water(at(a, b)[1] * cols + at(a, b)[0])) b++;
+      const s = at(a, b0 - 1), e = at(a, b);   // the tiles just before and after the run (off the map counts as solid)
+      if (b - b0 <= 8 && hard(s[0], s[1]) && hard(e[0], e[1])) for (let k = b0; k < b; k++) { const [px, py] = at(a, k); out[py * cols + px] = 0; }
+    }
+  };
+  runs(rows, cols, (y, x) => [x, y]); runs(cols, rows, (x, y) => [x, y]);
+  return out;
 }
 
 export function cellAt(z, x, y) {   // world pixels -> legend entry (or null off the map)
@@ -20,7 +37,9 @@ export function cellAt(z, x, y) {   // world pixels -> legend entry (or null off
   if (tx < 0 || ty < 0 || tx >= z.cols || ty >= z.rows) return null;
   return z.L[z.cells[ty * z.cols + tx]];
 }
-export const solidAt = (z, x, y) => { const c = cellAt(z, x, y); return !c || !!c.solid; };
+const idxAt = (z, x, y) => { const tx = Math.floor(x / z.TILE), ty = Math.floor(y / z.TILE); return tx < 0 || ty < 0 || tx >= z.cols || ty >= z.rows ? -1 : ty * z.cols + tx; };
+export const solidAt = (z, x, y) => { const i = idxAt(z, x, y); return i < 0 || (!!z.L[z.cells[i]].solid && !z.wade[i]); };
+export const wadeAt = (z, x, y) => { const i = idxAt(z, x, y); return i >= 0 && !!z.wade[i]; };   // standing in water you can walk through
 export const roadAt = (z, x, y) => { const c = cellAt(z, x, y); return !!(c && c.road); };
 export const waterAt = (z, x, y) => { const c = cellAt(z, x, y); return !!(c && c.water); };
 

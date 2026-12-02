@@ -36,12 +36,13 @@ let revealTimer = 0;
 function reveal() { clearTimeout(revealTimer); root.classList.add('t-ready'); }
 
 export function showTitle(v = 'main') {
-  open = true; armedDelete = null; root.classList.remove('hidden');
+  open = true; armedDelete = null; root.classList.remove('hidden'); openedAt = performance.now();
   mountBg(); go(v); startGamepad();
   if (artReady()) reveal(); else { clearTimeout(revealTimer); revealTimer = setTimeout(reveal, 3000); }
   Music.setVolume(opts.settings ? opts.settings.musicVol : 0.7); Music.setMuted(opts.settings && opts.settings.musicMuted);
   Music.play('title', 1800); syncMute();
 }
+let openedAt = 0;
 function hideTitle() {
   open = false; root.classList.add('hidden'); clearInterval(previewTimer); cancelAnimationFrame(gpRaf);
   Music.stop(1500);
@@ -271,6 +272,7 @@ function back() { if (view !== 'main') go('main'); }
 function onKey(e) {
   if (!open) return;
   e.stopPropagation(); // keep the game's own key handlers (M, E, WASD...) out of the menu
+  if (e.repeat || performance.now() - openedAt < 250) { e.preventDefault(); return; }   // v0.23.2: the key that opened us is not a press
   const typing = document.activeElement && document.activeElement.tagName === 'INPUT';
   const k = e.key;
   if (typing) {
@@ -288,7 +290,8 @@ function onKey(e) {
 
 function startGamepad() {
   cancelAnimationFrame(gpRaf);
-  const prev = [], rep = {};
+  // v0.23.2: seed with what's already held, so the A that picked "Title Screen" in the game isn't read as a fresh press here
+  const g0 = navigator.getGamepads ? navigator.getGamepads()[0] : null, prev = g0 ? g0.buttons.map(b => !!(b && b.pressed)) : [], rep = {};
   const tick = now => {
     if (!open) return;
     gpRaf = requestAnimationFrame(tick);

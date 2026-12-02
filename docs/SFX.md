@@ -13,6 +13,8 @@ Keep them short (under ~1.5 s, except `level_up`, `teleport`, `meteor`) and norm
 | ui_error | Not enough rage/mana, can't do that |
 | coin | Gold received |
 | loot | Item drops |
+| splash | Stepping into water (v0.23.2) |
+| wade | A slosh per stride while you wade (v0.23.2) |
 | upgrade | Item drops that's an upgrade |
 | equip | Equip an item |
 | sell | Sell an item / sell all junk |

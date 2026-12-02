@@ -617,7 +617,8 @@ function scatterNodes() {
     let sd = 0; for (const ch of map) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
     const rand = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const zg = zoneGrid(map);
-    const solidAt = (x, y, pad = 0) => { const fy = y + 14; if (zg && (Zone.solidAt(zg, x - pad, fy) || Zone.solidAt(zg, x + pad, fy) || Zone.solidAt(zg, x, fy - pad) || Zone.solidAt(zg, x, fy + pad))) return true; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
+    const zs = (x, y) => Zone.solidAt(zg, x, y) || Zone.waterAt(zg, x, y);   // v0.23.2: water is wadeable now, but no nodes in it (and the same spots as before)
+    const solidAt = (x, y, pad = 0) => { const fy = y + 14; if (zg && (zs(x - pad, fy) || zs(x + pad, fy) || zs(x, fy - pad) || zs(x, fy + pad))) return true; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
     const nearRoad = (x, y) => zg && [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([dx, dy]) => Zone.roadAt(zg, x + dx * TILE, y + dy * TILE));
     // reachable tiles: flood from the hub over everything that isn't solid
     const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / TILE) * cols + Math.floor(s0.x / TILE)];
@@ -2706,7 +2707,7 @@ function beginCharacter(meta, freshSave = false) {
   state.targetEnemyId = null; state.playerCast = null;
   buildHotbar(); renderQuestTracker(); applyHudMode(); closeModals(); refreshBagBadge(); partyFramesKey = '';
   const p = getPlayer(), map = MAPS[state.mapId];
-  state.camera.x = camAxis(p.x, map.w, canvas.width); state.camera.y = camAxis(p.y, map.h, canvas.height);
+  state.camera.x = camAxis(p.x, map.w, canvas.width, hudInset.l, hudInset.r); state.camera.y = camAxis(p.y, map.h, canvas.height, hudInset.t, hudInset.b);
   if (!data) saveGame(false);
   if (restedGain > 0) setTimeout(() => showToast(`💤 You feel well rested: +${restedGain} bonus XP from kills.`), 900);
   refreshTalentBadge();
@@ -2721,8 +2722,22 @@ function startTutorial() {
 function returnToTitle() { saveGame(false); closeModals(); showTitle('main'); }
 
 // ==================== MAP TRANSITIONS, WAYSHRINES & SUBZONES ====================
-// camera along one axis: follow and clamp to the map, or centre a map smaller than the screen (inn interiors)
-const camAxis = (p, size, view) => size <= view ? (size - view) / 2 : Math.max(0, Math.min(size - view, p - view / 2));
+// camera along one axis: follow and clamp to the map, or centre a map smaller than the screen (inn interiors).
+// v0.23.2: it may run past a map edge by however much HUD covers that side (lo / hi), so whatever stands at the edge
+// (a door, a strongbox) can be brought out from under the party frames, the map column or the hotbar.
+const camAxis = (p, size, view, lo = 0, hi = 0) => size <= view ? (size - view) / 2 : Math.max(-lo, Math.min(size - view + hi, p - view / 2));
+const hudInset = { l: 0, r: 0, t: 0, b: 0 };
+let hudInsetT = 0;
+function measureHudInsets() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const box = id => { const el = document.getElementById(id); if (!el) return null; const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 ? b : null; };
+  const pf = box('partyFrames'), rail = box('hudRail'), col = box('hudCol'), con = box('actionConsole');
+  hudInset.l = pf ? Math.round(Math.min(W * 0.3, pf.right + 8)) : 0;
+  const rl = Math.min(rail ? rail.left : W, col ? col.left : W);
+  hudInset.r = Math.round(Math.min(W * 0.3, W - rl + 8));
+  hudInset.t = 44;                                                                       // the zone / subzone banner
+  hudInset.b = con ? Math.round(Math.min(H * 0.35, H - con.top + 44)) : 0;              // the hotbar, plus room for the cast bar
+}
 function transitionToMap(mapId, x, y, toastMsg = null) {
   state.stealth = null; state.party.forEach(m => { m.hold = null; });
   if (state.mapId !== mapId) Sfx.play('zone');
@@ -2738,7 +2753,7 @@ function transitionToMap(mapId, x, y, toastMsg = null) {
   state.delayed = [];
   state.party.forEach((m, i) => { const o = FORMATION[i] || [0, 0]; m.x = x + o[0] * 0.7; m.y = y + o[1] * 0.7; });
   const map = MAPS[mapId];
-  state.camera.x = camAxis(x, map.w, canvas.width); state.camera.y = camAxis(y, map.h, canvas.height);
+  state.camera.x = camAxis(x, map.w, canvas.width, hudInset.l, hudInset.r); state.camera.y = camAxis(y, map.h, canvas.height, hudInset.t, hudInset.b);
   state.lastSubzoneId = null;
   if (toastMsg) showToast(toastMsg);
   saveGame(false);
@@ -3788,9 +3803,10 @@ function drawPet(pt) {
   const hover = fly ? 22 + Math.sin(state.time * 3 + pt.animPhase) * 4 : 0, [lx, ly] = lunge(pt);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'; ctx.beginPath(); ctx.ellipse(pt.x, pt.y + 14, fly ? 10 : 15, fly ? 4 : 6, 0, 0, Math.PI * 2); ctx.fill();
   if (down) ctx.globalAlpha = 0.45;
-  drawSpriteOrFallback('sprite_pet_' + pt.kind, pt.x + lx, pt.y - hover + ly, 42, 42, pt.facing, fly ? state.time * 6 : pt.animPhase, () => {
+  const body = () => drawSpriteOrFallback('sprite_pet_' + pt.kind, pt.x + lx, pt.y - hover + ly, 42, 42, pt.facing, fly ? state.time * 6 : pt.animPhase, () => {
     ctx.fillStyle = '#7a5232'; ctx.fillRect(pt.x - 10, pt.y - 6 - hover, 20, 12);
   });
+  if (!fly && !down && wading(pt)) inWater(pt.x + lx, pt.y + 8, 13, body); else body();
   ctx.globalAlpha = 1;
   if (down) { ctx.font = '12px Inter'; ctx.textAlign = 'center'; ctx.fillText('💤', pt.x, pt.y - 20); return; }
   if (pt.hp < pt.maxHp) { const y = pt.y - hover - 24; ctx.fillStyle = 'rgba(2, 6, 23, 0.8)'; ctx.fillRect(pt.x - 13, y, 26, 4); ctx.fillStyle = '#84cc16'; ctx.fillRect(pt.x - 13, y, 26 * pt.hp / pt.maxHp, 4); }
@@ -3872,7 +3888,7 @@ function snRide(L) {
   if (partyFighting()) { showToast('⛓️ Not with a fight on. The cage won’t wait for you.'); Sfx.play('ui_error'); return; }
   const [tx, ty] = L.to;
   state.party.forEach((m, i) => { const o = FORMATION[i] || [0, 0]; m.x = tx * TILE + o[0] * 0.6; m.y = ty * TILE + o[1] * 0.6; m.hold = null; if (m.pet) { m.pet.x = m.x - 26; m.pet.y = m.y + 18; } });
-  const p = getPlayer(), map = MAPS.shaft_nine; state.camera.x = camAxis(p.x, map.w, canvas.width); state.camera.y = camAxis(p.y, map.h, canvas.height);
+  const p = getPlayer(), map = MAPS.shaft_nine; state.camera.x = camAxis(p.x, map.w, canvas.width, hudInset.l, hudInset.r); state.camera.y = camAxis(p.y, map.h, canvas.height, hudInset.t, hudInset.b);
   state.lastSubzoneId = null; state.targetEnemyId = null; Sfx.play('zone'); shake(2, 0.3);
   spawnText(p.x, p.y - 40, ty > L.y ? '▼ down the shaft' : '▲ up the shaft', '#cbd5e1', 13); saveGame(false);
 }
@@ -4620,6 +4636,9 @@ const ZONE_GRIDS = {};
 const zoneGrid = id => { if (!ZONE_DEFS[id]) return null; return ZONE_GRIDS[id] || (ZONE_GRIDS[id] = Zone.loadZone(ZONE_DEFS[id], TILE)); };
 // Roads are a little quicker to walk (party and wayfarers, not enemies). Old maps: their road rectangles, rasterized once.
 const ROAD_SPEED = 1.1;
+// v0.23.2 wading: zone water is walkable at 60% speed (src/zone.js keeps river drops through cliffs and walls solid)
+const WADE_SPEED = 0.6;
+function wading(ent) { const zg = zoneGrid(state.mapId); return !!(zg && !ent.dead && Zone.wadeAt(zg, ent.x, ent.y + 14)); }
 const ROAD_RECTS = () => ({});   // v0.22.5: every open map is a zone grid now; roads come from its road flag
 const roadMasks = {};
 function onRoad(id, x, y) {
@@ -4651,9 +4670,19 @@ function blockedAt(x, y) {
   for (let i = 0; i < solids.length; i++) { const r = solids[i]; if (x > r.x - 9 && x < r.x + r.w + 9 && fy > r.y && fy < r.y + r.h) return true; }
   return false;
 }
+// splash stepping in, droplets and a slosh while moving through it (sound only near you)
+function wadeFx(ent, wet, moving) {
+  const was = !!ent._wet; ent._wet = wet; if (!wet || !moving) return;
+  const p = getPlayer(), near = p && Math.abs(ent.x - p.x) < 420 && Math.abs(ent.y - p.y) < 300;
+  if (!was) { if (!reducedFx()) burst(ent.x, ent.y + 8, '#dbeafe', 7, { speed: 70, life: 0.45, angle: -Math.PI / 2, spread: 2.4, size: 2.5, glow: false }); if (near) Sfx.play('splash'); }
+  else if (!reducedFx() && Math.random() < 0.12) burst(ent.x + (Math.random() - 0.5) * 16, ent.y + 8, '#e0f2fe', 1, { speed: 35, life: 0.35, angle: -Math.PI / 2, spread: 1.6, size: 2, glow: false });
+  if (ent.id === state.controlledId) Sfx.play('wade');
+}
 function moveEntity(ent, dx, dy) {
-  const map = MAPS[state.mapId];
+  const map = MAPS[state.mapId], wet = wading(ent);
   if (!ent.threat && onRoad(state.mapId, ent.x, ent.y + 14)) { dx *= ROAD_SPEED; dy *= ROAD_SPEED; }   // v0.22: roads are a little quicker
+  if (wet) { dx *= WADE_SPEED; dy *= WADE_SPEED; }
+  wadeFx(ent, wet, Math.abs(dx) + Math.abs(dy) > 0.2);
   const nx = Math.max(36, Math.min(map.w - 36, ent.x + dx)), ny = Math.max(48, Math.min(map.h - 48, ent.y + dy));
   if (ent.id === 'main' && devOn('noclip')) { ent.x = nx; ent.y = ny; if (Math.abs(dx) > 0.2) ent.facing = dx > 0 ? 1 : -1; return; }
   const stuck = blockedAt(ent.x, ent.y); // let anyone already inside a wall walk out
@@ -4853,7 +4882,8 @@ function update(dt) {
     else if (pr.kind === 'holy') burst(pr.x, pr.y, '#fef08a', 1, { speed: 20, life: 0.25, size: 2.5 });
   }
 
-  const targetCamX = camAxis(player.x, map.w, canvas.width), targetCamY = camAxis(player.y, map.h, canvas.height);
+  hudInsetT -= dt; if (hudInsetT <= 0) { hudInsetT = 0.5; measureHudInsets(); }
+  const targetCamX = camAxis(player.x, map.w, canvas.width, hudInset.l, hudInset.r), targetCamY = camAxis(player.y, map.h, canvas.height, hudInset.t, hudInset.b);
   state.camera.x += (targetCamX - state.camera.x) * Math.min(1, dt * 8);
   state.camera.y += (targetCamY - state.camera.y) * Math.min(1, dt * 8);
 
@@ -5667,7 +5697,7 @@ function devTeleport(mapId, x, y) {
   state.playerCast = null;
   if (state.mapId !== mapId) transitionToMap(mapId, x, y, `🛠 Teleported to ${MAPS[mapId].name}`);
   const p = getPlayer(), o = devFindOpen(x, y) || { x, y }; p.x = o.x; p.y = o.y; devGatherParty();
-  state.camera.x = camAxis(p.x, MAPS[mapId].w, canvas.width); state.camera.y = camAxis(p.y, MAPS[mapId].h, canvas.height);
+  state.camera.x = camAxis(p.x, MAPS[mapId].w, canvas.width, hudInset.l, hudInset.r); state.camera.y = camAxis(p.y, MAPS[mapId].h, canvas.height, hudInset.t, hudInset.b);
   if (devOn('ghost')) devCalmEnemies();
 }
 function devTpSub(mapId, i) {
@@ -6918,10 +6948,17 @@ function drawQuestGiver(npc) {
   }
 }
 
+// v0.23.2: draw(fn) with everything below the waterline cut away, then a ripple ring where the body meets the water
+function inWater(x, waterY, rx, fn, ring = true) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x - 200, waterY - 400, 400, 400); ctx.clip(); fn(); ctx.restore();
+  const t = state.time, k = (t * 1.3 + x * 0.01) % 1;
+  if (ring) { ctx.strokeStyle = 'rgba(224, 242, 254, 0.75)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(x, waterY, rx, rx * 0.3, 0, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.strokeStyle = `rgba(224, 242, 254, ${0.45 * (1 - k)})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(x, waterY, rx * (1 + k * 0.7), rx * 0.3 * (1 + k * 0.7), 0, 0, Math.PI * 2); ctx.stroke();
+}
 function drawPartyMember(m) {
-  const def = CLASS_DEFS[m.cls], isPlayer = m.id === state.controlledId, bob = Math.sin(m.animPhase * 1.5) * 2;
+  const def = CLASS_DEFS[m.cls], isPlayer = m.id === state.controlledId, bob = Math.sin(m.animPhase * 1.5) * 2, wet = wading(m);
   ctx.strokeStyle = isPlayer ? '#ffffff' : def.color; ctx.lineWidth = isPlayer ? 2.5 : 1.5;
-  ctx.beginPath(); ctx.ellipse(m.x, m.y + 14, 16, 8, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(m.x, wet ? m.y + 6 : m.y + 14, 16, wet ? 5 : 8, 0, 0, Math.PI * 2); ctx.stroke();   // wading: the ring sits on the water
   if (m.buffs.aegis > 0 || m.buffs.shield > 0) {
     const col = m.buffs.aegis > 0 ? '96, 165, 250' : '192, 132, 252', pulse = 0.5 + Math.sin(state.time * 5) * 0.15;
     ctx.globalCompositeOperation = 'lighter';
@@ -6936,11 +6973,12 @@ function drawPartyMember(m) {
     ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(196, 181, 253, ${0.35 * pl})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y - 4, 18, 26, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 0.38;
   }
-  drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(heroKey(m.cls, m.look)) || AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
+  const body = () => drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(heroKey(m.cls, m.look)) || AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
     ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10 + lx, m.y - 12 + bob + ly, 20, 20);
     ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7 + lx, m.y - 22 + bob + ly, 14, 11);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + lx + (m.facing > 0 ? 1 : -5), m.y - 18 + bob + ly, 3, 3);
   }, swingP(m) >= 0);
+  if (wet) inWater(m.x + lx, m.y + 6, 15, body, false); else body();
   ctx.globalAlpha = 1;
   if (m.hold) { ctx.fillStyle = '#c4b5fd'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center'; ctx.fillText('⏸ holding', m.x, m.y + 30); }
 
@@ -6962,11 +7000,12 @@ function drawEnemy(e) {
     ctx.beginPath(); ctx.ellipse(e.x, e.y + radius * 0.65, radius + 8, radius * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
   }
   const [elx, ely] = lunge(e);
-  drawSpriteOrFallback(e.spriteKey, e.x + elx, e.y - 2 + ely, drawSize, drawSize, e.facing, e.animPhase, () => {
+  const body = () => drawSpriteOrFallback(e.spriteKey, e.x + elx, e.y - 2 + ely, drawSize, drawSize, e.facing, e.animPhase, () => {
     ctx.fillStyle = e.tier === 'boss' ? '#991b1b' : e.tier === 'rare' ? '#6b21a8' : e.kind === 'wolf' ? '#64748b' : e.kind === 'boar' ? '#78350f' : e.kind === 'surveyor' ? '#1d4ed8' : '#b91c1c';
     ctx.fillRect(e.x - radius, e.y - radius, radius * 2, radius * 1.8);
     if (e.tier !== 'normal') { ctx.strokeStyle = e.tier === 'boss' ? '#f59e0b' : '#cbd5e1'; ctx.lineWidth = 2.5; ctx.strokeRect(e.x - radius, e.y - radius, radius * 2, radius * 1.8); }
   });
+  if (e.alive && wading(e)) inWater(e.x + elx, e.y - 2 + drawSize * 0.5 - drawSize * 0.3, radius, body); else body();
   if (e.slowTimer > 0 || e.burnTimer > 0) {
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 + Math.sin(state.time * 6) * 0.06;
     ctx.fillStyle = e.slowTimer > 0 ? '#7dd3fc' : '#f97316'; ctx.beginPath(); ctx.ellipse(e.x, e.y - 2, drawSize * 0.36, drawSize * 0.42, 0, 0, Math.PI * 2); ctx.fill();
@@ -7027,6 +7066,17 @@ function atmoFrame(camX, camY) {
   Atmo.frame({ active: ATMO_MAPS.has(id), mode: settings.atmo || 'full', f: (state.clock || 0) / Atmo.DAY_LEN, zone: id, t: state.time, camX, camY, W: canvas.width, H: canvas.height, mapW: map.w, mapH: map.h, pit, heights, bandY, bandH, isWater });
 }
 
+// v0.23.2: past a map edge (the camera can now run a little beyond it) the world fades into the dark instead of stopping on a line
+function drawMapEdgeFade(camX, camY) {
+  const map = MAPS[state.mapId], W = canvas.width, H = canvas.height, F = 34, dark = 'rgba(11, 15, 23, ';
+  if (map.w <= W && map.h <= H) return;   // inns sit centred as before
+  const side = (x0, y0, x1, y1, rx, ry, rw, rh) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, dark + '0.92)'); g.addColorStop(1, dark + '0)'); ctx.fillStyle = g; ctx.fillRect(rx, ry, rw, rh); };
+  const voidAt = (x, y, w, h) => { ctx.fillStyle = '#0b0f17'; ctx.fillRect(x, y, w, h); };
+  if (camX < 0) { voidAt(camX, camY, -camX, H); side(0, 0, F, 0, 0, camY, F, H); }
+  if (camX + W > map.w) { voidAt(map.w, camY, camX + W - map.w, H); side(map.w, 0, map.w - F, 0, map.w - F, camY, F, H); }
+  if (camY < 0) { voidAt(camX, camY, W, -camY); side(0, 0, 0, F, camX, 0, W, F); }
+  if (camY + H > map.h) { voidAt(camX, map.h, W, camY + H - map.h); side(0, map.h, 0, map.h - F, camX, map.h - F, W, F); }
+}
 function render() {
   placeToast();
   ctx.imageSmoothingEnabled = false;
@@ -7041,6 +7091,7 @@ function render() {
   if (Atmo.frameOn()) { atmoQ = []; ctx.fillText = qFill; ctx.strokeText = qStroke; }
 
   atmoTerrain = true; renderMapTerrain(); atmoTerrain = false;
+  drawMapEdgeFade(camX, camY);
 
   // Telegraphs (above the night grade when it is on)
   state.telegraphs.forEach(tg => atmoUi(() => drawTelegraph(tg)));
@@ -8158,6 +8209,7 @@ const HUD_KEY = 'project_ironhearth_hud_mode';
 let hudMode = 'auto', gamepadSeen = false;
 try { hudMode = localStorage.getItem(HUD_KEY) || 'auto'; } catch (_) {}
 function applyHudMode() {
+  hudInsetT = 0;   // re-measure the HUD for the camera next frame
   const compact = hudMode === 'compact' || (hudMode === 'auto' && (gamepadSeen || window.innerHeight < 520));
   document.documentElement.classList.toggle('hud-compact', compact);
   if (compact && gamepadSeen && !joyUserChoice) joyZone.classList.add('hidden'); // physical sticks: no on-screen thumbstick
@@ -8178,7 +8230,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.23.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.23.2', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8208,5 +8260,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { handleEnemyDeath, playerSellValue, townFaction, addRep, repOf, startRep, townEdge, npcGreeting, getNpcQuestStatus, renderRepModal, createMember, recalcPartyMaxStats, WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, ZD_AQ_RAW: ZD_AQ, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { hudInset, measureHudInsets, wading, handleEnemyDeath, playerSellValue, townFaction, addRep, repOf, startRep, townEdge, npcGreeting, getNpcQuestStatus, renderRepModal, createMember, recalcPartyMaxStats, WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, ZD_AQ_RAW: ZD_AQ, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

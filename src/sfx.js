@@ -4,7 +4,7 @@
 let ac = null, master = null, volume = 0.7, muted = false, noiseBuf = null;
 const files = {};          // name -> HTMLAudioElement (when a real file exists)
 const lastAt = {};         // throttle per sound
-const GAP = { bow: 0.05, bark: 0.4, telegraph: 0.25, zap: 0.15, steam: 0.3, hit: 0.06, coin: 0.12, quest_progress: 0.15, heal: 0.12, ui_error: 0.3, ui_click: 0.05, enemy_cast: 0.4, hurt: 0.12, missile: 0.05, gather: 0.2, loot: 0.1 };
+const GAP = { bow: 0.05, bark: 0.4, telegraph: 0.25, zap: 0.15, steam: 0.3, hit: 0.06, coin: 0.12, quest_progress: 0.15, heal: 0.12, ui_error: 0.3, ui_click: 0.05, enemy_cast: 0.4, hurt: 0.12, missile: 0.05, gather: 0.2, loot: 0.1, splash: 0.25, wade: 0.34 };
 
 function ctx() {
   if (ac) return ac;
@@ -37,6 +37,9 @@ const arp = (notes, step, opt) => notes.forEach((f, i) => tone(f, opt.dur || ste
 const R = {
   // menus
   ui_click: () => tone(1100, 0.035, { type: 'square', vol: 0.05 }),
+  // v0.23.2 water: stepping in, and a quiet slosh per stride while wading
+  splash: () => { noise(0.36, { type: 'bandpass', f: 1500, to: 320, q: 0.8, vol: 0.2 }); noise(0.16, { type: 'highpass', f: 3200, vol: 0.05, at: 0.04 }); tone(320, 0.12, { vol: 0.04, to: 130 }); },
+  wade: () => noise(0.22, { type: 'bandpass', f: 900 + Math.random() * 300, to: 480, q: 1.3, vol: 0.06, a: 0.03 }),
   ui_open: () => tone(520, 0.09, { type: 'triangle', vol: 0.12, to: 820 }),
   ui_close: () => tone(760, 0.08, { type: 'triangle', vol: 0.1, to: 480 }),
   ui_error: () => { tone(180, 0.1, { type: 'square', vol: 0.09 }); tone(140, 0.12, { type: 'square', vol: 0.09, at: 0.08 }); },
