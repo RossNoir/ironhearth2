@@ -44,13 +44,14 @@ export const GIVER_FACTION = {
 export const giverFaction = id => GIVER_FACTION[id] || 'open_hearth';
 
 // which side an enemy is on (by its boss id, else its name); Slagborn raiders, Hollowforged machines and beasts have none
-const BOSS_FACTION = { sn_hagan: 'deepvein', sn_auger: 'deepvein', boss_varek: 'deepvein', sn_aurel: 'halcyon', md_ivet: 'meridian', md_prest: 'meridian' };
+const BOSS_FACTION = { av_boss_deepvein: 'deepvein', av_boss_meridian: 'meridian', av_boss_lumen: 'lumen', av_boss_compact: 'halcyon', sn_hagan: 'deepvein', sn_auger: 'deepvein', boss_varek: 'deepvein', sn_aurel: 'halcyon', md_ivet: 'meridian', md_prest: 'meridian' };
 export function enemyFaction(e) {
   if (e.id in BOSS_FACTION) return BOSS_FACTION[e.id];
   const n = e.name || '';
   if (/Deepvein|Foremen|Shaft Nine Sentry|Tally|Paymaster/.test(n)) return 'deepvein';
   if (/Meridian|Line Warden|Line-Captain|Cell Tech|Cell-Matron/.test(n)) return 'meridian';
   if (/Halcyon|Compact|Surveyor-Captain/.test(n)) return 'halcyon';
+  if (/Lumen/.test(n)) return 'lumen';
   if (/Plaugist|Mother Ash/.test(n)) return 'plaugist';
   return null;
 }

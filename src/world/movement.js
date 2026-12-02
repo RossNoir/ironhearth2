@@ -77,6 +77,7 @@ export function moveEntity(ent, dx, dy) {
   const map = MAPS[state.mapId], wet = wading(ent);
   if (!ent.threat && onRoad(state.mapId, ent.x, ent.y + 14)) { dx *= ROAD_SPEED; dy *= ROAD_SPEED; }   // v0.22: roads are a little quicker
   if (wet) { dx *= WADE_SPEED; dy *= WADE_SPEED; }
+  if (ent.slowT > state.time) { dx *= 0.6; dy *= 0.6; }   // v0.24 slowed: sludge, a Lightbinder, sludge-touched hands
   wadeFx(ent, wet, Math.abs(dx) + Math.abs(dy) > 0.2);
   const nx = Math.max(36, Math.min(map.w - 36, ent.x + dx)), ny = Math.max(48, Math.min(map.h - 48, ent.y + dy));
   if (ent.id === 'main' && devOn('noclip')) { ent.x = nx; ent.y = ny; if (Math.abs(dx) > 0.2) ent.facing = dx > 0 ? 1 : -1; return; }

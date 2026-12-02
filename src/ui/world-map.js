@@ -30,7 +30,7 @@ export const WORLD_ZONES = [   // big areas first so smaller ones sit on top for
     dungeon: { name: 'Slagborn Hollow', lv: 'Lv 6–8 · Hard 10–12', map: 'slagborn_hollow', at: [330, 690] } },
   { id: 'thornmere',  name: 'Thornmere Vale',    lv: [6, 12],  at: [650, 820, 330, 125], maps: ['thornmere', 'millward'], shrine: 'thornmere', shrineName: 'Thornmere Crossing',
     dungeon: { name: 'Millward Depot', lv: 'Lv 10–12 · Hard 14–16', map: 'millward', at: [880, 885] } },
-  { id: 'ashen',      name: 'Ashen Quarry',      lv: [15, 18], at: [1190, 935, 250, 160], maps: ['ashen_quarry'], shrine: 'ashwatch', shrineName: 'Ashwatch' },
+  { id: 'ashen',      name: 'Ashen Quarry',      lv: [15, 18], at: [1190, 935, 250, 160], maps: ['ashen_quarry', 'assay_vault'], shrine: 'ashwatch', shrineName: 'Ashwatch' },
   { id: 'coilwater',  name: 'Coilwater Delta',   lv: [6, 12],  at: [1760, 930, 225, 135] },
   { id: 'lantern',    name: 'Lanternfields',     lv: [1, 6],   at: [1610, 680, 215, 155] },
   { id: 'halcyon',    name: 'Halcyon',           sub: 'Compact Capital', at: [1980, 690, 185, 165] },

@@ -220,6 +220,6 @@ export function spawnWorldEntities() {
     { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }
   ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0, questOnly: !!n.questOnly }));
   scatterNodes();
-  spawnDepot(); spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine');
+  spawnDepot(); spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine'); spawnDungeon('assay_vault');
   settleTrees();
 }

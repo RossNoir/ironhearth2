@@ -89,7 +89,7 @@ export function checkInteractables() {
   if (!activeInteract && DUNGEON_DEFS[state.mapId]) {
     const D = DUNGEON_DEFS[state.mapId];
     if (dist(p, D.console) < 62) activeInteract = { type: 'console', x: D.console.x, y: D.console.y - 20, text: '[E / A] Dungeon Console (difficulty · reset)', pill: '[E / A] Console', icon: '⚙️' };
-    else if (!dgState(state.mapId).chest && dist(p, D.chest) < 58) activeInteract = { type: 'chest', x: D.chest.x, y: D.chest.y, text: `[E / A] Open the ${D.chestName}`, pill: '[E / A] Open', icon: '🧰' };
+    else if (!dgState(state.mapId).chest && (!D.chestGate || D.chestGate()) && dist(p, D.chest) < 58) activeInteract = { type: 'chest', x: D.chest.x, y: D.chest.y, text: `[E / A] Open the ${D.chestName}`, pill: '[E / A] Open', icon: '🧰' };
   }
   // 3c. v0.18 Shaft Nine: lifts, shackles, the Paymaster's strongbox
   if (!activeInteract && state.mapId === 'shaft_nine') {
@@ -167,7 +167,7 @@ export function triggerInteract() {
     if (pt.locked && pt.locked()) { showToast(pt.lockedMsg); Sfx.play('ui_error'); return; }
     if (pt.dungeon && hirelings().length < 2 && state.time - G.mdSoloWarnAt > 8) {
       G.mdSoloWarnAt = state.time; Sfx.play('ui_error');
-      showToast(`⚠️ Millward Depot is built for a party of 3 (you have ${hirelings().length ? 'one hire' : 'no hires'}). Press again to drop in anyway.`); return;
+      showToast(`⚠️ ${MAPS[pt.toMap].name} is built for a party of 3 (you have ${hirelings().length ? 'one hire' : 'no hires'}). Press again to drop in anyway.`); return;
     }
     transitionToMap(pt.toMap, pt.toX, pt.toY);
   } else if (activeInteract.type === 'node') gatherNode(activeInteract.node);

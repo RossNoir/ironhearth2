@@ -97,6 +97,7 @@ export function devTeleport(mapId, x, y) {
 export function devTpSub(mapId, i) {
   const subs = MAPS[mapId].subzones, z = subs[i];
   let tx = (z.x1 + z.x2) / 2, ty = (z.y1 + z.y2) / 2;
+  if (z.tp) { tx = z.tp[0]; ty = z.tp[1]; }   // v0.24 a subzone whose centre is solid rock names a spot to land on
   if (z.poly) {   // a round subzone's centre can be another place (the Benches' centre is the Fallow lake): spiral out to a spot that is really this one
     const ok = (x, y) => inSub(z, x, y) && !subs.slice(0, i).some(o => inSub(o, x, y)) && !blockedAt(x, y);
     for (let r = 0, found = false; r < 90 * TILE && !found; r += TILE) for (let a = 0; a < 24 && !found; a++) {
@@ -191,6 +192,8 @@ export function renderDevModal() {
       <div class="grid grid-cols-3 gap-1">${MAPS.slagborn_hollow.subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('slagborn_hollow', ${i})`)).join('')}${btn('🐺 Lair', `devTeleport('grimfang_den', 46 * TILE, 30 * TILE); closeModals()`)}</div>`) +
     sec('Shaft Nine', `<div class="grid grid-cols-3 gap-1 mb-1">${btn('⛓️ Open Lift', "state.quests.completed.ar13_shafthead = true; state.quests.completed.ar14_lift = true; saveGame(false); renderDevModal()")}${btn('🔓 Unlock Hard', "dgState('shaft_nine').hardOpen = true; saveGame(false); renderDevModal()")}${btn('🔑 Key', "dgState('shaft_nine').key = true; saveGame(false); renderDevModal()")}</div>
       <div class="grid grid-cols-3 gap-1">${MAPS.shaft_nine.subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('shaft_nine', ${i})`)).join('')}${btn('⚙️ Console', `devTeleport('shaft_nine', SN.console.x, SN.console.y + 50); closeModals()`)}</div>`) +
+    sec('Assay Vault', `<div class="grid grid-cols-3 gap-1 mb-1">${btn('🔓 Open Vault', "state.quests.completed.aq11_vault = true; saveGame(false); renderDevModal()")}${btn('⚖️ All Seals', "['deepvein', 'meridian', 'lumen', 'compact'].forEach(f => dgState('assay_vault').dead['av_boss_' + f] = true); spawnDungeon('assay_vault'); saveGame(false); renderDevModal()")}${btn('🔄 Reset Dungeon', "depotReset(true, 'assay_vault'); renderDevModal()")}${tg(dgState('assay_vault').mode === 'normal', 'Normal', "depotSetMode('normal', true, 'assay_vault'); renderDevModal()")}${tg(dgState('assay_vault').mode === 'hard', 'Hard', "depotSetMode('hard', true, 'assay_vault'); renderDevModal()")}</div>
+      <div class="grid grid-cols-3 gap-1">${MAPS.assay_vault.subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('assay_vault', ${i})`)).join('')}</div>`) +
     sec('Wayfarers', `<div class="grid grid-cols-3 gap-1.5">${btn('🧭 Spawn Here', 'devWfSpawn()')}${btn('🤝 Spawn in Party', 'devWfJoin()')}${btn('⏩ Time Up', 'devWfExpire()')}</div>
       <div class="text-[10px] text-slate-400 mt-1">${WF_ZONES[state.mapId] ? `On this map: ${wfList().map(w => `${w.name} L${w.level} (${w.mode}${w.gathered ? `, ${w.gathered} gathered` : ''})`).join(', ') || 'none'}` : 'None roam here (instance).'}</div>`) +
     sec('Quests', (active.length ? active.map(id => `<div class="flex items-center gap-1 mb-1"><span class="flex-1 truncate text-slate-200">${QUEST_DEFS[id].title}${isQuestObjectivesDone(id) ? ' ✅' : ''}</span>

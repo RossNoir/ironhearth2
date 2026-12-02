@@ -115,7 +115,7 @@ export function drawPartyMember(m) {
 }
 
 export function drawEnemy(e) {
-  if (e.kind === 'auger') { drawAuger(e); return; }
+  if (e.kind === 'auger' || e.kind === 'avstandard') { drawAuger(e); return; }   // v0.24 the Standard is a machine too
   if (e.dormant) ctx.globalAlpha = 0.75;
   const isTarget = e.id === state.targetEnemyId;
   const radius = e.tier === 'boss' ? 28 : e.tier === 'rare' ? 21 : 15;

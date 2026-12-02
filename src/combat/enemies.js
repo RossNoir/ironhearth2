@@ -11,6 +11,7 @@ import { breakStealth } from './stealth.js';
 import { blockedAt, damagePartyMember, getTopThreatMember } from '../world/movement.js';
 import { dgBlocked, mdBossReset, partyAlive, tgPush } from '../dungeons/dungeons.js';
 import { BOSS_AI } from '../dungeons/bosses.js';
+import { AV_AI } from '../dungeons/assay-vault.js';
 import { devOn } from '../core/dev.js';
 import { wfById, wfTakeHit } from '../world/wayfarers.js';
 import { hitFlash, onCam, startSwing } from '../render/sprites.js';
@@ -139,7 +140,7 @@ export function updateEnemy(e, dt) {
   const target = getTopThreatMember(e);
   if (!target) { e.inCombat = false; return; }
 
-  if (e.script) { if (BOSS_AI[e.script](e, dt, target)) return; }
+  if (e.script) { if ((BOSS_AI[e.script] || AV_AI[e.script])(e, dt, target)) return; }   // v0.24 the vault's bosses live in dungeons/assay-vault.js
   else if (e.tier === 'boss') {
     e.aoeTimer -= dt;
     if (e.aoeTimer <= 0) {
@@ -193,6 +194,31 @@ export function updateEnemy(e, dt) {
       }
       e.specialTimer = 1.5;
     }
+  } else if (e.ai === 'ward') {   // v0.24 Lumen Cellwright: wraps a hurt (or any fighting) ally in a cell ward that soaks damage
+    e.specialTimer -= dt;
+    if (e.specialTimer <= 0) {
+      const mates = getMapEnemies().filter(o => o.alive && o !== e && o.inCombat && !(o.ward > 0) && dist(o, e) < 420);
+      const pick = mates.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+      if (pick) {
+        e.specialTimer = e.hard ? 7 : 8.5;
+        e.cast = { name: 'Cell Ward', timer: 0, duration: e.hard ? 1.8 : 2.2, type: 'special', onDone: () => {
+          if (!pick.alive) return; pick.ward = Math.round(pick.maxHp * (pick.tier === 'boss' ? 0.08 : 0.2));
+          spawnText(pick.x, pick.y - 50, 'WARDED', '#d8b4fe', 13); ring(pick.x, pick.y + 6, '#b89ad8', 8, 40, 0.4, 3); Sfx.play('heal');
+        } };
+        return;
+      }
+      e.specialTimer = 1.5;
+    }
+  } else if (e.ai === 'bind') {   // v0.24 Lumen Lightbinder: a slow beam of binding light on whoever it's watching
+    e.specialTimer -= dt;
+    if (e.specialTimer <= 0) {
+      e.specialTimer = (e.hard ? 7 : 8.5) * (0.85 + Math.random() * 0.3); const v = target;
+      e.cast = { name: 'Binding Light', timer: 0, duration: e.hard ? 1.6 : 2.0, type: 'special', onDone: en => {
+        if (v.hp <= 0) return; addFx({ type: 'line', a: en, b: v, dur: 0.4, color: '#d8b4fe' }); damagePartyMember(v, en.damage * 1.4);
+        v.slowT = Math.max(v.slowT || 0, state.time + 4); spawnText(v.x, v.y - 40, 'BOUND · SLOWED', '#d8b4fe', 13);
+      } };
+      return;
+    }
   } else if (e.special) {
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) { e.specialTimer = e.special.every * (0.8 + Math.random() * 0.4); e.cast = { name: e.special.name, timer: 0, duration: e.special.dur, type: 'strike' }; return; }
@@ -221,6 +247,7 @@ export function updateEnemy(e, dt) {
     if (Math.abs(dx) > 0.1) e.facing = dx > 0 ? 1 : -1;
   } else {
     e.attackTimer -= dt;
-    if (e.attackTimer <= 0) { e.attackTimer = 1.65; if (e.ranged) { addFx({ type: 'line', a: e, b: target, dur: 0.15, color: e.kind === 'aurel' ? '#b8d4ff' : '#fde68a' }); Sfx.play('bow'); damagePartyMember(target, e.damage * 0.85); } else { startSwing(e, target); hitFlash(target, e); damagePartyMember(target, e.damage); } }
+    if (e.attackTimer <= 0) { e.attackTimer = 1.65; if (e.ranged) { addFx({ type: 'line', a: e, b: target, dur: 0.15, color: e.kind === 'aurel' ? '#b8d4ff' : e.kind === 'avbinder' || e.kind === 'avithrel' || e.kind === 'avcellwright' ? '#d8b4fe' : '#fde68a' }); Sfx.play('bow'); damagePartyMember(target, e.damage * 0.85); } else { startSwing(e, target); hitFlash(target, e); damagePartyMember(target, e.damage); }
+      if (e.slowHit && !target.isPet) { if (!(target.slowT > state.time)) spawnText(target.x, target.y - 40, 'SLOWED', '#a6c84a', 11); target.slowT = Math.max(target.slowT || 0, state.time + 2.5); } }
   }
 }

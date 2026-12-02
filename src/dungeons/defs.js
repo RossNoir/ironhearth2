@@ -4,7 +4,7 @@ import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState } from './dungeon-state.js';
 import { ALL_CLASSES } from '../data/classes.js';
-import { AQ_HEARTH, BH_HEARTH, GD, HG_INN_DOOR, IH_SHRINE, MD, SH, SN, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
+import { AQ_HEARTH, AV, AV_FACTIONS, AV_WINGS, BH_HEARTH, GD, HG_INN_DOOR, IH_SHRINE, MD, SH, SN, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
 import { RARITY_COLOR, makeItem } from '../items/loot.js';
 import { enemiesByMap, getMapEnemies, getPlayer, showToast, spawnText } from '../core/helpers.js';
 import { hirelings, recalcPartyMaxStats, rnd } from '../party/party.js';
@@ -13,6 +13,7 @@ import { transitionToMap } from '../world/travel.js';
 import { burst, levelBeam, shake } from '../render/fx.js';
 import { earnGold, lootDrop } from '../combat/combat.js';
 import { snCancelEvent } from './shaft-nine.js';
+import { AV_NAMES } from './assay-vault.js';
 import { dgFresh, dgStandDown, spawnDungeon } from './dungeons.js';
 import { openModal } from '../ui/hud.js';
 import { refreshBagBadge } from '../ui/bag.js';
@@ -75,7 +76,7 @@ export const SNW = (id, lv, x, y) => [id, 'Deepvein Shaft-Warden', 'snwarden', '
 export const SNR = (id, lv, x, y) => [id, 'Halcyon Rifleman', 'rifleman', 'sprite_rifleman', lv, x, y];
 export const SND = (id, lv, x, y) => [id, 'Hollowforged Driller', 'driller', 'sprite_driller', lv, x, y];
 export const SNC = (id, lv, x, y) => [id, 'Silver Crawler', 'crawler', 'sprite_crawler', lv, x, y];
-DUNGEON_DEFS.shaft_nine = { map: 'shaft_nine', name: 'Shaft Nine', layout: SN, prefix: 'sn_', up: 4, final: 'aurel',
+DUNGEON_DEFS.shaft_nine = { map: 'shaft_nine', name: 'Shaft Nine', layout: SN, prefix: 'sn_', up: 4, final: 'aurel', tuneBosses: true,
   spawns: [
     SNW('w0', 16, 24, 6), SNW('w1', 17, 32, 11), SNR('r0', 16, 34, 5), SNC('c0', 15, 26, 11.6), SNC('c1', 15, 28, 12.2), SNC('c2', 15, 27, 10.6),
     ['pay', 'Deepvein Paymaster’s Guard', 'paymaster', 'sprite_paymaster', 17, 30, 7.4],
@@ -97,6 +98,43 @@ DUNGEON_DEFS.shaft_nine = { map: 'shaft_nine', name: 'Shaft Nine', layout: SN, p
     if (kind === 'auger') { e.stationary = true; e.leash = 40 * TILE; }
     if (kind === 'aurel') { e.ranged = 220; e.leash = 34 * TILE; e.dormant = !dgState('shaft_nine').dead.sn_auger; }
   } };
+// v0.24 the Assay Vault: Normal 18–20, Hard 22–24. Each wing is the same twelve posts, mirrored, manned by that power's people:
+// M = its fighter, S = its specialist, X = sludge-touched (at the seeps).
+export const AV_PURPLE = {
+  normal: { vanguard: ['The Standard’s Counterweight', 'Warhammer'], arcanist: ['Assayer’s True-Rod', 'Staff'], mender: ['Four-Seal Censer', 'Censer'], ranger: ['Weighing-Beam Longbow', 'Longbow'], con: ['Tare and Tally', 'Knives'] },
+  hard:   { vanguard: ['True Weight', 'Warhammer'], arcanist: ['Rod of the Inner Vault', 'Staff'], mender: ['Censer of the Fifth Seal', 'Censer'], ranger: ['Standard-Bearer’s Recurve', 'Recurve'], con: ['Short-Weight Stilettos', 'Stilettos'] }
+};
+const AV_KINDS = { deepvein: ['avtally', 'avblaster'], meridian: ['avlines', 'avtender'], lumen: ['avbinder', 'avcellwright'], compact: ['avwarden', 'rifleman'] };
+const AV_POSTS = [['a0', 'M', 38.5, 34.6, 0], ['a1', 'S', 40.5, 35.8, 0], ['a2', 'X', 33.5, 35.2, 0], ['s0', 'M', 19, 31, 0], ['s1', 'M', 23, 31.6, 0], ['s2', 'S', 21, 34.6, 1],
+  ['b0', 'S', 20, 23.6, 1], ['c0', 'M', 17.6, 19.4, 1], ['c1', 'X', 12.5, 20.2, 1], ['c2', 'S', 16, 21, 1], ['d0', 'M', 7.2, 16.4, 1], ['d1', 'M', 8.8, 17.4, 1]];
+const avSpawns = () => AV_FACTIONS.flatMap(f => { const w = AV_WINGS[f], [mk, sk] = AV_KINDS[f];
+  return AV_POSTS.map(([id, role, x, y, up]) => { const kind = role === 'M' ? mk : role === 'S' ? sk : 'avsludge';
+    return [f[0] + '_' + id, AV_NAMES[kind], kind, 'sprite_' + kind, 18 + up, w.fx ? 110 - x : x, w.fy ? 84 - y : y]; }); })
+  .concat([['hub_x0', AV_NAMES.avsludge, 'avsludge', 'sprite_avsludge', 18, 47.6, 48.4], ['hub_x1', AV_NAMES.avsludge, 'avsludge', 'sprite_avsludge', 18, 49.4, 49.6]]);
+DUNGEON_DEFS.assay_vault = { map: 'assay_vault', name: 'The Assay Vault', layout: AV, prefix: 'av_', up: 4, final: 'avstandard', tuneBosses: true,
+  get spawns() { return this._sp || (this._sp = avSpawns()); },
+  bossGear: { avrusk: ['Comptroller’s Debit Ring', 'ring'], avvarn: ['Line-Marshal’s Grounded Boots', 'boots'], avithrel: ['Ithrel’s Lens-Ring', 'ring'], avsayle: ['High Noon Greatcoat', 'armor'] },
+  bosses: [['avrusk', 'Comptroller Ivo Rusk', 19, ...AV_WINGS.deepvein.bossAt, 4.2, 'av_boss_deepvein'], ['avvarn', 'Line-Marshal Odile Varn', 19, ...AV_WINGS.meridian.bossAt, 4.2, 'av_boss_meridian'],
+    ['avithrel', 'Archivist Ithrel', 19, ...AV_WINGS.lumen.bossAt, 3.9, 'av_boss_lumen'], ['avsayle', 'Factor Helmund Sayle', 19, ...AV_WINGS.compact.bossAt, 4.1, 'av_boss_compact'],
+    ['avstandard', 'The Standard', 20, ...AV.standard, 6.5, 'av_standard']],
+  lv: { normal: 'Lv 18–20', hard: 'Lv 22–24' }, ilvl: { normal: 19, hard: 23 }, purple: AV_PURPLE, purpleName: 'The Standard’s named purple',
+  drop: { boss: { normal: 0.6, hard: 0.72 }, final: { normal: 0.8, hard: 0.88 }, purple: { normal: 0.13, hard: 0.16 }, pity: 0.04 }, finalGold: [170, 270], finalJunk: ['Assay Standard Weight', 48, 76],
+  clearMsg: 'The Standard is broken. Every weight in Kaldera is a lie, and now you can prove it.', chestName: 'vault reserve chest', chestGold: [70, 120], chestKeys: ['prop_paychest', 'prop_paychest_open'], wipeMsg: 'back at the foot of the Assay Stair', chestGate: () => !!dgState('assay_vault').dead.av_standard,
+  tune(e, kind) {
+    if (kind === 'avtally') { e.maxHp = e.hp = Math.round(e.maxHp * 1.15); e.special = { name: 'Tally Hammer', every: 10, dur: 2.0 }; }
+    if (kind === 'avblaster') { e.ai = 'gas'; e.aiText = 'CHARGE SET!'; e.gasT = 2 + Math.random() * 3; e.ranged = 150; }
+    if (kind === 'avlines') { e.special = { name: 'Arc Lash', every: 9, dur: 2.0 }; }
+    if (kind === 'avtender') { e.maxHp = e.hp = Math.round(e.maxHp * 0.85); e.ai = 'pour'; e.aiText = 'LIVE LINE!'; e.aiCol = '#67e8f9'; e.specialTimer = 2.5 + Math.random() * 2; e.ranged = 170; }
+    if (kind === 'avcellwright') { e.maxHp = e.hp = Math.round(e.maxHp * 0.8); e.ai = 'ward'; e.specialTimer = 2 + Math.random() * 2; e.ranged = 180; }
+    if (kind === 'avbinder') { e.maxHp = e.hp = Math.round(e.maxHp * 0.85); e.ai = 'bind'; e.specialTimer = 3 + Math.random() * 3; e.ranged = 200; e.slowHit = true; }
+    if (kind === 'avwarden') { e.maxHp = e.hp = Math.round(e.maxHp * 1.35); e.special = { name: 'Shield Bash', every: 10, dur: 2.0 }; }
+    if (kind === 'rifleman') { e.maxHp = e.hp = Math.round(e.maxHp * 0.85); e.ranged = 200; e.special = { name: 'Aimed Shot', every: 9, dur: 2.2 }; }
+    if (kind === 'avsludge') { e.maxHp = e.hp = Math.round(e.maxHp * 0.9); e.slowHit = true; }
+    if (kind === 'avithrel') { e.ranged = 230; }
+    if (kind === 'avsayle') { e.ranged = 220; }
+    if (kind === 'avstandard') { e.stationary = true; e.leash = 30 * TILE; }
+    if (e.tier === 'normal') { e.maxHp = e.hp = Math.round(e.maxHp * 1.25); }   // vault guards are a step up from Shaft Nine's
+  } };
 for (const k in DUNGEON_DEFS) { const D = DUNGEON_DEFS[k]; D.entry = D.layout.entry; D.console = D.layout.console; D.chest = D.layout.chest; }
 export const curDg = () => (DUNGEON_DEFS[state.mapId] ? state.mapId : 'millward');
 export const dgPurpleChance = (map, mode) => DUNGEON_DEFS[map].drop.purple[mode] + DUNGEON_DEFS[map].drop.pity * (dgState(map).pity[mode] || 0);
@@ -106,8 +144,8 @@ export const mdGear = (rarity, hard) => dgGear('millward', rarity, hard);
 // bosses drop loot about half the time; the final boss pays out and rolls for its named purple (with bad-luck protection)
 export function dgBossLoot(e) {
   const D = DUNGEON_DEFS[e.map], d = dgState(e.map), mode = d.mode, hard = mode === 'hard';
-  if (e.kind !== D.final) {
-    if (Math.random() < D.drop.boss[mode]) { const it = dgGear(e.map, 'rare', hard); if (lootDrop(it, e.x, e.y)) showToast(`🔷 ${e.name} dropped ${it.name}`); }
+  if (e.kind !== D.final) {   // v0.24: a boss with bossGear drops its own named piece
+    if (Math.random() < D.drop.boss[mode]) { const bg = D.bossGear && D.bossGear[e.kind], it = bg ? makeItem(getPlayer().cls, bg[1], 'rare', D.ilvl[mode] + 1, bg[0]) : dgGear(e.map, 'rare', hard); if (lootDrop(it, e.x, e.y)) showToast(`🔷 ${e.name} dropped ${it.name}`); }
     else { spawnText(e.x, e.y - 62, 'No loot this time', '#94a3b8', 12); showToast(`${e.name} is down. No loot this time.`); }
     saveGame(false); return;
   }

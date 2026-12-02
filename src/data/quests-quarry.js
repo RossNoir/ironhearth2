@@ -153,6 +153,54 @@ Object.assign(QUEST_DEFS, {
     },
     rewards: { gold: 240, tokens: 3, potions: 2, mats: null, gear: null }
   },
+  // ---- v0.24 The Assay Vault (Lv 18–20)
+  aq12_seals: {
+    id: 'aq12_seals', title: 'The Four Seals', giverId: 'marr', type: 'story', repeatable: false, prereq: 'aq11_vault', dungeon: true,
+    objectives: [
+      { id: 'rusk', type: 'kill', target: 'avrusk', label: 'Deepvein seal: Comptroller Ivo Rusk', required: 1 },
+      { id: 'varn', type: 'kill', target: 'avvarn', label: 'Meridian seal: Line-Marshal Odile Varn', required: 1 },
+      { id: 'ithrel', type: 'kill', target: 'avithrel', label: 'Lumen seal: Archivist Ithrel', required: 1 },
+      { id: 'sayle', type: 'kill', target: 'avsayle', label: 'Compact seal: Factor Helmund Sayle', required: 1 },
+      { id: 'standard', type: 'kill', target: 'avstandard', label: 'The Standard brought down', required: 1 },
+      { id: 'accord', type: 'inspect', target: 'accord', label: 'Take the Accord from the Inner Vault', required: 1 }],
+    dialogue: {
+      offer: 'The door is open. Under the Assay House is a hall where they weighed everything, and four wings, one for each of them. Each keeps a seal on the Inner Vault, and each sent someone to hold it. Break all four seals. Behind the last door is the Standard, the engine that decides what a ton of ore is worth. Break that too. The Accord is in there. Bring it out. Go as three.',
+      progress: 'The four seal-keepers hold the corner wings off the Weighing Hall: Deepvein north-west, Meridian north-east, Lumen south-west, the Compact south-east. With all four seals broken, the door south of the hall opens onto the Inner Vault.',
+      turnIn: 'You brought it out. Sit down. Read the last page with me. That name is the one I heard once in Ironhearth and never again.'
+    },
+    rewards: { gold: 320, tokens: 3, potions: 2, mats: null, gear: quarryGear('ring', 'rare', 'Seal-Breaker’s Signet') }
+  },
+  aq_yields: {
+    id: 'aq_yields', title: 'The True Yields', giverId: 'kesh', type: 'story', repeatable: false, prereq: 'aq11_vault', dungeon: true,
+    objectives: [{ id: 'ledger', type: 'inspect', target: 'ledger', label: 'Ledgers taken from the four records rooms', required: 4 }],
+    dialogue: {
+      offer: 'Every cartel kept two books. One for the Assay House door, one for the vault. Each wing down there has a records room and a cabinet in it. Bring me all four true ledgers and I will weigh their lies to the last grain.',
+      progress: 'Each wing has a records room on its long hall off the Weighing Hall: the Tally Room, the Manifest Room, the Cell Library and the Counting House. The ledgers are in the cabinets.',
+      turnIn: 'Four books, four sets of weights, and not one of them agrees with what they paid. They shorted the miners, the Plaugist, Ashwatch, even each other. My caravans will carry copies to every market from here to the sea.'
+    },
+    rewards: { gold: 260, tokens: 2, potions: 1, mats: null, gear: quarryGear('weapon', 'rare', { vanguard: 'True-Weight Mace', arcanist: 'Assayer’s Glass Rod', mender: 'Tamar Caravan Censer', ranger: 'Grain-Weight Longbow', con: 'Scale-Pan Knives' }) }
+  },
+  aq_whoknew: {
+    id: 'aq_whoknew', title: 'Who Knew', giverId: 'wren', type: 'story', repeatable: false, prereq: 'aq11_vault', dungeon: true,
+    objectives: [{ id: 'research', type: 'inspect', target: 'research', label: 'Cell research read in the Cell Library', required: 2 },
+      { id: 'notes', type: 'kill', target: 'avithrel', label: 'Archivist Ithrel’s notes taken', required: 1 }],
+    dialogue: {
+      offer: 'The Lumen made the cells. Someone in that vault knew what spent cells do to water, and to people. If it is written down, it is written in the Lumen wing. Read their research. And the archivist who keeps it, Ithrel, will have notes. I want to know who knew, and when.',
+      progress: 'The Cell Library is the records room of the Lumen wing, south-west of the Weighing Hall. Read the research at its cell racks. Archivist Ithrel holds the Lens Gallery at the end of the wing.',
+      turnIn: 'Eleven years. They knew eleven years before the first of us changed, and they kept tipping. Thank you. Now everyone will know who knew.'
+    },
+    rewards: { gold: 240, tokens: 2, potions: 2, mats: null, gear: quarryGear('armor', 'rare', { vanguard: 'Fallow-Proof Plate', arcanist: 'Lensweave Robes', mender: 'Water-Carrier’s Vestments', ranger: 'Sludgeskin Leathers', con: 'Archive-Thief Coat' }) }
+  },
+  aq13_accord: {
+    id: 'aq13_accord', title: 'The Accord', giverId: 'marr', turnInId: 'thorne', type: 'story', repeatable: false, prereq: 'aq12_seals',
+    objectives: [{ id: 'thorne', type: 'talk', target: 'thorne', label: 'Carry the Accord to Marshal Thorne in Ironhearth', required: 1 }],
+    dialogue: {
+      offer: 'Four cartels, one sun, and one more signature on the last page: Councillor Oren Vass of the Ironhearth Hearth Council. He signed away the quarry before Ashwatch was built. I can’t take this to the Council. He sits on it. Take it to Marshal Thorne at the Gatewall. Thorne answers to the city, not to Vass.',
+      progress: 'Carry the Accord back to Ironhearth and put it in Marshal Thorne’s hands, at the Gatewall.',
+      turnIn: 'Vass. I stood guard at his door for six years. ... All right. This stays between us and the Gatewall until I know who else on that Council signed something. Keep your head down in Ironhearth. If Vass knows the vault is open, he knows someone has this.'
+    },
+    rewards: { gold: 200, tokens: 2, potions: 1, mats: null, gear: null }
+  },
   aq_goats: {
     id: 'aq_goats', title: 'Rim Rations', giverId: 'aqboard', type: 'bounty', repeatable: false, prereq: 'aq0_east',
     objectives: [{ id: 'goat', type: 'kill', target: 'ashgoat', label: 'Ash Goats taken for the canteen', required: 6 }],

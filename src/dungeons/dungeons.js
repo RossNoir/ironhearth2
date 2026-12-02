@@ -13,6 +13,7 @@ import { saveGame } from '../core/game.js';
 import { burst, ring, shake } from '../render/fx.js';
 import { earnGold, lootDrop } from '../combat/combat.js';
 import { snCancelEvent } from './shaft-nine.js';
+import { AV_AI, avBossReset } from './assay-vault.js';
 import { buffOn } from '../items/professions.js';
 import { blockedAt, damagePartyMember, moveEntity } from '../world/movement.js';
 import { DUNGEON_DEFS } from './defs.js';
@@ -105,7 +106,7 @@ export function spawnDungeon(map) {
   D.bosses.forEach(([kind, name, lv, x, y, hpk, id, script]) => {
     const e = makeEnemy(id || D.prefix + kind, map, name, kind, 'sprite_' + kind, lv + up, x, y, 'boss', 'hostile');
     e.maxHp = e.hp = Math.round(e.maxHp * hpk * (hard ? 1.3 : 1)); e.leash = 20 * TILE; e.hard = hard;
-    if (D.tune && map === 'shaft_nine') D.tune(e, kind);
+    if (D.tune && D.tuneBosses) D.tune(e, kind);
     if (script !== null) e.script = script || kind;
     if (D.abil && D.abil[kind]) e.abilMul = D.abil[kind];
     if (hard) e.damage = Math.round(e.damage * 1.22);
@@ -190,6 +191,7 @@ export function mdBossReset(e) {
   else if (e.script === 'hagan') { e.t1 = 7; e.t2 = 4; e.t3 = 2; }
   else if (e.script === 'auger') { e.t1 = 5; e.t2 = 9; e.t3 = 12; }
   else if (e.script === 'aurel') { e.t1 = 7; e.t2 = 4; e.t3 = 16; e.ward = 0; e.wardUp = false; e.dormant = !dgState('shaft_nine').dead.sn_auger; }
+  else if (AV_AI[e.script]) avBossReset(e);
   else { e.t1 = 6; e.t3 = 2.5; e.t4 = 18; }
   if (state.telegraphs) state.telegraphs = state.telegraphs.filter(t => t.owner !== e.id);
   if (enemyById[e.id] === e) mdClearAdds(e);

@@ -32,6 +32,7 @@ export const PARTY_DMG = 0.8;   // v0.13: everything you and your hires deal is 
 export function dealDamage(attacker, enemy, amount, threatMult = 1.0, isCrit = false, color = '#ffffff') {
   if (!enemy || !enemy.alive || enemy.evading) return;
   if (enemy.dormant) { spawnText(enemy.x, enemy.y - 30, 'untouchable', '#94a3b8', 11); return; }
+  if (enemy.immuneT > state.time) { if (!(enemy._immTxt > state.time)) { enemy._immTxt = state.time + 0.6; spawnText(enemy.x, enemy.y - 60, 'RE-WEIGHING · IMMUNE', '#fde68a', 12); } return; }   // v0.24 the Standard between measures
   let amt = amount * (attacker && attacker.cls ? PARTY_DMG : 1);
   if (enemy.hp / enemy.maxHp < 0.3) amt *= 1 + fx(attacker, 'executePct');
   if (enemy.slowTimer > 0) amt *= 1 + fx(attacker, 'slowedDmgPct');
@@ -111,6 +112,7 @@ export function handleEnemyDeath(enemy) {
   if (DUNGEON_DEFS[enemy.map] && enemy.tier === 'boss') {
     if (enemy.id === 'sn_auger') { const a = enemyById.sn_aurel; if (a && a.alive) { a.dormant = false; a.inCombat = true; partyAlive().forEach(m => { a.threat[m.id] = 5; }); setTimeout(() => { if (a.alive) { yell(a, 'Fine. I will do it myself.', '#e2e8f0'); Sfx.play('boss_phase'); } }, 600); } }
     if (enemy.id === 'sn_hagan') { const d = dgState('shaft_nine'); if (!d.key) { d.key = true; setTimeout(() => showToast('🔑 Hagan’s keyring: the Paymaster’s strongbox key. The vault is off the Collar hall, back up the lift.'), 2200); } }
+    if (enemy.id.startsWith('av_boss_')) { const n = Object.keys(dgState('assay_vault').dead).filter(k => k.startsWith('av_boss_')).length; setTimeout(() => showToast(n >= 4 ? '⚖️ The fourth seal breaks. The Seal Door rolls aside: the Inner Vault is open.' : `⚖️ ${enemy.name}’s seal is broken (${n} / 4). Its socket lights in the Weighing Hall.`), 1600); }
     if (enemy.id === 'boss_varek') { const first = !state.varekDefeated; state.varekDefeated = true; if (first) setTimeout(() => showToast('📖 Inspect the Deepvein Shift Ledger in the Foreman’s Chamber.'), 2600); }
     dgBossLoot(enemy);
   } else if (enemy.tier === 'rare') {

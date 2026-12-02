@@ -94,9 +94,10 @@ export function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animP
 export const PROP_LIGHT = {
   prop_lamp: [0.85, 130, '255, 196, 130', 1], prop_minelamp: [0.8, 110, '255, 190, 110', 1, true], prop_smelter: [0.3, 150, '255, 140, 60', 1, true],
   prop_aq_lamptower: [0.87, 180, '207, 232, 255', 1], prop_tv_forge: [0.4, 140, '255, 140, 60', 1, true], prop_tv_lamprack: [0.7, 100, '255, 196, 130', 0.8, true],
+  prop_av_lamp: [0.85, 120, '255, 206, 120', 1, true], prop_av_lens: [0.88, 110, '184, 154, 216', 0.9], prop_av_conduit: [0.85, 80, '89, 230, 255', 0.8],
   prop_healshrine: [0.5, 120, '110, 231, 183', 0.8], prop_glowshroom: [0.5, 70, '190, 242, 100', 0.7], prop_signalbox: [0.75, 70, '255, 190, 110', 0.7],
 };
-export const NO_SHADE = new Set(['prop_inn_rug', 'prop_tv_herbbed', 'prop_tv_herbbed_b', 'prop_glowshroom', 'prop_cavemouth', 'prop_liftplat', 'prop_chute', 'prop_bones']);
+export const NO_SHADE = new Set(['prop_inn_rug', 'prop_tv_herbbed', 'prop_tv_herbbed_b', 'prop_glowshroom', 'prop_cavemouth', 'prop_liftplat', 'prop_chute', 'prop_bones', 'prop_av_seep', 'prop_av_stairs']);
 // lit windows after dark: [reach, "r, g, b", strength, share of these buildings lit, flickers]
 export const BLD_LIGHT = {};
 ['prop_tavern', 'prop_vale_inn', 'prop_bh_inn', 'prop_aq_inn', 'prop_canteen', 'prop_lodge'].forEach(k => { BLD_LIGHT[k] = [150, '255, 196, 120', 1, 1]; });

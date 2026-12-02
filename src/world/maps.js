@@ -65,6 +65,11 @@ export const MAPS = {
       { id: 'sn_ninth',   name: 'The Ninth Level',   sub: 'Deep silver · Shaft Nine',        x1: 0, y1: 35 * TILE, x2: 96 * TILE, y2: 52 * TILE }
     ]
   },
+  assay_vault: {   // v0.24
+    id: 'assay_vault', name: 'The Assay Vault', subtitle: 'Dungeon (Lv 18–20 · Hard 22–24)', dungeon: true,
+    cols: 110, rows: 84, w: 110 * TILE, h: 84 * TILE, dotColor: '#e8c25a',
+    get subzones() { return AV_SUBZONES; }
+  },
   inn: {
     id: 'inn', get name() { return curInn().name; }, get subtitle() { return `${MAPS[curInn().map].name} · Common Room`; }, interior: true,
     cols: 26, rows: 16, w: 26 * TILE, h: 16 * TILE, dotColor: '#fbbf24',
@@ -166,7 +171,7 @@ export const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honey
 export const NODE_NAME = { hearthbloom: 'Hearthbloom', valebloom: 'Vale Hearthbloom', blightcap: 'Blightcap', cragsage: 'Crag Sage', copper: 'Copper Vein', tin: 'Cinder Tin',
   iron: 'Iron Seam', silver: 'Deepvein Silver', slagsteel: 'Slagsteel Seam', ember: 'Ember Mote', glow: 'Waystone Glow', vale: 'Vale Mote', hearthglass: 'Hearthglass Shard', forgemote: 'Forge Mote' };
 export const NODE_TYPES = ['herb', 'ore', 'essence'];
-export const DEV_SAFE = { shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: ZSPOT(ZD_AQ, 'wayshrine').x, y: ZSPOT(ZD_AQ, 'wayshrine').y + 60 }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+export const DEV_SAFE = { assay_vault: { x: 55 * TILE, y: 9 * TILE }, shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: ZSPOT(ZD_AQ, 'wayshrine').x, y: ZSPOT(ZD_AQ, 'wayshrine').y + 60 }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
 // Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
@@ -277,6 +282,64 @@ export const SN = {
   coils: [[38, 31.6], [50, 31.6], [36, 21.2]]
 };
 SN.walk = [...Object.values(SN.rooms), ...SN.halls];
+// ---------------- THE ASSAY VAULT (v0.24 · Lv 18–20 · Hard 22–24) ----------------
+// Under the Assay House. Layout A, "The Four Seals": a stair down into the Weighing Hall (the hub), a wing off each corner
+// for each power that keeps a seal on the Inner Vault door, and the vault hall south to the Standard. Each wing runs
+// hub → long hall → its records room → hall → hall → hall → the seal-keeper's room behind bars. The four wings are one
+// plan mirrored: Deepvein NW, Meridian NE, Lumen SW, the Halcyon Compact SE.
+export const AV_W = 110, AV_H = 84;
+export const AV_FACTIONS = ['deepvein', 'meridian', 'lumen', 'compact'];
+function avWing(id, fx, fy) {
+  const X = x => fx ? AV_W - x : x, Y = y => fy ? AV_H - y : y;
+  const R = r => ({ x1: fx ? AV_W - r.x2 : r.x1, x2: fx ? AV_W - r.x1 : r.x2, y1: fy ? AV_H - r.y2 : r.y1, y2: fy ? AV_H - r.y1 : r.y2 });
+  const P = ([x, y, ...k]) => [X(x), Y(y), ...k];
+  const boss = R({ x1: 2, y1: 2, x2: 26, y2: 14 }), side = R({ x1: 14, y1: 26, x2: 28, y2: 38 });
+  return { id, fx, fy, boss, side,
+    halls: [{ x1: 27, y1: 33, x2: 45, y2: 37 }, { x1: 18, y1: 17, x2: 22, y2: 27 }, { x1: 6, y1: 18, x2: 22, y2: 22 }, { x1: 6, y1: 13, x2: 10, y2: 19 }].map(R),
+    bars: R({ x1: 6, y1: 14.1, x2: 10, y2: 15.1 }),
+    bossAt: P([14, 8]),
+    seeps: [{ x1: 32, y1: 33.6, x2: 35, y2: 36.4 }, { x1: 11, y1: 18.6, x2: 14, y2: 21.4 }].map(R),
+    // along the side room's top wall: shelf, shelf, cabinet (wall things stay on the top wall however the wing is mirrored)
+    wall: [X(16.5), X(19.5), X(22.5)], cabinet: [X(25.5), side.y1 + 1.1],
+    floor: [[17, 30], [25, 35.5], [16.5, 36]].map(P),                    // side-room floor dressing
+    corners: [[4.5, 4.5], [23.5, 4.5], [4.5, 12], [23.5, 12]].map(P),    // boss-room corners
+    lanes: [5, 8, 11].map(y => Y(y)),                                       // Meridian conduit lanes (boss room)
+    label: P([14, 2]), sideLabel: [X(21), side.y1] };
+}
+export const AV_WINGS = { deepvein: avWing('deepvein', false, false), meridian: avWing('meridian', true, false), lumen: avWing('lumen', false, true), compact: avWing('compact', true, true) };
+export const AV = {
+  rooms: { stair: { x1: 49, y1: 3, x2: 61, y2: 13 }, hub: { x1: 44, y1: 33, x2: 66, y2: 51 }, inner: { x1: 45, y1: 67, x2: 65, y2: 81 },
+    ...Object.fromEntries(AV_FACTIONS.flatMap(f => [[f + '_boss', AV_WINGS[f].boss], [f + '_side', AV_WINGS[f].side]])) },
+  halls: [{ x1: 53, y1: 12, x2: 57, y2: 34 }, { x1: 53, y1: 50, x2: 57, y2: 68 }, ...AV_FACTIONS.flatMap(f => AV_WINGS[f].halls)],
+  scale: [55, 43.4], sockets: [[50, 38.4], [60, 38.4], [50, 48], [60, 48]], pillars: [[45.6, 43], [64.4, 43], [49, 35.4], [61, 35.4]],
+  sealDoor: { x1: 53, y1: 58.4, x2: 57, y2: 59.4 },
+  entry: { x: 55 * TILE, y: 8.5 * TILE }, exit: { x: 55 * TILE, y: 4.6 * TILE }, console: { x: 58.5 * TILE, y: 7 * TILE }, chest: { x: 55 * TILE, y: 79.4 * TILE },
+  standard: [55, 73.5], standardLanes: [69.8, 73.8, 77.8], seeps: [{ x1: 47, y1: 49, x2: 49.6, y2: 50.8 }, ...AV_FACTIONS.flatMap(f => AV_WINGS[f].seeps)]
+};
+AV.walk = [...Object.values(AV.rooms), ...AV.halls];
+const avZ = (id, name, sub, r) => ({ id, name, sub, x1: r.x1 * TILE, y1: (r.y1 - 1) * TILE, x2: r.x2 * TILE, y2: r.y2 * TILE });
+const AV_NAMES = { deepvein: ['The Deepvein Wing', 'The Blast Gallery', 'Comptroller Ivo Rusk', 'The Tally Room'], meridian: ['The Meridian Wing', 'The Switchyard', 'Line-Marshal Odile Varn', 'The Manifest Room'],
+  lumen: ['The Lumen Wing', 'The Lens Gallery', 'Archivist Ithrel', 'The Cell Library'], compact: ['The Compact Wing', 'The Sun Court', 'Factor Helmund Sayle', 'The Counting House'] };
+export const AV_LABELS = AV_NAMES;
+export const AV_SUBZONES = [
+  avZ('av_inner', 'The Inner Vault', 'The Standard', AV.rooms.inner),
+  ...AV_FACTIONS.map(f => avZ('av_' + f + '_boss', AV_NAMES[f][1], AV_NAMES[f][2], AV_WINGS[f].boss)),
+  ...AV_FACTIONS.map(f => avZ('av_' + f + '_side', AV_NAMES[f][3], AV_NAMES[f][0], AV_WINGS[f].side)),
+  avZ('av_hub', 'The Weighing Hall', 'Four seals, one door', AV.rooms.hub),
+  avZ('av_seal', 'The Seal Door', 'The Inner Vault lies beyond', { x1: 53, y1: 51, x2: 57, y2: 67 }),
+  avZ('av_stair', 'The Assay Stair', 'Under the Assay House', { x1: 49, y1: 1, x2: 61, y2: 33 }),
+  ...AV_FACTIONS.map(f => { const w = AV_WINGS[f]; const h = w.halls[2]; return { ...avZ('av_' + f, AV_NAMES[f][0], 'The Assay Vault', w.fx ? { x1: 55, y1: w.fy ? 42 : 0, x2: 110, y2: w.fy ? 84 : 42 } : { x1: 0, y1: w.fy ? 42 : 0, x2: 55, y2: w.fy ? 84 : 42 }), tp: [(h.x1 + h.x2) / 2 * TILE, (h.y1 + h.y2) / 2 * TILE] }; })
+];
+AV.blocks = [{ x1: AV.scale[0] - 1.4, y1: AV.scale[1] - 0.9, x2: AV.scale[0] + 1.4, y2: AV.scale[1] + 0.1 },
+  ...AV.pillars.map(([x, y]) => ({ x1: x - 0.35, y1: y - 0.6, x2: x + 0.35, y2: y + 0.1 })),
+  ...AV.sockets.map(([x, y]) => ({ x1: x - 0.4, y1: y - 0.5, x2: x + 0.4, y2: y + 0.1 }))];
+AV.doors = [...AV_FACTIONS.map(f => ({ boss: 'av_boss_' + f, ...AV_WINGS[f].bars })),
+  { k: 'seal', ...AV.sealDoor, gate: () => !avSealsAll() }];
+export const avSeal = f => !!dgState('assay_vault').dead['av_boss_' + f];
+export const avSealsAll = () => AV_FACTIONS.every(avSeal);
+// wall lamps: two on every room's top wall, one every ~9 tiles along the long east-west halls
+AV.lamps = [...Object.values(AV.rooms).flatMap(r => [[r.x1 + 2, r.y1], [r.x2 - 2, r.y1]]),
+  ...AV.halls.filter(h => h.x2 - h.x1 > 10).flatMap(h => [[(h.x1 + h.x2) / 2, h.y1]])];
 // ---------------- INN INTERIOR (v0.16.1) ----------------
 // Every inn's door opens into this common room (for now they share it); the sign and the barkeep follow state.currentInn.
 export const INN_L = {
@@ -295,7 +358,7 @@ export const curInn = () => INNS[state.currentInn] || INNS[state.hearth && state
 export const innBarkeep = inn => inn.barkeep || inn.keeper;
 export const outerMapId = () => state.mapId === 'inn' ? curInn().map : state.mapId;
 // every walled-in map: what you can stand on, what's solid inside it, and the doors that bar while a boss fights
-export const LAYOUTS = { millward: MD, slagborn_hollow: SH, grimfang_den: GD, inn: INN_L, shaft_nine: SN };
+export const LAYOUTS = { millward: MD, slagborn_hollow: SH, grimfang_den: GD, inn: INN_L, shaft_nine: SN, assay_vault: AV };
 export const MD_SOLIDS = [{ x: MD.engine.x - 92, y: MD.engine.y - 50, w: 184, h: 46 }, { x: MD.rig.x - 114, y: MD.rig.y - 70, w: 228, h: 70 }]
   .concat(MD.racks.map(([x, y]) => ({ x: x * TILE - 26, y: y * TILE - 30, w: 52, h: 30 })))
   .concat(MD.coils.map(([x, y]) => ({ x: x * TILE - 12, y: y * TILE - 18, w: 24, h: 18 })));
@@ -410,6 +473,10 @@ export const PORTALS = [
   { id: 'ar_to_sn', map: 'anvil_reaches', x: AR_SHAFT.x, y: AR_SHAFT.y + 48, r: 30, toMap: 'shaft_nine', toX: SN.entry.x, toY: SN.entry.y, label: '[E / A] Ride the cage lift down Shaft Nine (Lv 16–18 · party of 3)', pill: '[E / A] Cage Lift', icon: '⛓️',
     locked: () => !snLiftOpen(), lockedLabel: 'Cage lift: chained shut', lockedMsg: '⛓️ Cartel chain and a Deepvein seal hold the cage. Forewoman Hild Torin in Brasshollow is working on it.' },
   { id: 'sn_to_ar', map: 'shaft_nine', x: SN.exit.x, y: SN.exit.y + 20, r: 34, toMap: 'anvil_reaches', toX: AR_SHAFT.x, toY: AR_SHAFT.y + 74, label: '[E / A] Ride the cage up to the shaft head', pill: '[E / A] Surface', icon: '⛓️' },
+  // v0.24 the Assay Vault: the vault doors under the Assay House open once Marr's crew has the seals off (aq11_vault)
+  { id: 'aq_to_av', map: 'ashen_quarry', x: AQ_VAULT.x, y: AQ_VAULT.y + 30, r: 30, toMap: 'assay_vault', toX: AV.entry.x, toY: AV.entry.y, label: '[E / A] Go down into the Assay Vault (Lv 18–20 · party of 3)', pill: '[E / A] Assay Vault', icon: '⚖️', dungeon: true,
+    locked: () => !state.quests.completed.aq11_vault, lockedLabel: 'Assay House vault: sealed', lockedMsg: '⚖️ Four seals and a Compact sun hold the vault doors shut.' },
+  { id: 'av_to_aq', map: 'assay_vault', x: AV.exit.x, y: AV.exit.y + 20, r: 34, toMap: 'ashen_quarry', toX: AQ_VAULT.x, toY: AQ_VAULT.y + 60, label: '[E / A] Climb the stair to the Assay House', pill: '[E / A] Climb Out', icon: '🪜' },
   // v0.22.1 the South Gate and the Vale Road: barred until the Reeve has your word (The Mill-Race Road turned in)
   { id: 'ih_to_tv', map: 'ironhearth', x: ZSPOT(ZD_IH, 'gate_south').x, y: ZSPOT(ZD_IH, 'gate_south').y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_ih').x, toY: ZSPOT(ZD_TV, 'in_ih').y, label: '[E / A] South Gate: the Vale Road to Thornmere Vale (Lv 6–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
     locked: () => !southGateOpen(), lockedLabel: 'South Gate: barred', lockedMsg: '🚧 The South Gate stays barred until the Reeve of Thornmere sends word. Marshal Thorne will point you the long way round, through the Woods.' },

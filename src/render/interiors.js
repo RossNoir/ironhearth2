@@ -4,13 +4,14 @@ import * as Atmo from '../atmo.js';
 import { TILE, canvas, ctx } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState } from '../dungeons/dungeon-state.js';
-import { GD, INN_L, MAPS, MD, SH, SHIFT_LEDGER, SN, curInn, innBarkeep, northGateOpen, southGateOpen } from '../world/maps.js';
+import { AV, AV_FACTIONS, AV_LABELS, AV_WINGS, GD, INN_L, MAPS, MD, SH, SHIFT_LEDGER, SN, avSeal, avSealsAll, curInn, innBarkeep, northGateOpen, southGateOpen } from '../world/maps.js';
 import { enemyById } from '../core/helpers.js';
 import { WORLD_OBJECTS } from '../data/quest-index.js';
 import { burst } from './fx.js';
 import { ZONE_RENDER, zoneGrid } from '../world/movement.js';
 import { mdDoorShut } from '../dungeons/dungeons.js';
 import { DUNGEON_DEFS } from '../dungeons/defs.js';
+import { avDrawBeams } from '../dungeons/assay-vault.js';
 import { drawProp, drawSpriteOrFallback, drawTiledArea, onCam } from './sprites.js';
 import { AssetManager } from '../core/assets.js';
 
@@ -115,11 +116,12 @@ export function renderShaft(map) {   // v0.18
   if (!d.key && onCam(45 * T, 12 * T, 120)) { ctx.fillStyle = '#fde68a'; ctx.font = '700 9px Inter'; ctx.fillText('🔒 locked · the Paymaster has the key', 45 * T, 10.4 * T); }
 }
 export function drawAuger(e) {   // the Auger is a machine, not a figure: drawn from its own wide frames at twice size
-  const img = AssetManager.get('sprite_auger'), isTarget = e.id === state.targetEnemyId, f = Math.floor(state.time * (e.inCombat ? 8 : 2)) % 2;
+  const img = AssetManager.get('sprite_' + e.kind), isTarget = e.id === state.targetEnemyId, f = Math.floor(state.time * (e.inCombat ? 8 : 2)) % 2;
   if (isTarget) { ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(e.x, e.y + 30, 70, 22, 0, 0, Math.PI * 2); ctx.stroke(); }
   if (img) { const fw = (img.naturalWidth || img.width) / 2, fh = img.naturalHeight || img.height; ctx.drawImage(img, f * fw, 0, fw, fh, Math.round(e.x - fw), Math.round(e.y + 36 - fh * 2), fw * 2, fh * 2); }
   else { ctx.fillStyle = '#e8e4f0'; ctx.fillRect(e.x - 60, e.y - 50, 120, 80); }
-  if (e.inCombat && Math.random() < 0.3) burst(e.x + 60, e.y - 8, '#e0f2fe', 2, { speed: 90, life: 0.3 });
+  if (e.kind === 'auger' && e.inCombat && Math.random() < 0.3) burst(e.x + 60, e.y - 8, '#e0f2fe', 2, { speed: 90, life: 0.3 });
+  if (e.immuneT > state.time) { ctx.strokeStyle = `rgba(232, 194, 90, ${0.5 + 0.3 * Math.sin(state.time * 12)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(e.x, e.y - 10, 76, 60, 0, 0, Math.PI * 2); ctx.stroke(); }
   const bw = 90; ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - bw / 2, e.y - 72, bw, 6); ctx.fillStyle = '#ef4444'; ctx.fillRect(e.x - bw / 2, e.y - 72, bw * Math.max(0, e.hp / e.maxHp), 6);
 }
 export function renderInn(map) {
@@ -248,6 +250,98 @@ export function renderMillward(map) {
   }
 }
 
+// ---- v0.24 The Assay Vault
+const AV_COL = { deepvein: '184, 66, 58', meridian: '89, 230, 255', lumen: '184, 154, 216', compact: '232, 194, 90' };
+const AV_FLOOR = { deepvein: ['tile_av_deep_floor', '#5e2a1c'], meridian: ['tile_av_meri_floor', '#1f3a66'], lumen: ['tile_av_lumen_floor', '#a49cb6'], compact: ['tile_av_compact_floor', '#b0aa94'] };
+const avWingAt = r => { const cx = (r.x1 + r.x2) / 2, cy = (r.y1 + r.y2) / 2; return cx < 55 ? (cy < 42 ? 'deepvein' : 'lumen') : (cy < 42 ? 'meridian' : 'compact'); };
+const AV_BARS = { doors: AV.doors.filter(d => d.boss) };
+export function renderVault(map) {
+  const T = TILE, d = dgState('assay_vault'), t = state.time;
+  ctx.fillStyle = '#0c0a08'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
+  drawWalledLayout(AV, 'tile_vault_wall', '#2b2723', r => r === AV.rooms.inner ? ['tile_av_inner_floor', '#1d1a16']
+    : (r === AV.rooms.hub || r === AV.rooms.stair || (r.x1 >= 49 && r.x2 <= 61)) ? ['tile_vault_floor', '#3d3832'] : AV_FLOOR[avWingAt(r)]);
+  // Fallow sludge coming up through the cracks
+  const bub = 0.55 + Math.sin(t * 2.3) * 0.2;
+  AV.seeps.forEach(b => { const x = b.x1 * T, y = b.y1 * T, w = (b.x2 - b.x1) * T, h = (b.y2 - b.y1) * T; if (!onCam(x + w / 2, y + h / 2, w)) return;
+    drawTiledArea('tile_vault_sludge', x, y, w, h, '#1f2a17', 32); drawProp('prop_av_seep', x + w / 2, y + h / 2 + 10); lampGlow(x + w / 2, y + h / 2, '166, 200, 74', 34 * bub + 10); });
+  ctx.textAlign = 'center';
+  // the wings
+  for (const f of AV_FACTIONS) {
+    const W = AV_WINGS[f], col = AV_COL[f], br = W.boss, sd = W.side, seal = avSeal(f);
+    if (onCam((sd.x1 + sd.x2) / 2 * T, (sd.y1 + sd.y2) / 2 * T, 400)) {
+      W.wall.forEach((x, i) => {
+        const y = (sd.y1 + 1.1) * T;
+        if (f === 'lumen') drawProp(i === 1 ? 'prop_cellrack_spent' : 'prop_cellrack', x * T, y);
+        else if (f === 'compact') drawProp(i === 1 ? 'prop_av_banner' : 'prop_av_ledgers', x * T, y);
+        else if (f === 'meridian' && i === 1) drawProp('prop_meterbox', x * T, y);
+        else drawProp('prop_av_ledgers', x * T, y);
+      });
+      drawProp(state.objectsUsed['avcab_' + f] ? 'prop_av_cabinet_open' : 'prop_av_cabinet', W.cabinet[0] * T, W.cabinet[1] * T);
+      W.floor.forEach(([x, y], i) => drawProp(f === 'deepvein' ? 'prop_av_orebin' : f === 'meridian' ? 'prop_coil' : f === 'lumen' ? (i === 0 ? 'prop_av_lens' : 'prop_aq_cellheap') : (i === 0 ? 'prop_strongbox' : 'prop_halcrate_b'), x * T, y * T));
+    }
+    if (onCam((br.x1 + br.x2) / 2 * T, (br.y1 + br.y2) / 2 * T, 520)) {
+      if (f === 'meridian') {   // the conduit lanes: posts at each end, a live line between them
+        W.lanes.forEach((ly, i) => { const a = (0.18 + 0.14 * Math.max(0, Math.sin(t * 2.4 - i * 1.4))) * (seal ? 0.3 : 1);
+          ctx.fillStyle = `rgba(${col}, ${a})`; ctx.fillRect((br.x1 + 2) * T, (ly - 0.25) * T, (br.x2 - br.x1 - 4) * T, 0.5 * T);
+          ctx.fillStyle = `rgba(${col}, ${a * 1.8})`; ctx.fillRect((br.x1 + 2) * T, ly * T - 1, (br.x2 - br.x1 - 4) * T, 2);
+          drawProp('prop_av_conduit', (br.x1 + 1.5) * T, (ly + 0.4) * T); drawProp('prop_av_conduit', (br.x2 - 1.5) * T, (ly + 0.4) * T); });
+      } else W.corners.forEach(([x, y], i) => {
+        if (f === 'deepvein') drawProp(i % 2 ? 'prop_aq_charges' : 'prop_av_orebin', x * T, y * T);
+        else if (f === 'lumen') drawProp('prop_av_lens', x * T, y * T);
+        else drawProp(i < 2 ? 'prop_av_banner' : 'prop_halcrate', x * T, y * T);
+      });
+      const [bx, by] = W.bossAt;   // the seal-keeper's dais
+      ctx.fillStyle = `rgba(${col}, ${seal ? 0.12 : 0.22})`; ctx.beginPath(); ctx.ellipse(bx * T, by * T + 18, 64, 24, 0, 0, Math.PI * 2); ctx.fill();
+      if (f === 'compact') { ctx.fillStyle = 'rgba(60, 40, 10, 0.18)'; ctx.fill(); }
+      ctx.strokeStyle = `rgba(${col}, 0.8)`; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '800 10px Inter';
+      ctx.fillText(`${AV_LABELS[f][1].toUpperCase()} · ${AV_LABELS[f][2]}`, W.label[0] * T, (br.y1 - 0.2) * T + 12);
+    }
+    ctx.fillStyle = '#e2e8f0'; ctx.font = '800 10px Inter';
+    if (onCam(W.sideLabel[0] * T, W.sideLabel[1] * T, 260)) ctx.fillText(AV_LABELS[f][3].toUpperCase(), W.sideLabel[0] * T, (W.sideLabel[1] + 2) * T);
+  }
+  // the Weighing Hall: brass ring and channels on the floor, the four seal sockets, the great scale
+  const [sx, sy] = AV.scale;
+  if (onCam(sx * T, sy * T, 520)) {
+    ctx.strokeStyle = 'rgba(201, 162, 74, 0.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(sx * T, (sy - 0.8) * T, 5.4 * T, 3.9 * T, 0, 0, Math.PI * 2); ctx.stroke();
+    AV.sockets.forEach(([x, y], i) => { const f = AV_FACTIONS[i], on = avSeal(f);
+      ctx.strokeStyle = on ? `rgba(${AV_COL[f]}, 0.85)` : 'rgba(138, 106, 42, 0.6)'; ctx.lineWidth = on ? 4 : 2;
+      ctx.beginPath(); ctx.moveTo(x * T, (y - 0.3) * T); ctx.lineTo(sx * T, (sy - 0.6) * T); ctx.stroke();
+      drawProp(on ? 'prop_av_socket_' + i : 'prop_av_socket', x * T, y * T + 6); if (on) lampGlow(x * T, (y - 0.6) * T, AV_COL[f], 50); });
+    drawProp('prop_av_scale', sx * T, sy * T + 6, 3);   // the great scale, drawn half again as big
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 11px Inter'; ctx.fillText('THE WEIGHING HALL', sx * T, (AV.rooms.hub.y1 - 0.2) * T + 12);
+  }
+  AV.pillars.forEach(([x, y]) => { if (onCam(x * T, y * T, 120)) drawProp('prop_av_pillar', x * T, y * T + 6); });
+  // the stair up, and the console
+  if (onCam(AV.exit.x, AV.exit.y, 200)) { drawProp('prop_av_stairs', AV.exit.x, AV.exit.y + 0.9 * T); ctx.fillStyle = '#fde68a'; ctx.font = '800 9px Inter'; ctx.fillText('▲ THE ASSAY HOUSE', AV.exit.x, AV.exit.y - 1.4 * T); }
+  if (onCam(AV.console.x, AV.console.y, 160) && drawProp('prop_console', AV.console.x, AV.console.y + 6)) {
+    lampGlow(AV.console.x, AV.console.y - 26, d.mode === 'hard' ? '244, 63, 94' : '89, 230, 255', 40);
+    ctx.fillStyle = '#a5f3fc'; ctx.font = '800 10px Inter'; ctx.fillText(`DUNGEON CONSOLE · ${d.mode === 'hard' ? 'HARD' : 'NORMAL'}`, AV.console.x, AV.console.y - 64); }
+  // the seal door: a recess lights for each seal taken; all four and it rolls aside
+  const sd = AV.sealDoor, dx = (sd.x1 + sd.x2) / 2 * T, dy = sd.y2 * T;
+  if (onCam(dx, dy, 200)) {
+    const open = avSealsAll(); drawProp(open ? 'prop_av_sealdoor_open' : 'prop_av_sealdoor', dx, dy);
+    if (!open) AV_FACTIONS.forEach((f, i) => { if (!avSeal(f)) return; const x = dx - 64 + (14 + i * 12) * 2, y = dy - 92 + 22;
+      ctx.fillStyle = `rgb(${AV_COL[f]})`; ctx.beginPath(); ctx.ellipse(x, y, 7, 5, 0, 0, Math.PI * 2); ctx.fill(); lampGlow(x, y, AV_COL[f], 26); });
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 9px Inter';
+    ctx.fillText(open ? 'THE INNER VAULT ▼' : `THE SEAL DOOR · ${AV_FACTIONS.filter(avSeal).length} / 4 SEALS`, dx, dy - 100);
+  }
+  // the Inner Vault: four channels in from the corners to the Standard's dais, the vault chest
+  const [qx, qy] = AV.standard, ir = AV.rooms.inner;
+  if (onCam(qx * T, qy * T, 520)) {
+    [[ir.x1 + 1, ir.y1 + 1], [ir.x2 - 1, ir.y1 + 1], [ir.x1 + 1, ir.y2 - 1], [ir.x2 - 1, ir.y2 - 1]].forEach(([x, y], i) => {
+      ctx.strokeStyle = `rgba(${AV_COL[AV_FACTIONS[i]]}, ${0.35 + 0.2 * Math.sin(t * 2 + i)})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x * T, y * T); ctx.lineTo(qx * T, qy * T); ctx.stroke(); });
+    ctx.fillStyle = 'rgba(232, 194, 90, 0.28)'; ctx.beginPath(); ctx.ellipse(qx * T, qy * T, 3.4 * T, 2 * T, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#e8c25a'; ctx.lineWidth = 3; ctx.stroke(); lampGlow(qx * T, qy * T, '232, 194, 90', 110);
+    ctx.fillStyle = '#fde68a'; ctx.font = '800 11px Inter'; ctx.fillText('THE INNER VAULT · THE STANDARD', qx * T, (ir.y1 - 0.2) * T + 12);
+  }
+  if (d.dead.av_standard && !state.objectsUsed.avaccord && onCam(51.5 * T, 77.4 * T, 120)) { drawProp('prop_strongbox_open', 51.5 * T, 77.4 * T + 8); lampGlow(51.5 * T, 77 * T, '255, 242, 176', 40); }   // the Accord, in the Standard's own strongbox
+  if (onCam(AV.chest.x, AV.chest.y, 120)) drawProp(d.chest ? 'prop_paychest_open' : 'prop_paychest', AV.chest.x, AV.chest.y + 8);
+  AV.lamps.forEach(([x, y]) => { if (!onCam(x * T, y * T)) return; drawProp('prop_av_lamp', x * T, y * T + 8); lampGlow(x * T, y * T - 34, '255, 206, 120'); });
+  drawDoorBars(AV_BARS, '232, 194, 90');
+  avDrawBeams();
+}
+
 export function renderMapTerrain() {
   const map = MAPS[state.mapId];
   ctx.textAlign = 'center';
@@ -258,6 +352,8 @@ export function renderMapTerrain() {
     renderMillward(map);
   } else if (state.mapId === 'shaft_nine') {
     renderShaft(map);
+  } else if (state.mapId === 'assay_vault') {
+    renderVault(map);
   } else if (state.mapId === 'inn') {
     renderInn(map);
   } else if (state.mapId === 'grimfang_den') {

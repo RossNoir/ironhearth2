@@ -4,7 +4,7 @@ import { G } from '../core/g.js';
 import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState, snLiftOpen } from '../dungeons/dungeon-state.js';
-import { AQ_VAULT, AR_SHAFT, AR_SMELTERS, GD, HG_TRAIN, IH_SHRINE, INN_L, MAPS, MD, MD_SOLIDS, PORTALS, SH, SN, TV_POOLS, TV_PYLONS, WW_SLIDE, ZSPOT, northGateOpen, slideClear, southGateOpen } from '../world/maps.js';
+import { AQ_VAULT, AV, AV_FACTIONS, AV_WINGS, avSeal, AR_SHAFT, AR_SMELTERS, GD, HG_TRAIN, IH_SHRINE, INN_L, MAPS, MD, MD_SOLIDS, PORTALS, SH, SN, TV_POOLS, TV_PYLONS, WW_SLIDE, ZSPOT, northGateOpen, slideClear, southGateOpen } from '../world/maps.js';
 import { enemiesByMap, getPlayer } from '../core/helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { getNpcQuestStatus } from '../quests/engine.js';
@@ -16,7 +16,7 @@ import { wfList } from '../world/wayfarers.js';
 export function renderMinimap(c, w, h, full) {
   const map = MAPS[state.mapId];
   const sx = w / map.w, sy = h / map.h;
-  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' || state.mapId === 'slagborn_hollow' ? '#0d0b0f' : state.mapId === 'grimfang_den' ? '#090a08' : state.mapId === 'inn' ? '#0e0906' : state.mapId === 'shaft_nine' ? '#0b0a0c' : state.mapId === 'anvil_reaches' ? '#57524a' : state.mapId === 'ashen_quarry' ? '#6e6b65' : '#1c1917';
+  c.fillStyle = state.mapId === 'ironhearth' ? '#1e293b' : state.mapId === 'whispering_woods' ? '#143322' : state.mapId === 'thornmere' ? '#3e5a26' : state.mapId === 'millward' || state.mapId === 'slagborn_hollow' ? '#0d0b0f' : state.mapId === 'grimfang_den' ? '#090a08' : state.mapId === 'inn' ? '#0e0906' : state.mapId === 'shaft_nine' || state.mapId === 'assay_vault' ? '#0b0a0c' : state.mapId === 'anvil_reaches' ? '#57524a' : state.mapId === 'ashen_quarry' ? '#6e6b65' : '#1c1917';
   c.fillRect(0, 0, w, h);
 
   const R = (r, col) => { c.fillStyle = col; c.fillRect(r.x1 * TILE * sx, r.y1 * TILE * sy, (r.x2 - r.x1) * TILE * sx, (r.y2 - r.y1) * TILE * sy); };
@@ -68,6 +68,19 @@ export function renderMinimap(c, w, h, full) {
     if (!dgState('shaft_nine').chest) { c.fillStyle = '#fbbf24'; c.fillRect(SN.chest.x * sx - 2, SN.chest.y * sy - 2, full ? 6 : 3, full ? 6 : 3); }
     if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
       c.fillText('1 · The Collar →', 40 * TILE * sx, 2 * TILE * sy); c.fillText('← 2 · The Galleries · Hagan', 52 * TILE * sx, 18.6 * TILE * sy); c.fillText('3 · The Ninth Level → Cut · Auger', 50 * TILE * sx, 35.8 * TILE * sy); }
+  }
+  if (state.mapId === 'assay_vault') {   // v0.24
+    const WC = { deepvein: '#7a3020', meridian: '#24508a', lumen: '#8a80a6', compact: '#a89c78' };
+    AV.walk.forEach(r => { const cx = (r.x1 + r.x2) / 2, cy = (r.y1 + r.y2) / 2;
+      R(r, r === AV.rooms.inner ? '#4a3e1e' : (r === AV.rooms.hub || r === AV.rooms.stair || (r.x1 >= 49 && r.x2 <= 61)) ? '#4a443d' : WC[cx < 55 ? (cy < 42 ? 'deepvein' : 'lumen') : (cy < 42 ? 'meridian' : 'compact')]); });
+    AV.seeps.forEach(b => R(b, '#4a6a2a'));
+    for (const e of (enemiesByMap.assay_vault || [])) if (e.alive && e.tier === 'boss') { c.fillStyle = '#ef4444'; c.font = full ? '900 15px Inter' : '900 9px Inter'; c.textAlign = 'center'; c.fillText('☠', e.homeX * sx, e.homeY * sy + 4); }
+    c.fillStyle = '#59e6ff'; c.fillRect(AV.console.x * sx - 2, AV.console.y * sy - 2, full ? 6 : 3, full ? 6 : 3);
+    if (!dgState('assay_vault').chest) { c.fillStyle = '#fbbf24'; c.fillRect(AV.chest.x * sx - 2, AV.chest.y * sy - 2, full ? 6 : 3, full ? 6 : 3); }
+    if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
+      const NM = { deepvein: 'Deepvein', meridian: 'Meridian', lumen: 'Lumen', compact: 'Compact' };
+      AV_FACTIONS.forEach(f => { const b = AV_WINGS[f].boss; c.fillText(`${avSeal(f) ? '✓ ' : ''}${NM[f]} Seal`, (b.x1 + b.x2) / 2 * TILE * sx, ((b.y1 + b.y2) / 2 + 3) * TILE * sy); });
+      c.fillText('Weighing Hall', 55 * TILE * sx, 37 * TILE * sy); c.fillText('Inner Vault', 55 * TILE * sx, 75 * TILE * sy); c.fillText('↑ Stair', 55 * TILE * sx, 2 * TILE * sy); }
   }
   if (state.mapId === 'inn') { R(INN_L.room, '#6a4528'); INN_L.blocks.forEach(b => R(b, '#2e1c10')); c.fillStyle = '#fbbf24'; c.fillRect(INN_L.exit.x * sx - 3, (INN_L.exit.y + 10) * sy - 2, 6, 4); }
   if (state.mapId === 'grimfang_den') {

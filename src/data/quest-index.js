@@ -10,8 +10,9 @@ import './quests-reaches.js';
 import './quests-quarry.js';
 import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
+import { dgState } from '../dungeons/dungeon-state.js';
 import { getXpForLevel } from './classes.js';
-import { AQ_VAULT, AR_SCRAPS, AR_SHAFT, AR_SMELTERS, MD, TV_PYLONS, WW_WAYSTONES, ZSPOT } from '../world/maps.js';
+import { AQ_VAULT, AV_FACTIONS, AV_WINGS, AR_SCRAPS, AR_SHAFT, AR_SMELTERS, MD, TV_PYLONS, WW_WAYSTONES, ZSPOT } from '../world/maps.js';
 import { spawnParticles, spawnText } from '../core/helpers.js';
 import { QUEST_DEFS } from './quests.js';
 import { updateQuestProgress } from '../quests/engine.js';
@@ -27,7 +28,7 @@ export const QUEST_LEVELS = { q0_trainer: 1, q1_lamplight: 1, q2_hearthbloom: 2,
   ar1_road: 12, ar2_convoy: 12, ar_rams: 12, ar_infirmary: 12, ar3_station: 13, ar4_scrip: 13, ar_halcyon: 13, ar_bounty2: 14, ar5_escape: 14,
   ar6_terraces: 14, ar7_stacks: 15, ar_bounty3: 15, ar_crane: 15, ar9_scrap: 15, ar11_cores: 15, ar_king: 16, ar12_sealing: 16, ar_white: 16, ar13_shafthead: 17, ar14_lift: 17, ar15_down: 18,
   aq0_east: 15, aq1_picket: 15, aq2_charges: 15, aq_goats: 15, aq3_corik: 16, aq4_fuses: 16, aq_crushers: 16, aq_warrant1: 16, aq_ninefold: 17, aq5_camp: 17, aq6_samples: 17,
-  aq_warrant2: 17, aq7_corvane: 17, aq8_wren: 17, aq9_cells: 18, aq10_mother: 18, aq11_vault: 18 };
+  aq_warrant2: 17, aq7_corvane: 17, aq8_wren: 17, aq9_cells: 18, aq10_mother: 18, aq11_vault: 18, aq12_seals: 20, aq_yields: 19, aq_whoknew: 19, aq13_accord: 20 };
 ['q6_varek', 'q7_ledger', 'q5_grimfang', 'tv_b4', 'tv6_sorrel', 'tv9_nine', 'tvd_cells', 'tvd_crew', 'ar15_down'].forEach(id => { QUEST_DEFS[id].dungeon = true; });
 for (const id in QUEST_LEVELS) QUEST_DEFS[id].level = QUEST_LEVELS[id];
 export function questXp(q) {
@@ -41,7 +42,7 @@ export const QUEST_ORDER = ['hg1_rats', 'hg2_dummies', 'hg3_counter', 'hg4_sabot
   'tv8_chute', 'tvd_cells', 'tvd_crew', 'tv9_nine',
   'ar1_road', 'ar2_convoy', 'ar_rams', 'ar_infirmary', 'ar3_station', 'ar4_scrip', 'ar_halcyon', 'ar5_escape', 'ar_bounty2', 'ar_crane', 'ar6_terraces',
   'ar7_stacks', 'ar_bounty3', 'ar9_scrap', 'ar11_cores', 'ar_king', 'ar12_sealing', 'ar_white', 'ar13_shafthead', 'ar14_lift', 'ar15_down'];
-QUEST_ORDER.push('aq0_east', 'aq1_picket', 'aq2_charges', 'aq_goats', 'aq3_corik', 'aq4_fuses', 'aq_crushers', 'aq_warrant1', 'aq_ninefold', 'aq5_camp', 'aq6_samples', 'aq_warrant2', 'aq7_corvane', 'aq8_wren', 'aq9_cells', 'aq10_mother', 'aq11_vault');
+QUEST_ORDER.push('aq0_east', 'aq1_picket', 'aq2_charges', 'aq_goats', 'aq3_corik', 'aq4_fuses', 'aq_crushers', 'aq_warrant1', 'aq_ninefold', 'aq5_camp', 'aq6_samples', 'aq_warrant2', 'aq7_corvane', 'aq8_wren', 'aq9_cells', 'aq10_mother', 'aq11_vault', 'aq_yields', 'aq_whoknew', 'aq12_seals', 'aq13_accord');
 
 // ---------------- interactable world objects for quests ----------------
 export const DARK_WAYSTONES = [2, 3, 5, 6];   // indexes into WW_WAYSTONES
@@ -79,6 +80,10 @@ export const WORLD_OBJECTS = [
   ...ZD_AQ.objs.plates.map(([x, y], i) => ({ id: 'aqplate_' + i, map: 'ashen_quarry', kind: 'plate', quest: 'aq5_camp', verb: 'Take the Survey Plate', icon: '🪧', x: x * TILE, y: y * TILE })),
   ...ZD_AQ.objs.cells.map(([x, y], i) => ({ id: 'aqcells_' + i, map: 'ashen_quarry', kind: 'cells', quest: 'aq9_cells', verb: 'Read the Cell Stamps', icon: '🔋', x: x * TILE, y: y * TILE })),
   { id: 'aqvault', map: 'ashen_quarry', kind: 'vault', quest: 'aq11_vault', verb: 'Examine the Vault Door', icon: '🔒', x: AQ_VAULT.x, y: AQ_VAULT.y },
+  // v0.24 the Assay Vault: a records cabinet per wing (Kesh), the Lumen cell racks (Wren), the Accord (Marr, once the Standard is down)
+  ...AV_FACTIONS.map(f => ({ id: 'avcab_' + f, map: 'assay_vault', kind: 'ledger', quest: 'aq_yields', verb: 'Take the True Ledger', icon: '📒', x: AV_WINGS[f].cabinet[0] * TILE, y: (AV_WINGS[f].cabinet[1] + 0.5) * TILE })),
+  ...[0, 2].map(i => ({ id: 'avres_' + i, map: 'assay_vault', kind: 'research', quest: 'aq_whoknew', verb: 'Read the Cell Research', icon: '🔬', x: AV_WINGS.lumen.wall[i] * TILE, y: (AV_WINGS.lumen.side.y1 + 1.6) * TILE })),
+  { id: 'avaccord', map: 'assay_vault', kind: 'accord', quest: 'aq12_seals', verb: 'Take the Accord', icon: '📜', x: 51.5 * TILE, y: 77.4 * TILE },
   { id: 'sn_chain', map: 'anvil_reaches', kind: 'chain', quest: 'ar14_lift', verb: 'Cut the Cartel Chain', icon: '⛓️', x: AR_SHAFT.x + 44, y: AR_SHAFT.y + 40 }
 ];
 WORLD_OBJECTS.forEach(o => { if (o.kind === 'waystone') { o.x = WW_WAYSTONES[o.ref].x; o.y = WW_WAYSTONES[o.ref].y; } });
@@ -87,6 +92,7 @@ export function objectUsable(o) {
   if (state.objectsUsed[o.id]) return false;
   const act = state.quests.active[o.quest]; if (!act) return false;
   if (o.kind === 'chain' && !((act.progress.tools || 0) && (act.progress.rope || 0))) return false;   // v0.18: cutters and rope first
+  if (o.kind === 'accord' && !dgState('assay_vault').dead.av_standard) return false;   // v0.24: the Standard sits on it
   const obj = QUEST_DEFS[o.quest].objectives.find(x => x.type === 'inspect' && x.target === o.kind);
   return obj && (act.progress[obj.id] || 0) < obj.required;
 }
@@ -101,7 +107,8 @@ export function useWorldObject(o) {
     cart: 'Cart dumped: deep silver spills out', notice: '"Debts transferred to next of kin"', desk: 'Tally book burning', contract: 'A Compact seal: a sun in wax',
     bunk: 'A debt-miner slips out toward Brasshollow', stack: 'Damper jammed: the furnace chokes', core: 'Memory core: still warm, still whispering', lift: 'Cartel chain, a Deepvein seal, a spike in the gear',
     shed: 'Shed tally: twice the charges a quarry needs', charge: 'Fuse pulled: the charge goes quiet', plate: 'Survey plate: every vein numbered, every number falling',
-    cells: 'Stamped LUMEN · CHARGED BY MERIDIAN · SPENT', vault: 'Deepvein, Lumen, Meridian... and a Compact sun' }[o.kind];
+    cells: 'Stamped LUMEN · CHARGED BY MERIDIAN · SPENT', vault: 'Deepvein, Lumen, Meridian... and a Compact sun',
+    ledger: 'The true ledger: every weight shaved', research: '"Fallow progression in exposed populations"', accord: 'The Accord: four seals, a sun, and one more name' }[o.kind];
   if (o.kind === 'cage' || o.kind === 'cellrack') burst(o.x, o.y - 20, '#59e6ff', 16, { speed: 150 });
   if (o.kind === 'rubble') { shake(3, 0.2); burst(o.x, o.y, '#a8a29e', 18, { speed: 140, glow: false, grav: 260, angle: -Math.PI / 2, spread: 2.4 }); }
   if (o.kind === 'meter' || o.kind === 'relay') burst(o.x, o.y - 10, '#59e6ff', 16, { speed: 160 });
