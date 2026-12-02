@@ -4737,7 +4737,7 @@ function update(dt) {
     }
   }
 
-  tickStealth(); updatePets(dt, inCombat); snTick(dt);
+  tickStealth(); updatePets(dt, inCombat); snTick(dt); bossSealTick();
   mapEnemies.forEach(e => updateEnemy(e, dt));
   updateWayfarers(dt); tickSwings(dt);
   state.wfCheckT = (state.wfCheckT || 0) - dt; if (state.wfCheckT <= 0) { state.wfCheckT = 1; checkWayfarerParty(); }
@@ -5059,7 +5059,49 @@ function dgWalkable(map, x, y) {
   return true;
 }
 const mdWalkable = (x, y) => dgWalkable('millward', x, y);
-const mdDoorShut = dr => { if (dr.gate) return dr.gate(); const b = enemyById[dr.boss]; return !!(b && b.alive && b.inCombat && !b.evading); };
+// v0.22.8: a boss room's bars drop 2.5 s after the boss engages (warning first), and whoever in the party is still outside
+// but close by is pulled through as they drop (bossSealTick), so ranged openers and late arrivals never get locked out
+const mdDoorShut = dr => { if (dr.gate) return dr.gate(); const b = enemyById[dr.boss]; return !!(b && b.alive && b.inCombat && !b.evading && b._sealed); };
+const BAR_GRACE = 2.5, BAR_PULL_RANGE = 18;   // seconds before the bars drop; tiles from the boss room within which stragglers are pulled in
+function bossRoomOf(L, b) {
+  return Object.values(L.rooms).find(r => b.homeX >= r.x1 * TILE && b.homeX <= r.x2 * TILE && b.homeY >= r.y1 * TILE && b.homeY <= r.y2 * TILE) || null;
+}
+function bossSealTick() {
+  const L = LAYOUTS[state.mapId]; if (!L || !L.doors) return;
+  const seen = new Set();
+  for (const dr of L.doors) {
+    if (!dr.boss || seen.has(dr.boss)) continue; seen.add(dr.boss);
+    const b = enemyById[dr.boss]; if (!b) continue;
+    if (!(b.alive && b.inCombat && !b.evading)) { b._sealAt = null; b._sealed = false; continue; }
+    if (b._sealed) continue;
+    if (b._sealAt == null) {
+      b._sealAt = state.time + BAR_GRACE;
+      L.doors.filter(d => d.boss === b.id).forEach(d => spawnText((d.x1 + d.x2) / 2 * TILE, d.y1 * TILE - 10, 'THE BARS ARE DROPPING!', '#fca5a5', 13));
+    } else if (state.time >= b._sealAt) { b._sealed = true; pullThroughBars(L, b); }
+  }
+}
+function pullThroughBars(L, b) {
+  const R = bossRoomOf(L, b); if (!R) return;
+  const doors = L.doors.filter(d => d.boss === b.id), rcx = (R.x1 + R.x2) / 2, rcy = (R.y1 + R.y2) / 2;
+  let k = 0;
+  partyAlive().forEach(m => {
+    const tx = m.x / TILE, ty = (m.y + 14) / TILE;
+    if (tx > R.x1 + 0.3 && tx < R.x2 - 0.3 && ty > R.y1 + 0.3 && ty < R.y2 - 0.3) return;   // already inside
+    const away = Math.hypot(Math.max(R.x1 - tx, 0, tx - R.x2), Math.max(R.y1 - ty, 0, ty - R.y2)); if (away > BAR_PULL_RANGE) return;
+    const d = doors.slice().sort((p, q) => Math.hypot((p.x1 + p.x2) / 2 - tx, (p.y1 + p.y2) / 2 - ty) - Math.hypot((q.x1 + q.x2) / 2 - tx, (q.y1 + q.y2) / 2 - ty))[0]; if (!d) return;
+    const dcx = (d.x1 + d.x2) / 2, dcy = (d.y1 + d.y2) / 2, vertical = (d.y2 - d.y1) > (d.x2 - d.x1);
+    let nx, ny; const fan = ((k % 4) - 1.5) * 18 * (k >= 4 ? 0.5 : 1); k++;   // fan out along the doorway so nobody lands on anybody
+    for (let inset = 1.4; inset < 6; inset += 0.6) {   // just inside that doorway, stepping further in if something's in the way
+      if (vertical) { nx = (dcx < rcx ? R.x1 + inset : R.x2 - inset) * TILE; ny = Math.max((d.y1 + 0.8) * TILE, Math.min((d.y2 - 0.8) * TILE, (d.y1 + d.y2) / 2 * TILE + fan)) - 14; }
+      else { nx = Math.max((d.x1 + 0.6) * TILE, Math.min((d.x2 - 0.6) * TILE, (d.x1 + d.x2) / 2 * TILE + fan)); ny = (dcy < rcy ? R.y1 + inset : R.y2 - inset) * TILE - 14; }
+      if (!dgBlocked(state.mapId, nx, ny)) break;
+    }
+    burst(m.x, m.y, '#a8a29e', 10, { speed: 90, glow: false });
+    m.x = nx; m.y = ny; if (m.vx != null) { m.vx = 0; m.vy = 0; }
+    burst(m.x, m.y, '#a8a29e', 14, { speed: 110, glow: false });
+    spawnText(m.x, m.y - 44, `${m.name.split(' ')[0]} slips under the bars!`, '#fde68a', 13);
+  });
+}
 function dgBlocked(map, x, y) {
   if (!dgWalkable(map, x, y)) return true;
   const L = LAYOUTS[map], fy = y + 14;
@@ -8058,7 +8100,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.7', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.8', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
