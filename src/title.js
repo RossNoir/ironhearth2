@@ -2,6 +2,7 @@
 // Works with touch, mouse, keyboard and gamepad (D-pad/stick to move focus, A = select, B = back).
 import * as Profile from './profile.js';
 import { SKIN_TONES, HAIR_COLORS, ACCENTS, lookSprite } from './recolor.js';
+import { RACE_IDS, RACE_DEFS, raceOf, heroKey } from './races.js';
 import * as Music from './music.js';
 
 let opts = null, root = null, view = 'main', open = false, focusEl = null, previewTimer = 0, gpRaf = 0;
@@ -122,7 +123,10 @@ function render() {
         ${nBtn('accounts', `<span class="t-b1">Account</span><span class="t-b2">${esc(acct.name)}</span>`)}
       </div>`;
   } else if (view === 'create') {
-    if (!draft) draft = { tutorial: Profile.chars().length === 0, name: rollName(), classId: 'vanguard', look: { skin: SKIN_TONES[2], hair: HAIR_COLORS[1], accent: null } };
+    if (!draft) draft = { tutorial: Profile.chars().length === 0, name: rollName(), classId: 'vanguard', look: { race: 'human', skin: SKIN_TONES[2], hair: HAIR_COLORS[1], accent: null } };
+    const rid = raceOf(draft.look), rd = RACE_DEFS[rid], fixing = !!draft.fixId;   // fixing: an existing character choosing their race (once)
+    const races = `<div class="t-races">${RACE_IDS.map(id => `<button class="t-race${rid === id ? ' sel' : ''}" data-nav data-act="race" data-v="${id}">${RACE_DEFS[id].name}</button>`).join('')}</div>
+        <div class="t-race-d"><b>${rd.passive}</b> · ${rd.passiveText}<span>${rd.blurb}</span></div>`;
     const cls = ['vanguard', 'arcanist', 'mender', 'ranger', 'con'].map(id => {
       const d = classDef(id);
       return `<button class="t-class${draft.classId === id ? ' sel' : ''}" data-nav data-act="class" data-v="${id}" style="border-color:${draft.classId === id ? d.color : 'transparent'}">
@@ -133,20 +137,22 @@ function render() {
     body = `<div class="t-panel t-create">
       <div class="t-cl">
         <canvas id="tPreview" width="144" height="144"></canvas>
-        <div class="t-name"><input id="tName" maxlength="14" value="${esc(draft.name)}" autocomplete="off" data-nav aria-label="Character name"><button class="t-mini" data-nav data-act="roll" title="Random name">🎲</button></div>
+        ${fixing ? `<div class="t-name t-fixname">${esc(draft.name)}<span>${classDef(draft.classId).name}</span></div>` : `<div class="t-name"><input id="tName" maxlength="14" value="${esc(draft.name)}" autocomplete="off" data-nav aria-label="Character name"><button class="t-mini" data-nav data-act="roll" title="Random name">🎲</button></div>`}
       </div>
       <div class="t-cr">
-        <div class="t-classes">${cls}</div>
-        ${sw('skin', SKIN_TONES, draft.look.skin, 'Skin')}${sw('hair', HAIR_COLORS, draft.look.hair, 'Hair')}${acc}
-        <button class="t-tut${draft.tutorial ? ' on' : ''}" data-nav data-act="tut">${draft.tutorial ? '☑' : '☐'} Start in Hearthgate (tutorial)<span>${draft.tutorial ? '10–15 min walkthrough of the basics' : 'Skip: start in Ironhearth (for alts)'}</span></button>
-        <div class="t-actions">${nBtn('back', 'Back', '', 't-sec')}${nBtn('create', 'Begin Adventure', 'data-default', 't-primary t-go')}</div>
+        ${fixing ? '<div class="t-note t-fixnote">Choose a race for this character. You can do this once; their quests, gear and level stay as they are.</div>' : ''}
+        ${races}
+        ${fixing ? '' : `<div class="t-classes">${cls}</div>`}
+        ${sw('skin', rd.skins, draft.look.skin, rd.skinLabel)}${sw('hair', rd.hairs, draft.look.hair, rd.hairLabel)}${acc}
+        ${fixing ? '' : `<button class="t-tut${draft.tutorial ? ' on' : ''}" data-nav data-act="tut">${draft.tutorial ? '☑' : '☐'} Start in Hearthgate (tutorial)<span>${draft.tutorial ? '10–15 min walkthrough of the basics' : 'Skip: start in Ironhearth (for alts)'}</span></button>`}
+        <div class="t-actions">${nBtn(fixing ? 'roster' : 'back', 'Back', '', 't-sec')}${fixing ? nBtn('saverace', 'Save Race', 'data-default', 't-primary t-go') : nBtn('create', 'Begin Adventure', 'data-default', 't-primary t-go')}</div>
       </div></div>`;
   } else if (view === 'roster') {
     body = `<div class="t-panel t-list"><h2>Characters · ${esc(acct.name)}</h2><div class="t-scroll">${cs.map(c => {
       const d = classDef(c.classId), armed = armedDelete === c.id;
       return `<div class="t-item"><canvas class="t-face" width="48" height="48" data-cid="${c.id}"></canvas>
-        <div class="t-info"><b style="color:${d.color}">${esc(c.name)}</b><span>Lv ${c.level || 1} ${d.name} · ${c.mapId === 'whispering_woods' ? 'Whispering Woods' : c.mapId === 'slagborn_hollow' ? 'Slagborn Hollow' : c.mapId === 'hearthgate' ? 'Hearthgate' : 'Ironhearth'}</span></div>
-        ${nBtn('play', 'Play', `data-v="${c.id}"`, 't-primary t-s')}${nBtn('del', armed ? 'Sure?' : '✕', `data-v="${c.id}"`, 't-sec t-s')}</div>`;
+        <div class="t-info"><b style="color:${d.color}">${esc(c.name)}</b><span>Lv ${c.level || 1} ${RACE_DEFS[raceOf(c.look)].name} ${d.name} · ${c.mapId === 'whispering_woods' ? 'Whispering Woods' : c.mapId === 'slagborn_hollow' ? 'Slagborn Hollow' : c.mapId === 'hearthgate' ? 'Hearthgate' : 'Ironhearth'}</span></div>
+        ${c.look && c.look.race ? '' : nBtn('pickrace', 'Race', `data-v="${c.id}" title="Choose this character's race (once)"`, 't-sec t-s')}${nBtn('play', 'Play', `data-v="${c.id}"`, 't-primary t-s')}${nBtn('del', armed ? 'Sure?' : '✕', `data-v="${c.id}"`, 't-sec t-s')}</div>`;
     }).join('')}</div><div class="t-actions">${nBtn('back', 'Back', 'data-default', 't-sec')}${nBtn('new', 'New Character', '', 't-primary')}</div></div>`;
   } else if (view === 'accounts') {
     const list = Profile.accounts();
@@ -169,7 +175,7 @@ function render() {
 }
 
 function spriteFor(classId, look) {
-  const img = opts.assets.get('sprite_' + classId);
+  const img = opts.assets.get(heroKey(classId, look)) || opts.assets.get('sprite_' + classId);
   return img ? lookSprite(img, classId, look) : null;
 }
 function drawPreview(frame) {
@@ -204,6 +210,12 @@ function onClick(e) {
   else if (act === 'back') go('main');
   else if (act === 'tut') { draft.tutorial = !draft.tutorial; refreshCreate(); }
   else if (act === 'class') { draft.classId = v; refreshCreate(); }
+  else if (act === 'race') {   // a new race brings its own colours (scales, metal finishes...); keep the outfit
+    const d = RACE_DEFS[v]; if (!d) return;
+    draft.look = { race: v, skin: d.skins[Math.min(2, d.skins.length - 1)], hair: d.hairs[1], accent: draft.look.accent }; refreshCreate();
+  }
+  else if (act === 'pickrace') { const c = Profile.getChar(v); if (!c) return; draft = { fixId: c.id, name: c.name, classId: c.classId, tutorial: false, look: { race: 'human', ...(c.look || {}) } }; go('create'); }
+  else if (act === 'saverace') { if (draft && draft.fixId) { Profile.touchChar(draft.fixId, { look: { ...draft.look, race: raceOf(draft.look) } }); draft = null; go('roster'); } }
   else if (act === 'skin') { draft.look.skin = v; refreshCreate(); }
   else if (act === 'hair') { draft.look.hair = v; refreshCreate(); }
   else if (act === 'accent') { draft.look.accent = v === 'null' ? null : Number(v); refreshCreate(); }

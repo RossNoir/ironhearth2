@@ -35,12 +35,17 @@ function fromHsl(h, s, l) {
   const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
   return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(v => Math.round(v * 255));
 }
+// v0.23.0 race sheets (scripts/art/gen_races.py): beards and crests use the class hair colour, or RACE_HAIR when the class
+// has none; Firstforged eyes are drawn in FF_EYE and take the chosen "hair" colour as their glow
+const RACE_HAIR = '#3b2a1c', FF_EYE = '#5be4fd';
 function buildMap(classId, look) {
   const base = BASE[classId], map = new Map();
   if (!base) return map;
+  const race = look.race || 'human';
   const scaled = (from, to) => { const a = rgb(from), b = rgb(to); F.forEach(f => map.set(key(sh(a, f)), sh(b, f))); };
   if (look.skin && look.skin !== base.skin) scaled(base.skin, look.skin);
-  if (look.hair && base.hair && look.hair !== base.hair) scaled(base.hair, look.hair);
+  if (race === 'firstforged') { if (look.hair && look.hair !== FF_EYE) map.set(key(rgb(FF_EYE)), rgb(look.hair)); }
+  else { const hb = base.hair || (race !== 'human' ? RACE_HAIR : null); if (look.hair && hb && look.hair !== hb) scaled(hb, look.hair); }
   if (look.accent != null) base.accents.forEach(hex => {
     const a = rgb(hex); F.forEach(f => { const from = sh(a, f), [, s, l] = toHsl(from); map.set(key(from), fromHsl(look.accent / 360, s, l)); });
   });
@@ -50,9 +55,9 @@ function buildMap(classId, look) {
 const cache = new WeakMap();
 /** Returns the original image when the look is default, else a recoloured canvas (same frame layout). */
 export function lookSprite(img, classId, look) {
-  if (!img || !look || (look.skin == null && look.hair == null && look.accent == null)) return img;
+  if (!img || !look || (look.skin == null && look.hair == null && look.accent == null)) return img;   // (a race alone is its own sheet)
   let per = cache.get(img); if (!per) { per = new Map(); cache.set(img, per); }
-  const k = classId + '|' + look.skin + '|' + look.hair + '|' + look.accent;
+  const k = classId + '|' + (look.race || 'human') + '|' + look.skin + '|' + look.hair + '|' + look.accent;
   let out = per.get(k); if (out) return out;
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
   out = document.createElement('canvas'); out.width = w; out.height = h;

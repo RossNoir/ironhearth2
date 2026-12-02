@@ -13,6 +13,7 @@ import ZD_AR from './zones/anvil_reaches.json';
 import ZD_AQ from './zones/ashen_quarry.json';
 import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
+import { RACE_IDS, RACE_DEFS, raceOf, heroKey, raceLook } from './races.js';
 
 /* ============================================================================
    PROJECT IRONHEARTH — v0.4 KALDERA CANON & FULL WHISPERING WOODS
@@ -340,6 +341,10 @@ const ASSET_MANIFEST = [
   { key: 'icon_slot_5', category: 'icons', label: 'Hotbar Slot 5 (Interrupt)', path: './assets/icons/slot_5.png', sizeHint: '32×32' },
   { key: 'icon_slot_6', category: 'icons', label: 'Hotbar Slot 6 (Capstone)',  path: './assets/icons/slot_6.png', sizeHint: '32×32' }
 ];
+// v0.23.0: every class on every non-Human body (scripts/art/gen_races.py)
+RACE_IDS.filter(r => r !== 'human').forEach(r => ['vanguard', 'arcanist', 'mender', 'ranger', 'con'].forEach(c => ASSET_MANIFEST.push({
+  key: `sprite_${c}_${r}`, category: 'sprites', label: `${RACE_DEFS[r].name} ${c[0].toUpperCase() + c.slice(1)}`,
+  path: `./assets/sprites/${c === 'con' ? 'con_thief' : c}_${r}.png`, sizeHint: ['ranger', 'con'].includes(c) ? '72×24 (idle, walk, attack)' : '48×24' })));
 
 const AssetManager = {
   images: {}, status: {}, customData: {}, activeTab: 'tiles', pendingUploadKey: null, clearArmed: false,
@@ -2356,6 +2361,11 @@ function hireKit(cls, lv) {
   return { power, hp };
 }
 const HIRE_POW = { vanguard: 1.05, arcanist: 0.95, mender: 1, ranger: 0.75, con: 0.88 }, HIRE_HP = { vanguard: 0.92, arcanist: 1, mender: 1, ranger: 1, con: 1 };   // per-class fine tuning of hire damage (AI rotation differs from yours)
+// v0.23.0 race passives: Human +5% gold (you), Dwarf +5% health, Tech Elf +3% power, Hajat +10% when selling (you),
+// Firstforged −5% damage taken; Dwarf / Elf / Hajat gather a little extra ore / essence / herbs (RACE_GATHER)
+const RACE_GATHER = { dwarf: 'mining', elf: 'essence', hajat: 'herbalism' }, RACE_GATHER_CH = 0.15;
+const myRace = () => raceOf(state.party[0] && state.party[0].look);
+const playerSellValue = it => Math.round(sellValue(it) * (myRace() === 'hajat' ? 1.1 : 1));
 function getMemberStats(m) {
   const def = CLASS_DEFS[m.cls], lv = memberLevel(m);
   let bonusHp = 0, bonusPow = 0;
@@ -2371,7 +2381,8 @@ function getMemberStats(m) {
   if (m.buffs.shout > 0) power *= 1.25 + (m.shoutBonus || 0);
   if (m.buffs.rampage > 0) power *= 1.2;
   power *= 1 + gearEnch(m, 'pow') + (m.id === 'main' && buffOn('might') ? 0.10 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0);
-  const hpK = 1 + gearEnch(m, 'hp') + (m.id === 'main' && buffOn('fortitude') ? 0.12 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0);
+  const hpK = 1 + gearEnch(m, 'hp') + (m.id === 'main' && buffOn('fortitude') ? 0.12 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0) + (raceOf(m.look) === 'dwarf' ? 0.05 : 0);
+  if (raceOf(m.look) === 'elf') power *= 1.03;
   return { maxHp: Math.round((def.baseHp + (lv - 1) * def.hpPerLv + bonusHp) * (1 + fx(m, 'hpPct') + partyAura('partyHpPct')) * hpK), power };
 }
 
@@ -3411,6 +3422,7 @@ function gainXp(amount, fromKill = false) {
 
 // Gold earned is split with your hired adventurers (their cut is fractional, rounded fairly over time)
 function earnGold(amount) {
+  if (myRace() === 'human') amount = Math.round(amount * 1.05);   // Scrip-Wise
   let cut = 0; const raw0 = partyShareRaw(), k = raw0 > CUT_CAP ? CUT_CAP / raw0 : 1;
   hirelings().forEach(m => {
     if (!m.share) return;
@@ -4363,7 +4375,7 @@ function gatherNode(n) {
   if (acc === 'low') { showToast(`${m.icon} ${n.name} needs ${PROFS[m.prof].name} ${m.skill} (you have ${state.prof.skill}).`); Sfx.play('ui_error'); return; }
   n.respawn = 28; state.dust += 1; state.gold += 3;
   let what = n.name;
-  if (acc === 'yes') { const amt = 1 + (state.prof.skill >= m.skill + 25 && Math.random() < 0.5 ? 1 : 0); addMat(n.mat, amt); what = `${amt} ${n.name}`; profSkillUp(m.skill); }
+  if (acc === 'yes') { const amt = 1 + (state.prof.skill >= m.skill + 25 && Math.random() < 0.5 ? 1 : 0) + (RACE_GATHER[myRace()] === m.prof && Math.random() < RACE_GATHER_CH ? 1 : 0); addMat(n.mat, amt); what = `${amt} ${n.name}`; profSkillUp(m.skill); }
   Sfx.play('gather');
   const got = gainXp(Math.round(mobXp(state.level) * 0.5)), col = `rgb(${MAT_COLOR[m.prof]})`;
   spawnText(n.x, n.y - 22, `+${what}  +${got} XP`, col, 13);
@@ -4620,6 +4632,7 @@ function damagePartyMember(m, rawDmg) {
   if (fx(m, 'dodgePct') && Math.random() < fx(m, 'dodgePct')) { spawnText(m.x, m.y - 24, 'DODGE', '#e2e8f0', 12); return; }
   let dmg = rawDmg * Math.max(0.5, 1 + fx(m, 'dmgTakenPct'));
   if (m.cls === 'vanguard') dmg *= 0.78;
+  if (raceOf(m.look) === 'firstforged') dmg *= 0.95;
   if (m.buffs.aegis > 0) dmg *= 0.5;
   if (m.buffs.shield > 0) dmg *= Math.max(0.3, 0.65 - (m.barrierBonus || 0));
   if (m.id === 'main' && buffOn('ward')) dmg *= 0.9;
@@ -6876,7 +6889,7 @@ function drawPartyMember(m) {
     ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(196, 181, 253, ${0.35 * pl})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y - 4, 18, 26, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 0.38;
   }
-  drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
+  drawSpriteOrFallback(m.look ? lookSprite(AssetManager.get(heroKey(m.cls, m.look)) || AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
     ctx.fillStyle = m.hp <= 0 ? '#475569' : def.color; ctx.fillRect(m.x - 10 + lx, m.y - 12 + bob + ly, 20, 20);
     ctx.fillStyle = '#fde68a'; ctx.fillRect(m.x - 7 + lx, m.y - 22 + bob + ly, 14, 11);
     ctx.fillStyle = '#0f172a'; ctx.fillRect(m.x + lx + (m.facing > 0 ? 1 : -5), m.y - 18 + bob + ly, 3, 3);
@@ -7576,7 +7589,7 @@ function refreshBagBadge() {
   ['bagBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });
 }
 function deltaBadge(it, p) {
-  if (it.slot === 'junk') return `<span class="text-[10px] text-slate-400">🪙 ${sellValue(it)}g</span>`;
+  if (it.slot === 'junk') return `<span class="text-[10px] text-slate-400">🪙 ${playerSellValue(it)}g</span>`;
   if (!canEquip(it, p.cls)) return `<span class="px-1.5 rounded bg-slate-800 text-rose-300 text-[10px] font-bold">✕ Can't use</span>`;
   const d = upgradeDelta(it);
   if (d > 0) return `<span class="px-1.5 rounded bg-emerald-900/80 text-emerald-300 border border-emerald-500/50 text-[10px] font-extrabold">▲ +${d} UPGRADE</span>`;
@@ -7656,7 +7669,7 @@ function renderBagModal() {
       ${usable && !eqKey ? `<button onclick="equipItem('${it.uid}')" class="py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-sm">Equip <span class="text-[10px] font-bold opacity-80">(tap again / A)</span></button>` : ''}
       ${it.slot === 'use' ? `<button onclick="useConsumable('${it.uid}')" class="py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-black text-sm">Use</button>` : ''}
       ${eqKey ? '' : `<div class="grid ${it.slot === 'junk' ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5">
-        ${town ? `<button onclick="sellItem('${it.uid}')" class="py-2 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-100 font-extrabold text-xs">Sell ${sellValue(it)}g</button>` : `<button disabled class="py-2 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs">Sell at a vendor</button>`}
+        ${town ? `<button onclick="sellItem('${it.uid}')" class="py-2 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-100 font-extrabold text-xs">Sell ${playerSellValue(it)}g</button>` : `<button disabled class="py-2 rounded-xl bg-slate-800 text-slate-500 font-bold text-xs">Sell at a vendor</button>`}
         ${(it.slot !== 'junk' && it.slot !== 'use') || (state.prof.id === 'essence' && it.name === 'Charged Draw-Cell') ? `<button onclick="salvageItem('${it.uid}')" class="py-2 rounded-xl bg-purple-950 hover:bg-purple-900 text-purple-200 font-extrabold text-xs">✨ Salvage</button>` : ''}</div>`}
     </div>`;
 }
@@ -7674,13 +7687,13 @@ function sellItem(uid) {
   state.bagSel = null;
   if (!atVendor()) { showToast('🪙 Sell at a vendor: the Quartermaster (Ironhearth) or the Crossing Store (Thornmere).'); return; }
   const idx = state.bag.findIndex(i => i.uid === uid); if (idx === -1) return;
-  const v = sellValue(state.bag[idx]); state.gold += v; state.bag.splice(idx, 1); Sfx.play('sell');
+  const v = playerSellValue(state.bag[idx]); state.gold += v; state.bag.splice(idx, 1); Sfx.play('sell');
   showToast(`🪙 Sold for ${v}g`); refreshBagBadge(); renderBagModal(); saveGame(false);
 }
 function sellAllJunk() {
   if (!atVendor()) return;
   let total = 0, n = 0;
-  state.bag = state.bag.filter(it => { if (it.slot === 'junk') { total += sellValue(it); n++; return false; } return true; });
+  state.bag = state.bag.filter(it => { if (it.slot === 'junk') { total += playerSellValue(it); n++; return false; } return true; });
   if (n) { state.gold += total; Sfx.play('sell'); showToast(`🪙 Sold ${n} junk item${n > 1 ? 's' : ''} for ${total}g`); renderBagModal(); saveGame(false); }
 }
 function salvageItem(uid) {
@@ -7741,11 +7754,11 @@ function renderChestModal() {
 }
 
 // ==================== PORTRAITS ====================
-function randomLook() { return { skin: rnd(SKIN_TONES), hair: rnd(HAIR_COLORS), accent: Math.random() < 0.3 ? null : rnd(ACCENTS).hue }; }
+function randomLook() { const race = Math.random() < 0.4 ? 'human' : rnd(RACE_IDS.slice(1)); return raceLook(race, rnd, Math.random() < 0.3 ? null : rnd(ACCENTS).hue); }
 function portraitHtml(cls, look, size = 44) { return `<canvas class="pixel-art rounded-lg bg-slate-950 border border-slate-700 shrink-0" width="${size}" height="${size}" data-pcls="${cls}" data-plook='${JSON.stringify(look || null)}' style="width:${size}px;height:${size}px"></canvas>`; }
 function paintPortraits(root) {
   root.querySelectorAll('canvas[data-pcls]').forEach(cv => {
-    const cls = cv.dataset.pcls, look = JSON.parse(cv.dataset.plook || 'null'), base = AssetManager.get('sprite_' + cls);
+    const cls = cv.dataset.pcls, look = JSON.parse(cv.dataset.plook || 'null'), base = AssetManager.get(heroKey(cls, look)) || AssetManager.get('sprite_' + cls);
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
     if (!base) { c.fillStyle = CLASS_DEFS[cls].color; c.fillRect(cv.width * 0.3, cv.height * 0.2, cv.width * 0.4, cv.height * 0.6); return; }
     const img = look ? lookSprite(base, cls, look) : base, fh = img.naturalHeight || img.height, fw = fh;
@@ -8100,7 +8113,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.22.8', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.23.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8130,5 +8143,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, ZD_AQ_RAW: ZD_AQ, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { createMember, recalcPartyMaxStats, WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, ZD_AQ_RAW: ZD_AQ, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });

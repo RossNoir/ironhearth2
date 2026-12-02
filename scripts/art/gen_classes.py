@@ -37,11 +37,11 @@ def ranger(frame):
         c.r(9, 16 + by, 1, 4, hx('#9aa6b8')); c.p(9, 15 + by, hx('#c9a24a'))     # sword at the hip
     else:
         # sword cut: arm thrust forward, blade sweeping out ahead
-        c.box(16, 11, 3, 2, shade(R_LEATHER, 0.9)); c.p(19, 11, R_SKIN)
-        c.r(19, 10, 1, 3, hx('#c9a24a'))
-        for i in range(5): c.p(20 + (i if i < 4 else 3), 9 - i if i < 4 else 6, STEEL)
-        c.r(20, 9, 1, 1, STEEL); c.p(23, 5, hx('#ffffff'))
-        for y in range(4, 19): c.p(4 if 8 <= y <= 14 else 5, y, WOOD)    # bow slung behind
+        c.box(16, 11 + by, 3, 2, shade(R_LEATHER, 0.9)); c.p(19, 11 + by, R_SKIN)
+        c.r(19, 10 + by, 1, 3, hx('#c9a24a'))
+        for i in range(5): c.p(20 + (i if i < 4 else 3), (9 - i if i < 4 else 6) + by, STEEL)
+        c.r(20, 9 + by, 1, 1, STEEL); c.p(23, 5 + by, hx('#ffffff'))
+        for y in range(4, 19): c.p(4 if 8 <= y <= 14 else 5, y + by, WOOD)    # bow slung behind
     return c.outline()
 
 
@@ -61,9 +61,9 @@ def con(frame):
         c.r(18, 15 + by, 1, 4, STEEL); c.p(18, 14 + by, hx('#5a3a22'))  # knife, far hand
         c.p(5, 20 + by, hx('#ffffff'))
     else:
-        c.box(16, 12, 4, 2, shade(C_LEATHER, 0.9)); c.p(20, 12, C_SKIN)
-        c.r(20, 12, 4, 1, STEEL); c.p(23, 12, hx('#ffffff'))             # thrust
-        c.box(16, 15, 3, 2, shade(C_LEATHER, 0.8)); c.r(19, 15, 3, 1, STEEL)
+        c.box(16, 12 + by, 4, 2, shade(C_LEATHER, 0.9)); c.p(20, 12 + by, C_SKIN)
+        c.r(20, 12 + by, 4, 1, STEEL); c.p(23, 12 + by, hx('#ffffff'))             # thrust
+        c.box(16, 15 + by, 3, 2, shade(C_LEATHER, 0.8)); c.r(19, 15 + by, 3, 1, STEEL)
     return c.outline()
 
 

@@ -157,7 +157,17 @@ def gen_tiles():
 
 
 # ------------------------------------------------------------------ CHARACTERS (24x24, 2 frames)
+# v0.23.0 playable races. RACE switches the body humanoid() draws (gen_races.py sets it); 'human' is the original body,
+# pixel for pixel. LAST remembers the latest body so race_post() can add what has to sit on top of the class gear.
+RACE = 'human'
+LAST = {}
+FF_EYE = hx('#5be4fd')     # Firstforged eye glow (src/recolor.js maps it to the chosen glow colour)
+RACE_HAIR = hx('#3b2a1c')  # beard / crest colour when a class has no hair colour of its own
+
+
 def humanoid(c, frame, skin, hair, torso, legs, boots, hair_style='short', robe=None, belt=None, cape=None, tabard=None):
+    if RACE != 'human':
+        return race_body(c, frame, skin, hair, torso, legs, boots, hair_style, robe, belt, cape, tabard)
     by = -1 if frame else 0
     # cape behind
     if cape:
@@ -202,6 +212,91 @@ def humanoid(c, frame, skin, hair, torso, legs, boots, hair_style='short', robe=
     return by
 
 
+def race_body(c, frame, skin, hair, torso, legs, boots, hair_style, robe, belt, cape, tabard):
+    """The same layout as humanoid(), on a dwarf, elf, Hajat or Firstforged body. Returns the y offset the class gear uses."""
+    r = RACE
+    by = (-1 if frame else 0) + {'dwarf': 2, 'elf': -1}.get(r, 0)
+    hair = hair or RACE_HAIR
+    LAST.update(by=by, skin=skin, hair=hair)
+    if r == 'hajat':   # tail, behind everything
+        c.r(4, 16 + by, 4, 2, shade(skin, 0.9)); c.r(2, 17 + by, 3, 2, shade(skin, 0.85)); c.p(1, 18 + by, shade(skin, 0.75)); c.r(5, 16 + by, 3, 1, skin)
+    if cape:
+        c.box(7, 11 + by, 10, 10 - max(0, by), cape)
+    # legs / robe: feet always on row 21, so dwarves get short legs and elves long ones
+    top = 14 + by if r != 'dwarf' else 18
+    if robe:
+        c.box(7, top, 10, 21 - top + 1, robe)
+        c.r(7, 20, 10, 1, shade(robe, 0.65))
+        if frame: c.p(10, 21, boots); c.p(14, 21, boots)
+        else: c.r(9, 21, 2, 1, boots); c.r(13, 21, 2, 1, boots)
+    else:
+        lx, rx = (8, 13) if not frame else (7, 14)
+        ly = {'dwarf': 19, 'elf': 17}.get(r, 18)
+        c.box(lx, ly, 3, 22 - ly if not frame else 21 - ly, legs)
+        c.box(rx, ly, 3, 22 - ly, legs)
+        c.r(lx, 21 if not frame else 20, 3, 1, boots); c.r(rx, 21, 3, 1, boots)
+        if frame: c.r(rx, 21, 3, 1, boots)
+    # torso: dwarves broad and short, everyone else as before
+    if r == 'dwarf':
+        c.box(7, 11 + by, 10, 6, torso)
+        if tabard: c.r(10, 11 + by, 4, 6, tabard); c.r(10, 11 + by, 4, 1, shade(tabard, 1.25)); c.r(13, 11 + by, 1, 6, shade(tabard, 0.8))
+        if belt: c.r(7, 15 + by, 10, 1, belt); c.p(12, 15 + by, GLOW)
+        c.box(5, 12 + by, 2, 4, shade(torso, 0.9)); c.box(17, 12 + by, 2, 4, shade(torso, 0.78))
+        c.p(5, 16 + by, skin); c.p(18, 16 + by, skin)
+    else:
+        c.box(8, 11 + by, 8, 7 if r != 'elf' else 7, torso)
+        if tabard: c.r(10, 11 + by, 4, 7, tabard); c.r(10, 11 + by, 4, 1, shade(tabard, 1.25)); c.r(13, 11 + by, 1, 7, shade(tabard, 0.8))
+        if belt: c.r(8, 16 + by, 8, 1, belt); c.p(12, 16 + by, GLOW)
+        c.box(6, 12 + by, 2, 5, shade(torso, 0.9)); c.box(16, 12 + by, 2, 5, shade(torso, 0.78))
+        c.p(6, 17 + by, skin); c.p(17, 17 + by, skin)
+    # head
+    c.r(8, 3 + by, 8, 8, skin)
+    c.r(8, 3 + by, 1, 1, (0, 0, 0, 0)); c.r(15, 3 + by, 1, 1, (0, 0, 0, 0))
+    c.r(9, 10 + by, 6, 1, shade(skin, 0.82))
+    if r == 'firstforged':
+        c.r(8, 3 + by, 8, 1, shade(skin, 1.2)); c.r(8, 8 + by, 8, 1, shade(skin, 0.75))          # crown plate, jaw seam
+        c.p(9, 4 + by, shade(skin, 1.3)); c.p(14, 4 + by, shade(skin, 1.3)); c.p(9, 9 + by, shade(skin, 1.3))   # rivets
+        c.r(11, 9 + by, 4, 1, shade(skin, 0.6))                                                     # grille mouth
+        c.p(12, 7 + by, FF_EYE); c.p(14, 7 + by, FF_EYE)
+        return by
+    if r == 'hajat':
+        for (x, y) in [(9, 5), (11, 4), (10, 8), (13, 5), (9, 9)]: c.p(x, y + by, shade(skin, 0.85))   # scales
+        c.p(12, 7 + by, hx('#e8c040')); c.p(14, 7 + by, hx('#e8c040'))                                # yellow eyes
+        c.r(9, 2 + by, 6, 1, hair); c.p(10, 1 + by, hair); c.p(12, 1 + by, hair); c.p(14, 1 + by, shade(hair, 1.2))   # crest
+        c.r(8, 3 + by, 1, 4, hair); c.p(8, 7 + by, shade(hair, 0.8))
+        return by
+    c.p(12, 7 + by, INK); c.p(14, 7 + by, INK)
+    c.p(12, 6 + by, shade(skin, 1.1)); c.p(13, 9 + by, shade(skin, 0.7))
+    if hair_style == 'short':
+        c.r(8, 2 + by, 8, 3, hair); c.r(8, 5 + by, 2, 2, hair); c.r(9, 2 + by, 5, 1, shade(hair, 1.25))
+    elif hair_style == 'long':
+        c.r(8, 2 + by, 8, 3, hair); c.r(7, 4 + by, 2, 7, hair); c.r(15, 4 + by, 1, 5, shade(hair, 0.8)); c.r(9, 2 + by, 5, 1, shade(hair, 1.25))
+    elif hair_style == 'bun':
+        c.r(8, 2 + by, 8, 3, hair); c.r(8, 5 + by, 1, 3, hair); c.e(9, 0 + by, 12, 3 + by, hair); c.p(10, 0 + by, shade(hair, 1.3))
+    elif hair_style == 'bald':
+        c.r(8, 3 + by, 8, 1, shade(skin, 1.1))
+    if r == 'dwarf':   # the beard, braided to a point
+        c.r(9, 8 + by, 6, 3, hair); c.r(10, 11 + by, 4, 2, hair); c.r(11, 13 + by, 2, 1, shade(hair, 0.85)); c.r(10, 8 + by, 4, 1, shade(hair, 1.2))
+        c.p(13, 9 + by, shade(skin, 0.7))
+    return by
+
+
+def race_post(c):
+    """Bits that sit over the class gear: elf ears poke out of hoods, a Hajat snout out of a helm, Firstforged eyes glow through."""
+    if RACE == 'human' or not LAST: return
+    by, skin, hair = LAST['by'], LAST['skin'], LAST['hair']
+    if RACE == 'elf':
+        c.p(7, 6 + by, skin); c.p(6, 5 + by, skin); c.p(5, 4 + by, shade(skin, 1.1))
+        c.p(16, 6 + by, shade(skin, 0.85)); c.p(17, 5 + by, shade(skin, 0.85))
+    elif RACE == 'hajat':
+        c.r(16, 7 + by, 3, 3, skin); c.r(16, 7 + by, 3, 1, shade(skin, 1.15)); c.p(18, 7 + by, INK)   # snout + nostril
+        c.r(15, 9 + by, 4, 1, shade(skin, 0.7))
+    elif RACE == 'firstforged':
+        c.p(12, 7 + by, FF_EYE); c.p(14, 7 + by, FF_EYE)
+    elif RACE == 'dwarf':
+        c.r(10, 11 + by, 4, 2, hair); c.r(11, 13 + by, 2, 1, shade(hair, 0.85))   # beard over the chest gear
+
+
 def hero(kind, frame):
     c = C(24, 24)
     if kind == 'vanguard':
@@ -225,7 +320,7 @@ def hero(kind, frame):
         c.r(8, 16 + by, 8, 1, trim)  # sash
         c.r(11, 11 + by, 2, 6, trim)
         # pointed hat
-        c.r(7, 3 + by, 10, 2, hx('#3a2d78')); c.r(8, 1 + by, 8, 2, hx('#3a2d78')); c.r(10, -1 if by == 0 else 0, 4, 2, hx('#3a2d78'))
+        c.r(7, 3 + by, 10, 2, hx('#3a2d78')); c.r(8, 1 + by, 8, 2, hx('#3a2d78')); c.r(10, by - 1 if by >= 0 else 0, 4, 2, hx('#3a2d78'))
         c.r(8, 4 + by, 8, 1, trim); c.r(8, 1 + by, 8, 1, shade(hx('#3a2d78'), 1.3))
         # staff + glowing orb (right)
         c.r(19, 7 + by, 1, 15, hx('#7d5232'))
