@@ -218,6 +218,16 @@
     </div>
   </div>
 
+  <div id="repModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-3" onclick="if (event.target === this) closeModals()">
+    <div class="hud-panel rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border-emerald-400/50">
+      <div class="flex items-center justify-between px-4 py-2 bg-slate-900/90 border-b border-slate-700/80">
+        <h2 class="text-base font-extrabold text-emerald-300">🤝 Reputation</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="repBody" class="p-2.5 overflow-y-auto space-y-1.5 text-xs text-slate-200"></div>
+    </div>
+  </div>
+
   <div id="loreModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-3">
     <div class="hud-panel rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden border-amber-400/60">
       <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-700/80">
@@ -447,6 +457,7 @@
       <button class="menu-row" onclick="openModal('partyModal')">🛡️ <span>Party</span></button>
       <button class="menu-row" onclick="openProfession()">⚒ <span>Profession</span></button>
       <button class="menu-row" onclick="openQuestLog()">📜 <span>Quest Log</span></button>
+      <button class="menu-row" onclick="openModal('repModal')">🤝 <span>Reputation</span></button>
       <button class="menu-row" onclick="openModal('zoneMapModal')">🗺️ <span>Map</span></button>
       <div class="menu-sep"></div>
       <button class="menu-row" onclick="openModal('optionsModal')">⚙️ <span>Options</span></button>

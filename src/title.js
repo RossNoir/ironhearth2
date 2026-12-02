@@ -126,7 +126,7 @@ function render() {
     if (!draft) draft = { tutorial: Profile.chars().length === 0, name: rollName(), classId: 'vanguard', look: { race: 'human', skin: SKIN_TONES[2], hair: HAIR_COLORS[1], accent: null } };
     const rid = raceOf(draft.look), rd = RACE_DEFS[rid], fixing = !!draft.fixId;   // fixing: an existing character choosing their race (once)
     const races = `<div class="t-races">${RACE_IDS.map(id => `<button class="t-race${rid === id ? ' sel' : ''}" data-nav data-act="race" data-v="${id}">${RACE_DEFS[id].name}</button>`).join('')}</div>
-        <div class="t-race-d"><b>${rd.passive}</b> · ${rd.passiveText}<span>${rd.blurb}</span></div>`;
+        <div class="t-race-d"><b>${rd.passive}</b> · ${rd.passiveText} <em>· ${rd.repText}</em><span>${rd.blurb}</span></div>`;
     const cls = ['vanguard', 'arcanist', 'mender', 'ranger', 'con'].map(id => {
       const d = classDef(id);
       return `<button class="t-class${draft.classId === id ? ' sel' : ''}" data-nav data-act="class" data-v="${id}" style="border-color:${draft.classId === id ? d.color : 'transparent'}">

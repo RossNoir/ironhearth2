@@ -14,6 +14,7 @@ import ZD_AQ from './zones/ashen_quarry.json';
 import { TREES, TIER_REQ, talentPointsAt, findTalent, treeOf, pointsInTree, spentPoints, canLearn, autoPicks, computeFx } from './talents.js';
 import { lookSprite, SKIN_TONES, HAIR_COLORS, ACCENTS } from './recolor.js';
 import { RACE_IDS, RACE_DEFS, raceOf, heroKey, raceLook } from './races.js';
+import { FACTION_IDS, FACTIONS, FACTION_START, REP_MIN, REP_MAX, REP_TIERS, FRIENDLY, repTier, repProgress, repPriceEdge, giverFaction, enemyFaction, KILL_RIVAL, TOWN_FACTION, GREETINGS } from './factions.js';
 
 /* ============================================================================
    PROJECT IRONHEARTH — v0.4 KALDERA CANON & FULL WHISPERING WOODS
@@ -2313,13 +2314,14 @@ function skillRank(m, i) {
   if (m.id === 'main') return state.known[i] || 0;
   return SKILL_UNLOCK[m.cls][i] <= memberLevel(m) ? maxRankAt(memberLevel(m)) : 0;
 }
+const feeOf = c => Math.max(1, Math.round(c * (1 - townEdge())));   // v0.23.1: standing with the town lowers fees
 // What the trainer can teach the main right now: [{ slot, rank, cost }]
 function trainable() {
   const p = getPlayer(), out = []; if (!p) return out;
   CLASS_DEFS[p.cls].skills.forEach((sk, i) => {
     const have = state.known[i] || 0, unlock = SKILL_UNLOCK[p.cls][i];
-    if (!have && unlock <= state.level) out.push({ slot: i, rank: 1, cost: trainCost(unlock) });
-    else if (have && have < maxRankAt(state.level)) out.push({ slot: i, rank: have + 1, cost: trainCost(RANK_LEVELS[have - 1]) });
+    if (!have && unlock <= state.level) out.push({ slot: i, rank: 1, cost: feeOf(trainCost(unlock)) });
+    else if (have && have < maxRankAt(state.level)) out.push({ slot: i, rank: have + 1, cost: feeOf(trainCost(RANK_LEVELS[have - 1])) });
   });
   return out;
 }
@@ -2365,7 +2367,34 @@ const HIRE_POW = { vanguard: 1.05, arcanist: 0.95, mender: 1, ranger: 0.75, con:
 // Firstforged −5% damage taken; Dwarf / Elf / Hajat gather a little extra ore / essence / herbs (RACE_GATHER)
 const RACE_GATHER = { dwarf: 'mining', elf: 'essence', hajat: 'herbalism' }, RACE_GATHER_CH = 0.15;
 const myRace = () => raceOf(state.party[0] && state.party[0].look);
-const playerSellValue = it => Math.round(sellValue(it) * (myRace() === 'hajat' ? 1.1 : 1));
+// ---- v0.23.1 reputation (src/factions.js): state.rep = { faction: number } ----
+function startRep(race) { const r = {}; FACTION_IDS.forEach(f => { r[f] = FACTION_START[f] || 0; }); return Object.assign(r, (RACE_DEFS[race] || RACE_DEFS.human).rep || {}); }
+const repOf = f => (state.rep && state.rep[f]) || 0;
+const townFaction = () => TOWN_FACTION[outerMapId()] || null;
+const townEdge = () => { const f = townFaction(); return f ? repPriceEdge(repOf(f)) : 0; };
+const repTxt = { t: 0, n: 0 };
+function addRep(f, amt, show = true) {
+  if (!state.rep || !FACTIONS[f] || !amt) return;
+  const was = repOf(f), now = Math.max(REP_MIN, Math.min(REP_MAX, was + amt)), t0 = repTier(was), t1 = repTier(now);
+  state.rep[f] = now;
+  if (show || t0 !== t1) {   // small lines stacked under your feet
+    const p = getPlayer(), ms = performance.now(); if (ms - repTxt.t > 900) repTxt.n = 0; repTxt.t = ms;
+    if (p) spawnText(p.x, p.y + 30 + 13 * repTxt.n++, `${amt > 0 ? '+' : ''}${amt} ${FACTIONS[f].name}`, amt > 0 ? '#86efac' : '#fca5a5', 12);
+  }
+  if (t0 !== t1) {
+    const F = FACTIONS[f], edge = repPriceEdge(now), up = t1 > t0;
+    showToast(`${F.icon} You are now ${REP_TIERS[t1][0]} with ${F.name}.${up && edge && F.towns ? ` ${Math.round(edge * 100)}% better prices in ${F.towns}.` : ''}`);
+    if (up) Sfx.play('quest_complete');
+  }
+}
+// a faction's people say hello when they like you (idle dialogue and trainers)
+function npcGreeting(npc) {
+  if (!npc || npc.kind === 'board') return '';
+  const f = giverFaction(npc.id), g = GREETINGS[f]; if (!g || repTier(repOf(f)) < FRIENDLY) return '';
+  const line = g[Math.floor(Math.random() * g.length)], F = FACTIONS[f];
+  return `<div class="text-[11px] font-bold not-italic mb-1" style="color:${F.color}">${F.icon} ${f === 'firstforged' ? line.toUpperCase() : line}</div>`;
+}
+const playerSellValue = it => Math.round(sellValue(it) * (myRace() === 'hajat' ? 1.1 : 1) * (1 + townEdge()));
 function getMemberStats(m) {
   const def = CLASS_DEFS[m.cls], lv = memberLevel(m);
   let bonusHp = 0, bonusPow = 0;
@@ -2543,7 +2572,7 @@ function initNewGame(cls) {
   state.bag = []; state.playerCast = null; state.selectedAllyId = null;
   state.quests = { active: {}, completed: {} };
   state.inns = {}; state.currentInn = null; state.petKind = null; state.stolen = 0; state.stealth = null; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
-  state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; talentVer++;
+  state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; talentVer++; state.rep = null;
   state.depot = mdDefaults(); state.wf = {}; state.dungeons = { slagborn_hollow: mdDefaults(), shaft_nine: mdDefaults() }; state.denStash = false;
   state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= 1) state.known[i] = 1; });
   state.party = [createMember(cls, 5.5 * TILE, 18.5 * TILE)];
@@ -2565,7 +2594,7 @@ function saveGame(showMsg = false) {
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
-      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, currentInn: state.currentInn || null, petKind: state.petKind || null, stolen: state.stolen || 0, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow'), shaft_nine: dgState('shaft_nine') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(), layouts: { ...MAP_LAYOUT }, clock: Math.round(state.clock || 0),
+      freeHire: !!state.freeHire, known: state.known, talents: state.talents, respecs: state.respecs, rested: Math.round(state.rested), objectsUsed: state.objectsUsed, rep: state.rep, currentInn: state.currentInn || null, petKind: state.petKind || null, stolen: state.stolen || 0, depot: state.depot, dungeons: { slagborn_hollow: dgState('slagborn_hollow'), shaft_nine: dgState('shaft_nine') }, denStash: !!state.denStash, savedAt: Date.now(), restingAtInn: inTown(), layouts: { ...MAP_LAYOUT }, clock: Math.round(state.clock || 0),
       main: { x: main.x, y: main.y, equipment: main.equipment },
       hirelings: hirelings().map(m => ({ id: m.id, cls: m.cls, name: m.name, look: m.look, tier: m.tier, level: m.level, xp: m.xp, hpMul: m.hpMul, powMul: m.powMul,
         share: m.share, earned: m.earned, isAlt: m.isAlt, spec: m.spec, altId: m.altId, equipment: hasGear(m) ? m.equipment : null, x: m.x, y: m.y, wfUntil: m.wfUntil, wfWipes: m.wfWipes, petKind: m.petKind || null }))
@@ -2610,6 +2639,7 @@ function loadGame(data, cls) {
     else { state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= state.level) state.known[i] = maxRankAt(state.level); }); }
     state.freeHire = !!data.freeHire;
     state.talents = data.talents || {}; state.respecs = data.respecs || 0; state.objectsUsed = data.objectsUsed || {}; talentVer++;
+    state.rep = data.rep && typeof data.rep === 'object' ? { ...data.rep } : null;   // none yet: applyIdentity starts it from the race
     state.depot = mdDefaults(data.depot); spawnDepot();
     state.dungeons = { slagborn_hollow: mdDefaults((data.dungeons || {}).slagborn_hollow), shaft_nine: mdDefaults((data.dungeons || {}).shaft_nine) };
     if (state.varekDefeated) state.dungeons.slagborn_hollow.hardOpen = true;   // cleared it before v0.16: Hard is open
@@ -2660,6 +2690,8 @@ const defaultSpec = cls => ({ vanguard: 'bulwark', mender: 'dawn', arcanist: 'em
 function applyIdentity(meta) {
   const m = state.party[0];
   if (m) { m.name = meta.name; m.look = meta.look; }
+  const base = startRep(raceOf(meta.look));   // v0.23.1: where this race starts; fills any faction the save lacks
+  if (!state.rep) state.rep = base; else FACTION_IDS.forEach(f => { if (typeof state.rep[f] !== 'number') state.rep[f] = base[f]; });
 }
 function beginCharacter(meta, freshSave = false) {
   state.character = meta;
@@ -2791,9 +2823,16 @@ function getNpcQuestStatus(npcId) {
   const c = _qsCache[npcId]; if (c && c.v === questVersion) return c.s;
   const s = _computeNpcQuestStatus(npcId); _qsCache[npcId] = { v: questVersion, s }; return s;
 }
+// v0.23.1: everything still open on this quest is "talk to npcId" (talking to them finishes it)
+function talkLeft(q, npcId) {
+  const act = state.quests.active[q.id]; if (!act) return false;
+  return q.objectives.every(o => (act.progress[o.id] || 0) >= o.required || (o.type === 'talk' && o.target === npcId));
+}
 function _computeNpcQuestStatus(npcId) {
   const all = QUEST_ORDER.map(id => QUEST_DEFS[id]);
-  for (const q of all) if ((q.turnInId || q.giverId) === npcId && state.quests.active[q.id] && isQuestObjectivesDone(q.id)) return { marker: '?', color: '#facc15', questId: q.id, mode: 'turnIn' };
+  for (const q of all) if ((q.turnInId || q.giverId) === npcId && state.quests.active[q.id] && (isQuestObjectivesDone(q.id) || talkLeft(q, npcId))) return { marker: '?', color: '#facc15', questId: q.id, mode: 'turnIn' };
+  // v0.23.1: someone you've been sent to talk to (Ketta's chain-cutters, Brin's rope) shows the gold ? too
+  for (const q of all) if (state.quests.active[q.id] && q.objectives.some(o => o.type === 'talk' && o.target === npcId && (state.quests.active[q.id].progress[o.id] || 0) < o.required)) return { marker: '?', color: '#facc15', questId: null, mode: 'talk' };
   const npcQuests = all.filter(q => q.giverId === npcId);
   for (const q of npcQuests) if (isQuestAvailable(q.id) && !q.repeatable) return { marker: '!', color: '#facc15', questId: q.id, mode: 'offer' };
   for (const q of npcQuests) if (isQuestAvailable(q.id) && q.repeatable) return { marker: '!', color: '#38bdf8', questId: q.id, mode: 'offer' };
@@ -2865,6 +2904,7 @@ function turnInQuest(qId) {
   const p = getPlayer();
   spawnParticles(p.x, p.y, '#facc15', 22);
   spawnText(p.x, p.y - 54, 'QUEST COMPLETE', '#facc15', 16); spawnText(p.x, p.y - 36, `+${xpGot} XP`, '#c084fc', 13);   // v0.18.2: no pill
+  addRep(giverFaction(def.giverId), def.repeatable ? 75 : 150);
   renderQuestTracker(); saveGame(false); closeModals();
 }
 
@@ -2894,7 +2934,7 @@ function openNpcQuestModal(npcId) {
 
   document.getElementById('qStagePanel').classList.toggle('q-short', st.mode === 'idle' || !st.questId);
   if (st.mode === 'idle' || !st.questId) {
-    body.innerHTML = `<p class="text-[13px] text-slate-200 leading-relaxed italic">“${npc.idleLine}”</p>`;
+    body.innerHTML = `${npcGreeting(npc)}<p class="text-[13px] text-slate-200 leading-relaxed italic">“${npc.idleLine}”</p>`;
     rail.innerHTML = `<div class="text-[11px] text-slate-400 leading-snug">No quests from ${npc.name} right now.</div>`;
     footer.innerHTML = btn('closeModals()', 'Close' + key('Esc'));
   } else {
@@ -3269,7 +3309,7 @@ const NODE_ICON = { ore: '⛏️', herb: '🌿', honey: '🍯', essence: '✨' }
 const getMapEnemies = () => enemiesByMap[state.mapId] || EMPTY_ARR;
 const getTargetEnemy = () => { const e = enemyById[state.targetEnemyId]; return e && e.map === state.mapId && e.alive ? e : null; };
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-const MODAL_IDS = ['profModal', 'chestModal', 'depotModal', 'devModal', 'zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal'];
+const MODAL_IDS = ['profModal', 'chestModal', 'depotModal', 'devModal', 'zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal', 'repModal'];
 let MODAL_ELS = null;
 const isAnyModalOpen = () => { if (!MODAL_ELS) MODAL_ELS = MODAL_IDS.map(id => document.getElementById(id)); for (let i = 0; i < MODAL_ELS.length; i++) if (!MODAL_ELS[i].classList.contains('hidden')) return true; return false; };
 
@@ -3361,6 +3401,13 @@ function handleEnemyDeath(enemy) {
   spawnText(enemy.x, enemy.y - 38, `+${xpGot} XP${lastRestedBonus ? ` (+${lastRestedBonus} rested)` : ''}  +${g.got}g${g.cut ? ` (−${g.cut} cut)` : ''}`, '#c084fc', 13);
 
   updateQuestProgress('kill', enemy.kind);
+  // v0.23.1: killing a faction's people costs standing with them and earns a little with their rivals (shown for bosses only)
+  const fac = enemyFaction(enemy);
+  if (fac) {
+    const boss = enemy.tier === 'boss', rare = enemy.tier === 'rare';
+    addRep(fac, boss ? -50 : rare ? -20 : -5, boss);
+    if (KILL_RIVAL[fac]) addRep(KILL_RIVAL[fac], boss ? 25 : rare ? 5 : 2, boss);
+  }
 
   if (DUNGEON_DEFS[enemy.map] && enemy.tier === 'boss') {
     if (enemy.id === 'sn_auger') { const a = enemyById.sn_aurel; if (a && a.alive) { a.dormant = false; a.inCombat = true; partyAlive().forEach(m => { a.threat[m.id] = 5; }); setTimeout(() => { if (a.alive) { yell(a, 'Fine. I will do it myself.', '#e2e8f0'); Sfx.play('boss_phase'); } }, 600); } }
@@ -4391,8 +4438,8 @@ function checkInteractables() {
   for (const npc of QUEST_GIVERS.filter(n => n.map === state.mapId && !(n.hidden && n.hidden()))) {
     if (dist(p, npc) < 72) {
       const st = getNpcQuestStatus(npc.id);
-      const verb = st.mode === 'turnIn' ? 'Turn In' : npc.kind === 'board' ? 'Inspect' : npc.kind === 'trainer' ? 'Train' : npc.prof && st.mode !== 'offer' ? PROFS[npc.prof].name : 'Talk';
-      activeInteract = { type: 'npc', npc, x: npc.x, y: npc.y, text: `[E / A] ${verb}: ${npc.name}`, pill: `[E / A] ${verb}`, icon: st.marker === '?' ? '🏆' : '💬' };
+      const verb = st.mode === 'turnIn' ? 'Turn In' : st.mode === 'talk' ? 'Talk' : npc.kind === 'board' ? 'Inspect' : npc.kind === 'trainer' ? 'Train' : npc.prof && st.mode !== 'offer' ? PROFS[npc.prof].name : 'Talk';
+      activeInteract = { type: 'npc', npc, x: npc.x, y: npc.y, text: `[E / A] ${verb}: ${npc.name}`, pill: `[E / A] ${verb}`, icon: st.mode === 'turnIn' ? '🏆' : '💬' };
       break;
     }
   }
@@ -7562,6 +7609,7 @@ function openModal(id) {
   if (id === 'devModal') { devTpMap = null; renderDevModal(); }
   if (id === 'trainerModal') { state.respecArmed = false; renderTrainerModal(); }
   if (id === 'talentModal') renderTalentModal();
+  if (id === 'repModal') renderRepModal();
   if (id === 'assetsModal') renderAssetGrid();
   if (id === 'questLogModal') renderQuestLogModal();
   if (id === 'depotModal') renderDepotModal();
@@ -7950,6 +7998,23 @@ function hideTip() { const b = document.getElementById('tipBox'); if (b) b.class
 function setTipsEnabled(on) { settings.tips = !!on; saveSettings(); renderOptionsModal(); }
 function resetTips() { settings.tipsSeen = {}; settings.tips = true; saveSettings(); showToast('💡 Tips will show again.'); renderOptionsModal(); }
 
+// ==================== REPUTATION (v0.23.1) ====================
+function renderRepModal() {
+  const tf = townFaction(), te = townEdge();
+  const here = tf ? `<div class="text-[11px] text-slate-300 bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-1.5">${FACTIONS[tf].icon} You’re in ${FACTIONS[tf].name} country: ${te ? `<b class="text-emerald-300">${Math.round(te * 100)}% better</b> selling prices and trainer fees.` : 'Friendly standing gets you better selling prices and trainer fees here.'}</div>` : '';
+  const rows = FACTION_IDS.map(f => {
+    const F = FACTIONS[f], v = repOf(f), ti = repTier(v), T = REP_TIERS[ti], pr = repProgress(v), edge = repPriceEdge(v);
+    const perk = edge && F.towns ? `${Math.round(edge * 100)}% better prices in ${F.towns}` : F.towns ? `Friendly: 5% better prices in ${F.towns}` : GREETINGS[f] ? (ti >= FRIENDLY ? 'Their people greet you as a friend' : 'Friendly: their people greet you') : '';
+    return `<div class="bg-slate-900/80 border border-slate-700/70 rounded-xl px-2.5 py-1.5 min-w-0" title="${F.blurb.replace(/"/g, '&quot;')}">
+      <div class="flex items-center gap-1.5"><span class="text-sm">${F.icon}</span><span class="font-extrabold text-[12px] text-slate-100 flex-1 truncate">${F.name}</span><span class="text-[11px] font-extrabold" style="color:${T[2]}">${T[0]}</span></div>
+      <div class="h-1.5 rounded bg-slate-800 overflow-hidden my-1"><div class="h-full rounded" style="width:${Math.round(pr.frac * 100)}%;background:${T[2]}"></div></div>
+      <div class="flex justify-between gap-2 text-[10px]">${perk ? `<span class="truncate ${edge || ti >= FRIENDLY ? 'text-emerald-300' : 'text-slate-400'}">${perk}</span>` : `<span class="text-slate-400 truncate">${F.blurb}</span>`}<span class="font-mono text-slate-500 shrink-0">${v - pr.lo}/${pr.hi - pr.lo}</span></div>
+    </div>`;
+  }).join('');
+  const how = '<div class="text-[10px] text-slate-500 px-1">Quests raise standing with the people who gave them. Killing a faction’s people lowers it, and their rivals notice.</div>';
+  document.getElementById('repBody').innerHTML = `${here || how}<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${rows}</div>${here ? how : ''}`;
+}
+
 // ==================== TRAINER ====================
 function openTrainer(npcId) { state.currentTrainer = npcId; openModal('trainerModal'); }
 const respecCost = () => Math.min(200, 10 * Math.pow(2, state.respecs || 0));
@@ -7969,8 +8034,8 @@ function renderTrainerModal() {
   }).join('');
   const free = talentPointsFree(), spent = spentPoints(state.talents);
   document.getElementById('trainerBody').innerHTML = `
-    <div class="text-[11px] text-slate-400 italic">“${npc.idleLine}”</div>
-    <div class="flex items-center justify-between text-xs bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2"><span>🪙 <b class="text-amber-300">${state.gold}g</b> · ${def.name} Lv ${state.level}</span><span class="text-slate-400">Ranks II/III/IV at Lv 12/16/20</span></div>
+    ${npcGreeting(npc)}<div class="text-[11px] text-slate-400 italic">“${npc.idleLine}”</div>
+    <div class="flex items-center justify-between text-xs bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2"><span>🪙 <b class="text-amber-300">${state.gold}g</b> · ${def.name} Lv ${state.level}${townEdge() ? ` · <span style="color:${FACTIONS[townFaction()].color}">${FACTIONS[townFaction()].icon} −${Math.round(townEdge() * 100)}% fees</span>` : ''}</span><span class="text-slate-400">Ranks II/III/IV at Lv 12/16/20</span></div>
     ${p.cls === 'ranger' && npc.id === 'ilse' ? `<div class="bg-slate-900/70 border border-lime-500/40 rounded-xl px-3 py-2 space-y-1.5"><div class="text-xs font-bold text-lime-300">🐾 The Lodge Kennels · choose your companion</div>
       <div class="grid grid-cols-3 gap-1.5">${PET_KINDS.map(k => { const d = PET_DEFS[k], on = (state.petKind || 'hound') === k; return `<button onclick="choosePet('${k}')" class="text-left rounded-lg px-2 py-1.5 border ${on ? 'border-lime-400 bg-lime-900/40' : 'border-slate-700 bg-slate-800 hover:bg-slate-700'}"><div class="text-sm font-extrabold text-slate-100">${d.icon} ${d.name}${on ? ' ✓' : ''}</div><div class="text-[10px] text-slate-400 leading-tight">${d.blurb}</div></button>`; }).join('')}</div></div>` : ''}
     ${p.cls === 'ranger' && npc.id !== 'ilse' ? `<div class="text-[11px] text-lime-300/80">🐾 Warden Ilse at Ranger’s Rest keeps the lodge kennels, if you want a different companion.</div>` : ''}
@@ -8113,7 +8178,7 @@ applyHudMode();
   const ua = () => { if (el) el.textContent = `WebView: Chrome ${cm ? cm[1] : '?'} · screen ${window.innerWidth}×${window.innerHeight} @${(window.devicePixelRatio || 1).toFixed(2)}x · v0.16.0`; };
   ua(); window.addEventListener('resize', ua); }
 AssetManager.init();
-initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.23.0', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
+initTitle({ assets: AssetManager, classDefs: CLASS_DEFS, version: 'v0.23.1', settings, onMute: m => { settings.musicMuted = m; saveSettings(); }, onStart: meta => beginCharacter(meta) });
 if (/[?&]notitle\b/.test(location.search)) beginCharacter(Profile.lastChar() || Profile.addChar({ name: 'Tester', classId: 'vanguard' }));
 else { initNewGame(); buildHotbar(); renderQuestTracker(); showTitle('main'); }
 
@@ -8143,5 +8208,5 @@ requestAnimationFrame(loop);
 // ==================== GLOBAL EXPORTS ====================
 // Inline HTML handlers (onclick=...) and debug/test hooks need these on window.
 refreshDevHud(); renderAutoBtn();
-Object.assign(window, { createMember, recalcPartyMaxStats, WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, ZD_AQ_RAW: ZD_AQ, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
+Object.assign(window, { handleEnemyDeath, playerSellValue, townFaction, addRep, repOf, startRep, townEdge, npcGreeting, getNpcQuestStatus, renderRepModal, createMember, recalcPartyMaxStats, WORLD_OBJECTS_RAW: () => WORLD_OBJECTS, ZD_WW_RAW: ZD_WW, ZD_TV_RAW: ZD_TV, ZD_AR_RAW: ZD_AR, ZD_AQ_RAW: ZD_AQ, MAP_SAFE, ZD_IH_RAW: ZD_IH, ZD_HG_RAW: ZD_HG, onRoad, MAP_LAYOUT, southGateOpen, moveEntity, cycleAtmo, devTime, devWeather, __atmo: Atmo, AQ_ENTRY, AQ_INN_DOOR, AQ_STORE_DOOR, AQ_WAYSHRINE, AQ_VAULT, AQ_HEARTH, SN, snFree, snStartEvent, snRide, snOpenBox, snLiftOpen, snCancelEvent, snEventState: () => snEvent, snMinersList: () => snMiners, damagePartyMember, checkInteractables, choosePet, PET_DEFS, pickPocket, canPick, enterStealth, breakStealth, petSic, ALL_CLASSES, gearName, abandonQuest, enterInn, leaveInn, INN_L, curInn, outerMapId, SHIFT_LEDGER, PORTALS, DUNGEON_DEFS, dgState, spawnDungeon, dgWalkable, dgBlocked, dgStandDown, dgOpenChest, denStash, LAYOUTS, SH, GD, WW_DEN_MOUTH, depotReset, depotSetMode, openDepotConsole, dist, startSwing, swingP, getTargetEnemy, WW_CAMPFIRE, partyWipe, WF_ZONES, wfList, wfEnsure, wfMake, inviteWayfarer, wayfarerLeave, checkWayfarerParty, updateWayfarers, partyShare, partyShareRaw, CUT_CAP, earnGold, devWfSpawn, devWfJoin, devWfExpire, inTown, questXp, QUEST_LEVELS, QUEST_ORDER, getXpForLevel, nearTrainer, AR_ENTRY, AR_SHAFT, AR_TREES, AR_BUILDINGS, AR_SOLIDS, BH_HEARTH, BH_WAYSHRINE, northGateOpen, stalkerPounce, trainerDist, TRAINER_TOWNS, WORLD_OBJECTS, QUEST_GIVERS, TREE_SETS, IH_BUILDINGS, HG_BUILDINGS, TV_BUILDINGS, WW_BUILDINGS, HG_TRAIN, VENDORS, settleTrees, PROFS, PROF_TIERS, MATS, RECIPES, ENCHANTS, BUFFS, chooseProf, trainProfTier, craftRecipe, openProfession, profSelect, renderProfModal, useConsumable, nodeAccess, gatherNode, itemStats, gearEnch, buffOn,
   openChest, chestPut, chestTake, chestMat, chestLoad, devProf, devProfSkill, devProfMats, trainerNpc, nearTrainer, essenceFromSalvage, PARTY_DMG, loadGame, getTopThreatMember, partyWipe, enemyIdx: () => enemyById, spawnDepot, depotReset, depotSetMode, openDepotConsole, mdOpenChest, mdStandDown, MD, MD_DROP, BOSS_AI, tgHits, dodgeVec, mdPurpleChance, openQuestLog, breakCombat, setAutoAttack, renderAutoBtn, bagSelect, worldHop, setMapTab, worldPick, worldZoom, worldFit, WORLD_ZONES, worldState: () => ({ sel: worldSel, tab: mapTab, fromShrine: mapFromShrine, view: { ...wv } }), Profile, settings, SOLIDS, QUEST_ORDER, makeItem, TIERS, defaultSpec, recalcPartyMaxStats, getMemberStats, INNS, objectUsable, isQuestAvailable, isQuestObjectivesDone, slideClear, TV_HEARTH, PORTALS, blockedAt, toggleDevMode, devSet, devToggleNoclip, devCycleSpeed, devUnstuck, devZoneStart, devTeleport, devTpSub, devHealAll, devResetEnemies, devKillTarget, devSetLevel, devGold, devPotions, devHearth, devQuestDone, devQuestFinish, devQuestDrop, devQuestStep, devSkipTo, devAcceptPicked, renderDevModal, devOn, setDevTpMap: v => { devTpMap = v; }, Sfx, setSfxVol, toggleShake, toggleEffects, levelBeam, dealDamage, openNpc, handleQuestModalConfirm, gatherNode, HG_INN_DOOR, getNpcQuestStatus, triggerInteract, getActiveInteract: () => activeInteract, showTip, hideTip, setTipsEnabled, resetTips, startTutorial, innPool, getMemberStats, learnSkill, resetTalents, selectTalent, learnTalent, openTrainer, trainable, talentPointsFree, questXp, WORLD_OBJECTS, useWorldObject, objectUsable, QUEST_DEFS, getXpForLevel, setMusicVol, Music, isAnyModalOpen, memberLevel, moveEntity, updateQuestProgress, TIERS, INNS, hirelings, openInn, hireCandidate, inviteAlt, dismissMember, buyRound, setBagFilter, sellItem, sellAllJunk, setXpRate, nudgeXpRate, useHearthstone, generateLoot, upgradeDelta, canEquip, blockedAt, earnGold, lootDrop, partyShare, beginCharacter, returnToTitle, showTitle, MAPS, canvas, cycleHudMode, AssetManager, QUEST_GIVERS, acceptQuest, buildHotbar, closeModals, equipItem, fastTravelWayshrine, gainXp, getMapEnemies, getPlayer, getTargetEnemy, handleClearAllAssets, handleResetSave, initNewGame, openModal, render, renderQuestTracker, salvageAllCommon, salvageItem, saveGame, setAssetTab, state, tabTarget, toggleQuestTracker, toggleStance, toggleTouchControls, transitionToMap, triggerAssetUpload, triggerInteract, turnInQuest, update, updateAiOptions, useHealthPotion, useSkill });
