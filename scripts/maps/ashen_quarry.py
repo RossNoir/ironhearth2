@@ -163,7 +163,7 @@ for d in dead: z.add('props', d)
 SUB = [
     ['aq_ashwatch', 'Ashwatch', 'Open Hearth Militia Outpost · Inn, Store & Wayshrine', 8, 0, 40, 22],
     ['aq_camp', 'Halcyon Expedition Camp', 'Compact Surveyors & Wardens (Lv 17)', 150, 42, 178, 92],
-    # the pit is round: the floor and the benches carry the polygon of their outer wall band (main.js inSub)
+    # the pit is round: the floor and the benches carry the polygon of their outer wall band (src/world/maps.js inSub)
     ['aq_floor', 'The Ash Pit', 'Fallow Sludge & the Plaugist (Lv 17–18)', 58, 50, 123, 98, [[round(x, 2), round(y, 2)] for x, y in FLOOR]],
     ['aq_benches', 'The Benches', 'Deepvein Blasting Terraces (Lv 16)', 30, 30, 150, 119, [[round(x, 2), round(y, 2)] for x, y in OUTER]],
     ['aq_rim', 'The Ashen Rim', 'Vultures, Goats & Rim Works (Lv 15)', 0, 0, 180, 135],

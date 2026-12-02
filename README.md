@@ -41,9 +41,10 @@ After changing web code for the app: `npm run android:sync` and rebuild the APK.
 ## Layout
 ```
 index.html          HUD + modal markup
-src/main.js         game code (v0.4, one module for now)
+src/main.js         entry point (loads every module in order, startup, frame loop)
+src/core|data|world|party|quests|items|combat|dungeons|render|ui/   game code by system (see CLAUDE.md "Where things live")
 src/style.css       Tailwind entry + custom CSS
-public/assets/      drop PNGs here: tiles/ sprites/ npcs/ icons/ (see ASSET_MANIFEST in main.js)
+public/assets/      drop PNGs here: tiles/ sprites/ npcs/ icons/ (see ASSET_MANIFEST in src/core/assets.js)
 android/            Capacitor Android project (landscape, immersive, keep-screen-on)
 docs/HANDOFF.md    design doc and roadmap
 ```

@@ -1,0 +1,30 @@
+// Project Ironhearth · core/state.js: `state`: the one live game-state object (saved by core/game.js).
+// ==================== GAME STATE ====================
+export const state = {
+  mapId: 'ironhearth',
+  lastSubzoneId: null,
+  level: 1, xp: 0, xpToNext: 250,
+  gold: 25, dust: 0, tokens: 0,
+  potions: 2, potionCd: 0,
+  materials: { herb: 0, ore: 0 },
+  wayshrines: { ironhearth: true, rangers_rest: false },
+  varekDefeated: false,
+  controlledId: 'main',
+  stance: 'ENGAGE', autoAttack: true, engagedId: null,
+  inns: {}, hearth: { bind: 'ironhearth', cd: 0 }, playTime: 0, oocTimer: 0, rezTimer: 0, bagFilter: 'all',
+  known: {}, talents: {}, respecs: 0, rested: 0, objectsUsed: {},
+  depot: null, prof: { id: null, skill: 1, tier: 0 }, mats: {}, elixir: null, ward: null, kits: 0,
+  targetEnemyId: null,
+  selectedAllyId: null,
+  playerCast: null,
+  aiOptions: { autoInterrupt: true, autoTaunt: true, aggressiveDps: true },
+  quests: { active: {}, completed: {} },
+  trackerCollapsed: false,
+  activeQuestModalCtx: null,
+  party: [], enemies: [], nodes: [],
+  projectiles: [], telegraphs: [], floatingTexts: [], particles: [], delayed: [], fx: [], shakeT: 0, shakeMag: 0,
+  bag: [],
+  camera: { x: 0, y: 0 },
+  time: 0,
+  resetArmed: false
+};

@@ -17,15 +17,33 @@ Read `docs/HANDOFF.md` first. It is the design source of truth (lore, specs, roa
 - Quest changes must call `renderQuestTracker()` (it also invalidates the quest-marker cache).
 - New content (quests, mobs, zones) goes in data tables, not scattered logic.
 - New Tailwind classes are fine; the build compiles them.
-- Anything called from an inline `onclick` must be listed in the `Object.assign(window, …)` block at the bottom of `src/main.js`.
+- Anything called from an inline `onclick` must be listed in the `Object.assign(window, …)` block at the bottom of `src/main.js` (and imported there).
 - Save key is `project_ironhearth_v04_save`. If the save shape changes, migrate in `loadGame()`; don't silently break old saves.
 
 ## Verify before saying done
-`npm run build && npm test`. Then for visual/UX changes, screenshot at both sizes above.
+`npm run build && npm run compat && npm test`. Then for visual/UX changes, screenshot at both sizes above.
+For refactors (moving code, no intended change): `node scripts/regress.mjs before.json` first, then `node scripts/regress.mjs after.json --diff before.json` (add `--dist` to check the built bundle). It plays a fixed script with seeded randomness and a fake clock and fingerprints state, canvases, menus and the save; any difference fails.
 The sandbox cannot build the APK (Android SDK hosts are blocked); the GitHub Action does that.
 
-## Planned structure (not done yet)
-Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `systems/` (combat, quests, ai, save), `render/`, `ui/`. Do it incrementally, one system at a time, with the smoke test green after each step.
+## Where things live (v0.23.3: main.js split into modules)
+Each file starts with a one-line comment saying what it holds. The game is ES modules bundled by Vite; nothing changed at runtime.
+- `src/main.js`: entry point. Imports every module **in load order** (that order matters, see below), HUD mode, startup, the frame loop, and the `window` exports for inline handlers.
+- `core/`: `canvas` (canvas, TILE), `state` (the `state` object), `g` (G, below), `settings`, `assets` (ASSET_MANIFEST, AssetManager), `helpers` (spawnText, showToast, getPlayer, getMapEnemies, dist, MODAL_IDS, tabTarget), `game` (initNewGame, saveGame, loadGame, beginCharacter, applyIdentity), `input`, `update` (update(dt)), `dev`.
+- `data/`: `classes` (XP curve, CLASS_DEFS), `npcs` (QUEST_GIVERS), `quests` + `quests-vale` / `quests-reaches` / `quests-quarry` (QUEST_DEFS by region), `quest-index` (QUEST_LEVELS, QUEST_ORDER, WORLD_OBJECTS).
+- `world/`: `maps` (MAPS, ZSPOT/ZPTS, every zone's spots and buildings, dungeon and inn layouts, INNS, PORTALS, SOLIDS, trees), `spawn` (scatterNodes, makeEnemy, spawnWorldEntities, settleTrees), `travel` (camera/camAxis, transitionToMap, wayshrines, subzone banners, hearthstone), `movement` (ZONE_DEFS/zoneGrid, roads, wading, blockedAt, moveEntity, damagePartyMember), `interact` (VENDORS, gatherNode, checkInteractables), `wayfarers`.
+- `party/`: `party` (createMember, trainer skills, talents fx, race passives, getMemberStats, recalcPartyMaxStats), `reputation`.
+- `quests/`: `engine` (progress, markers, accept/turn-in), `quest-ui` (quest dialogue, tracker, log).
+- `items/`: `loot` (makeItem, generateLoot, junk, potions), `professions`.
+- `combat/`: `combat` (dealDamage, handleEnemyDeath, gainXp, earnGold, useSkill), `pets`, `stealth`, `companions` (hire AI), `enemies` (updateEnemy).
+- `dungeons/`: `dungeon-state` (dgState, mdDefaults, Shaft Nine event state), `dungeons` (telegraphs, dodge, spawns, boss rooms and bars), `bosses` (BOSS_AI), `defs` (MD_SPAWNS, drops, DUNGEON_DEFS, boss loot, chests, depot console), `shaft-nine`.
+- `render/`: `fx`, `sprites` (drawSpriteOrFallback, drawProp, buildings, trees), `zones` (ZONE_RENDER per zone), `interiors` (dungeons, inns, depot, renderMapTerrain), `entities` (NPCs, party, enemies, wading), `render` (render()), `minimap`.
+- `ui/`: `world-map`, `hud` (hotbar, updateHUD, openModal/closeModals), `bag` (bag, selling, salvage, chest), `party` (party window, inns, hiring), `tips`, `panels` (reputation, trainer, talents, options).
+- Still separate as before: `atmo`, `zone`, `title`, `profile`, `music`, `sfx`, `talents`, `recolor`, `races`, `factions`.
+**Rules that keep it working:**
+- Import what you use by name (`import { state } from '../core/state.js'`). Modules import each other freely, including in circles; that is fine for anything used inside functions.
+- **Load order:** code that runs while a module loads (a `const` built from another module's value, a top-level call) may only use modules that load before it. main.js's import list is that order; foundational modules (`core/canvas`, `core/state`, `dungeons/dungeon-state`, `data/classes`, `world/maps`, `items/loot`, `core/helpers`, the `data/` quest files) must not import later modules for anything they use at load. A violation shows up as "Cannot access X before initialization" or a silent `undefined`; the regress run catches it. `data/quest-index.js` imports the regional quest files first so QUEST_DEFS is complete before it builds QUEST_LEVELS.
+- **G (`core/g.js`):** a module can't reassign another module's `let`. Values that several modules reassign live on `G` (`G.questVersion++`, `G.partyFramesKey = ''`, `G.talentVer`, `G.snEvent`, `G.padFocus`, `G.mapTab`, `G.hudInsetT`, ...). A `let` only its own module reassigns stays a plain export.
+- Older sections below say "main.js" for code that now lives in these modules; the names are unchanged, so grep `src/` for them.
 
 ## Art pipeline
 - Pixel art is authored at 1x and drawn at an exact 2x (tiles 16px -> 32, characters 24px -> 48). Keep that ratio.
@@ -381,3 +399,9 @@ Split `src/main.js` into modules: `data/` (classes, maps, quests, assets), `syst
 - `wading(ent)`; `moveEntity` ×`WADE_SPEED` 0.6 and calls `wadeFx` (splash burst + `splash` sound on stepping in, droplets, `wade` slosh for the controlled character; sound only within ~420px of you). `inWater(x, waterY, rx, fn, ring)` clips the body above the waterline and draws ripple rings: party members (selection ring moves up onto the water), enemies, ground pets.
 - `scatterNodes` still treats water as solid, so gathering nodes keep their spots and never sit in water.
 - **Title input:** `showTitle` stamps `openedAt`; `onKey` ignores repeats and the first 250ms; the title's gamepad loop seeds `prev` from buttons already held, so the A that picked "Title Screen" in the ☰ menu no longer presses Continue.
+
+## v0.23.3 Code split (tech debt)
+- `src/main.js` (8,264 lines) split into 52 modules under `src/core|data|world|party|quests|items|combat|dungeons|render|ui` by a scope-aware tool (acorn): every top-level declaration moved as written and exported; imports generated from what each file uses; the 17 `let`s that other files reassign moved onto `G`. Map and rules: "Where things live" near the top.
+- Load order checked by simulating ES module evaluation; `dgState` / `mdDefaults` / `snLiftOpen` / the Shaft Nine event state moved to `dungeons/dungeon-state.js`, and `MD_SPAWNS` / `MD_BOSSES` to `dungeons/defs.js`, so the map data never waits on later modules.
+- Verified identical with `scripts/regress.mjs` (new): source and built bundle match the pre-split game on all 17 fingerprints (state, canvases, menus, save). `scripts/compat.mjs` now scans every source file for old-WebView APIs, not just main.js.
+- Nothing in the game changed; saves are untouched.

@@ -1,0 +1,135 @@
+// Project Ironhearth · render/sprites.js: Sprites, props, buildings, swings, lights and trees.
+import * as Atmo from '../atmo.js';
+import { G } from '../core/g.js';
+import { TILE, canvas, ctx } from '../core/canvas.js';
+import { state } from '../core/state.js';
+import { getMapEnemies } from '../core/helpers.js';
+import { wfList } from '../world/wayfarers.js';
+import { AssetManager } from '../core/assets.js';
+
+export function drawTree(t) {
+  // you (or a party member) behind the leaves: the canopy fades so you never lose your character
+  const hw = (t.pine ? (t.big ? 11 : 8) : t.big ? 14 : 11) * t.s, top = t.base - (t.pine ? (t.big ? 38 : 28) : t.big ? 32 : 26) * t.s;
+  const hid = state.party.some(m => m.hp > 0 && m.y < t.base - 10 && m.y + 14 > top && Math.abs(m.x - t.x) < hw);
+  if (hid) ctx.globalAlpha = 0.45;
+  const ok = drawProp(treeKey(t), t.x, t.base, t.s);
+  ctx.globalAlpha = 1; if (ok) return;
+  ctx.fillStyle = '#451a03'; ctx.fillRect(t.x - 2.5 * t.s, t.base - 9 * t.s, 5 * t.s, 9 * t.s);
+  ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(t.x, t.base - 16 * t.s, 10 * t.s, 0, Math.PI * 2); ctx.fill();
+}
+
+// ==================== RENDERING (WORLD, MINIMAP, ZONE MAP) ====================
+export function drawTiledArea(assetKey, x, y, w, h, fallbackColor, tileSize = 32) {
+  const img = AssetManager.get(assetKey);
+  if (x > state.camera.x + canvas.width || y > state.camera.y + canvas.height || x + w < state.camera.x || y + h < state.camera.y) return !!img;
+  if (!img) { ctx.fillStyle = fallbackColor; ctx.fillRect(x, y, w, h); return false; }
+  const startX = Math.max(x, Math.floor(state.camera.x / tileSize) * tileSize);
+  const startY = Math.max(y, Math.floor(state.camera.y / tileSize) * tileSize);
+  const endX = Math.min(x + w, state.camera.x + canvas.width + tileSize);
+  const endY = Math.min(y + h, state.camera.y + canvas.height + tileSize);
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv, fh = img.naturalHeight;
+  if (nv === 1) { for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) ctx.drawImage(img, tx, ty, tileSize, tileSize); }
+  else for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) {
+    const v = (((tx / tileSize) * 73856093) ^ ((ty / tileSize) * 19349663)) >>> 0;
+    ctx.drawImage(img, (v % nv) * fw, 0, fw, fh, tx, ty, tileSize, tileSize);
+  }
+  ctx.restore(); return true;
+}
+
+// ---- v0.15.1 melee swings: a quick lunge toward the target and a slash arc (party) or strike flash (enemies)
+export const SWING_T = 0.26;
+export function startSwing(a, t) { if (!a || !t) return; a.swingT = SWING_T; a.swingA = Math.atan2(t.y - a.y, t.x - a.x); if (Math.abs(t.x - a.x) > 2) a.facing = t.x > a.x ? 1 : -1; }
+export const swingP = a => a.swingT > 0 ? 1 - a.swingT / SWING_T : -1;   // 0..1 while swinging
+export const lunge = a => { const p = swingP(a); if (p < 0) return [0, 0]; const k = Math.sin(p * Math.PI) * 7; return [Math.cos(a.swingA) * k, Math.sin(a.swingA) * k * 0.6]; };
+export function tickSwings(dt) {
+  state.party.forEach(m => { if (m.swingT > 0) m.swingT -= dt; });
+  wfList().forEach(w => { if (w.swingT > 0) w.swingT -= dt; });
+  getMapEnemies().forEach(e => { if (e.swingT > 0) e.swingT -= dt; });
+  if (state.hitFx) state.hitFx = state.hitFx.filter(h => (h.t -= dt) > 0);
+}
+export function hitFlash(victim, e) { (state.hitFx || (state.hitFx = [])).push({ x: victim.x, y: victim.y - 8, a: Math.atan2(victim.y - e.y, victim.x - e.x), t: 0.18, big: e.tier !== 'normal' }); }
+export function drawSlash(m) {   // white crescent swept across the front of a melee swing
+  const p = swingP(m); if (p < 0) return;
+  const a = m.swingA, cx = m.x + Math.cos(a) * 6, cy = m.y - 6 + Math.sin(a) * 4, r = 33;
+  const a0 = a - 1.25, a1 = a0 + 2.5 * Math.min(1, p * 1.7), fade = 1 - Math.max(0, p - 0.45) / 0.55;
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.strokeStyle = `rgba(15, 23, 42, ${0.35 * fade})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();   // dark rim so it reads on grass and snow
+  ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * fade})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
+  ctx.strokeStyle = `rgba(186, 230, 253, ${0.7 * fade})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, r - 7, a0 + 0.25, a1); ctx.stroke();
+  ctx.fillStyle = `rgba(255, 255, 255, ${fade})`; ctx.beginPath(); ctx.arc(cx + Math.cos(a1) * r, cy + Math.sin(a1) * r, 3.5, 0, Math.PI * 2); ctx.fill();   // the blade's leading edge
+  ctx.restore();
+}
+export function drawHitFx() {
+  if (!state.hitFx) return;
+  ctx.save(); ctx.lineCap = 'round';
+  state.hitFx.forEach(h => {   // three short claw/strike lines across the victim
+    const k = h.t / 0.18, L = h.big ? 16 : 11; ctx.strokeStyle = `rgba(254, 226, 226, ${k})`; ctx.lineWidth = h.big ? 3 : 2;
+    const px = -Math.sin(h.a), py = Math.cos(h.a);
+    for (let i = -1; i <= 1; i++) { const ox = px * i * 6, oy = py * i * 6; ctx.beginPath(); ctx.moveTo(h.x + ox - Math.cos(h.a + 0.5) * L, h.y + oy - Math.sin(h.a + 0.5) * L); ctx.lineTo(h.x + ox + Math.cos(h.a + 0.5) * L, h.y + oy + Math.sin(h.a + 0.5) * L); ctx.stroke(); }
+  });
+  ctx.restore();
+}
+
+// Sprite strips: 1 frame, 2 frames (walk), or 3+ frames (frame 3 = attack pose, shown during a swing). Frames are square.
+export function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, fallbackFn, attacking = false) {
+  const img = typeof assetKey === 'string' ? AssetManager.get(assetKey) : assetKey;
+  if (!img) { fallbackFn(); return; }
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const frames = iw >= ih * 1.8 ? Math.max(2, Math.round(iw / ih)) : 1;
+  const frameW = Math.floor(iw / frames);
+  const frameIdx = attacking && frames >= 3 ? 2 : frames >= 2 ? (Math.floor(animPhase) % 2) : 0;
+  ctx.save(); ctx.translate(Math.round(x), Math.round(y));
+  if (facing < 0) ctx.scale(-1, 1);
+  ctx.drawImage(img, frameIdx * frameW, 0, frameW, ih, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.restore();
+}
+
+// ---- v0.21 Atmosphere hooks: props cast sun shadows while the terrain pass draws them; lamps and fires add light
+// light: [height up the sprite (0-1), reach at 2x, "r, g, b", strength, flickers]
+export const PROP_LIGHT = {
+  prop_lamp: [0.85, 130, '255, 196, 130', 1], prop_minelamp: [0.8, 110, '255, 190, 110', 1, true], prop_smelter: [0.3, 150, '255, 140, 60', 1, true],
+  prop_aq_lamptower: [0.87, 180, '207, 232, 255', 1], prop_tv_forge: [0.4, 140, '255, 140, 60', 1, true], prop_tv_lamprack: [0.7, 100, '255, 196, 130', 0.8, true],
+  prop_healshrine: [0.5, 120, '110, 231, 183', 0.8], prop_glowshroom: [0.5, 70, '190, 242, 100', 0.7], prop_signalbox: [0.75, 70, '255, 190, 110', 0.7],
+};
+export const NO_SHADE = new Set(['prop_inn_rug', 'prop_tv_herbbed', 'prop_tv_herbbed_b', 'prop_glowshroom', 'prop_cavemouth', 'prop_liftplat', 'prop_chute', 'prop_bones']);
+// lit windows after dark: [reach, "r, g, b", strength, share of these buildings lit, flickers]
+export const BLD_LIGHT = {};
+['prop_tavern', 'prop_vale_inn', 'prop_bh_inn', 'prop_aq_inn', 'prop_canteen', 'prop_lodge'].forEach(k => { BLD_LIGHT[k] = [150, '255, 196, 120', 1, 1]; });
+['prop_store', 'prop_bh_store', 'prop_aq_store', 'prop_apothecary', 'prop_tv_workshop', 'prop_tv_hall', 'prop_bh_hall', 'prop_aq_command', 'prop_st_office', 'prop_tv_cottage', 'prop_cabin', 'prop_mill'].forEach(k => { BLD_LIGHT[k] = [120, '255, 200, 130', 0.85, 1]; });
+['prop_house_0', 'prop_house_1', 'prop_house_2', 'prop_bh_house_0', 'prop_bh_house_1', 'prop_st_bunk'].forEach(k => { BLD_LIGHT[k] = [100, '255, 200, 130', 0.8, 0.65]; });
+BLD_LIGHT.prop_forge = [170, '255, 140, 60', 1, 1, true];
+// v0.21.1 chimney tops (share of the building's width, height) for daytime smoke
+export const CHIMNEY = { prop_house_0: [0.81, 0.06], prop_house_1: [0.81, 0.06], prop_house_2: [0.81, 0.06], prop_tavern: [0.82, 0.04], prop_forge: [0.8, 0.05],
+  prop_tv_cottage: [0.77, 0.03], prop_vale_inn: [0.83, 0.03], prop_tv_hall: [0.84, 0.03], prop_cabin: [0.77, 0.04], prop_lodge: [0.85, 0.03], prop_tv_workshop: [0.8, 0.03],
+  prop_bh_house_0: [0.78, 0.03], prop_bh_house_1: [0.22, 0.03], prop_bh_inn: [0.8, 0.03], prop_canteen: [0.82, 0.03], prop_st_bunk: [0.86, 0.04], prop_aq_inn: [0.89, 0.03] };
+export const ATMO_MAPS = new Set(['ironhearth', 'hearthgate', 'whispering_woods', 'thornmere', 'anvil_reaches', 'ashen_quarry']);
+G.atmoTerrain = false;   // true only while renderMapTerrain runs: props drawn then cast inline shadows
+export const treeKey = t => (t.pine ? (t.snow && t.big ? 'prop_pine_snow' : t.big ? 'prop_pine_l' : 'prop_pine_s') : t.big ? 'prop_tree_l' : 'prop_tree_s');
+
+export function drawProp(key, cx, bottomY, scale = 2) {
+  const img = AssetManager.get(key); if (!img) return false;
+  const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+  if (G.atmoTerrain && !NO_SHADE.has(key) && Atmo.shadeOn() && onCam(cx, bottomY, w + h)) Atmo.dropShadow(ctx, img, Math.round(cx - w / 2), Math.round(bottomY) - 2, w, h);
+  const L = PROP_LIGHT[key]; if (L) Atmo.addLight(cx, bottomY - h * L[0], L[1] * scale / 2, L[2], L[3], L[4]);
+  if (key === 'prop_smelter' || key === 'prop_tv_forge') Atmo.addSparks(cx, bottomY - h * 0.45);
+  ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true;
+}
+
+export const T2 = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];
+export function drawBuilding(b) {
+  if (b.x > state.camera.x + canvas.width || b.x + b.w < state.camera.x || b.y > state.camera.y + canvas.height || b.y + b.h < state.camera.y - 24) return;
+  const img = AssetManager.get(b.key);
+  if (img && G.atmoTerrain) Atmo.dropShadow(ctx, img, b.x, b.y + b.h - 4, b.w, b.h);
+  if (CHIMNEY[b.key]) Atmo.addSmoke(b.x + b.w * CHIMNEY[b.key][0], b.y + b.h * CHIMNEY[b.key][1]);
+  if (b.key === 'prop_forge') Atmo.addSparks(b.x + b.w * 0.5, b.y + b.h * 0.72);
+  const BL = BLD_LIGHT[b.key];
+  if (BL && (BL[3] >= 1 || ((b.x * 7 + b.y * 13) % 100) / 100 < BL[3])) Atmo.addLight(b.x + b.w / 2, b.y + b.h * 0.75, BL[0], BL[1], BL[2], BL[4]);
+  if (img) ctx.drawImage(img, b.x, b.y, b.w, b.h);
+  else { ctx.fillStyle = '#3b2a20'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.strokeRect(b.x, b.y, b.w, b.h); }
+  if (b.label) {
+    ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+    ctx.strokeText(b.label, b.x + b.w / 2, b.y - 5); ctx.fillStyle = b.color || '#fde68a'; ctx.fillText(b.label, b.x + b.w / 2, b.y - 5);
+  }
+}
+export const onCam = (x, y, pad = 60) => x > state.camera.x - pad && x < state.camera.x + canvas.width + pad && y > state.camera.y - pad && y < state.camera.y + canvas.height + pad;

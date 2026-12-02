@@ -11,7 +11,9 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.css'))) {
   if (css.includes(':where(') || css.includes(':is(')) bad.push('CSS: :where()/:is() (Chrome 88+). One bad selector drops the whole rule.');
   if (css.includes('aspect-ratio')) bad.push('CSS: aspect-ratio (Chrome 88+).');
 }
-const js = readFileSync('src/main.js', 'utf8');
+// every game source file (v0.23.3: main.js is split into folders under src/)
+const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + e.name + '/') : e.name.endsWith('.js') ? [d + e.name] : []);
+const js = walk('src/').map(f => readFileSync(f, 'utf8')).join('\n');
 for (const [pat, why] of [[/\.roundRect\(/, 'ctx.roundRect (Chrome 99+)'], [/structuredClone\(/, 'structuredClone (Chrome 98+)'],
   [/\.replaceAll\(/, 'String.replaceAll (Chrome 85+)'], [/\.at\(-?\d/, 'Array.at (Chrome 92+)'], [/Object\.hasOwn\(/, 'Object.hasOwn (Chrome 93+)']]) {
   if (pat.test(js)) bad.push('JS: ' + why);

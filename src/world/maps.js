@@ -1,0 +1,440 @@
+// Project Ironhearth · world/maps.js: MAPS, zone spots and buildings, dungeon and inn layouts, inns, portals, solids and trees.
+import ZD_IH from '../zones/ironhearth.json';
+import ZD_WW from '../zones/whispering_woods.json';
+import ZD_HG from '../zones/hearthgate.json';
+import ZD_TV from '../zones/thornmere.json';
+import ZD_AR from '../zones/anvil_reaches.json';
+import ZD_AQ from '../zones/ashen_quarry.json';
+import { G } from '../core/g.js';
+import { TILE } from '../core/canvas.js';
+import { state } from '../core/state.js';
+import { dgState, snLiftOpen } from '../dungeons/dungeon-state.js';
+
+// ==================== MAP DEFINITIONS (v0.4) ====================
+export const MAPS = {
+  ironhearth: {
+    id: 'ironhearth', name: 'Ironhearth', subtitle: 'Capital of the Open Hearth',
+    cols: ZD_IH.cols, rows: ZD_IH.rows, w: ZD_IH.cols * TILE, h: ZD_IH.rows * TILE, dotColor: '#34d399',
+    subzones: zsubs(ZD_IH)
+  },
+  whispering_woods: {
+    id: 'whispering_woods', name: 'Whispering Woods', subtitle: 'Open Hearth Territory (Lv 1–6)',
+    cols: ZD_WW.cols, rows: ZD_WW.rows, w: ZD_WW.cols * TILE, h: ZD_WW.rows * TILE, dotColor: '#fbbf24',
+    subzones: zsubs(ZD_WW)
+  },
+  hearthgate: {
+    id: 'hearthgate', name: 'Hearthgate Rail Yard', subtitle: 'Open Hearth Rail Terminus (Lv 1–3)',
+    cols: ZD_HG.cols, rows: ZD_HG.rows, w: ZD_HG.cols * TILE, h: ZD_HG.rows * TILE, dotColor: '#fbbf24',
+    subzones: zsubs(ZD_HG)
+  },
+  thornmere: {
+    id: 'thornmere', name: 'Thornmere Vale', subtitle: 'Open Hearth Farmland (Lv 6–12)',
+    cols: ZD_TV.cols, rows: ZD_TV.rows, w: ZD_TV.cols * TILE, h: ZD_TV.rows * TILE, dotColor: '#a3e635',
+    subzones: zsubs(ZD_TV)
+  },
+  slagborn_hollow: {
+    id: 'slagborn_hollow', name: 'Slagborn Hollow', subtitle: 'Dungeon (Lv 6–8 · Hard 10–12)', dungeon: true,
+    cols: 84, rows: 40, w: 84 * TILE, h: 40 * TILE, dotColor: '#f87171',
+    subzones: [
+      { id: 'sh_adit',     name: 'Entry Adit',          sub: 'Dungeon Console · Slagborn Hollow', x1: 0, y1: 0, x2: 17 * TILE, y2: 40 * TILE },
+      { id: 'sh_cache',    name: 'Paymaster’s Cache',   sub: 'Deepvein Paychest',                 x1: 29 * TILE, y1: 32 * TILE, x2: 41 * TILE, y2: 40 * TILE },
+      { id: 'sh_run',      name: 'The Cinder Run',      sub: 'Slag Gallery',                      x1: 17 * TILE, y1: 0, x2: 50 * TILE, y2: 40 * TILE },
+      { id: 'sh_crossing', name: 'The Collapsed Crossing', sub: 'Shift-Boss Krell',               x1: 50 * TILE, y1: 0, x2: 66 * TILE, y2: 40 * TILE },
+      { id: 'sh_boss',     name: 'Foreman’s Chamber',   sub: 'Foreman Varek · Deepvein Shift Nine Access', x1: 66 * TILE, y1: 0, x2: 84 * TILE, y2: 40 * TILE }
+    ]
+  },
+  grimfang_den: {
+    id: 'grimfang_den', name: "Grimfang's Den", subtitle: 'Fallow-Tainted Cave (Lv 4–5)', cave: true,
+    cols: 60, rows: 40, w: 60 * TILE, h: 40 * TILE, dotColor: '#84cc16',
+    subzones: [
+      { id: 'gd_lair',    name: "Grimfang's Lair",   sub: 'Grimfang the Stalker (Lv 5 Elite)', x1: 41 * TILE, y1: 21 * TILE, x2: 60 * TILE, y2: 40 * TILE },
+      { id: 'gd_spring',  name: 'The Tainted Spring', sub: 'Fallow-Touched Grotto',            x1: 14 * TILE, y1: 0, x2: 31 * TILE, y2: 8 * TILE },
+      { id: 'gd_mouth',   name: 'Den Mouth',          sub: "Grimfang's Den",                    x1: 0, y1: 0, x2: 15 * TILE, y2: 11 * TILE },
+      { id: 'gd_tunnels', name: 'The Fallow Tunnels', sub: "Grimfang's Den",                    x1: 0, y1: 0, x2: 60 * TILE, y2: 40 * TILE }
+    ]
+  },
+  shaft_nine: {   // v0.18
+    id: 'shaft_nine', name: 'Shaft Nine', subtitle: 'Dungeon (Lv 16–18 · Hard 20–22)', dungeon: true,
+    cols: 96, rows: 52, w: 96 * TILE, h: 52 * TILE, dotColor: '#b8d4ff',
+    subzones: [
+      { id: 'sn_collar',  name: 'The Collar',        sub: 'Shaft Nine · Level One',          x1: 0, y1: 0, x2: 96 * TILE, y2: 17 * TILE },
+      { id: 'sn_ledge',   name: 'The Rope Ledge',    sub: 'Rope-Boss Hagan',                 x1: 33 * TILE, y1: 17 * TILE, x2: 55 * TILE, y2: 35 * TILE },
+      { id: 'sn_gallery', name: 'The Galleries',     sub: 'Shaft Nine · Level Two',          x1: 0, y1: 17 * TILE, x2: 96 * TILE, y2: 35 * TILE },
+      { id: 'sn_cut',     name: 'The Prisoners’ Cut', sub: 'Six men, chained to the vein',   x1: 39 * TILE, y1: 35 * TILE, x2: 59 * TILE, y2: 52 * TILE },
+      { id: 'sn_auger',   name: 'The Auger Chamber', sub: 'Factor Aurel of Halcyon',         x1: 63 * TILE, y1: 35 * TILE, x2: 96 * TILE, y2: 52 * TILE },
+      { id: 'sn_ninth',   name: 'The Ninth Level',   sub: 'Deep silver · Shaft Nine',        x1: 0, y1: 35 * TILE, x2: 96 * TILE, y2: 52 * TILE }
+    ]
+  },
+  inn: {
+    id: 'inn', get name() { return curInn().name; }, get subtitle() { return `${MAPS[curInn().map].name} · Common Room`; }, interior: true,
+    cols: 26, rows: 16, w: 26 * TILE, h: 16 * TILE, dotColor: '#fbbf24',
+    subzones: [{ id: 'inn_room', get name() { return curInn().name; }, get sub() { return `Innkeeper: ${innBarkeep(curInn())}`; }, x1: 0, y1: 0, x2: 26 * TILE, y2: 16 * TILE }]
+  },
+  anvil_reaches: {
+    id: 'anvil_reaches', name: 'Anvil Reaches', subtitle: 'Deepvein Mining Country (Lv 12–17)',
+    cols: ZD_AR.cols, rows: ZD_AR.rows, w: ZD_AR.cols * TILE, h: ZD_AR.rows * TILE, dotColor: '#fb923c',
+    subzones: zsubs(ZD_AR)
+  },
+  ashen_quarry: {
+    id: 'ashen_quarry', name: 'Ashen Quarry', subtitle: 'Shared Ground · The Last Deposits (Lv 15–18)',
+    cols: ZD_AQ.cols, rows: ZD_AQ.rows, w: ZD_AQ.cols * TILE, h: ZD_AQ.rows * TILE, dotColor: '#d6d3d1',
+    subzones: zsubs(ZD_AQ)
+  },
+  millward: {
+    id: 'millward', name: 'Millward Depot', subtitle: 'Dungeon (Lv 10–12 · Hard 14–16)', dungeon: true,
+    cols: 120, rows: 52, w: 120 * TILE, h: 52 * TILE, dotColor: '#59e6ff',
+    subzones: [
+      { id: 'md_bunker',  name: 'Coal Bunker',        sub: 'Millward Depot',                x1: 0, y1: 0, x2: 25 * TILE, y2: 52 * TILE },
+      { id: 'md_shed',    name: 'Engine Shed',        sub: 'Old Nine’s Turntable',          x1: 25 * TILE, y1: 0, x2: 55 * TILE, y2: 52 * TILE },
+      { id: 'md_bay',     name: 'Storage Bay',        sub: 'Cell-Locked Cages',             x1: 58 * TILE, y1: 38 * TILE, x2: 82 * TILE, y2: 52 * TILE },
+      { id: 'md_hall',    name: 'Charging Hall',      sub: 'Cell-Matron Ivet’s Racks',      x1: 55 * TILE, y1: 0, x2: 85 * TILE, y2: 52 * TILE },
+      { id: 'md_chamber', name: 'Extraction Chamber', sub: 'Depot Nine · The Draw Engine',  x1: 85 * TILE, y1: 0, x2: 120 * TILE, y2: 52 * TILE }
+    ]
+  }
+};
+
+// ---------------- v0.22.1: Ironhearth and Hearthgate come from their zone files ----------------
+// scripts/maps/ironhearth.py and hearthgate.py write src/zones/*.json: the ground grid plus buildings, props, lamps, trees,
+// named spots (NPCs, doors, shrines, gates), subzones and minimap labels. The constants below keep their old names.
+export function zsubs(zd) { return zd.subzones.map(([id, name, sub, x1, y1, x2, y2, poly]) => ({ id, name, sub, x1: x1 * TILE, y1: y1 * TILE, x2: x2 * TILE, y2: y2 * TILE,
+  poly: poly ? poly.map(([px, py]) => [px * TILE, py * TILE]) : null })); }
+// v0.22.5: a subzone is its rect, or (when it has one) the polygon inside that rect, so a round pit can have round terraces
+export function inSub(z, x, y) {
+  if (x < z.x1 || x > z.x2 || y < z.y1 || y > z.y2) return false;
+  if (!z.poly) return true;
+  let inside = false;
+  for (let i = 0, j = z.poly.length - 1; i < z.poly.length; j = i++) {
+    const [xi, yi] = z.poly[i], [xj, yj] = z.poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+export const ZSPOT = (zd, k) => ({ x: zd.spots[k][0] * TILE, y: zd.spots[k][1] * TILE });
+export const ZPTS = list => (list || []).map(([tx, ty]) => ({ x: tx * TILE, y: ty * TILE }));
+export const BSIZE = { prop_canteen: [128, 84], prop_shed_0: [96, 72], prop_shed_1: [96, 72], prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
+  prop_tavern: [180, 104], prop_forge: [150, 96], prop_lodge: [140, 88], prop_mill: [148, 92], prop_cabin: [88, 72],
+  prop_vale_inn: [152, 100], prop_barn: [128, 92], prop_depot: [256, 136], prop_tv_hall: [160, 116], prop_tv_workshop: [116, 92], prop_tv_cottage: [100, 84],
+  prop_aq_inn: [156, 104], prop_aq_store: [116, 88], prop_aq_command: [124, 100], prop_aq_assay: [168, 124], prop_bh_inn: [152, 100], prop_bh_store: [112, 84], prop_bh_hall: [128, 96], prop_bh_house_0: [96, 80], prop_bh_house_1: [96, 80], prop_st_office: [160, 104], prop_st_bunk: [120, 72] };
+export const BSCALE = 1.2;   // v0.13.1: buildings drawn 20% bigger than their 2x art, grown around their centre (doors and bottoms stay put)
+export const mkB = (key, tx, by, extra = {}) => { const [w0, h0] = BSIZE[key], w = Math.round(w0 * BSCALE), h = Math.round(h0 * BSCALE), cx = tx * TILE + w0 / 2; return { key, x: Math.round(cx - w / 2), y: by * TILE - h, w, h, ...extra }; };
+export const zBuildings = zd => zd.buildings.map(([k, tx, by, label, color]) => mkB(k, tx, by, label ? { label, color } : {})).sort((a, b) => (a.y + a.h) - (b.y + b.h));
+export function zoneSolids(zd, blds) {
+  return blds.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
+    .concat((zd.props || []).filter(p => p[3]).map(([, x, y]) => ({ x: x * TILE - 18, y: y * TILE - 14, w: 36, h: 12 })));
+}
+export const IH_BUILDINGS = zBuildings(ZD_IH);
+export const IH_INN_DOOR   = ZSPOT(ZD_IH, 'inn_door');
+export const IH_STORE_DOOR = ZSPOT(ZD_IH, 'store_door');
+export const IH_SHRINE     = { ...ZSPOT(ZD_IH, 'shrine'), r: 54 };
+export const IH_WAYSHRINE  = { ...ZSPOT(ZD_IH, 'wayshrine'), r: 30, map: 'ironhearth', name: 'Ironhearth Wayshrine' };
+export const IH_CHARTER    = { ...ZSPOT(ZD_IH, 'charter'), r: 28 };
+export const IH_LAMPS      = ZPTS(ZD_IH.lamps);
+export const IH_GARDEN_TREES = ZPTS(ZD_IH.trees);
+
+// ---------------- WHISPERING WOODS (v0.22.2: from src/zones/whispering_woods.json) ----------------
+export const WW_BUILDINGS = zBuildings(ZD_WW);
+// ---------------- HEARTHGATE RAIL YARD (starting zone; from src/zones/hearthgate.json) ----------------
+export const HG_BUILDINGS = zBuildings(ZD_HG);
+export const HG_TRAIN = { x: ZD_HG.spots.train[0] * TILE, y: (ZD_HG.spots.train[1] + 1) * TILE + 6 - 90, w: 450, h: 90 };
+export const HG_INN_DOOR = ZSPOT(ZD_HG, 'inn_door');
+export const HG_LAMPS = ZPTS(ZD_HG.lamps);
+export const HG_ARRIVAL = ZSPOT(ZD_HG, 'arrival');
+
+// ---------------- THORNMERE VALE (v0.22.3: from src/zones/thornmere.json) ----------------
+// The Crossing stands in the wedge where Mosswater Creek and the Emberrun meet; below them runs the River Thorn.
+export const TV_MILITIA = (([x1, y1, x2, y2]) => ({ x1, y1, x2, y2 }))(ZD_TV.militia.rect);   // Brask's fenced yard, open on the west
+export const TV_CAMPFIRE = ZSPOT(ZD_TV, 'campfire');
+export const TV_POOLS = ZD_TV.pools;
+export const TV_PYLONS = ZPTS(ZD_TV.pylons.at);
+export const TV_BUILDINGS = zBuildings(ZD_TV);
+export const TV_INN_DOOR = ZSPOT(ZD_TV, 'inn_door');
+export const TV_STORE_DOOR = ZSPOT(ZD_TV, 'store_door');
+export const TV_HEARTH = { ...ZSPOT(ZD_TV, 'hearth'), r: 58 };
+export const TV_FROM_IH = ZSPOT(ZD_TV, 'gate_ih');
+export const TV_WAYSHRINE = { ...ZSPOT(ZD_TV, 'wayshrine'), r: 30, map: 'thornmere', name: 'Thornmere Crossing Wayshrine' };
+export const TV_LAMPS = ZPTS(ZD_TV.lamps);
+export const TV_TREES = ZD_TV.trees.map(([tx, ty, r]) => ({ x: tx * TILE, y: ty * TILE, r }));
+// Woods side: the south branch runs on past Cinder Run to the rockslide (and the vale road beyond it)
+export const WW_SLIDE = ZSPOT(ZD_WW, 'slide');
+export const slideClear = () => !!(state.quests.completed.tv1_slide || (state.quests.active.tv1_slide && state.quests.active.tv1_slide.progress.rubble >= 3));
+export const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honeycomb', 'Vale Hearthbloom': 'valebloom', 'Blightcap': 'blightcap', 'Copper Vein': 'copper', 'Cinder Tin': 'tin',
+  'Iron Seam': 'iron', 'Deepvein Silver': 'silver', 'Ember Mote': 'ember', 'Waystone Glow': 'glow', 'Vale Mote': 'vale', 'Hearthglass Shard': 'hearthglass',
+  'Crag Sage': 'cragsage', 'Slagsteel Seam': 'slagsteel', 'Forge Mote': 'forgemote' };
+// v0.19 gathering: the open maps get their nodes scattered over open ground (seeded, so the same spots every game), by zone level.
+// Towns never get any (Ranger's Rest, Thornmere Crossing, Brasshollow, Station Nine, Ironhearth); Hearthgate's three Hearthbloom
+// only show while a quest needs herbs (questOnly). Each subzone lists what grows there as [herb, ore, essence], each [[mat, weight]...].
+export const NODE_NAME = { hearthbloom: 'Hearthbloom', valebloom: 'Vale Hearthbloom', blightcap: 'Blightcap', cragsage: 'Crag Sage', copper: 'Copper Vein', tin: 'Cinder Tin',
+  iron: 'Iron Seam', silver: 'Deepvein Silver', slagsteel: 'Slagsteel Seam', ember: 'Ember Mote', glow: 'Waystone Glow', vale: 'Vale Mote', hearthglass: 'Hearthglass Shard', forgemote: 'Forge Mote' };
+export const NODE_TYPES = ['herb', 'ore', 'essence'];
+export const DEV_SAFE = { shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: ZSPOT(ZD_AQ, 'wayshrine').x, y: ZSPOT(ZD_AQ, 'wayshrine').y + 60 }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+
+// ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
+// Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
+// Everything outside a room or corridor is solid. A boss's doorways bar shut while it is fighting.
+export const MD = {
+  rooms: { bunker: { x1: 2, y1: 16, x2: 22, y2: 34 }, shed: { x1: 28, y1: 12, x2: 52, y2: 38 }, hall: { x1: 58, y1: 12, x2: 82, y2: 36 },
+    bay: { x1: 61, y1: 41, x2: 79, y2: 50 }, chamber: { x1: 88, y1: 8, x2: 117, y2: 40 } },
+  halls: [{ x1: 21, y1: 22, x2: 29, y2: 27 }, { x1: 51, y1: 22, x2: 59, y2: 27 }, { x1: 68, y1: 35, x2: 72, y2: 42 }, { x1: 81, y1: 22, x2: 89, y2: 27 }],
+  doors: [{ boss: 'md_oldnine', x1: 27, y1: 22, x2: 28, y2: 27 }, { boss: 'md_oldnine', x1: 52, y1: 22, x2: 53, y2: 27 },
+    { boss: 'md_ivet', x1: 57, y1: 22, x2: 58, y2: 27 }, { boss: 'md_ivet', x1: 82, y1: 22, x2: 83, y2: 27 }, { boss: 'md_ivet', x1: 68, y1: 36, x2: 72, y2: 37 },
+    { boss: 'md_prest', x1: 87, y1: 22, x2: 88, y2: 27 }],
+  entry: { x: 8 * TILE, y: 24.5 * TILE },
+  chute: { x: 4.8 * TILE, y: 22.4 * TILE },
+  console: { x: 10.5 * TILE, y: 18.6 * TILE },
+  chest: { x: 77.2 * TILE, y: 43.8 * TILE },
+  engine: { x: 36 * TILE, y: 16.8 * TILE },
+  rig: { x: 102.5 * TILE, y: 12.6 * TILE },
+  racks: [[60.8, 15], [64.2, 15], [75.8, 15], [79.2, 15]],
+  coils: [[92, 13.2], [113, 13.2], [70, 14.6]],
+  piles: [[16, 18.6], [19.5, 32.8], [4.4, 32.6], [12.6, 33.2], [20.4, 17.6]],
+  turntable: { x: 45 * TILE, y: 25 * TILE, r: 150 },
+  lamps: [[34, 13.4], [46, 13.4], [64, 13.4], [76, 13.4], [8, 17.4], [16, 17.4], [95, 9.4], [110, 9.4]]
+};
+MD.walk = [...Object.values(MD.rooms), ...MD.halls];
+
+// ---------------- SLAGBORN HOLLOW (v0.16 rebuild · tile coords) ----------------
+// Entry Adit (console) -> the Cinder Run (slag gallery, cut by two glowing channels you cross on bridges; the Paymaster's Cache
+// south) -> the Collapsed Crossing (Shift-Boss Krell) -> the Foreman's Chamber (Varek). Rooms overlap their halls by a tile.
+export const SH = {
+  rooms: { adit: { x1: 2, y1: 16, x2: 16, y2: 26 }, run: { x1: 23, y1: 9, x2: 46, y2: 32 }, cache: { x1: 30, y1: 33, x2: 40, y2: 39 },
+    crossing: { x1: 52, y1: 12, x2: 64, y2: 30 }, chamber: { x1: 70, y1: 8, x2: 82, y2: 34 } },
+  halls: [{ x1: 15, y1: 19, x2: 24, y2: 23 }, { x1: 33, y1: 31, x2: 37, y2: 34 }, { x1: 45, y1: 19, x2: 53, y2: 23 }, { x1: 63, y1: 19, x2: 71, y2: 23 }],
+  blocks: [   // solid ground inside rooms: molten channels (bridged), rubble from the collapse, chamber pillars
+    { x1: 24, y1: 15.2, x2: 31, y2: 16.6, k: 'slag' }, { x1: 34, y1: 15.2, x2: 45, y2: 16.6, k: 'slag' },
+    { x1: 24, y1: 25.4, x2: 38, y2: 26.8, k: 'slag' }, { x1: 41, y1: 25.4, x2: 45, y2: 26.8, k: 'slag' },
+    { x1: 54, y1: 14, x2: 57, y2: 16.2, k: 'rubble' }, { x1: 59.6, y1: 25.4, x2: 62.4, y2: 27.8, k: 'rubble' }, { x1: 53.6, y1: 23.6, x2: 55.8, y2: 25.4, k: 'rubble' },
+    { x1: 72, y1: 11, x2: 73.4, y2: 12.6, k: 'pillar' }, { x1: 79, y1: 11, x2: 80.4, y2: 12.6, k: 'pillar' },
+    { x1: 72, y1: 28.4, x2: 73.4, y2: 30, k: 'pillar' }, { x1: 79, y1: 28.4, x2: 80.4, y2: 30, k: 'pillar' }
+  ],
+  doors: [{ boss: 'sh_krell', x1: 51.6, y1: 19, x2: 52.6, y2: 23 }, { boss: 'sh_krell', x1: 63.4, y1: 19, x2: 64.4, y2: 23 },
+    { boss: 'boss_varek', x1: 69.4, y1: 19, x2: 70.4, y2: 23 }],
+  entry: { x: 7 * TILE, y: 21 * TILE },
+  exit: { x: 3.6 * TILE, y: 21 * TILE },
+  console: { x: 10.5 * TILE, y: 17.4 * TILE },
+  chest: { x: 35 * TILE, y: 37.6 * TILE },
+  addSpots: [[53.6, 21], [62.4, 21], [58, 13.4]],
+  timbers: [[19.6, 19.1], [27, 9.1], [34, 9.1], [41, 9.1], [49, 19.1], [56, 12.1], [61, 12.1], [67, 19.1], [74, 8.1], [78, 8.1], [6, 16.1], [12, 16.1]],
+  lamps: [[5, 17.2], [14, 17.2], [26, 10.2], [43, 10.2], [33, 33.4], [38, 33.4], [53.4, 13.2], [62.6, 13.2], [71.4, 9.2], [80.6, 9.2], [71.4, 32.4], [80.6, 32.4]],
+  carts: [[18.6, 22.2], [44, 22.2], [31, 37.4]],
+  rubble: [[55.5, 16.4], [61, 28], [54.7, 25.6], [49.6, 30.6], [24.4, 31], [65.6, 13.4]]
+};
+SH.walk = [...Object.values(SH.rooms), ...SH.halls];
+
+// ---------------- GRIMFANG'S DEN (v0.16 · cave, tile coords) ----------------
+// The mouth opens off the north-west Woods. A tunnel drops to a junction: west to the wolf pack, north to the tainted spring,
+// east and down past a side passage to an old trapper's cache, then on to Grimfang's lair.
+export const GD = {
+  rooms: { mouth: { x1: 2, y1: 2, x2: 14, y2: 10 }, pack: { x1: 1, y1: 17, x2: 10, y2: 26 }, spring: { x1: 15, y1: 1, x2: 30, y2: 7 },
+    nook: { x1: 12, y1: 23, x2: 18, y2: 33 }, lair: { x1: 42, y1: 22, x2: 58, y2: 38 } },
+  halls: [{ x1: 9, y1: 9, x2: 13, y2: 18 }, { x1: 9, y1: 14, x2: 31, y2: 18 }, { x1: 3, y1: 14, x2: 10, y2: 18 }, { x1: 21, y1: 6, x2: 25, y2: 15 },
+    { x1: 27, y1: 14, x2: 31, y2: 31 }, { x1: 17, y1: 24, x2: 28, y2: 28 }, { x1: 27, y1: 29, x2: 43, y2: 33 }],
+  blocks: [],
+  entry: { x: 7.5 * TILE, y: 6.4 * TILE },
+  exit: { x: 4.6 * TILE, y: 3.8 * TILE },
+  stash: { x: 14.6 * TILE, y: 31.2 * TILE },
+  stalagmites: [[3.4, 8.8], [12.8, 3.8], [16.2, 6.2], [29, 2.6], [44, 24.4], [56.4, 24.8], [56, 36.6], [43.4, 36.6], [1.8, 25.6], [12.8, 32.6], [30.6, 17.8], [8.6, 25.8]],
+  shrooms: [[10, 24.8], [14.4, 28], [19, 5.6], [28.6, 5.8], [48, 37.2], [56.6, 30], [30.2, 30.8], [11, 16.8], [2.6, 18.6], [46, 23.6]],
+  bones: [[50, 32], [54, 35.4], [45.4, 27], [4.4, 8.6], [8, 24.8], [34, 32.2]]
+};
+GD.walk = [...Object.values(GD.rooms), ...GD.halls];
+// ---------------- SHAFT NINE (v0.18 · Lv 16–18 · Hard 20–22) ----------------
+// Three levels stacked in one map, joined by cage lifts: the Collar (west→east), the Galleries (east→west, Rope-Boss Hagan),
+// the Ninth Level (west→east: the prisoners' cut, then the Auger chamber with Factor Aurel).
+export const SN = {
+  rooms: {
+    landing: { x1: 2, y1: 3, x2: 14, y2: 13 }, guard: { x1: 20, y1: 3, x2: 36, y2: 14 }, carts: { x1: 52, y1: 3, x2: 70, y2: 14 }, liftA: { x1: 80, y1: 3, x2: 92, y2: 13 },
+    vault: { x1: 41, y1: 12.5, x2: 49, y2: 16.5 },
+    liftAb: { x1: 80, y1: 20, x2: 92, y2: 31 }, flood: { x1: 58, y1: 20, x2: 73, y2: 32 }, ledge: { x1: 34, y1: 19.5, x2: 54, y2: 33 }, liftBt: { x1: 14, y1: 20, x2: 26, y2: 31 },
+    liftBb: { x1: 4, y1: 38, x2: 16, y2: 49 }, veins: { x1: 20, y1: 38, x2: 38, y2: 49 }, cut: { x1: 40, y1: 37, x2: 58, y2: 50 }, chamber: { x1: 64, y1: 36.5, x2: 94, y2: 51 }
+  },
+  halls: [{ x1: 13, y1: 6.5, x2: 21, y2: 10 }, { x1: 35, y1: 7, x2: 53, y2: 11 }, { x1: 44, y1: 10, x2: 46, y2: 13 }, { x1: 69, y1: 7, x2: 81, y2: 11 },
+    { x1: 72, y1: 23.5, x2: 81, y2: 27.5 }, { x1: 53, y1: 24, x2: 59, y2: 28 }, { x1: 25, y1: 24, x2: 35, y2: 28 },
+    { x1: 15, y1: 42, x2: 21, y2: 46 }, { x1: 37, y1: 42, x2: 41, y2: 46 }, { x1: 57, y1: 42, x2: 65, y2: 46 }],
+  blocks: [{ x1: 61, y1: 26, x2: 66, y2: 31, k: 'water' }, { x1: 66, y1: 20.5, x2: 71, y2: 23.2, k: 'water' }, { x1: 26, y1: 3, x2: 28.4, y2: 4.4, k: 'crate' },
+    { x1: 66, y1: 3, x2: 68.4, y2: 4.4, k: 'crate' }, { x1: 66.5, y1: 37, x2: 69, y2: 38.4, k: 'crate' }, { x1: 89.5, y1: 49.4, x2: 92, y2: 50.8, k: 'crate' }],
+  doors: [
+    { boss: 'sn_hagan', x1: 54.2, y1: 24, x2: 55.2, y2: 28 }, { boss: 'sn_hagan', x1: 33.0, y1: 24, x2: 34.0, y2: 28 },
+    { boss: 'sn_auger', x1: 63.0, y1: 42, x2: 64.0, y2: 46 }, { boss: 'sn_aurel', x1: 63.0, y1: 42, x2: 64.0, y2: 46 },
+    { k: 'rescue', x1: 39.0, y1: 42, x2: 40.0, y2: 46, gate: () => !!G.snEvent },
+    { k: 'gate', x1: 58.2, y1: 42, x2: 59.2, y2: 46, gate: () => !dgState('shaft_nine').rescued },
+    { k: 'vault', x1: 44, y1: 11.6, x2: 46, y2: 12.4, gate: () => !dgState('shaft_nine').key }
+  ],
+  entry: { x: 8 * TILE, y: 8 * TILE }, exit: { x: 4.6 * TILE, y: 5.4 * TILE }, console: { x: 11.4 * TILE, y: 4.8 * TILE }, chest: { x: 59.6 * TILE, y: 30.6 * TILE },
+  box: { x: 45 * TILE, y: 15.4 * TILE },
+  lifts: [   // the cage lifts between levels: [x, y] of the cage, where it puts you, and what it says
+    { x: 88.5, y: 5.6, to: [88.5, 24.4], text: 'Ride the cage down to the Galleries' }, { x: 88.5, y: 21.8, to: [88.5, 8.2], text: 'Ride the cage up to the Collar' },
+    { x: 18, y: 21.8, to: [10, 42.4], text: 'Ride the cage down to the Ninth Level' }, { x: 10, y: 39.8, to: [18, 24.4], text: 'Ride the cage up to the Galleries' }
+  ],
+  shackles: [[43, 38.4], [47, 38.4], [51, 38.4], [55, 38.4], [45, 49.4], [53, 49.4]],
+  waveSpots: [[42.5, 43.5], [56, 40], [56, 48], [49, 48.6], [49, 39.6]],
+  cellSpots: [[66.5, 40], [66.5, 49.4], [92, 47], [92, 39]],
+  auger: [82, 44], aurel: [90.5, 40], ropeAt: [44, 20.6],
+  lamps: [[6, 3.4], [12, 9], [24, 3.4], [33, 3.4], [56, 3.4], [64, 3.4], [84, 3.4], [91, 9], [84, 20.4], [62, 20.4], [40, 19.9], [50, 19.9], [18, 20.4],
+    [8, 38.4], [24, 38.4], [34, 38.4], [68, 37], [80, 37], [92, 37]],
+  timbers: [[17, 8.2], [38, 9], [50, 9], [74, 9], [76, 25.5], [56, 26], [30, 26], [18, 44], [39, 44], [61, 44]],
+  crates: [[30, 13.2, 1], [60, 13.2, 0], [70, 30.4, 1], [77, 49.6, 0], [72, 49.6, 1], [86, 37.6, 0]],
+  carts: [[57, 12.6], [62, 4.6], [24, 30], [30, 47.6]],
+  coils: [[38, 31.6], [50, 31.6], [36, 21.2]]
+};
+SN.walk = [...Object.values(SN.rooms), ...SN.halls];
+// ---------------- INN INTERIOR (v0.16.1) ----------------
+// Every inn's door opens into this common room (for now they share it); the sign and the barkeep follow state.currentInn.
+export const INN_L = {
+  room: { x1: 1, y1: 3, x2: 25, y2: 15 },
+  bar: { x: 13, y: 5.5 }, keeper: { x: 13, y: 3.95 },
+  tables: [[5, 9.2, 1], [11.5, 11.5, 2], [16.8, 8.8, 3], [21.4, 11.8, 1]],
+  patrons: [[5, 8.35, 'a'], [16.8, 7.95, 'b'], [21.4, 10.95, 'c']],
+  barrels: [[1.7, 14.2], [24.3, 14.2], [20, 4.6]],
+  entry: { x: 13 * TILE, y: 13.1 * TILE },
+  exit: { x: 13 * TILE, y: 14.3 * TILE }
+};
+INN_L.walk = [INN_L.room];
+INN_L.blocks = [{ x1: 7, y1: 3, x2: 19, y2: 5.4 }, { x1: 2, y1: 3, x2: 5.8, y2: 4.4 }, { x1: 21, y1: 3, x2: 25, y2: 5.9 }, { x1: 19.6, y1: 3, x2: 20.4, y2: 4.5 },
+  ...INN_L.tables.map(([x, y]) => ({ x1: x - 1.15, y1: y - 0.55, x2: x + 1.15, y2: y + 0.45 }))];
+export const curInn = () => INNS[state.currentInn] || INNS[state.hearth && state.hearth.bind] || INNS.ironhearth;
+export const innBarkeep = inn => inn.barkeep || inn.keeper;
+export const outerMapId = () => state.mapId === 'inn' ? curInn().map : state.mapId;
+// every walled-in map: what you can stand on, what's solid inside it, and the doors that bar while a boss fights
+export const LAYOUTS = { millward: MD, slagborn_hollow: SH, grimfang_den: GD, inn: INN_L, shaft_nine: SN };
+export const MD_SOLIDS = [{ x: MD.engine.x - 92, y: MD.engine.y - 50, w: 184, h: 46 }, { x: MD.rig.x - 114, y: MD.rig.y - 70, w: 228, h: 70 }]
+  .concat(MD.racks.map(([x, y]) => ({ x: x * TILE - 26, y: y * TILE - 30, w: 52, h: 30 })))
+  .concat(MD.coils.map(([x, y]) => ({ x: x * TILE - 12, y: y * TILE - 18, w: 24, h: 18 })));
+
+// ---------------- ANVIL REACHES (v0.22.4: from src/zones/anvil_reaches.json) ----------------
+// You climb: the Ore Road switchbacks up from Ironhearth's North Gate past Brasshollow (under Anvil Rock) to Station Nine, whose
+// palisade is the only way through the lower cliff band; the terrace road runs west to the smelters, the scrap road east over the
+// Emberrun to the Firstforged graveyard; three climbs lead on up to the Greyspine Foothills and the sealed head of Shaft Nine.
+export const AR_BUILDINGS = zBuildings(ZD_AR);
+export const BH_INN_DOOR = ZSPOT(ZD_AR, 'inn_door');
+export const BH_STORE_DOOR = ZSPOT(ZD_AR, 'store_door');
+export const BH_HEARTH = { ...ZSPOT(ZD_AR, 'hearth'), r: 58 };
+export const BH_WAYSHRINE = { ...ZSPOT(ZD_AR, 'wayshrine'), r: 30, map: 'anvil_reaches', name: 'Brasshollow Wayshrine' };
+export const AR_ENTRY = ZSPOT(ZD_AR, 'in_ih');
+export const AR_EXIT = ZSPOT(ZD_AR, 'gate_ih');
+export const AR_LAMPS = ZPTS(ZD_AR.lamps);
+export const AR_SMELTERS = ZPTS(ZD_AR.lists.smelters);
+export const AR_SCRAPS = ZPTS(ZD_AR.lists.scraps);
+export const AR_POOLS = ZD_AR.lists.pools;
+export const AR_STATION = (([x1, y1, x2, y2]) => ({ x1, y1, x2, y2 }))(ZD_AR.lists.station);
+export const AR_HEADFRAME = ZSPOT(ZD_AR, 'headframe');
+export const AR_SHAFT = ZSPOT(ZD_AR, 'shaft');
+export const AR_ANVILROCK = ZSPOT(ZD_AR, 'anvilrock');
+export const AR_TREES = ZD_AR.trees.map(([tx, ty, r, snow]) => ({ x: tx * TILE, y: ty * TILE, r, snow: !!snow }));
+export const AR_SOLIDS = zoneSolids(ZD_AR, AR_BUILDINGS)   // cliffs, palisade and the Emberrun are solid in the grid
+  .concat(AR_SMELTERS.map(p => ({ x: p.x - 26, y: p.y - 22, w: 52, h: 22 })))
+  .concat([{ x: AR_HEADFRAME.x - 36, y: AR_HEADFRAME.y - 20, w: 72, h: 20 }, { x: AR_SHAFT.x - 38, y: AR_SHAFT.y - 22, w: 76, h: 22 },
+    { x: AR_ANVILROCK.x - 64, y: AR_ANVILROCK.y - 34, w: 128, h: 30 }]);
+export const northGateOpen = () => !!state.quests.completed.tv9_nine;
+// v0.22 remap: Ironhearth's South Gate (Vale Road to Thornmere) opens once you have reached the Reeve (The Mill-Race Road turned in)
+export const southGateOpen = () => !!state.quests.completed.tv1_slide;
+export const AR_TOUGH = { hp: 3.2, dmg: 1.45, rareHp: 1.75 };   // Anvil Reaches enemies vs the base formula (rares: on top of their usual double health)
+
+// ---------------- ASHEN QUARRY (v0.22.5: from src/zones/ashen_quarry.json) ----------------
+// Shared ground east of Thornmere where the three cartels and the Halcyon Compact race for the last deposits. A terraced open
+// pit ringed by the Rim Road: Ashwatch (the Open Hearth militia outpost) on the north-west rim, the rim works along the west,
+// the Halcyon Expedition Camp on the east rim. Wall bands cut the pit into the upper bench, the lower bench and the Ash Pit
+// floor around the Fallow lake, where the Plaugist live and the Assay House keeps its vault. Two ramp routes switch back down:
+// from the north-west (west bench, then onto the floor from the south) and from the camp (north-east, onto the floor from the east).
+export const ZRECT = ([x1, y1, x2, y2]) => ({ x1, y1, x2, y2 });
+export const AQ_FORT = ZRECT(ZD_AQ.lists.fort);
+export const AQ_CAMP = ZRECT(ZD_AQ.lists.camp);
+export const AQ_BUILDINGS = zBuildings(ZD_AQ);
+export const AQ_INN_DOOR = ZSPOT(ZD_AQ, 'inn_door');
+export const AQ_STORE_DOOR = ZSPOT(ZD_AQ, 'store_door');
+export const AQ_HEARTH = { ...ZSPOT(ZD_AQ, 'hearth'), r: 58 };
+export const AQ_WAYSHRINE = { ...ZSPOT(ZD_AQ, 'wayshrine'), r: 30, map: 'ashen_quarry', name: 'Ashwatch Wayshrine' };
+export const AQ_ENTRY = ZSPOT(ZD_AQ, 'in_tv');
+export const AQ_EXIT = ZSPOT(ZD_AQ, 'gate_tv');
+export const AQ_VAULT = ZSPOT(ZD_AQ, 'vault');
+export const AQ_LAKE = (([x, y, rx, ry]) => ({ x: x * TILE, y: y * TILE, rx: rx * TILE, ry: ry * TILE }))(ZD_AQ.lists.lake);   // Fallow sludge: solid in the grid
+export const AQ_POOLS = ZD_AQ.lists.pools;   // little sludge pools (walkable, just grim)
+export const AQ_LAMPS = ZPTS(ZD_AQ.lamps);
+export const AQ_SOLIDS = zoneSolids(ZD_AQ, AQ_BUILDINGS);   // wall bands, palisade, cliffs and the lake are solid in the grid
+export const AQ_TOUGH = { hp: 3.9, dmg: 1.7, rareHp: 1.6 };   // a notch above the Reaches
+
+export const RR_INN_DOOR = ZSPOT(ZD_WW, 'lodge_door');
+export const WW_DEN_ROCK = { x: (ZD_WW.spots.den_mouth[0] - 4.8) * TILE, y: (ZD_WW.spots.den_mouth[1] - 4.4) * TILE, w: 9.6 * TILE, h: 3.8 * TILE };   // the outcrop over Grimfang's Den   // v0.16: the outcrop over Grimfang's Den
+export const SOLIDS = {
+  ironhearth: zoneSolids(ZD_IH, IH_BUILDINGS),   // walls and the river are solid in the grid
+  whispering_woods: zoneSolids(ZD_WW, WW_BUILDINGS).concat([WW_DEN_ROCK]),
+  slagborn_hollow: [], grimfang_den: [], inn: [], shaft_nine: [],
+  millward: MD_SOLIDS,
+  anvil_reaches: AR_SOLIDS,
+  ashen_quarry: AQ_SOLIDS,
+  thornmere: zoneSolids(ZD_TV, TV_BUILDINGS)   // water is solid in the grid
+    .concat(TV_PYLONS.map(p => ({ x: p.x - 14, y: p.y - 10, w: 28, h: 10 })))
+    .concat([[TV_MILITIA.x1, TV_MILITIA.y1, TV_MILITIA.x2, TV_MILITIA.y1], [TV_MILITIA.x1, TV_MILITIA.y2, TV_MILITIA.x2, TV_MILITIA.y2], [TV_MILITIA.x2, TV_MILITIA.y1, TV_MILITIA.x2, TV_MILITIA.y2],
+      [TV_MILITIA.x1, TV_MILITIA.y1, TV_MILITIA.x1, TV_MILITIA.y1 + 2.6], [TV_MILITIA.x1, TV_MILITIA.y1 + 5.4, TV_MILITIA.x1, TV_MILITIA.y2]].map(([a, b, c2, d]) => ({ x: a * TILE - 3, y: b * TILE - 8, w: (c2 - a) * TILE + 6, h: (d - b) * TILE + 10 }))),
+  hearthgate: zoneSolids(ZD_HG, HG_BUILDINGS).concat([{ x: HG_TRAIN.x, y: HG_TRAIN.y + 30, w: HG_TRAIN.w, h: HG_TRAIN.h - 30 }])
+};
+export const INNS = {
+  // band = local talent level range (hires never exceed its top, nor your level); mix = odds of Green/Seasoned/Veteran/Elite
+  ironhearth:   { id: 'ironhearth',   name: 'The Banked Ember', map: 'ironhearth',       door: IH_INN_DOOR, keeper: 'Innkeep Bramwell', band: [1, 20], mix: [15, 40, 30, 15], blurb: 'The capital draws the best blades in Kaldera.' },
+  hearthgate:   { id: 'hearthgate', name: 'The Coal-Lamp Canteen', map: 'hearthgate', door: HG_INN_DOOR, keeper: 'Matron Hesk', barkeep: 'Pell, Canteen Cook', band: [1, 4], mix: [55, 40, 5, 0], blurb: 'Rail hands and farm kids looking for their first job.' },
+  rangers_rest: { id: 'rangers_rest', name: "Ranger's Rest Lodge", map: 'whispering_woods', door: RR_INN_DOOR, keeper: 'Warden Ilse', barkeep: 'Corin, Lodge Cook', band: [1, 7], mix: [35, 45, 18, 2], blurb: 'Woodsfolk and wardens between patrols.' },
+  thornmere:    { id: 'thornmere', name: 'The Millrace Inn', map: 'thornmere', door: TV_INN_DOOR, keeper: 'Widow Fenn', band: [6, 12], mix: [25, 45, 24, 6], blurb: 'Vale militia and caravan guards, hardened by the Grid.' },
+  ashwatch:     { id: 'ashwatch', name: 'The Picket', map: 'ashen_quarry', door: AQ_INN_DOOR, keeper: 'Sergeant-Cook Hallam', band: [12, 18], mix: [8, 38, 40, 14], blurb: 'Militia off watch, quarry hands between shifts and the odd Hajat caravan guard. Hardy, and they know the benches.' },
+  brasshollow:  { id: 'brasshollow', name: 'The Paid-Up Pick', map: 'anvil_reaches', door: BH_INN_DOOR, keeper: 'Innkeep Dorrit Vane', band: [10, 17], mix: [15, 42, 33, 10], blurb: 'Free miners and Open Hearth smiths who know every switchback on the mountain.' }
+};
+
+// Hand-lit Waystones along Lamplight Road
+export const WW_WAYSTONES = ZPTS(ZD_WW.waystones.at);
+// v0.22.2: the Woods' trees come from the zone file (dense in the Deepwood and round the den, thin in the meadows)
+export const WW_TREES = ZD_WW.trees.map(([tx, ty, r]) => ({ x: tx * TILE, y: ty * TILE, r }));
+
+export const WW_CAMPFIRE   = { ...ZSPOT(ZD_WW, 'campfire'), r: 58 };
+export const WW_DEN_MOUTH  = ZSPOT(ZD_WW, 'den_mouth');   // the cave mouth into Grimfang's Den
+export const WW_WAYSHRINE  = { ...ZSPOT(ZD_WW, 'wayshrine'), r: 30, map: 'whispering_woods', name: "Ranger's Rest Wayshrine" };
+
+// Portals / Zone Transitions
+export const PORTALS = [
+  { id: 'ih_to_ww', map: 'ironhearth',       x: ZSPOT(ZD_IH, 'gate_west').x, y: ZSPOT(ZD_IH, 'gate_west').y, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_ih').x, toY: ZSPOT(ZD_WW, 'in_ih').y, label: '[E / A] Exit Gatewall to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
+  { id: 'ww_to_ih', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'gate_ih').x, y: ZSPOT(ZD_WW, 'gate_ih').y, r: 36, toMap: 'ironhearth',       toX: ZSPOT(ZD_IH, 'in_west').x, toY: ZSPOT(ZD_IH, 'in_west').y, label: '[E / A] Enter Ironhearth Gatewall',         pill: '[E / A] Ironhearth',       icon: '🏰' },
+  { id: 'ww_to_sh', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'hollow_door').x, y: ZSPOT(ZD_WW, 'hollow_door').y, r: 36, toMap: 'slagborn_hollow',  toX: SH.entry.x, toY: SH.entry.y, label: '[E / A] Enter Slagborn Hollow (Lv 6–8)',    pill: '[E / A] Slagborn Hollow',  icon: '⛏️' },
+  { id: 'ih_to_hg', map: 'ironhearth',       x: ZSPOT(ZD_IH, 'gate_east').x, y: ZSPOT(ZD_IH, 'gate_east').y, r: 36, toMap: 'hearthgate',       toX: ZSPOT(ZD_HG, 'in_west').x, toY: ZSPOT(ZD_HG, 'in_west').y, label: '[E / A] East Gate to Hearthgate Rail Yard',  pill: '[E / A] Rail Yard', icon: '🚂' },
+  { id: 'hg_to_ih', map: 'hearthgate',       x: ZSPOT(ZD_HG, 'gate_west').x, y: ZSPOT(ZD_HG, 'gate_west').y, r: 36, toMap: 'ironhearth',       toX: ZSPOT(ZD_IH, 'in_east').x, toY: ZSPOT(ZD_IH, 'in_east').y, label: '[E / A] Enter Ironhearth (East Gate)',      pill: '[E / A] Ironhearth', icon: '🏰' },
+  { id: 'ww_to_tv', map: 'whispering_woods', x: ZSPOT(ZD_WW, 'gate_tv').x, y: ZSPOT(ZD_WW, 'gate_tv').y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_ww').x, toY: ZSPOT(ZD_TV, 'in_ww').y, label: '[E / A] Take the vale road to Thornmere Vale (Lv 7–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
+    locked: () => !slideClear(), lockedLabel: 'Rockslide: the vale road is blocked', lockedMsg: '🪨 The rockslide still blocks the vale road. Lamplighter Tessa at Ranger’s Rest knows who’s clearing it.' },
+  { id: 'tv_to_ww', map: 'thornmere',        x: ZSPOT(ZD_TV, 'gate_ww').x, y: ZSPOT(ZD_TV, 'gate_ww').y, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_tv').x, toY: ZSPOT(ZD_WW, 'in_tv').y, label: '[E / A] North to Whispering Woods', pill: '[E / A] Whispering Woods', icon: '🌲' },
+  { id: 'sh_to_ww', map: 'slagborn_hollow',  x: SH.exit.x, y: SH.exit.y, r: 36, toMap: 'whispering_woods', toX: ZSPOT(ZD_WW, 'in_hollow').x, toY: ZSPOT(ZD_WW, 'in_hollow').y, label: '[E / A] Exit to Cinder Run',                pill: '[E / A] Exit Shaft',       icon: '🚪' },
+  { id: 'tv_to_md', map: 'thornmere', x: ZSPOT(ZD_TV, 'chute').x, y: ZSPOT(ZD_TV, 'chute').y, r: 30, toMap: 'millward', toX: MD.entry.x, toY: MD.entry.y, label: '[E / A] Drop down the coal chute: Millward Depot (Lv 10–12 · party of 3)', pill: '[E / A] Coal Chute', icon: '⛏️', dungeon: true,
+    locked: () => !state.quests.completed.tv7_depot, lockedLabel: 'Coal chute: jammed solid', lockedMsg: '⛏️ The coal chute is jammed with clinker. Reeve Maddock wants you to look at the depot doors first, then find Signalman Osk.' },
+  { id: 'md_to_tv', map: 'millward', x: MD.chute.x, y: MD.chute.y + 14, r: 34, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_chute').x, toY: ZSPOT(ZD_TV, 'in_chute').y, label: '[E / A] Climb the chute back to Millward Yard', pill: '[E / A] Climb Out', icon: '🪜' },
+  // v0.16 Grimfang's Den is a cave now
+  { id: 'ww_to_gd', map: 'whispering_woods', x: WW_DEN_MOUTH.x, y: WW_DEN_MOUTH.y + 6, r: 30, toMap: 'grimfang_den', toX: GD.entry.x, toY: GD.entry.y, label: "[E / A] Enter Grimfang's Den (Lv 4–5 cave)", pill: '[E / A] Enter Den', icon: '🕳️' },
+  { id: 'gd_to_ww', map: 'grimfang_den', x: GD.exit.x, y: GD.exit.y, r: 34, toMap: 'whispering_woods', toX: WW_DEN_MOUTH.x, toY: WW_DEN_MOUTH.y + 1.6 * TILE, label: '[E / A] Climb out to the Whispering Woods', pill: '[E / A] Leave Den', icon: '🌲' },
+  // v0.14 Anvil Reaches: the North Gate at the top of Ironhearth's alley
+  { id: 'ih_to_ar', map: 'ironhearth', x: ZSPOT(ZD_IH, 'gate_north').x, y: ZSPOT(ZD_IH, 'gate_north').y, r: 36, toMap: 'anvil_reaches', toX: AR_ENTRY.x, toY: AR_ENTRY.y, label: '[E / A] North Gate: the Ore Road to the Anvil Reaches (Lv 12–17)', pill: '[E / A] Anvil Reaches', icon: '⛰️',
+    locked: () => !northGateOpen(), lockedLabel: 'North Gate: barred by the Gatewall watch', lockedMsg: '🚧 The North Gate stays barred. The watch opens it for nobody without the Reeve of Thornmere’s word, and he wants Millward dealt with first.' },
+  // v0.18 Shaft Nine: the cage lift runs once the chain is cut
+  { id: 'ar_to_sn', map: 'anvil_reaches', x: AR_SHAFT.x, y: AR_SHAFT.y + 48, r: 30, toMap: 'shaft_nine', toX: SN.entry.x, toY: SN.entry.y, label: '[E / A] Ride the cage lift down Shaft Nine (Lv 16–18 · party of 3)', pill: '[E / A] Cage Lift', icon: '⛓️',
+    locked: () => !snLiftOpen(), lockedLabel: 'Cage lift: chained shut', lockedMsg: '⛓️ Cartel chain and a Deepvein seal hold the cage. Forewoman Hild Torin in Brasshollow is working on it.' },
+  { id: 'sn_to_ar', map: 'shaft_nine', x: SN.exit.x, y: SN.exit.y + 20, r: 34, toMap: 'anvil_reaches', toX: AR_SHAFT.x, toY: AR_SHAFT.y + 74, label: '[E / A] Ride the cage up to the shaft head', pill: '[E / A] Surface', icon: '⛓️' },
+  // v0.22.1 the South Gate and the Vale Road: barred until the Reeve has your word (The Mill-Race Road turned in)
+  { id: 'ih_to_tv', map: 'ironhearth', x: ZSPOT(ZD_IH, 'gate_south').x, y: ZSPOT(ZD_IH, 'gate_south').y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_ih').x, toY: ZSPOT(ZD_TV, 'in_ih').y, label: '[E / A] South Gate: the Vale Road to Thornmere Vale (Lv 6–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
+    locked: () => !southGateOpen(), lockedLabel: 'South Gate: barred', lockedMsg: '🚧 The South Gate stays barred until the Reeve of Thornmere sends word. Marshal Thorne will point you the long way round, through the Woods.' },
+  { id: 'tv_to_ih', map: 'thornmere', x: TV_FROM_IH.x, y: TV_FROM_IH.y, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_south').x, toY: ZSPOT(ZD_IH, 'in_south').y, label: '[E / A] North up the Vale Road to Ironhearth (South Gate)', pill: '[E / A] Ironhearth', icon: '🏰',
+    locked: () => !southGateOpen(), lockedLabel: 'Vale Road: the South Gate is barred', lockedMsg: '🚧 Ironhearth’s South Gate is barred from the inside. The Reeve can send word to open it.' },
+  { id: 'tv_to_aq', map: 'thornmere', x: ZSPOT(ZD_TV, 'gate_aq').x, y: ZSPOT(ZD_TV, 'gate_aq').y, r: 36, toMap: 'ashen_quarry', toX: AQ_ENTRY.x, toY: AQ_ENTRY.y, label: '[E / A] East along the ridge road: Ashen Quarry (Lv 15–18)', pill: '[E / A] Ashen Quarry', icon: '⛰️' },
+  { id: 'aq_to_tv', map: 'ashen_quarry', x: AQ_EXIT.x, y: AQ_EXIT.y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_aq').x, toY: ZSPOT(ZD_TV, 'in_aq').y, label: '[E / A] West to Thornmere Vale', pill: '[E / A] Thornmere Vale', icon: '🌾' },
+  { id: 'ar_to_ih', map: 'anvil_reaches', x: AR_EXIT.x, y: AR_EXIT.y, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_north').x, toY: ZSPOT(ZD_IH, 'in_north').y, label: '[E / A] South through the North Gate to Ironhearth', pill: '[E / A] Ironhearth', icon: '🏰' }
+];
+
+
+// ---------------- TREES (v0.13.1) ----------------
+// Each tree: sprite (small/large) and a scale, so the woods mix saplings and old giants (about 1.2–2.3 characters tall).
+// The trunk is solid; the canopy is drawn in depth order, so walking north of a tree puts you behind its leaves.
+export const TREE_SETS = { whispering_woods: WW_TREES, thornmere: TV_TREES, ironhearth: IH_GARDEN_TREES, anvil_reaches: AR_TREES };
+(function sizeTrees() {
+  for (const k in TREE_SETS) TREE_SETS[k].forEach(t => {
+    const h = Math.abs(Math.sin(t.x * 12.9898 + t.y * 78.233) * 43758.5453) % 1;
+    t.big = k !== 'ironhearth' && (t.r || 22) >= 27;
+    t.s = t.big ? 2.4 + h * 1.1 : 2.1 + h * 0.8;
+    if (k === 'anvil_reaches') { t.pine = true; t.s = t.big ? 2.0 + h * 0.8 : 1.9 + h * 0.7; }   // pines: tall and narrow
+    t.base = t.y + 24;
+  });
+})();
+export const SOLIDS_BASE = {};
+
+// Deepvein Shift Ledger (spawns in Slagborn Hollow after Foreman Varek falls)
+export const SHIFT_LEDGER = { map: 'slagborn_hollow', x: 80.6 * TILE, y: 16 * TILE, r: 28 };
