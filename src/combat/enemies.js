@@ -2,7 +2,7 @@
 import * as Sfx from '../sfx.js';
 import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
-import { LAYOUTS } from '../world/maps.js';
+import { LAYOUTS, MAPS } from '../world/maps.js';
 import { dist, enemyById, getMapEnemies, getPlayer, spawnText } from '../core/helpers.js';
 import { rnd } from '../party/party.js';
 import { addFx, burst, ring, shake } from '../render/fx.js';
@@ -97,7 +97,7 @@ export function updateEnemy(e, dt) {
 
   if (!e.inCombat) {
     // Only HOSTILE (Red) mobs aggro on proximity (~4.5 tiles = 144px)
-    if (e.disposition === 'hostile' && !devOn('ghost') && !(e.calm > 0)) {
+    if (e.disposition === 'hostile' && !devOn('ghost') && !(e.calm > 0) && !(state.level - e.level >= 5 && !MAPS[e.map].dungeon)) {   // v0.25: anything 5+ levels below you leaves you alone (not in dungeons)
       const aggroR = e.tier === 'boss' ? 200 : 144;
       for (const m of state.party) {
         const hid = m.id === 'main' && state.stealth, r = hid ? (e.tier === 'boss' ? 52 : 38) : aggroR;

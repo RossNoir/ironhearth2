@@ -430,3 +430,10 @@ Each file starts with a one-line comment saying what it holds. The game is ES mo
 ## v0.24.1 Music fixes
 - Every song key a map asks for must be in `TRACKS` (src/music.js), or `play()` returns before it can fall back: Shaft Nine and the Assay Vault were silent. Added `dungeon_shaft_nine` (→ Anvil Reaches → Ironhearth), `dungeon_assay_vault` (→ Ashen Quarry), `dungeon_grimfang` (Grimfang's Den's own song, → the Woods) and `inn`.
 - Inns have their own song: `playZoneMusic` plays `inn` inside any inn, falling back to the song of the zone outside (`Music.play(key, ms, fb)` takes a one-off fallback). docs/MUSIC.md lists every file and what plays until it exists.
+
+## v0.25.0 Difficulty
+- **Open-world rules** (`applyWorldRules` in world/spawn.js, run after spawning; dungeons are untouched): enemies on the open maps (Woods, Thornmere, Reaches, Quarry, Grimfang's Den; not the Hearthgate tutorial) get `OW_HP(lv) = 3.0 + 0.05·lv` × health (rares ×0.7 of that) and `OW_DMG` 1.1 × damage, and `xpK` = `OW_XP` 1.6 (kills take ~4× as long). Measured with solo fights (a person pressing a button about every 0.7 s, white/green gear at level): a same-level enemy lasts ~6–16 s and costs ~15–45% health; two at once is dangerous without a potion or a hire.
+- **Hostility:** any Lv 5+ enemy is hostile unless its kind is scenery (`PASSIVE_KINDS`: boars, mire-boars, crag rams, ash goats, rats, dummies) or it carries `questNeutral`. An enemy 5+ levels below you won't aggro (open world only; `MAPS[map].dungeon` maps excepted).
+- **Fringe packs** (`scatterFringe`, `FRINGE`): packs of 1–3 local beasts in the outer 20% of each open map, away from roads, towns, NPCs, portals and other camps; level from the nearest camps. Woods +19, Thornmere +18, Reaches +14, Quarry +9.
+- **Abilities over 1–20:** `SKILL_UNLOCK` now unlocks at 1/2/4/7/11/15 per class (was all by 8); `RANK_LEVELS` 8/13/18 (was 12/16/20). Characters keep what they already learned.
+- Note for testing: wayfarers (bot players) on a map will join fights; clear `state.wf[map]` for clean measurements.

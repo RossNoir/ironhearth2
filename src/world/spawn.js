@@ -88,6 +88,72 @@ export function settleTrees() {
   }
 }
 
+// ---- v0.25 difficulty: rules every open-world enemy follows (dungeons are tuned on their own) ----
+// Toughness: open-world enemies take about 3x the hits (a little more each level) and hit 10% harder than v0.24's. Measured with solo fights:
+// a same-level enemy now lasts ~6–16 s with skills and costs ~15–45% health; two at once is a real fight. Rares get a bit less of the HP boost.
+export const OW_HP = lv => 3.0 + 0.05 * lv, OW_DMG = 1.1, OW_XP = 1.6;   // OW_XP: open-world kills give more XP, since each takes ~4x as long
+// Scenery animals: they graze until you hit them. Everything else of Lv 5+ attacks on sight unless its quest line says otherwise (e.questNeutral).
+export const PASSIVE_KINDS = new Set(['boar', 'mireboar', 'cragram', 'ashgoat', 'rat', 'dummy']);
+const OPEN_MAPS = new Set(['hearthgate', 'whispering_woods', 'thornmere', 'anvil_reaches', 'ashen_quarry', 'grimfang_den']);
+export function applyWorldRules() {
+  for (const e of state.enemies) {
+    if (!OPEN_MAPS.has(e.map) || e._ow) continue;
+    e._ow = true;
+    if (e.disposition === 'neutral' && e.level >= 5 && !PASSIVE_KINDS.has(e.kind) && !e.questNeutral) e.disposition = 'hostile';
+    if (e.kind === 'dummy' || e.map === 'hearthgate') continue;   // the rail yard is the tutorial: left as it was
+    e.maxHp = e.hp = Math.round(e.maxHp * OW_HP(e.level) * (e.tier === 'rare' ? 0.7 : 1)); e.damage = Math.round(e.damage * OW_DMG); e.xpK = OW_XP;
+  }
+}
+// The edges of each map: packs of the zone's own beasts out where nothing else is. Their level comes from the enemies nearest them.
+const FRINGE = {
+  whispering_woods: { packs: 13, kinds: [['Forest Wolf', 'wolf', 'sprite_wolf'], ['Forest Boar', 'boar', 'sprite_boar']] },
+  thornmere: { packs: 12, kinds: [['Briar Wolf', 'briarwolf', 'sprite_wolf_briar'], ['Seep-Mire Boar', 'mireboar', 'sprite_boar_mire']] },
+  anvil_reaches: { packs: 9, kinds: [['Slag Hound', 'slaghound', 'sprite_slaghound'], ['Greyspine Stalker', 'stalker', 'sprite_stalker'], ['Crag Ram', 'cragram', 'sprite_cragram']] },
+  ashen_quarry: { packs: 6, kinds: [['Ash Vulture', 'vulture', 'sprite_aq_vulture'], ['Ash Goat', 'ashgoat', 'sprite_cragram']] }
+};
+function scatterFringe() {
+  for (const map in FRINGE) {
+    const F = NODE_FIELDS[map], R = FRINGE[map], M = MAPS[map], solids = SOLIDS_BASE[map] || SOLIDS[map] || [];
+    let sd = 7; for (const ch of map) sd = (sd * 37 + ch.charCodeAt(0)) >>> 0;
+    const rand = () => { sd = (sd + 0x6D2B79F5) >>> 0; let t = sd; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const zg = zoneGrid(map), zs = (x, y) => Zone.solidAt(zg, x, y) || Zone.waterAt(zg, x, y);
+    const solidAt = (x, y, pad = 0) => { const fy = y + 14; if (zg && (zs(x - pad, fy) || zs(x + pad, fy) || zs(x, fy - pad) || zs(x, fy + pad))) return true; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
+    const nearRoad = (x, y) => zg && [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => Zone.roadAt(zg, x + dx * TILE, y + dy * TILE));
+    const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / TILE) * cols + Math.floor(s0.x / TILE)];
+    seen[q[0]] = 1;
+    while (q.length) { const k = q.pop(), x = k % cols, y = (k - x) / cols;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = ny * cols + nx;
+        if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1 || seen[nk] || solidAt((nx + 0.5) * TILE, (ny + 0.5) * TILE)) continue; seen[nk] = 1; q.push(nk); } }
+    const noZones = M.subzones.filter(z => F.no.includes(z.id) || /town|crossing|rest|station|outpost|hollow|fort|camp/i.test(z.id + ' ' + z.name));
+    const pts = [...QUEST_GIVERS.filter(n => n.map === map), ...WORLD_OBJECTS.filter(o => o.map === map), ...PORTALS.filter(p => p.map === map),
+      ...Object.values(INNS).filter(i => i.map === map).map(i => i.door), ...VENDORS.filter(v => v.map === map).map(v => v.door)].filter(Boolean);
+    const locals = state.enemies.filter(e => e.map === map && e.tier === 'normal');
+    const fringe = (tx, ty) => Math.min(tx, cols - tx) < cols * 0.2 || Math.min(ty, rows - ty) < rows * 0.2;
+    const ok = (x, y) => { const tx = x / TILE, ty = y / TILE;
+      if (tx < 3 || ty < 3 || tx > cols - 3 || ty > rows - 3 || !seen[Math.floor(ty) * cols + Math.floor(tx)] || solidAt(x, y, 10) || nearRoad(x, y)) return false;
+      if (noZones.some(z => x > z.x1 - 3 * TILE && x < z.x2 + 3 * TILE && y > z.y1 - 3 * TILE && y < z.y2 + 3 * TILE)) return false;
+      if (pts.some(p => Math.hypot(p.x - x, p.y - y) < 5 * TILE)) return false;
+      return !state.enemies.some(e => e.map === map && Math.hypot(e.homeX - x, e.homeY - y) < (e.fringe ? 40 : 4 * TILE)); };
+    let made = 0, n = 0;
+    for (let tries = 0; tries < 4000 && made < R.packs; tries++) {
+      const tx = 3 + rand() * (cols - 6), ty = 3 + rand() * (rows - 6), x = tx * TILE, y = ty * TILE;
+      if (!fringe(tx, ty) || !ok(x, y)) continue;
+      if (state.enemies.some(e => e.fringe && e.map === map && Math.hypot(e.homeX - x, e.homeY - y) < 11 * TILE)) continue;   // packs spread out
+      const near = locals.map(e => [Math.hypot(e.homeX - x, e.homeY - y), e.level]).sort((a, b) => a[0] - b[0]).slice(0, 3).map(a => a[1]).sort((a, b) => a - b);
+      const lv = near.length ? near[1 < near.length ? 1 : 0] : 5;
+      const [name, kind, sprite] = R.kinds[made % R.kinds.length], size = 2 + (rand() < 0.4 ? 1 : 0);
+      for (let i = 0; i < size; i++) {
+        const a = rand() * Math.PI * 2, px = x + Math.cos(a) * (i ? 44 : 0), py = y + Math.sin(a) * (i ? 34 : 0);
+        if (i && !ok(px, py)) continue;
+        const e = makeEnemy(`${map}_fringe_${n++}`, map, name, kind, sprite, lv + (rand() < 0.3 ? 1 : 0), px / TILE, py / TILE, 'normal', 'neutral');
+        if (kind === 'vulture') { e.fast = true; e.maxHp = e.hp = Math.round(e.maxHp * 0.8); }
+        e.fringe = true; state.enemies.push(e);
+      }
+      made++;
+    }
+  }
+}
+
 export function makeEnemy(id, map, name, kind, spriteKey, level, tx, ty, tier, disposition) {
   const hpMult = tier === 'boss' ? 8.0 : tier === 'rare' ? 3.5 : 1;
   const dmgMult = tier === 'boss' ? 1.9 : tier === 'rare' ? 1.4 : 1;
@@ -219,6 +285,7 @@ export function spawnWorldEntities() {
     { map: 'millward', tx: 20.4, ty: 30.6, type: 'ore', name: 'Deepvein Silver' }, { map: 'millward', tx: 114, ty: 36, type: 'ore', name: 'Deepvein Silver' },
     { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }
   ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0, questOnly: !!n.questOnly }));
+  scatterFringe(); applyWorldRules();   // v0.25
   scatterNodes();
   spawnDepot(); spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine'); spawnDungeon('assay_vault');
   settleTrees();

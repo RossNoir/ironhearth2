@@ -43,8 +43,9 @@ export function createMember(cls, x, y, extra = {}) {
 }
 // ==================== ABILITIES (trainer) & TALENTS ====================
 // Hotbar slot -> level it becomes trainable. Two abilities at Lv 1 so every class can solo; interrupts at Lv 4.
-export const SKILL_UNLOCK = { vanguard: [1, 4, 6, 1, 2, 8], arcanist: [1, 4, 1, 6, 2, 8], mender: [1, 4, 1, 6, 2, 8], ranger: [1, 4, 1, 6, 2, 8], con: [1, 1, 2, 6, 2, 8] };
-export const RANK_LEVELS = [12, 16, 20];                        // Rank 2/3/4 (each +20% effect)
+// v0.25: abilities spread over 1–20 (were all in by Lv 8). Order per class: the core attack first, the interrupt around 4–7, the big cooldown at 15.
+export const SKILL_UNLOCK = { vanguard: [1, 7, 15, 2, 4, 11], arcanist: [1, 7, 2, 11, 4, 15], mender: [1, 4, 1, 11, 7, 15], ranger: [1, 2, 4, 11, 7, 15], con: [1, 1, 2, 11, 7, 15] };
+export const RANK_LEVELS = [8, 13, 18];   // v0.25 (was 12/16/20)                        // Rank 2/3/4 (each +20% effect)
 export const maxRankAt = lv => 1 + RANK_LEVELS.filter(r => r <= lv).length;
 export const trainCost = lv => Math.max(1, Math.round(1.5 * lv * lv));
 export function skillRank(m, i) {

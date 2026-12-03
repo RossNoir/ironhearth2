@@ -93,7 +93,7 @@ export function handleEnemyDeath(enemy) {
   }
 
   // Level-difference XP scaling (grey mobs give little), then the Options XP rate
-  let baseXp = mobXp(enemy.level) * (enemy.tier === 'boss' ? 6 : enemy.tier === 'rare' ? 3 : 1);
+  let baseXp = mobXp(enemy.level) * (enemy.tier === 'boss' ? 6 : enemy.tier === 'rare' ? 3 : 1) * (enemy.xpK || 1);   // v0.25 open-world kills: xpK
   const lvDiff = enemy.level - state.level;
   const scale = lvDiff < 0 ? Math.max(0.2, 1 + lvDiff * 0.2) : Math.min(1.3, 1 + lvDiff * 0.1);
   const xpGot = gainXp(Math.max(5, Math.round(baseXp * scale)), true);
