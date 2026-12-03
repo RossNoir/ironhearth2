@@ -5,6 +5,7 @@ import ZD_HG from '../zones/hearthgate.json';
 import ZD_TV from '../zones/thornmere.json';
 import ZD_AQ from '../zones/ashen_quarry.json';
 import ZD_AR from '../zones/anvil_reaches.json';
+import ZD_DB from '../zones/drowned_basin.json';
 import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { ZSPOT } from '../world/maps.js';
@@ -149,6 +150,25 @@ export const QUEST_GIVERS = [
     x: ZSPOT(ZD_AR, 'durra').x, y: ZSPOT(ZD_AR, 'durra').y, kind: 'npc', prof: 'mining', idleLine: 'Slagsteel is what you get when the smelters run too hot. The cartel calls it waste. I call it the best blade metal in Kaldera.' },
   { id: 'maelis', map: 'anvil_reaches', name: 'Forge-Sister Maelis', title: 'Brasshollow · Essence & Hearthwright', assetKey: 'npc_maelis', icon: '🔮', color: '#c084fc', accent: '#6a241c',
     x: ZSPOT(ZD_AR, 'maelis').x, y: ZSPOT(ZD_AR, 'maelis').y, kind: 'npc', prof: 'essence', idleLine: 'A forge mote is a hearth’s spark that forgot to go out. They gather where the smelters breathe.' },
+  // v0.26 Drowned Basin: Reedwatch Camp (the flooded-out of Sallow and the Tamar caravans), and Lowmark (Open Hearth)
+  { id: 'odile', map: 'drowned_basin', name: 'Reeve Odile Fenn', title: 'Reedwatch Camp · The Flooded-Out', assetKey: 'npc_db_odile', icon: '📒', color: '#fde68a', accent: '#5a6a5e',
+    x: ZSPOT(ZD_DB, 'odile').x, y: ZSPOT(ZD_DB, 'odile').y, kind: 'npc', idleLine: 'Four hundred people, nine punts, one campfire and a ledger with every name in it. We count every night.' },
+  { id: 'pell', map: 'drowned_basin', name: 'Old Pell', title: 'Reedwatch · Fisher & Eel-Trapper', assetKey: 'npc_db_pell', icon: '🎣', color: '#bae6fd', accent: '#6a5a3a',
+    x: ZSPOT(ZD_DB, 'pell').x, y: ZSPOT(ZD_DB, 'pell').y, kind: 'npc', get idleLine() { return state.quests.completed.db_snapjaw ? 'Slept the whole night through. First time since I was a boy. Funny what a dead turtle does for a man.' : 'The river used to come up to my knees here. Now it barely wets my boots. Somebody is taking it.'; } },
+  { id: 'sahr', map: 'drowned_basin', name: 'Sahr-Tamar', title: 'Caravan Master · Tamar Caravans', assetKey: 'npc_db_sahr', icon: '🐪', color: '#fdba74', accent: '#b88a3a',
+    x: ZSPOT(ZD_DB, 'sahr').x, y: ZSPOT(ZD_DB, 'sahr').y, kind: 'npc', idleLine: 'Kesh writes that you are trouble for cartels. Good. My wagons need fewer cartels and more mud.' },
+  { id: 'rwboard', map: 'drowned_basin', name: 'Reedwatch Notice Post', title: 'Camp Notices', assetKey: 'npc_board', icon: '📋', color: '#38bdf8', accent: '#1e3a8a',
+    x: ZSPOT(ZD_DB, 'rwboard').x, y: ZSPOT(ZD_DB, 'rwboard').y, kind: 'board', idleLine: 'Lost punts, found boots, a rota for the fire, and a long list of names under "still missing".' },
+  { id: 'hannet', map: 'drowned_basin', name: 'Stilt-Warden Hannet Crowe', title: 'Lowmark · Open Hearth', assetKey: 'npc_db_hannet', icon: '🪓', color: '#fb923c', accent: '#4a5a4e',
+    x: ZSPOT(ZD_DB, 'hannet').x, y: ZSPOT(ZD_DB, 'hannet').y, kind: 'npc', get idleLine() { return state.quests.completed.db14_archive ? 'Four seals and Vass on top. When that hatch opens, Lowmark goes in first. That\'s a promise to Ennis, not to you.' : 'Lowmark stands on stilts because the ground here can\'t be trusted. Neither can anyone digging in it.'; } },
+  { id: 'dace', map: 'drowned_basin', name: 'Stilt-Sergeant Dace', title: 'Lowmark · Trainer', assetKey: 'npc_db_dace', icon: '🛡️', color: '#86efac', accent: '#14532d',
+    x: ZSPOT(ZD_DB, 'dace').x, y: ZSPOT(ZD_DB, 'dace').y, kind: 'trainer', idleLine: 'Fighting knee-deep is half footwork and half not falling over. I teach both.' },
+  { id: 'lmboard', map: 'drowned_basin', name: 'Lowmark Duty Board', title: 'Open Hearth Warrants', assetKey: 'npc_board', icon: '📋', color: '#38bdf8', accent: '#1e3a8a',
+    x: ZSPOT(ZD_DB, 'lmboard').x, y: ZSPOT(ZD_DB, 'lmboard').y, kind: 'board', idleLine: 'Stilt inspections, water-depth readings, and a list of dredges with lines through them.' },
+  { id: 'tolly', map: 'drowned_basin', name: 'Tolly Marsh', title: 'Ex-Deepvein Dredgehand', assetKey: 'npc_db_tolly', icon: '⚓', color: '#fca5a5', accent: '#4a5a4e',
+    x: ZSPOT(ZD_DB, 'tolly').x, y: ZSPOT(ZD_DB, 'tolly').y, kind: 'npc', idleLine: 'I tore the armband off on the gantry and threw it in the cut. Worst swim of my life. Best decision.' },
+  { id: 'ennis', map: 'drowned_basin', name: 'Old Ennis Weir', title: 'Born in Sallow, YC 27', assetKey: 'npc_db_ennis', icon: '🗝️', color: '#e2e8f0', accent: '#5a5a62',
+    x: ZSPOT(ZD_DB, 'ennis').x, y: ZSPOT(ZD_DB, 'ennis').y, kind: 'npc', get idleLine() { return state.quests.completed.db_bellringer ? 'No bell last night. I slept like I was a girl again, on Canal Street, before the water.' : 'I was one year old when the water came. I still know every street. I just can\'t walk them.'; } },
   { id: 'osk_depot', map: 'millward', name: 'Signalman Osk', title: 'Coal Bunker · Millward Depot', assetKey: 'npc_osk', icon: '🚦', color: '#f87171', accent: '#1e3a8a',
     x: 5.4 * TILE, y: 28.4 * TILE, kind: 'npc', idleLine: 'That console by the chute is my old lever frame. Throw the big red one and the whole shed starts over. Don’t ask how.' }
 ];

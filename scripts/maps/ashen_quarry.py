@@ -67,8 +67,9 @@ ROADS = [
     (RIM, 3.0),
     ([(25, 19), (25, 23), (25.6, 27.6)], 3.0),                                # Ashwatch's gate down to the road
     ([(147.5, 100.6), (160, 102), (176, 102)], 2.6),                          # the old east pass (sealed)
+    ([(129, 115.6), (130, 124), (130, 135)], 2.6),                           # v0.26: the south-rim path down to the Drowned Basin
 ]
-for pts, wd in ROADS: z.path(pts, wd, 'r', only='aFC')
+for pts, wd in ROADS: z.path(pts, wd, 'r', only='aFCc' if pts[-1][1] == 135 else 'aFC')
 HAUL = [
     ([(48, 33), (52, 37), (55, 42), (54, 47), (51, 52), (48, 58), (46, 66), (47.5, 72), (52, 74)], 3.0),     # NW ramp, down the west bench
     ([(52, 74), (56, 84), (64, 92), (72, 96), (80, 94), (83, 89), (86, 84)], 3.0),                           # lower bench round to the floor (south)
@@ -117,7 +118,7 @@ z.put('lists', 'fort', list(FORT)); z.put('lists', 'camp', list(CAMP))
 
 SP = {
     'inn_door': [11.6 + 78 / 32, 9.6 + 18 / 32], 'store_door': [27 + 70 / 32, 9.6 + 18 / 32], 'hearth': [22.4, 14.4], 'wayshrine': [16.2, 13.4],
-    'gate_tv': [0.9, 26.4], 'in_tv': [2.6, 26.4], 'vault': [96.8, 92.2],
+    'gate_tv': [0.9, 26.4], 'in_tv': [2.6, 26.4], 'gate_db': [130, 133.2], 'in_db': [130, 130.4], 'vault': [96.8, 92.2],
     'marr': [21.6, 10.9], 'kesh': [29.6, 14.4], 'aqboard': [25.2, 11.2], 'orrin': [12.6, 13.4], 'gruda': [33.6, 12.4], 'teo': [17.6, 15.8],
     'corik': [42.4, 68.4], 'wren': [68, 97.6],
 }
@@ -171,10 +172,10 @@ SUB = [
 for s in SUB: z.add('subzones', s)
 for l in [['Ashwatch', 24, 2.6], ['The Ashen Rim (Lv 15)', 86, 20.6], ['Rim Works (Lv 15–16)', 15, 38.6], ['The Benches (Lv 16)', 56, 58],
           ['The Ash Pit (Lv 17–18)', 92, 57.6], ['Halcyon Camp (Lv 17)', 164, 40.4], ['East pass · sealed', 170, 108], ['Greyspine view', 132, 4.4],
-          ["Miners' cairns", 46, 128.4], ['Old cable car', 140, 128.4], ['← Thornmere Vale', 8, 31.6]]:
+          ["Miners' cairns", 46, 128.4], ['Old cable car', 140, 128.4], ['← Thornmere Vale', 8, 31.6], ['Drowned Basin ↓', 133.6, 131.6]]:
     z.add('labels', l)
 for t in [['← WEST TO THORNMERE VALE', 6, 29.6], ['ASHWATCH · OPEN HEARTH MILITIA', 25, 22.4], ['THE BENCHES ↓ · DEEPVEIN BLASTING', 50.4, 29.4],
-          ['HALCYON COMPACT SURVEY · KEEP OUT', 153, 41.4], ['THE ASH PIT', 92, 58.4], ['THE DROWNED BASIN LIES BELOW · NO ROAD YET', 90, 131.2],
+          ['HALCYON COMPACT SURVEY · KEEP OUT', 153, 41.4], ['THE ASH PIT', 92, 58.4], ['THE SOUTH-RIM PATH · DOWN TO THE DROWNED BASIN', 130, 128.6],
           ['EAST PASS TO COILWATER · SEALED', 168, 99.4], ['GREYSPINE VIEW', 131.6, 10.4], ["MINERS' CAIRNS", 46, 126], ['THE OLD CABLE CAR', 140, 126.2]]:
     z.add('labels_world', t)
 print(z.save(), len(dead), 'dead trees')

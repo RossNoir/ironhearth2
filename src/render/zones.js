@@ -3,13 +3,14 @@ import ZD_TV from '../zones/thornmere.json';
 import * as Atmo from '../atmo.js';
 import ZD_AR from '../zones/anvil_reaches.json';
 import ZD_AQ from '../zones/ashen_quarry.json';
+import ZD_DB from '../zones/drowned_basin.json';
 import ZD_IH from '../zones/ironhearth.json';
 import ZD_WW from '../zones/whispering_woods.json';
 import ZD_HG from '../zones/hearthgate.json';
 import { TILE, ctx } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { snLiftOpen } from '../dungeons/dungeon-state.js';
-import { AQ_BUILDINGS, AQ_HEARTH, AQ_LAKE, AQ_LAMPS, AQ_POOLS, AQ_VAULT, AQ_WAYSHRINE, AR_BUILDINGS, AR_HEADFRAME, AR_LAMPS, AR_POOLS, AR_SCRAPS, AR_SHAFT, AR_SMELTERS, BH_HEARTH, BH_WAYSHRINE, HG_BUILDINGS, HG_LAMPS, HG_TRAIN, IH_BUILDINGS, IH_CHARTER, IH_LAMPS, IH_SHRINE, IH_WAYSHRINE, TV_BUILDINGS, TV_CAMPFIRE, TV_HEARTH, TV_LAMPS, TV_MILITIA, TV_POOLS, TV_PYLONS, TV_WAYSHRINE, WW_BUILDINGS, WW_CAMPFIRE, WW_DEN_MOUTH, WW_SLIDE, WW_WAYSHRINE, WW_WAYSTONES, ZSPOT, slideClear } from '../world/maps.js';
+import { DB_ARCHIVE, DB_BUILDINGS, DB_CAMPFIRE, DB_HEARTH, DB_LAMPS, DB_WAYSHRINE, AQ_BUILDINGS, AQ_HEARTH, AQ_LAKE, AQ_LAMPS, AQ_POOLS, AQ_VAULT, AQ_WAYSHRINE, AR_BUILDINGS, AR_HEADFRAME, AR_LAMPS, AR_POOLS, AR_SCRAPS, AR_SHAFT, AR_SMELTERS, BH_HEARTH, BH_WAYSHRINE, HG_BUILDINGS, HG_LAMPS, HG_TRAIN, IH_BUILDINGS, IH_CHARTER, IH_LAMPS, IH_SHRINE, IH_WAYSHRINE, TV_BUILDINGS, TV_CAMPFIRE, TV_HEARTH, TV_LAMPS, TV_MILITIA, TV_POOLS, TV_PYLONS, TV_WAYSHRINE, WW_BUILDINGS, WW_CAMPFIRE, WW_DEN_MOUTH, WW_SLIDE, WW_WAYSHRINE, WW_WAYSTONES, ZSPOT, slideClear } from '../world/maps.js';
 import { WORLD_OBJECTS, waystoneDark } from '../data/quest-index.js';
 import { ZONE_RENDER } from '../world/movement.js';
 import { drawBuilding, drawProp, onCam } from './sprites.js';
@@ -153,6 +154,39 @@ ZONE_RENDER.ashen_quarry = () => {
     drawWayshrineObj(AQ_WAYSHRINE.x, AQ_WAYSHRINE.y, state.wayshrines.ashwatch);
   }
   if (onCam(AQ_VAULT.x, AQ_VAULT.y)) { Atmo.addLight(AQ_VAULT.x, AQ_VAULT.y - 30, 120, '166, 200, 74', 0.6); const g = 0.5 + Math.sin(state.time * 3) * 0.2; ctx.fillStyle = `rgba(166, 200, 74, ${0.18 * g})`; ctx.beginPath(); ctx.arc(AQ_VAULT.x, AQ_VAULT.y - 20, 40, 0, Math.PI * 2); ctx.fill(); }
+};
+// ---- Drowned Basin (v0.26): marsh, braids and the drowned town come from the zone grid
+const DB_DREDGES = ZD_DB.props.filter(([k]) => k.startsWith('prop_db_dredge_'));
+ZONE_RENDER.drowned_basin = () => {
+  renderZoneCommon(ZD_DB, DB_BUILDINGS, DB_LAMPS, 0);
+  // the dredges never stop: smoke from the stacks, a work-lamp on the gantry
+  DB_DREDGES.forEach(([k, x, y], i) => { const px = x * TILE, py = y * TILE; if (!onCam(px, py - 80, 160)) return;
+    Atmo.addLight(px + 20, py - 96, 110, '255, 214, 150', 0.55, true);
+    const t = (state.time * 16 + i * 13) % 56; ctx.fillStyle = `rgba(70, 70, 72, ${0.42 - t / 140})`; ctx.beginPath(); ctx.arc(px - 34 + Math.sin(state.time + i) * 5, py - 120 - t, 9 + t * 0.35, 0, Math.PI * 2); ctx.fill(); });
+  // Reedwatch: the campfire (your Hearthstone can be bound here)
+  if (onCam(DB_CAMPFIRE.x, DB_CAMPFIRE.y, 240)) {
+    const fl = 0.8 + Math.sin(state.time * 9) * 0.2;
+    Atmo.addLight(DB_CAMPFIRE.x, DB_CAMPFIRE.y, 170, '255, 150, 70', 1, true); Atmo.addSmoke(DB_CAMPFIRE.x, DB_CAMPFIRE.y - 12);
+    ctx.fillStyle = `rgba(249, 115, 22, ${0.2 * fl})`; ctx.beginPath(); ctx.arc(DB_CAMPFIRE.x, DB_CAMPFIRE.y, DB_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
+    drawProp('prop_db_campfire', DB_CAMPFIRE.x, DB_CAMPFIRE.y + 10);
+    ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('REEDWATCH CAMPFIRE', DB_CAMPFIRE.x, DB_CAMPFIRE.y + 30);
+  }
+  // Lowmark: the hearth on the decking and the wayshrine
+  if (onCam(DB_HEARTH.x, DB_HEARTH.y, 260)) {
+    const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
+    Atmo.addLight(DB_HEARTH.x, DB_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(DB_HEARTH.x, DB_HEARTH.y - 14);
+    ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(DB_HEARTH.x, DB_HEARTH.y, DB_HEARTH.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4a4a44'; ctx.fillRect(DB_HEARTH.x - 14, DB_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(DB_HEARTH.x - 16, DB_HEARTH.y - 4, 32, 4);
+    ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', DB_HEARTH.x, DB_HEARTH.y);
+    ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('LOWMARK HEARTH', DB_HEARTH.x, DB_HEARTH.y + 26);
+    drawWayshrineObj(DB_WAYSHRINE.x, DB_WAYSHRINE.y, state.wayshrines.lowmark);
+  }
+  // the Sunken Archive's hatch in the town-hall steps: sealed, with something pale moving under the water
+  if (onCam(DB_ARCHIVE.x, DB_ARCHIVE.y, 120)) {
+    drawProp('prop_db_archive', DB_ARCHIVE.x, DB_ARCHIVE.y + 10);
+    const g = 0.5 + Math.sin(state.time * 2.2) * 0.25; Atmo.addLight(DB_ARCHIVE.x, DB_ARCHIVE.y - 6, 90, '125, 211, 192', 0.5);
+    ctx.fillStyle = `rgba(125, 211, 192, ${0.16 * g})`; ctx.beginPath(); ctx.ellipse(DB_ARCHIVE.x, DB_ARCHIVE.y - 2, 46, 22, 0, 0, Math.PI * 2); ctx.fill();
+  }
 };
 export function renderZoneCommon(zd, blds, lamps, thick) {
   (zd.gates || []).forEach(g => drawZoneGate(g, zd, thick));

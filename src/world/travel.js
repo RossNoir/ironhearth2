@@ -4,7 +4,7 @@ import { G } from '../core/g.js';
 import { canvas } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState } from '../dungeons/dungeon-state.js';
-import { AQ_WAYSHRINE, BH_WAYSHRINE, IH_WAYSHRINE, INNS, INN_L, MAPS, TV_WAYSHRINE, WW_WAYSHRINE, inSub } from './maps.js';
+import { AQ_WAYSHRINE, BH_WAYSHRINE, bindName, CAMP_BINDS, DB_WAYSHRINE, IH_WAYSHRINE, INN_L, INNS, inSub, MAPS, TV_WAYSHRINE, WW_WAYSHRINE } from './maps.js';
 import { getMapEnemies, getPlayer, showToast, spawnParticles } from '../core/helpers.js';
 import { playZoneMusic, saveGame } from '../core/game.js';
 import { updateQuestProgress } from '../quests/engine.js';
@@ -69,6 +69,9 @@ export function fastTravelWayshrine(dest) {
   } else if (dest === 'ashwatch' && state.wayshrines.ashwatch) {
     closeModals();
     transitionToMap('ashen_quarry', AQ_WAYSHRINE.x, AQ_WAYSHRINE.y + 42);
+  } else if (dest === 'lowmark' && state.wayshrines.lowmark) {
+    closeModals();
+    transitionToMap('drowned_basin', DB_WAYSHRINE.x, DB_WAYSHRINE.y + 42);
   } else if (dest === 'rangers_rest' && state.wayshrines.rangers_rest) {
     closeModals();
     transitionToMap('whispering_woods', WW_WAYSHRINE.x, WW_WAYSHRINE.y + 42);
@@ -106,6 +109,7 @@ export function checkSubzoneBanner() {
     if (sz.id === 'tv_crossing' && !state.wayshrines.thornmere) {
       state.wayshrines.thornmere = true; showToast('🏮 Discovered Thornmere Crossing Wayshrine! Fast travel unlocked.'); saveGame(false);
     }
+    if (sz.id === 'db_lowmark' && !state.wayshrines.lowmark) { state.wayshrines.lowmark = true; showToast('🏮 Discovered Lowmark Wayshrine! Fast travel unlocked.'); saveGame(false); }
     if (sz.id === 'aq_ashwatch' && !state.wayshrines.ashwatch) { state.wayshrines.ashwatch = true; showToast('🏮 Discovered Ashwatch Wayshrine! Fast travel unlocked.'); saveGame(false); }
     if (sz.id === 'ar_brass' && !state.wayshrines.brasshollow) {
       state.wayshrines.brasshollow = true; showToast('🏮 Discovered Brasshollow Wayshrine! Fast travel unlocked.'); saveGame(false);
@@ -120,11 +124,12 @@ export function useHearthstone() {
   if (state.hearth.cd > 0) { showToast(`🏠 Hearthstone ready in ${fmtTime(state.hearth.cd)}`); return; }
   if (getMapEnemies().some(e => e.alive && e.inCombat)) { showToast('🏠 Can’t use your Hearthstone in combat.'); return; }
   Sfx.play('hearth_cast');
-  state.playerCast = { special: 'hearth', timer: 0, duration: HEARTH_CAST, name: `Hearthstone → ${INNS[state.hearth.bind].name}` };
+  state.playerCast = { special: 'hearth', timer: 0, duration: HEARTH_CAST, name: `Hearthstone → ${bindName(state.hearth.bind)}` };
 }
 export function finishHearth() {
   const inn = INNS[state.hearth.bind]; state.hearth.cd = HEARTH_CD; Sfx.play('teleport'); levelBeam(getPlayer(), true);
   spawnParticles(getPlayer().x, getPlayer().y, '#38bdf8', 22);
+  const camp = CAMP_BINDS[state.hearth.bind]; if (camp) { transitionToMap(camp.map, camp.at.x, camp.at.y + 60); return; }   // v0.26 a campfire bind
   state.currentInn = state.hearth.bind; transitionToMap('inn', INN_L.entry.x, INN_L.entry.y);
 }
 export const fmtTime = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;

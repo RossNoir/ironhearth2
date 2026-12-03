@@ -22,7 +22,7 @@ export const WORLD_ZONES = [   // big areas first so smaller ones sit on top for
   { id: 'greyspine',  name: 'Greyspine Heights', lv: [20, 24], at: [1300, 640, 200, 320] },
   { id: 'sunscar',    name: 'Sunscar Deep',      lv: [25, 30], at: [420, 1180, 400, 225] },
   { id: 'fallow',     name: 'Fallowmarch',       lv: [28, 33], at: [1650, 1240, 320, 155] },
-  { id: 'drowned',    name: 'Drowned Basin',     lv: [18, 20], at: [1150, 1185, 310, 150] },
+  { id: 'drowned',    name: 'Drowned Basin',     lv: [18, 20], at: [1150, 1185, 310, 150], maps: ['drowned_basin'], shrine: 'lowmark', shrineName: 'Lowmark' },
   { id: 'glasswake',  name: 'Glasswake Isles',   lv: [32, 37], at: [2330, 960, 215, 255] },
   { id: 'stillheart', name: 'Stillheart',        lv: [37, 40], at: [2350, 280, 185, 225] },
   { id: 'furnace',    name: 'Furnace Reach',     lv: [12, 17], at: [1830, 390, 320, 195] },
@@ -160,7 +160,7 @@ export function renderWorldCard() {
   el.innerHTML = `<div class="flex items-center gap-2 flex-wrap"><b class="text-amber-200 text-sm">${z.name}</b><span class="text-slate-300 font-bold">${lv}</span>${status}${q ? `<span class="chip bg-yellow-900/80 text-yellow-200">! ${q} active quest${q > 1 ? 's' : ''}</span>` : ''}${dg}</div>
     <div class="flex items-center justify-between gap-2 mt-1 min-h-[30px]">${travel}</div>`;
 }
-export const WAYSHRINE_MAP = { ironhearth: 'ironhearth', rangers_rest: 'whispering_woods', thornmere: 'thornmere', brasshollow: 'anvil_reaches', ashwatch: 'ashen_quarry' };
+export const WAYSHRINE_MAP = { ironhearth: 'ironhearth', rangers_rest: 'whispering_woods', thornmere: 'thornmere', brasshollow: 'anvil_reaches', ashwatch: 'ashen_quarry', lowmark: 'drowned_basin' };
 export function setMapTab(tab) {
   G.mapTab = tab;
   document.getElementById('mapTabZone').classList.toggle('tab-on', tab === 'zone'); document.getElementById('mapTabWorld').classList.toggle('tab-on', tab === 'world');

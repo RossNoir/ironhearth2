@@ -12,7 +12,7 @@ import { state } from './state.js';
 import { dgState, mdDefaults } from '../dungeons/dungeon-state.js';
 import { settings } from './settings.js';
 import { CLASS_DEFS, getXpForLevel } from '../data/classes.js';
-import { HG_ARRIVAL, INNS, MAPS, outerMapId } from '../world/maps.js';
+import { CAMP_BINDS, HG_ARRIVAL, INNS, MAPS, outerMapId } from '../world/maps.js';
 import { makeItem } from '../items/loot.js';
 import { getPlayer, showToast } from './helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
@@ -41,7 +41,7 @@ export function initNewGame(cls) {
   state.gold = 25; state.dust = 0; state.tokens = 0;
   state.potions = 2; state.potionCd = 0;
   state.mats = {}; state.prof = profDefaults(null); state.elixir = null; state.ward = null; state.kits = 0; state.food = null; state.blessing = null; state.shops = {};
-  state.wayshrines = { ironhearth: true, rangers_rest: false, thornmere: false, brasshollow: false, ashwatch: false }; state.visited = {};
+  state.wayshrines = { ironhearth: true, rangers_rest: false, thornmere: false, brasshollow: false, ashwatch: false, lowmark: false }; state.visited = {};
   state.varekDefeated = false;
   state.controlledId = 'main'; state.stance = 'ENGAGE'; state.autoAttack = true; state.engagedId = null;
   state.bag = []; state.playerCast = null; state.selectedAllyId = null;
@@ -90,7 +90,7 @@ export function loadGame(data, cls) {
     state.mats = data.mats || {};
     if (data.materials && !data.mats) { addMat('hearthbloom', data.materials.herb || 0); addMat('copper', data.materials.ore || 0); addMat('honeycomb', data.materials.honey || 0); }   // pre-0.13 saves
     state.prof = profDefaults(data.prof); state.elixir = data.elixir || null; state.ward = data.ward || null; state.kits = data.kits || 0; state.food = data.food || null; state.blessing = data.blessing || null; state.shops = data.shops || {};
-    if (data.wayshrines) state.wayshrines = { ironhearth: true, rangers_rest: !!data.wayshrines.rangers_rest, thornmere: !!data.wayshrines.thornmere, brasshollow: !!data.wayshrines.brasshollow, ashwatch: !!data.wayshrines.ashwatch };
+    if (data.wayshrines) state.wayshrines = { ironhearth: true, rangers_rest: !!data.wayshrines.rangers_rest, thornmere: !!data.wayshrines.thornmere, brasshollow: !!data.wayshrines.brasshollow, ashwatch: !!data.wayshrines.ashwatch, lowmark: !!data.wayshrines.lowmark };
     state.varekDefeated = !!data.varekDefeated;
     if (data.aiOptions) state.aiOptions = { ...state.aiOptions, ...data.aiOptions };
     state.autoAttack = data.autoAttack !== false; state.stance = 'ENGAGE'; state.engagedId = null;
@@ -104,8 +104,8 @@ export function loadGame(data, cls) {
     }
     state.visited[state.mapId] = true;
     if (data.inns) state.inns = data.inns;
-    if (data.hearth) state.hearth = { bind: INNS[data.hearth.bind] ? data.hearth.bind : 'ironhearth', cd: data.hearth.cd || 0 };
-    state.currentInn = INNS[data.currentInn] ? data.currentInn : state.hearth.bind;
+    if (data.hearth) state.hearth = { bind: INNS[data.hearth.bind] || CAMP_BINDS[data.hearth.bind] ? data.hearth.bind : 'ironhearth', cd: data.hearth.cd || 0 };
+    state.currentInn = INNS[data.currentInn] ? data.currentInn : INNS[state.hearth.bind] ? state.hearth.bind : 'ironhearth';
     state.petKind = PET_DEFS[data.petKind] ? data.petKind : null; state.stolen = data.stolen || 0;
     state.playTime = data.playTime || 0;
     state.clock = typeof data.clock === 'number' ? data.clock % Atmo.DAY_LEN : Atmo.START_CLOCK;
@@ -159,7 +159,7 @@ export function loadGame(data, cls) {
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 export let restedGain = 0;
-export const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'dungeon_grimfang', thornmere: 'zone_thornmere', millward: 'dungeon_millward', shaft_nine: 'dungeon_shaft_nine', assay_vault: 'dungeon_assay_vault', anvil_reaches: 'zone_anvil_reaches', ashen_quarry: 'zone_ashen_quarry' };
+export const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'dungeon_grimfang', thornmere: 'zone_thornmere', millward: 'dungeon_millward', shaft_nine: 'dungeon_shaft_nine', assay_vault: 'dungeon_assay_vault', anvil_reaches: 'zone_anvil_reaches', ashen_quarry: 'zone_ashen_quarry', drowned_basin: 'zone_sunken_ruins' };
 export function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); const zone = ZONE_MUSIC[outerMapId()]; if (state.mapId === 'inn') Music.play('inn', 2000, zone); else Music.play(zone, 2000); }   // v0.24.1 inns have their own song
 export const defaultSpec = cls => ({ vanguard: 'bulwark', mender: 'dawn', arcanist: 'ember', ranger: 'marksman', con: 'knifework' })[cls] || 'ember';
 export function applyIdentity(meta) {

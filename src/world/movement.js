@@ -5,12 +5,13 @@ import ZD_WW from '../zones/whispering_woods.json';
 import ZD_TV from '../zones/thornmere.json';
 import ZD_AR from '../zones/anvil_reaches.json';
 import ZD_AQ from '../zones/ashen_quarry.json';
+import ZD_DB from '../zones/drowned_basin.json';
 import * as Zone from '../zone.js';
 import * as Sfx from '../sfx.js';
 import { raceOf } from '../races.js';
 import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
-import { AQ_BUILDINGS, AQ_WAYSHRINE, AR_BUILDINGS, BH_WAYSHRINE, HG_ARRIVAL, HG_BUILDINGS, IH_BUILDINGS, IH_WAYSHRINE, LAYOUTS, MAPS, SOLIDS, TV_BUILDINGS, TV_WAYSHRINE, WW_BUILDINGS, WW_WAYSHRINE } from './maps.js';
+import { AQ_BUILDINGS, AQ_WAYSHRINE, AR_BUILDINGS, DB_BUILDINGS, DB_WAYSHRINE, BH_WAYSHRINE, HG_ARRIVAL, HG_BUILDINGS, IH_BUILDINGS, IH_WAYSHRINE, LAYOUTS, MAPS, SOLIDS, TV_BUILDINGS, TV_WAYSHRINE, WW_BUILDINGS, WW_WAYSHRINE } from './maps.js';
 import { getPlayer, spawnText } from '../core/helpers.js';
 import { fx } from '../party/party.js';
 import { burst, reducedFx } from '../render/fx.js';
@@ -24,9 +25,9 @@ import { devOn } from '../core/dev.js';
 // ---- v0.22 remap groundwork ----
 // Rebuilt zones keep their ground as a tile grid (src/zones/<id>.json, made by scripts/maps/*.py, read by src/zone.js).
 // ZONE_DEFS fills in as each zone is rebuilt; until then a map keeps its hand-placed layout.
-export const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW, thornmere: ZD_TV, anvil_reaches: ZD_AR, ashen_quarry: ZD_AQ };
+export const ZONE_DEFS = { ironhearth: ZD_IH, hearthgate: ZD_HG, whispering_woods: ZD_WW, thornmere: ZD_TV, anvil_reaches: ZD_AR, ashen_quarry: ZD_AQ, drowned_basin: ZD_DB };
 export const ZONE_RENDER = {};
-export const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS, thornmere: TV_BUILDINGS, anvil_reaches: AR_BUILDINGS, ashen_quarry: AQ_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
+export const ZONE_BLDS = { ironhearth: IH_BUILDINGS, hearthgate: HG_BUILDINGS, whispering_woods: WW_BUILDINGS, thornmere: TV_BUILDINGS, anvil_reaches: AR_BUILDINGS, ashen_quarry: AQ_BUILDINGS, drowned_basin: DB_BUILDINGS };   // per rebuilt zone: draws its buildings, props and landmarks over the grid
 export const ZONE_GRIDS = {};
 export const zoneGrid = id => { if (!ZONE_DEFS[id]) return null; return ZONE_GRIDS[id] || (ZONE_GRIDS[id] = Zone.loadZone(ZONE_DEFS[id], TILE)); };
 // Roads are a little quicker to walk (party and wayfarers, not enemies). Old maps: their road rectangles, rasterized once.
@@ -50,11 +51,12 @@ export function onRoad(id, x, y) {
   return tx >= 0 && ty >= 0 && tx < m.cols && !!m.a[ty * m.cols + tx];
 }
 // Each open map has a layout version. A save made on an older layout wakes you somewhere safe on the new one.
-export const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 2, anvil_reaches: 2, ashen_quarry: 2 };
+export const MAP_LAYOUT = { hearthgate: 2, ironhearth: 2, whispering_woods: 2, thornmere: 2, anvil_reaches: 2, ashen_quarry: 2, drowned_basin: 1 };
 export const MAP_SAFE = {
   hearthgate: () => HG_ARRIVAL, ironhearth: () => ({ x: IH_WAYSHRINE.x, y: IH_WAYSHRINE.y + 44 }),
   whispering_woods: () => ({ x: WW_WAYSHRINE.x, y: WW_WAYSHRINE.y + 44 }), thornmere: () => ({ x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 44 }),
   anvil_reaches: () => ({ x: BH_WAYSHRINE.x, y: BH_WAYSHRINE.y + 44 }), ashen_quarry: () => ({ x: AQ_WAYSHRINE.x, y: AQ_WAYSHRINE.y + 44 }),
+  drowned_basin: () => ({ x: DB_WAYSHRINE.x, y: DB_WAYSHRINE.y + 44 }),
 };
 
 export function blockedAt(x, y) {

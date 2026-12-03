@@ -55,6 +55,7 @@ const ZONES = {
   hearthgate: [['clear', 2], ['partly', 3], ['rain', 2], ['smog', 2]],
   anvil_reaches: [['clear', 3], ['partly', 2], ['grit', 2], ['snow', 2]],
   ashen_quarry: [['clear', 2], ['partly', 2], ['ash', 4], ['dust', 3], ['fallow', 3]],
+  drowned_basin: [['overcast', 3], ['rivermist', 4], ['drizzle', 3], ['showers', 2], ['partly', 2]],
 };
 export const zoneWeathers = zone => (ZONES[zone] || []).map(r => r[0]);
 const FADE = 20;
@@ -89,6 +90,7 @@ const DAYMOOD = {
   thornmere: { mul: [[194, 220, 222], [220, 236, 218], [246, 220, 170]], sun: '255, 212, 140', cool: '30, 80, 110', soft: 0.55, vig: 0.24, motes: 0.7, birds: 1, smoke: 1, glints: 1, flies: 1 },
   anvil_reaches: { mul: [[194, 208, 236], [220, 226, 240], [242, 218, 192]], sun: '255, 230, 186', cool: '36, 56, 118', soft: 0.5, vig: 0.26, birds: 0.7, smoke: 1, drift: 1 },
   ashen_quarry: { mul: [[226, 208, 184], [234, 218, 194], [244, 202, 156]], sun: '255, 198, 126', cool: '74, 58, 50', soft: 0.55, vig: 0.3, smoke: 1, shimmer: 1, vultures: 1, ashmotes: 1 },
+  drowned_basin: { mul: [[186, 206, 204], [206, 222, 214], [232, 214, 178]], sun: '240, 214, 160', cool: '30, 70, 80', soft: 0.6, vig: 0.3, motes: 0.5, birds: 0.6, smoke: 1, glints: 1, flies: 1 },
   ironhearth: { mul: [[184, 200, 226], [210, 214, 222], [238, 208, 176]], sun: '255, 186, 120', cool: '30, 50, 96', soft: 0.6, vig: 0.3, motes: 0.8, smoke: 1, birds: 0.7, beams: 0.55 },
   hearthgate: { mul: [[184, 200, 226], [210, 214, 222], [238, 208, 176]], sun: '255, 186, 120', cool: '30, 50, 96', soft: 0.6, vig: 0.3, motes: 0.8, smoke: 1, birds: 0.7, beams: 0.55 },
 };

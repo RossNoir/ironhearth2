@@ -5,7 +5,7 @@ import { G } from './g.js';
 import { canvas } from './canvas.js';
 import { state } from './state.js';
 import { CLASS_DEFS } from '../data/classes.js';
-import { BH_HEARTH, IH_SHRINE, MAPS, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
+import { BH_HEARTH, DB_CAMPFIRE, DB_HEARTH, IH_SHRINE, MAPS, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
 import { dist, getMapEnemies, getPlayer, getTargetEnemy, isAnyModalOpen, showToast, spawnText } from './helpers.js';
 import { fx, getMemberStats, recalcPartyMaxStats } from '../party/party.js';
 import { saveGame } from './game.js';
@@ -81,7 +81,7 @@ export function update(dt) {
     }
 
     const nearShrine = state.mapId === 'ironhearth' && dist(m, IH_SHRINE) < IH_SHRINE.r + 22;
-    const nearCamp = !inCombat && ((state.mapId === 'whispering_woods' && dist(m, WW_CAMPFIRE) < WW_CAMPFIRE.r + 24) || (state.mapId === 'thornmere' && dist(m, TV_HEARTH) < TV_HEARTH.r + 24) || (state.mapId === 'anvil_reaches' && dist(m, BH_HEARTH) < BH_HEARTH.r + 24));
+    const nearCamp = !inCombat && ((state.mapId === 'whispering_woods' && dist(m, WW_CAMPFIRE) < WW_CAMPFIRE.r + 24) || (state.mapId === 'thornmere' && dist(m, TV_HEARTH) < TV_HEARTH.r + 24) || (state.mapId === 'anvil_reaches' && dist(m, BH_HEARTH) < BH_HEARTH.r + 24) || (state.mapId === 'drowned_basin' && (dist(m, DB_HEARTH) < DB_HEARTH.r + 24 || dist(m, DB_CAMPFIRE) < DB_CAMPFIRE.r + 24)));
     if (nearShrine || nearCamp) {
       m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.55 * dt);
       if (CLASS_DEFS[m.cls].resName === 'Mana') m.res = Math.min(m.maxRes, m.res + 45 * dt * (1 + fx(m, 'manaRegenPct')));

@@ -108,7 +108,7 @@ BLD_LIGHT.prop_forge = [170, '255, 140, 60', 1, 1, true];
 export const CHIMNEY = { prop_house_0: [0.81, 0.06], prop_house_1: [0.81, 0.06], prop_house_2: [0.81, 0.06], prop_tavern: [0.82, 0.04], prop_forge: [0.8, 0.05],
   prop_tv_cottage: [0.77, 0.03], prop_vale_inn: [0.83, 0.03], prop_tv_hall: [0.84, 0.03], prop_cabin: [0.77, 0.04], prop_lodge: [0.85, 0.03], prop_tv_workshop: [0.8, 0.03],
   prop_bh_house_0: [0.78, 0.03], prop_bh_house_1: [0.22, 0.03], prop_bh_inn: [0.8, 0.03], prop_canteen: [0.82, 0.03], prop_st_bunk: [0.86, 0.04], prop_aq_inn: [0.89, 0.03] };
-export const ATMO_MAPS = new Set(['ironhearth', 'hearthgate', 'whispering_woods', 'thornmere', 'anvil_reaches', 'ashen_quarry']);
+export const ATMO_MAPS = new Set(['ironhearth', 'hearthgate', 'whispering_woods', 'thornmere', 'anvil_reaches', 'ashen_quarry', 'drowned_basin']);
 G.atmoTerrain = false;   // true only while renderMapTerrain runs: props drawn then cast inline shadows
 export const treeKey = t => (t.pine ? (t.snow && t.big ? 'prop_pine_snow' : t.big ? 'prop_pine_l' : 'prop_pine_s') : t.big ? 'prop_tree_l' : 'prop_tree_s');
 

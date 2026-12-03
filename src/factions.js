@@ -58,7 +58,7 @@ export function enemyFaction(e) {
 // killing one of theirs pleases their enemies a little
 export const KILL_RIVAL = { deepvein: 'free_miners', meridian: 'open_hearth', halcyon: 'open_hearth' };
 // the faction whose prices apply in a town (by map)
-export const TOWN_FACTION = { anvil_reaches: 'free_miners', ironhearth: 'open_hearth', hearthgate: 'open_hearth', thornmere: 'open_hearth', ashen_quarry: 'open_hearth' };
+export const TOWN_FACTION = { anvil_reaches: 'free_miners', ironhearth: 'open_hearth', hearthgate: 'open_hearth', thornmere: 'open_hearth', ashen_quarry: 'open_hearth', drowned_basin: 'open_hearth' };
 
 // what a faction's people say when they like you (Friendly and up)
 export const GREETINGS = {

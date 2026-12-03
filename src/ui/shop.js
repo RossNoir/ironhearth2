@@ -23,7 +23,7 @@ export const BLESSINGS = {
   aegis:  { name: 'Blessing of the Aegis', icon: '🛡️', desc: '−8% damage taken for the whole party', mins: 60, price: lv => 24 + lv * 7 }
 };
 // who gives the blessing, by town
-const BLESSERS = { ironhearth: 'Hearth-Chaplain Oda', thornmere: 'the Reeve’s chapel', anvil_reaches: 'the Brasshollow lodge', ashen_quarry: 'the Ashwatch chaplain', hearthgate: 'the yard chaplain' };
+const BLESSERS = { ironhearth: 'Hearth-Chaplain Oda', thornmere: 'the Reeve’s chapel', anvil_reaches: 'the Brasshollow lodge', ashen_quarry: 'the Ashwatch chaplain', drowned_basin: 'the Lowmark stilt-chapel', hearthgate: 'the yard chaplain' };
 const PROVISIONS = {
   potion: { name: 'Health Potion', icon: '🧪', desc: 'Heals in a fight (15 s cooldown)', price: lv => 6 + lv * 3, buy: () => { state.potions++; } },
   kit:    { name: 'Field Kit', icon: '🩹', desc: 'Brings a fallen party member back at 30% (once per fight)', price: lv => 20 + lv * 6, buy: () => { state.kits = (state.kits || 0) + 1; } }

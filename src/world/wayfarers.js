@@ -5,7 +5,7 @@ import { G } from '../core/g.js';
 import { TILE, ctx } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { ALL_CLASSES, CLASS_DEFS } from '../data/classes.js';
-import { AQ_HEARTH, BH_HEARTH, HG_INN_DOOR, IH_SHRINE, INNS, TV_HEARTH, WW_CAMPFIRE } from './maps.js';
+import { AQ_HEARTH, BH_HEARTH, DB_HEARTH, HG_INN_DOOR, IH_SHRINE, INNS, TV_HEARTH, WW_CAMPFIRE } from './maps.js';
 import { EMPTY_ARR, getMapEnemies, getPlayer, showToast, spawnText } from '../core/helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { HIRE_NAMES, MAX_PARTY, TIERS, createMember, getMemberStats, hirelings, recalcPartyMaxStats, rnd } from '../party/party.js';
@@ -29,7 +29,8 @@ export const WF_ZONES = {
   whispering_woods: { n: 3, lv: [1, 7],  hub: () => ({ x: WW_CAMPFIRE.x, y: WW_CAMPFIRE.y + 60 }) },
   thornmere:        { n: 3, lv: [6, 12], hub: () => ({ x: TV_HEARTH.x, y: TV_HEARTH.y + 60 }) },
   anvil_reaches:    { n: 3, lv: [12, 17], hub: () => ({ x: BH_HEARTH.x, y: BH_HEARTH.y + 60 }) },
-  ashen_quarry:     { n: 3, lv: [15, 18], hub: () => ({ x: AQ_HEARTH.x, y: AQ_HEARTH.y + 60 }) }
+  ashen_quarry:     { n: 3, lv: [15, 18], hub: () => ({ x: AQ_HEARTH.x, y: AQ_HEARTH.y + 60 }) },
+  drowned_basin:    { n: 3, lv: [18, 20], hub: () => ({ x: DB_HEARTH.x, y: DB_HEARTH.y + 60 }) }
 };
 export const WF_LAST = ['Coalfoot', 'Ashby', 'Tallow', 'Wick', 'Brannock', 'Steadman', 'Quill', 'Harrow', 'Fenwick', 'Marrow', 'Lantry', 'Ostler', 'Pike', 'Rook', 'Sable', 'Thatch', 'Vane', 'Wren', 'Ember', 'Holloway'];
 export const WF_SAY = {

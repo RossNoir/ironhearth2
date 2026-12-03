@@ -4,7 +4,7 @@ import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState } from './dungeon-state.js';
 import { ALL_CLASSES } from '../data/classes.js';
-import { AQ_HEARTH, AV, AV_FACTIONS, AV_WINGS, BH_HEARTH, GD, HG_INN_DOOR, IH_SHRINE, MD, SH, SN, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
+import { AQ_HEARTH, AV, AV_FACTIONS, AV_WINGS, BH_HEARTH, DB_CAMPFIRE, DB_HEARTH, GD, HG_INN_DOOR, IH_SHRINE, MD, SH, SN, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
 import { RARITY_COLOR, makeItem } from '../items/loot.js';
 import { enemiesByMap, getMapEnemies, getPlayer, showToast, spawnText } from '../core/helpers.js';
 import { hirelings, recalcPartyMaxStats, rnd } from '../party/party.js';
@@ -240,6 +240,7 @@ export function partyWipe(prefix) {
   if (state.mapId === 'hearthgate') transitionToMap('hearthgate', HG_INN_DOOR.x, HG_INN_DOOR.y + 50, `${prefix}: revived at the Coal-Lamp Canteen.`);
   else if (state.mapId === 'thornmere' && state.wayshrines.thornmere) transitionToMap('thornmere', TV_HEARTH.x, TV_HEARTH.y + 50, `${prefix} — revived at Thornmere Crossing.`);
   else if (state.mapId === 'anvil_reaches') transitionToMap('anvil_reaches', BH_HEARTH.x, BH_HEARTH.y + 50, `${prefix} — revived at Brasshollow.`);
+  else if (state.mapId === 'drowned_basin') { const at = state.wayshrines.lowmark ? DB_HEARTH : DB_CAMPFIRE; transitionToMap('drowned_basin', at.x, at.y + 50, `${prefix} — revived at ${state.wayshrines.lowmark ? 'Lowmark' : 'Reedwatch Camp'}.`); }
   else if (state.mapId === 'ashen_quarry') transitionToMap('ashen_quarry', AQ_HEARTH.x, AQ_HEARTH.y + 50, `${prefix} — revived at Ashwatch.`);
   else if ((state.mapId === 'whispering_woods' || state.mapId === 'thornmere') && state.wayshrines.rangers_rest) transitionToMap('whispering_woods', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 60, `${prefix} — revived at Ranger's Rest.`);
   else transitionToMap('ironhearth', IH_SHRINE.x, IH_SHRINE.y + 60, `${prefix} — revived at Ironhearth Shrine.`);

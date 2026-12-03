@@ -5,7 +5,7 @@ import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState } from '../dungeons/dungeon-state.js';
 import { CLASS_DEFS, mobXp } from '../data/classes.js';
-import { AQ_STORE_DOOR, AQ_WAYSHRINE, BH_STORE_DOOR, BH_WAYSHRINE, GD, IH_CHARTER, IH_STORE_DOOR, IH_WAYSHRINE, INNS, INN_L, MAPS, PORTALS, SHIFT_LEDGER, SN, TV_STORE_DOOR, TV_WAYSHRINE, WW_WAYSHRINE, curInn, innBarkeep } from './maps.js';
+import { AQ_STORE_DOOR, AQ_WAYSHRINE, BH_STORE_DOOR, BH_WAYSHRINE, CAMP_BINDS, curInn, DB_CAMPFIRE, DB_STORE_DOOR, DB_WAYSHRINE, GD, IH_CHARTER, IH_STORE_DOOR, IH_WAYSHRINE, INN_L, innBarkeep, INNS, MAPS, PORTALS, SHIFT_LEDGER, SN, TV_STORE_DOOR, TV_WAYSHRINE, WW_WAYSHRINE } from './maps.js';
 import { dist, getMapEnemies, getPlayer, showToast, spawnParticles, spawnText } from '../core/helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { WORLD_OBJECTS, objectUsable, useWorldObject } from '../data/quest-index.js';
@@ -22,10 +22,11 @@ import { DUNGEON_DEFS, curDg, dgOpenChest, openDepotConsole } from '../dungeons/
 import { inviteWayfarer, wfList } from './wayfarers.js';
 import { setMapTab } from '../ui/world-map.js';
 import { openModal } from '../ui/hud.js';
+import { saveGame } from '../core/game.js';
 import { enterInn, leaveInn, openInn } from '../ui/party.js';
 
 export let activeInteract = null;
-export const VENDORS = [{ map: 'ironhearth', door: IH_STORE_DOOR, name: 'Quartermaster' }, { map: 'thornmere', door: TV_STORE_DOOR, name: 'Crossing Store' }, { map: 'anvil_reaches', door: BH_STORE_DOOR, name: 'Brasshollow Provisions' }, { map: 'ashen_quarry', door: AQ_STORE_DOOR, name: 'Ashwatch Quartermaster' }];
+export const VENDORS = [{ map: 'ironhearth', door: IH_STORE_DOOR, name: 'Quartermaster' }, { map: 'thornmere', door: TV_STORE_DOOR, name: 'Crossing Store' }, { map: 'anvil_reaches', door: BH_STORE_DOOR, name: 'Brasshollow Provisions' }, { map: 'ashen_quarry', door: AQ_STORE_DOOR, name: 'Ashwatch Quartermaster' }, { map: 'drowned_basin', door: DB_STORE_DOOR, name: 'Lowmark Stores' }];
 // you can sell only standing at a vendor's door (open the bag there, or press the Sell prompt)
 export const atVendor = () => { const p = getPlayer(); return !!p && VENDORS.some(v => v.map === state.mapId && Math.hypot(p.x - v.door.x, p.y - (v.door.y + 16)) < 70); };
 
@@ -83,6 +84,10 @@ export function checkInteractables() {
     activeInteract = { type: 'wayshrine', x: BH_WAYSHRINE.x, y: BH_WAYSHRINE.y, text: "[E / A] Wayshrine Fast Travel", pill: '[E / A] Wayshrine', icon: '🏮' };
   } else if (!activeInteract && state.mapId === 'ashen_quarry' && dist(p, AQ_WAYSHRINE) < 64) {
     activeInteract = { type: 'wayshrine', x: AQ_WAYSHRINE.x, y: AQ_WAYSHRINE.y, text: "[E / A] Wayshrine Fast Travel", pill: '[E / A] Wayshrine', icon: '🏮' };
+  } else if (!activeInteract && state.mapId === 'drowned_basin' && dist(p, DB_WAYSHRINE) < 64) {
+    activeInteract = { type: 'wayshrine', x: DB_WAYSHRINE.x, y: DB_WAYSHRINE.y, text: "[E / A] Wayshrine Fast Travel", pill: '[E / A] Wayshrine', icon: '🏮' };
+  } else if (!activeInteract && state.mapId === 'drowned_basin' && state.hearth.bind !== 'reedwatch' && dist(p, DB_CAMPFIRE) < 70) {
+    activeInteract = { type: 'campbind', bind: 'reedwatch', x: DB_CAMPFIRE.x, y: DB_CAMPFIRE.y - 20, text: '[E / A] Bind your Hearthstone to the Reedwatch campfire', pill: '[E / A] Bind Hearthstone', icon: '🔥' };
   }
 
   // 3b. Millward Depot: the Dungeon Console and the strongbox
@@ -182,6 +187,7 @@ export function triggerInteract() {
   else if (activeInteract.type === 'stash') denStash();
   else if (activeInteract.type === 'pickpocket') pickPocket(activeInteract.e);
   else if (activeInteract.type === 'vendor') { openModal('shopModal'); const t = document.getElementById('shopTitle'); if (t) t.textContent = `🪙 ${activeInteract.name}`; }
+  else if (activeInteract.type === 'campbind') { state.hearth.bind = activeInteract.bind; Sfx.play('inn'); showToast(`🏠 Hearthstone bound to the ${CAMP_BINDS[activeInteract.bind].name}.`); saveGame(false); }
   else if (activeInteract.type === 'wayshrine') { G.mapTab = 'world'; openModal('zoneMapModal'); G.mapFromShrine = true; setMapTab('world'); }
   else if (activeInteract.type === 'charter') {
     openLoreModal('🪨 The Open Hearth Charter (YC 24)', `

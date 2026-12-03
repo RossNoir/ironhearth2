@@ -12,6 +12,7 @@ export const TRACKS = {
   dungeon_millward: './assets/audio/dungeon_millward.mp3',
   zone_anvil_reaches: './assets/audio/zone_anvil_reaches.mp3',
   zone_ashen_quarry: './assets/audio/zone_ashen_quarry.mp3',
+  zone_sunken_ruins: './assets/audio/zone_sunken_ruins.mp3',   // v0.26 the Drowned Basin
   // v0.24.1 every place that asks for a song has to be listed here, or it stays silent and never reaches its fallback
   dungeon_grimfang: './assets/audio/dungeon_grimfang.mp3',
   dungeon_shaft_nine: './assets/audio/dungeon_shaft_nine.mp3',
@@ -19,7 +20,7 @@ export const TRACKS = {
   inn: './assets/audio/inn.mp3'   // every inn shares it; until it exists the inn plays the song of the zone it's in
 };
 // a missing track falls back to another: new zones play a neighbour's song until their own file is added
-const FALLBACK = { dungeon_grimfang: 'zone_woods', zone_ashen_quarry: 'zone_anvil_reaches', dungeon_shaft_nine: 'zone_anvil_reaches', dungeon_assay_vault: 'zone_ashen_quarry', dungeon_millward: 'zone_thornmere', zone_anvil_reaches: 'zone_ironhearth', zone_thornmere: 'zone_thornmere_vale' };
+const FALLBACK = { zone_sunken_ruins: 'zone_thornmere', dungeon_grimfang: 'zone_woods', zone_ashen_quarry: 'zone_anvil_reaches', dungeon_shaft_nine: 'zone_anvil_reaches', dungeon_assay_vault: 'zone_ashen_quarry', dungeon_millward: 'zone_thornmere', zone_anvil_reaches: 'zone_ironhearth', zone_thornmere: 'zone_thornmere_vale' };
 let cur = null, curKey = null, want = null, volume = 0.7, muted = false;
 const fades = new Set();
 

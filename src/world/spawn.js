@@ -5,9 +5,10 @@ import ZD_HG from '../zones/hearthgate.json';
 import ZD_TV from '../zones/thornmere.json';
 import ZD_AR from '../zones/anvil_reaches.json';
 import ZD_AQ from '../zones/ashen_quarry.json';
+import ZD_DB from '../zones/drowned_basin.json';
 import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
-import { AQ_FORT, AQ_HEARTH, AQ_TOUGH, AQ_VAULT, AQ_WAYSHRINE, AR_STATION, AR_TOUGH, BH_HEARTH, BH_WAYSHRINE, IH_WAYSHRINE, INNS, MAPS, NODE_MAT, NODE_NAME, NODE_TYPES, PORTALS, SOLIDS, SOLIDS_BASE, TREE_SETS, TV_HEARTH, TV_WAYSHRINE, WW_CAMPFIRE, WW_WAYSHRINE, WW_WAYSTONES, inSub } from './maps.js';
+import { AQ_FORT, AQ_HEARTH, AQ_TOUGH, AQ_VAULT, AQ_WAYSHRINE, DB_ARCHIVE, DB_CAMP, DB_CAMPFIRE, DB_HEARTH, DB_LOWMARK, DB_TOUGH, DB_WAYSHRINE, AR_STATION, AR_TOUGH, BH_HEARTH, BH_WAYSHRINE, IH_WAYSHRINE, INNS, MAPS, NODE_MAT, NODE_NAME, NODE_TYPES, PORTALS, SOLIDS, SOLIDS_BASE, TREE_SETS, TV_HEARTH, TV_WAYSHRINE, WW_CAMPFIRE, WW_WAYSHRINE, WW_WAYSTONES, inSub } from './maps.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { WORLD_OBJECTS } from '../data/quest-index.js';
 import { VENDORS } from './interact.js';
@@ -28,13 +29,19 @@ export const NODE_FIELDS = {
   ashen_quarry: { n: 50, roads: () => [], no: ['aq_ashwatch'], start: () => AQ_WAYSHRINE, avoid: () => [AQ_FORT],
     zones: { aq_camp: [[['cragsage', 1]], [['silver', 1]], [['hearthglass', 1]]], aq_floor: [[['blightcap', 1], ['cragsage', 1]], [['slagsteel', 1], ['silver', 1]], [['hearthglass', 1], ['forgemote', 1]]],
       aq_benches: [[['cragsage', 1]], [['slagsteel', 2], ['silver', 1]], [['forgemote', 1]]], aq_rim: [[['cragsage', 1], ['valebloom', 1]], [['silver', 1], ['iron', 1]], [['forgemote', 1], ['vale', 1]]] } },
+  drowned_basin: { n: 52, roads: () => [], no: ['db_reedwatch', 'db_lowmark'], start: () => DB_WAYSHRINE, avoid: () => [DB_LOWMARK, DB_CAMP],
+    zones: { db_mouth: [[['blightcap', 1], ['cragsage', 1]], [['silver', 1]], [['hearthglass', 1]]], db_reeds: [[['blightcap', 2], ['cragsage', 1]], [['silver', 1]], [['hearthglass', 1]]],
+      db_mudflats: [[['cragsage', 1]], [['silver', 2], ['slagsteel', 1]], [['hearthglass', 1], ['forgemote', 1]]], db_braids: [[['blightcap', 1]], [['slagsteel', 1], ['silver', 1]], [['forgemote', 1], ['hearthglass', 1]]],
+      db_westbraid: [[['blightcap', 1]], [['slagsteel', 2]], [['forgemote', 1]]], db_eastbraid: [[['cragsage', 1]], [['slagsteel', 1], ['silver', 1]], [['hearthglass', 1]]],
+      db_islands: [[['blightcap', 2]], [['silver', 1]], [['forgemote', 1]]], db_sallow: [[['blightcap', 1]], [['slagsteel', 2], ['silver', 1]], [['forgemote', 2], ['hearthglass', 1]]],
+      db_bell: [[['blightcap', 1]], [['slagsteel', 1]], [['forgemote', 1]]] } },
   anvil_reaches: { n: 50, roads: () => [], no: ['ar_brass', 'ar_station'], start: () => BH_WAYSHRINE, avoid: () => [AR_STATION],
     zones: { ar_road: [[['valebloom', 1]], [['iron', 3], ['silver', 2]], [['vale', 1], ['hearthglass', 1]]],
       ar_slag: [[['cragsage', 1]], [['slagsteel', 3], ['silver', 2]], [['forgemote', 1]]], ar_scrap: [[['cragsage', 1]], [['slagsteel', 1], ['silver', 1]], [['forgemote', 1], ['hearthglass', 1]]],
       ar_foothills: [[['cragsage', 1]], [['silver', 1], ['slagsteel', 1]], [['forgemote', 1]]], ar_shaft: [[['cragsage', 1]], [['silver', 1], ['slagsteel', 1]], [['forgemote', 1]]] } }
 };
 export function scatterNodes() {
-  const fixedPts = [IH_WAYSHRINE, WW_WAYSHRINE, TV_WAYSHRINE, WW_CAMPFIRE, TV_HEARTH, BH_WAYSHRINE, BH_HEARTH, AQ_WAYSHRINE, AQ_HEARTH, AQ_VAULT];
+  const fixedPts = [IH_WAYSHRINE, WW_WAYSHRINE, TV_WAYSHRINE, WW_CAMPFIRE, TV_HEARTH, BH_WAYSHRINE, BH_HEARTH, AQ_WAYSHRINE, AQ_HEARTH, AQ_VAULT, DB_WAYSHRINE, DB_HEARTH, DB_CAMPFIRE, DB_ARCHIVE];
   for (const map in NODE_FIELDS) {
     const F = NODE_FIELDS[map], M = MAPS[map], solids = SOLIDS_BASE[map] || SOLIDS[map] || [];
     let sd = 0; for (const ch of map) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
@@ -94,7 +101,7 @@ export function settleTrees() {
 export const OW_HP = lv => 3.0 + 0.05 * lv, OW_DMG = 1.1, OW_XP = 1.6;   // OW_XP: open-world kills give more XP, since each takes ~4x as long
 // Scenery animals: they graze until you hit them. Everything else of Lv 5+ attacks on sight unless its quest line says otherwise (e.questNeutral).
 export const PASSIVE_KINDS = new Set(['boar', 'mireboar', 'cragram', 'ashgoat', 'rat', 'dummy']);
-const OPEN_MAPS = new Set(['hearthgate', 'whispering_woods', 'thornmere', 'anvil_reaches', 'ashen_quarry', 'grimfang_den']);
+const OPEN_MAPS = new Set(['hearthgate', 'whispering_woods', 'thornmere', 'anvil_reaches', 'ashen_quarry', 'drowned_basin', 'grimfang_den']);
 export function applyWorldRules() {
   for (const e of state.enemies) {
     if (!OPEN_MAPS.has(e.map) || e._ow) continue;
@@ -109,7 +116,8 @@ const FRINGE = {
   whispering_woods: { packs: 13, kinds: [['Forest Wolf', 'wolf', 'sprite_wolf'], ['Forest Boar', 'boar', 'sprite_boar']] },
   thornmere: { packs: 12, kinds: [['Briar Wolf', 'briarwolf', 'sprite_wolf_briar'], ['Seep-Mire Boar', 'mireboar', 'sprite_boar_mire']] },
   anvil_reaches: { packs: 9, kinds: [['Slag Hound', 'slaghound', 'sprite_slaghound'], ['Greyspine Stalker', 'stalker', 'sprite_stalker'], ['Crag Ram', 'cragram', 'sprite_cragram']] },
-  ashen_quarry: { packs: 6, kinds: [['Ash Vulture', 'vulture', 'sprite_aq_vulture'], ['Ash Goat', 'ashgoat', 'sprite_cragram']] }
+  ashen_quarry: { packs: 6, kinds: [['Ash Vulture', 'vulture', 'sprite_aq_vulture'], ['Ash Goat', 'ashgoat', 'sprite_cragram']] },
+  drowned_basin: { packs: 9, kinds: [['Basin Snapper', 'snapper', 'sprite_db_snapper'], ['Basin Mire Boar', 'mireboar', 'sprite_boar_mire']] }
 };
 function scatterFringe() {
   for (const map in FRINGE) {
@@ -273,6 +281,31 @@ export function spawnWorldEntities() {
   [Q('rare_ninefold', 'Old Ninefold', 'ninefold', 'sprite_aq_ninefold', 17, ...ZD_AQ.rares.ninefold, 'rare', 'hostile', { castName: 'Bucket Sweep', castType: 'volley' }),
    Q('rare_corvane', 'Surveyor-Captain Corvane', 'corvane', 'sprite_aq_corvane_s', 17, ...ZD_AQ.rares.corvane, 'rare', 'hostile', { castName: 'Lamp Barrage', castType: 'volley', ranged: 190 }),
    Q('rare_motherash', 'Mother Ash', 'motherash', 'sprite_aq_motherash', 18, ...ZD_AQ.rares.motherash, 'rare', 'hostile', { castName: 'Fallow Bloom', castType: 'volley' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+
+  // ---- DROWNED BASIN (v0.26 · Lv 18-20) ----
+  // a notch above the Quarry (DB_TOUGH). Thorn Mouth: snappers, eels, reavers. The Braids: a cartel on each channel and the
+  // Plaugist on the reed islands. Old Sallow: Siltborn and the Accord's Sluice Sentinels.
+  const B = (id, name, kind, sprite, lv, tx, ty, tier, disp, extra) => { const e = makeEnemy(id, 'drowned_basin', name, kind, sprite, lv, tx, ty, tier, disp); if (extra) Object.assign(e, extra);
+    e.maxHp = e.hp = Math.round(e.maxHp * DB_TOUGH.hp * (tier === 'rare' ? DB_TOUGH.rareHp : 1)); e.damage = Math.round(e.damage * DB_TOUGH.dmg);
+    if (tier === 'normal' && (e.special || e.ai)) e.firstSpecial = 2.5;
+    if (e.ai === 'gas') e.gasT = 3 + Math.random() * 4;
+    state.enemies.push(e); return e; };
+  const hp = (e, k) => { e.maxHp = e.hp = Math.round(e.maxHp * k); return e; };
+  const BE = ZD_DB.enemies;
+  BE.snapper.forEach(([x, y, lv], i) => B(`db_snap_${i}`, 'Basin Snapper', 'snapper', 'sprite_db_snapper', lv, x, y, 'normal', 'hostile', { special: { name: 'Jaw Lock', every: 10, dur: 2.0 } }));
+  BE.eel.forEach(([x, y, lv], i) => hp(B(`db_eel_${i}`, 'Thorn Eel', 'eel', 'sprite_db_eel', lv, x, y, 'normal', 'hostile', { fast: true }), 0.8));
+  BE.reaver.forEach(([x, y, lv], i) => B(`db_reaver_${i}`, 'Reedfen Reaver', 'reaver', 'sprite_db_reaver', lv, x, y, 'normal', 'hostile', { ai: 'pounce' }));
+  BE.dredge.forEach(([x, y, lv], i) => B(`db_dredge_${i}`, 'Deepvein Dredgehand', 'dredgehand', 'sprite_db_dredgehand', lv, x, y, 'normal', 'hostile', { special: { name: 'Grapple Hook', every: 9, dur: 2.0 } }));
+  BE.pump.forEach(([x, y, lv], i) => B(`db_pump_${i}`, 'Meridian Pump-Warden', 'warden', 'sprite_warden', lv, x, y, 'normal', 'hostile', { special: { name: 'Arc Lash', every: 9, dur: 2.2 } }));
+  BE.tide.forEach(([x, y, lv], i) => B(`db_tide_${i}`, 'Halcyon Tidewarden', 'tidewarden', 'sprite_db_tidewarden', lv, x, y, 'normal', 'hostile', { special: { name: 'Shield Bash', every: 8, dur: 2.0 } }));
+  BE.rifle.forEach(([x, y, lv], i) => { const e = hp(B(`db_rifle_${i}`, 'Halcyon Rifleman', 'rifleman', 'sprite_rifleman', lv, x, y, 'normal', 'hostile'), 0.85);
+    e.ranged = 200; e.special = { name: 'Aimed Shot', every: 9, dur: 2.2 }; e.firstSpecial = 2.5; });
+  BE.bog.forEach(([x, y, lv], i) => B(`db_bog_${i}`, 'Plaugist Bog-Tender', 'bogtender', 'sprite_db_bogtender', lv, x, y, 'normal', 'hostile', { ai: 'gas', aiText: 'SPORE COUGH!' }));
+  BE.silt.forEach(([x, y, lv], i) => hp(B(`db_silt_${i}`, 'Siltborn', 'siltborn', 'sprite_db_siltborn', lv, x, y, 'normal', 'hostile', { ai: 'pour', aiText: 'SILT SURGE!', aiCol: '#bef264' }), 1.1));
+  BE.sentinel.forEach(([x, y, lv], i) => hp(B(`db_sent_${i}`, 'Sluice Sentinel', 'sentinel', 'sprite_db_sentinel', lv, x, y, 'normal', 'hostile', { special: { name: 'Sluice Slam', every: 9, dur: 2.2 } }), 1.25));
+  [B('rare_snapjaw', 'Old Snapjaw', 'snapjaw', 'sprite_db_snapjaw', 18, ...ZD_DB.rares.snapjaw, 'rare', 'hostile', { castName: 'Shell Spin', castType: 'volley' }),
+   B('rare_kettering', 'Dredge-Master Kettering', 'kettering', 'sprite_db_kettering', 19, ...ZD_DB.rares.kettering, 'rare', 'hostile', { castName: 'Grapple Drag', pounce: true }),
+   B('rare_bellringer', 'The Bell-Ringer', 'bellringer', 'sprite_db_bellringer', 20, ...ZD_DB.rares.bellringer, 'rare', 'hostile', { castName: 'Flood Toll', castType: 'volley' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
 
   // ---- SLAGBORN HOLLOW: spawned by the dungeon system (spawnDungeon) ----
 

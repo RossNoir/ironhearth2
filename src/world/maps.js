@@ -5,6 +5,7 @@ import ZD_HG from '../zones/hearthgate.json';
 import ZD_TV from '../zones/thornmere.json';
 import ZD_AR from '../zones/anvil_reaches.json';
 import ZD_AQ from '../zones/ashen_quarry.json';
+import ZD_DB from '../zones/drowned_basin.json';
 import { G } from '../core/g.js';
 import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
@@ -85,6 +86,11 @@ export const MAPS = {
     cols: ZD_AQ.cols, rows: ZD_AQ.rows, w: ZD_AQ.cols * TILE, h: ZD_AQ.rows * TILE, dotColor: '#d6d3d1',
     subzones: zsubs(ZD_AQ)
   },
+  drowned_basin: {
+    id: 'drowned_basin', name: 'Drowned Basin', subtitle: 'Where the River Thorn Dies (Lv 18–20)',
+    cols: ZD_DB.cols, rows: ZD_DB.rows, w: ZD_DB.cols * TILE, h: ZD_DB.rows * TILE, dotColor: '#7dd3c0',
+    subzones: zsubs(ZD_DB)
+  },
   millward: {
     id: 'millward', name: 'Millward Depot', subtitle: 'Dungeon (Lv 10–12 · Hard 14–16)', dungeon: true,
     cols: 120, rows: 52, w: 120 * TILE, h: 52 * TILE, dotColor: '#59e6ff',
@@ -119,7 +125,8 @@ export const ZPTS = list => (list || []).map(([tx, ty]) => ({ x: tx * TILE, y: t
 export const BSIZE = { prop_canteen: [128, 84], prop_shed_0: [96, 72], prop_shed_1: [96, 72], prop_house_0: [96, 80], prop_house_1: [96, 80], prop_house_2: [96, 80], prop_apothecary: [112, 84], prop_store: [112, 84],
   prop_tavern: [180, 104], prop_forge: [150, 96], prop_lodge: [140, 88], prop_mill: [148, 92], prop_cabin: [88, 72],
   prop_vale_inn: [152, 100], prop_barn: [128, 92], prop_depot: [256, 136], prop_tv_hall: [160, 116], prop_tv_workshop: [116, 92], prop_tv_cottage: [100, 84],
-  prop_aq_inn: [156, 104], prop_aq_store: [116, 88], prop_aq_command: [124, 100], prop_aq_assay: [168, 124], prop_bh_inn: [152, 100], prop_bh_store: [112, 84], prop_bh_hall: [128, 96], prop_bh_house_0: [96, 80], prop_bh_house_1: [96, 80], prop_st_office: [160, 104], prop_st_bunk: [120, 72] };
+  prop_aq_inn: [156, 104], prop_aq_store: [116, 88], prop_aq_command: [124, 100], prop_aq_assay: [168, 124], prop_bh_inn: [152, 100], prop_bh_store: [112, 84], prop_bh_hall: [128, 96], prop_bh_house_0: [96, 80], prop_bh_house_1: [96, 80], prop_st_office: [160, 104], prop_st_bunk: [120, 72],
+  prop_db_inn: [160, 116], prop_db_store: [120, 100], prop_db_hall: [128, 124] };
 export const BSCALE = 1.2;   // v0.13.1: buildings drawn 20% bigger than their 2x art, grown around their centre (doors and bottoms stay put)
 export const mkB = (key, tx, by, extra = {}) => { const [w0, h0] = BSIZE[key], w = Math.round(w0 * BSCALE), h = Math.round(h0 * BSCALE), cx = tx * TILE + w0 / 2; return { key, x: Math.round(cx - w / 2), y: by * TILE - h, w, h, ...extra }; };
 export const zBuildings = zd => zd.buildings.map(([k, tx, by, label, color]) => mkB(k, tx, by, label ? { label, color } : {})).sort((a, b) => (a.y + a.h) - (b.y + b.h));
@@ -171,7 +178,7 @@ export const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honey
 export const NODE_NAME = { hearthbloom: 'Hearthbloom', valebloom: 'Vale Hearthbloom', blightcap: 'Blightcap', cragsage: 'Crag Sage', copper: 'Copper Vein', tin: 'Cinder Tin',
   iron: 'Iron Seam', silver: 'Deepvein Silver', slagsteel: 'Slagsteel Seam', ember: 'Ember Mote', glow: 'Waystone Glow', vale: 'Vale Mote', hearthglass: 'Hearthglass Shard', forgemote: 'Forge Mote' };
 export const NODE_TYPES = ['herb', 'ore', 'essence'];
-export const DEV_SAFE = { assay_vault: { x: 55 * TILE, y: 9 * TILE }, shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: ZSPOT(ZD_AQ, 'wayshrine').x, y: ZSPOT(ZD_AQ, 'wayshrine').y + 60 }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+export const DEV_SAFE = { assay_vault: { x: 55 * TILE, y: 9 * TILE }, shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: ZSPOT(ZD_AQ, 'wayshrine').x, y: ZSPOT(ZD_AQ, 'wayshrine').y + 60 }, drowned_basin: { x: ZSPOT(ZD_DB, 'wayshrine').x, y: ZSPOT(ZD_DB, 'wayshrine').y + 60 }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
 // Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
@@ -415,6 +422,28 @@ export const AQ_LAMPS = ZPTS(ZD_AQ.lamps);
 export const AQ_SOLIDS = zoneSolids(ZD_AQ, AQ_BUILDINGS);   // wall bands, palisade, cliffs and the lake are solid in the grid
 export const AQ_TOUGH = { hp: 3.9, dmg: 1.7, rareHp: 1.6 };   // a notch above the Reaches
 
+// ---------------- DROWNED BASIN (v0.26: from src/zones/drowned_basin.json) ----------------
+// Where the River Thorn dies, south of Thornmere and below the Ashen Quarry's south rim. Three thirds, north to south:
+// the Thorn Mouth (Reedwatch Camp, the flooded-out's encampment, with its campfire), the Braids (three channels round Lowmark,
+// the Open Hearth stilt outpost, and a cartel dredge on each channel) and Old Sallow, the town the Tariff Accord drowned in
+// YC 28, with the Sunken Archive under its town hall. Water is wadeable except the deep middles of the channels.
+export const DB_TOUGH = { hp: 4.0, dmg: 1.75, rareHp: 1.6 };   // a notch above the Quarry: a fresh Lv 18 should find it hard going
+export const DB_CAMP = ZRECT(ZD_DB.lists.camp);
+export const DB_LOWMARK = ZRECT(ZD_DB.lists.lowmark);
+export const DB_TOWN = ZRECT(ZD_DB.lists.town);
+export const DB_BUILDINGS = zBuildings(ZD_DB);
+export const DB_INN_DOOR = ZSPOT(ZD_DB, 'inn_door');
+export const DB_STORE_DOOR = ZSPOT(ZD_DB, 'store_door');
+export const DB_HEARTH = { ...ZSPOT(ZD_DB, 'hearth'), r: 58 };
+export const DB_CAMPFIRE = { ...ZSPOT(ZD_DB, 'campfire'), r: 58 };
+export const DB_WAYSHRINE = { ...ZSPOT(ZD_DB, 'wayshrine'), r: 30, map: 'drowned_basin', name: 'Lowmark Wayshrine' };
+export const DB_ARCHIVE = ZSPOT(ZD_DB, 'archive');
+export const DB_LAMPS = ZPTS(ZD_DB.lamps);
+// v0.26 a campfire you can bind your Hearthstone to (no inn there): the Hearthstone lands you beside it
+export const CAMP_BINDS = { reedwatch: { id: 'reedwatch', name: 'Reedwatch Campfire', map: 'drowned_basin', at: DB_CAMPFIRE } };
+export const bindName = id => (INNS[id] || CAMP_BINDS[id] || INNS.ironhearth).name;
+export const DB_SOLIDS = zoneSolids(ZD_DB, DB_BUILDINGS);   // reed walls, ruins, the sluice-wall and the deep channels are solid in the grid
+
 export const RR_INN_DOOR = ZSPOT(ZD_WW, 'lodge_door');
 export const WW_DEN_ROCK = { x: (ZD_WW.spots.den_mouth[0] - 4.8) * TILE, y: (ZD_WW.spots.den_mouth[1] - 4.4) * TILE, w: 9.6 * TILE, h: 3.8 * TILE };   // the outcrop over Grimfang's Den   // v0.16: the outcrop over Grimfang's Den
 export const SOLIDS = {
@@ -424,6 +453,7 @@ export const SOLIDS = {
   millward: MD_SOLIDS,
   anvil_reaches: AR_SOLIDS,
   ashen_quarry: AQ_SOLIDS,
+  drowned_basin: DB_SOLIDS,
   thornmere: zoneSolids(ZD_TV, TV_BUILDINGS)   // water is solid in the grid
     .concat(TV_PYLONS.map(p => ({ x: p.x - 14, y: p.y - 10, w: 28, h: 10 })))
     .concat([[TV_MILITIA.x1, TV_MILITIA.y1, TV_MILITIA.x2, TV_MILITIA.y1], [TV_MILITIA.x1, TV_MILITIA.y2, TV_MILITIA.x2, TV_MILITIA.y2], [TV_MILITIA.x2, TV_MILITIA.y1, TV_MILITIA.x2, TV_MILITIA.y2],
@@ -437,6 +467,7 @@ export const INNS = {
   rangers_rest: { id: 'rangers_rest', name: "Ranger's Rest Lodge", map: 'whispering_woods', door: RR_INN_DOOR, keeper: 'Warden Ilse', barkeep: 'Corin, Lodge Cook', band: [1, 7], mix: [35, 45, 18, 2], blurb: 'Woodsfolk and wardens between patrols.' },
   thornmere:    { id: 'thornmere', name: 'The Millrace Inn', map: 'thornmere', door: TV_INN_DOOR, keeper: 'Widow Fenn', band: [6, 12], mix: [25, 45, 24, 6], blurb: 'Vale militia and caravan guards, hardened by the Grid.' },
   ashwatch:     { id: 'ashwatch', name: 'The Picket', map: 'ashen_quarry', door: AQ_INN_DOOR, keeper: 'Sergeant-Cook Hallam', band: [12, 18], mix: [8, 38, 40, 14], blurb: 'Militia off watch, quarry hands between shifts and the odd Hajat caravan guard. Hardy, and they know the benches.' },
+  lowmark:      { id: 'lowmark', name: 'The Dry Plank', map: 'drowned_basin', door: DB_INN_DOOR, keeper: 'Innkeep Moll Arden', band: [15, 20], mix: [5, 30, 45, 20], blurb: 'Stilt-wardens, dredge deserters and Tamar boatmen. Everyone here can swim, and everyone here can fight.' },
   brasshollow:  { id: 'brasshollow', name: 'The Paid-Up Pick', map: 'anvil_reaches', door: BH_INN_DOOR, keeper: 'Innkeep Dorrit Vane', band: [10, 17], mix: [15, 42, 33, 10], blurb: 'Free miners and Open Hearth smiths who know every switchback on the mountain.' }
 };
 
@@ -484,6 +515,15 @@ export const PORTALS = [
     locked: () => !southGateOpen(), lockedLabel: 'Vale Road: the South Gate is barred', lockedMsg: '🚧 Ironhearth’s South Gate is barred from the inside. The Reeve can send word to open it.' },
   { id: 'tv_to_aq', map: 'thornmere', x: ZSPOT(ZD_TV, 'gate_aq').x, y: ZSPOT(ZD_TV, 'gate_aq').y, r: 36, toMap: 'ashen_quarry', toX: AQ_ENTRY.x, toY: AQ_ENTRY.y, label: '[E / A] East along the ridge road: Ashen Quarry (Lv 15–18)', pill: '[E / A] Ashen Quarry', icon: '⛰️' },
   { id: 'aq_to_tv', map: 'ashen_quarry', x: AQ_EXIT.x, y: AQ_EXIT.y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_aq').x, toY: ZSPOT(ZD_TV, 'in_aq').y, label: '[E / A] West to Thornmere Vale', pill: '[E / A] Thornmere Vale', icon: '🌾' },
+  // v0.26 the Drowned Basin: planks over Thornmere's flooded causeway, and the south-rim path down from the Ashen Quarry
+  { id: 'tv_to_db', map: 'thornmere', x: ZSPOT(ZD_TV, 'gate_db').x, y: ZSPOT(ZD_TV, 'gate_db').y, r: 36, toMap: 'drowned_basin', toX: ZSPOT(ZD_DB, 'in_tv').x, toY: ZSPOT(ZD_DB, 'in_tv').y, label: '[E / A] South over the flooded causeway: the Drowned Basin (Lv 18–20)', pill: '[E / A] Drowned Basin', icon: '🌊' },
+  { id: 'db_to_tv', map: 'drowned_basin', x: ZSPOT(ZD_DB, 'gate_tv').x, y: ZSPOT(ZD_DB, 'gate_tv').y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_db').x, toY: ZSPOT(ZD_TV, 'in_db').y, label: '[E / A] North up the causeway to Thornmere Vale', pill: '[E / A] Thornmere Vale', icon: '🌾' },
+  { id: 'aq_to_db', map: 'ashen_quarry', x: ZSPOT(ZD_AQ, 'gate_db').x, y: ZSPOT(ZD_AQ, 'gate_db').y, r: 36, toMap: 'drowned_basin', toX: ZSPOT(ZD_DB, 'in_aq').x, toY: ZSPOT(ZD_DB, 'in_aq').y, label: '[E / A] Down the south-rim path: the Drowned Basin (Lv 18–20)', pill: '[E / A] Drowned Basin', icon: '🌊' },
+  { id: 'db_to_aq', map: 'drowned_basin', x: ZSPOT(ZD_DB, 'gate_aq').x, y: ZSPOT(ZD_DB, 'gate_aq').y, r: 36, toMap: 'ashen_quarry', toX: ZSPOT(ZD_AQ, 'in_db').x, toY: ZSPOT(ZD_AQ, 'in_db').y, label: '[E / A] Climb the south-rim path to the Ashen Quarry', pill: '[E / A] Ashen Quarry', icon: '⛏️' },
+  { id: 'db_to_sd', map: 'drowned_basin', x: ZSPOT(ZD_DB, 'gate_sd').x + 30, y: ZSPOT(ZD_DB, 'gate_sd').y, r: 40, toMap: 'drowned_basin', toX: 0, toY: 0, label: '[E / A] West to Sunscar Deep', pill: '[E / A] Sunscar Deep', icon: '🏜️',
+    locked: () => true, lockedLabel: 'West road: barred', lockedMsg: '🚧 Accord barrier-gates bar the old west road to Sunscar Deep. Nobody has the key, and the water beyond is worse.' },
+  { id: 'db_to_fm', map: 'drowned_basin', x: ZSPOT(ZD_DB, 'gate_fm').x - 30, y: ZSPOT(ZD_DB, 'gate_fm').y, r: 40, toMap: 'drowned_basin', toX: 0, toY: 0, label: '[E / A] East to Fallowmarch', pill: '[E / A] Fallowmarch', icon: '🌾',
+    locked: () => true, lockedLabel: 'East road: barred', lockedMsg: '🚧 The east road to Fallowmarch is staked and chained. Halcyon Compact notices say it is "under survey".' },
   { id: 'ar_to_ih', map: 'anvil_reaches', x: AR_EXIT.x, y: AR_EXIT.y, r: 36, toMap: 'ironhearth', toX: ZSPOT(ZD_IH, 'in_north').x, toY: ZSPOT(ZD_IH, 'in_north').y, label: '[E / A] South through the North Gate to Ironhearth', pill: '[E / A] Ironhearth', icon: '🏰' }
 ];
 

@@ -73,7 +73,7 @@ export function healAlly(caster, ally, amount, quiet = false) {
 }
 
 // v0.25.1 animals: no coin, more junk (hides, fangs)
-export const BEAST_KINDS = new Set(['wolf', 'boar', 'briarwolf', 'mireboar', 'cragram', 'ashgoat', 'slaghound', 'stalker', 'vulture', 'rat', 'grimfang', 'crawler', 'whitemane', 'bramble']);
+export const BEAST_KINDS = new Set(['wolf', 'boar', 'briarwolf', 'mireboar', 'cragram', 'ashgoat', 'slaghound', 'stalker', 'vulture', 'rat', 'grimfang', 'crawler', 'whitemane', 'bramble', 'snapper', 'eel', 'snapjaw']);
 export function handleEnemyDeath(enemy) {
   Sfx.play('enemy_die');
   burst(enemy.x, enemy.y + 8, '#a8a29e', 14, { speed: 90, life: 0.6, glow: false, angle: -Math.PI / 2, spread: 2.8, drag: 2 });

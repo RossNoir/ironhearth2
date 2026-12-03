@@ -3,7 +3,7 @@ import * as Sfx from '../sfx.js';
 import * as Profile from '../profile.js';
 import { state } from '../core/state.js';
 import { CLASS_DEFS } from '../data/classes.js';
-import { AQ_HEARTH, BH_HEARTH, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
+import { AQ_HEARTH, BH_HEARTH, DB_CAMPFIRE, DB_HEARTH, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
 import { ARMOR_TYPE, RARITY_COLOR, RARITY_ORDER, canEquip, itemTypeLabel, upgradeDelta } from '../items/loot.js';
 import { dist, getPlayer, showToast } from '../core/helpers.js';
 import { getMemberStats, playerSellValue, recalcPartyMaxStats } from '../party/party.js';
@@ -15,7 +15,7 @@ import { openModal } from './hud.js';
 import { paintPortraits, portraitHtml } from './party.js';
 
 export const SLOT_ICON = { weapon: '🗡️', armor: '🛡️', boots: '🥾', ring: '💍', junk: '🦴', use: '🧪' };
-export const inTown = () => state.mapId === 'inn' || state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 640) || (state.mapId === 'anvil_reaches' && dist(getPlayer(), BH_HEARTH) < 440) || (state.mapId === 'ashen_quarry' && dist(getPlayer(), AQ_HEARTH) < 460);
+export const inTown = () => state.mapId === 'inn' || state.mapId === 'ironhearth' || state.mapId === 'hearthgate' || (state.mapId === 'whispering_woods' && dist(getPlayer(), WW_CAMPFIRE) < 420) || (state.mapId === 'thornmere' && dist(getPlayer(), TV_HEARTH) < 640) || (state.mapId === 'anvil_reaches' && dist(getPlayer(), BH_HEARTH) < 440) || (state.mapId === 'ashen_quarry' && dist(getPlayer(), AQ_HEARTH) < 460) || (state.mapId === 'drowned_basin' && (dist(getPlayer(), DB_HEARTH) < 460 || dist(getPlayer(), DB_CAMPFIRE) < 360));
 export function refreshBagBadge() {
   const n = state.bag.filter(it => (upgradeDelta(it) || 0) > 0).length;
   ['bagBadge'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '▲' + n; el.classList.toggle('hidden', n === 0); } });

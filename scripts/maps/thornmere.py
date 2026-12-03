@@ -6,7 +6,7 @@ the Drowned Basin. Three bridges make the town: the West Bridge (Mill-Race road)
 and the Old Stone Bridge downstream (farms ↔ Seep). Levels run clockwise from the Woods road in the north-west:
 North Meadow (6–7) → the Mill-Race and Bramblewick Farms (7–9) → Pylon Ridge (8–10) → Seep Holding and Millward Yard
 (10–11). The Vale Road from Ironhearth's South Gate comes in at the top; the Ridge Road leaves east for the Ashen Quarry;
-the old causeway south is flooded (closed).
+the old causeway south is flooded; since v0.26 planks cross it to the Drowned Basin.
 """
 import math, random
 from zonekit import Zone, catmull
@@ -76,6 +76,7 @@ for pts, wd in ROADS[:-1]:
     if pts is ROADS[7][0]: z.path(pts, wd + 0.6, 'k', only='w')                 # stone bridge
     else: z.path(pts, wd, 'b', only='w')
 z.blob(76, 118, 6, 4.4, 'w', seed=8)                                            # the flood over the causeway
+z.path([(74, 110), (78, 127)], 2.4, 'b', only='w')                               # v0.26: planks laid over the flood, south to the Drowned Basin
 z.add('lines', {'kind': 'river', 'pts': [list(p) for p in catmull(TH, 2.0)]})
 
 # ---- buildings
@@ -121,7 +122,7 @@ SP = {
     'campfire': [73, 37.6], 'signal': [140, 82],
     'reeve': [96.8, 31.4], 'tvboard': [84.4, 38.6], 'sesh': [76.4, 39.4], 'brask': [99.2, 26.2], 'abra': [62.2, 31.4], 'tobin': [65.2, 20.4],
     'iselle': [88.8, 47], 'pell': [26.4, 94.8], 'osk': [141.8, 82.6],
-    'gate_ww': [36, 1.6], 'in_ww': [37.6, 4.4], 'gate_ih': [124, 1.6], 'in_ih': [123.6, 4.4], 'gate_aq': [178.8, 28], 'in_aq': [176.4, 28],
+    'gate_db': [77.6, 124.2], 'in_db': [77.4, 121.8], 'gate_ww': [36, 1.6], 'in_ww': [37.6, 4.4], 'gate_ih': [124, 1.6], 'in_ih': [123.6, 4.4], 'gate_aq': [178.8, 28], 'in_aq': [176.4, 28],
     'chute': [153.7, 101.6], 'in_chute': [152.2, 102.6], 'gate': [158.8, 100.6], 'relay': [171.2, 47.6], 'sluice': [61.4, 40],
 }
 for k, v in SP.items(): z.put('spots', k, v)
@@ -184,9 +185,9 @@ SUB = [
 for s in SUB: z.add('subzones', s)
 for l in [['Thornmere Crossing', 88, 27], ['North Meadow (Lv 6–7)', 40, 8], ['The Mill-Race (Lv 8–9)', 26, 34], ['Bramblewick Farms (Lv 7–9)', 30, 66],
           ['Pylon Ridge (Lv 8–10)', 148, 14], ['Seep Holding (Lv 10–11)', 116, 80], ['Millward Yard (Lv 10–11)', 156, 74], ['← Woods', 36, 6.6],
-          ['Ironhearth ↑', 124, 6.6], ['Ashen Quarry →', 172, 24], ['Old Stone Bridge', 78, 76], ['Flooded causeway', 76, 124]]:
+          ['Ironhearth ↑', 124, 6.6], ['Ashen Quarry →', 172, 24], ['Old Stone Bridge', 78, 76], ['Drowned Basin ↓', 80, 123.6]]:
     z.add('labels', l)
 for t in [['NORTH TO WHISPERING WOODS', 36, 4.8], ['THE VALE ROAD · IRONHEARTH SOUTH GATE', 124, 4.8], ['RIDGE ROAD · ASHEN QUARRY', 172, 25.2],
-          ['SEEP HOLDING · KEEP OUT · MERIDIAN GRID', 116, 79.4], ['THE OLD CAUSEWAY · FLOODED', 76, 110.6], ['THE OLD STONE BRIDGE', 79, 77]]:
+          ['SEEP HOLDING · KEEP OUT · MERIDIAN GRID', 116, 79.4], ['THE OLD CAUSEWAY · SOUTH TO THE DROWNED BASIN', 76, 110.6], ['THE OLD STONE BRIDGE', 79, 77]]:
     z.add('labels_world', t)
 print(z.save(), len(trees), 'trees')
