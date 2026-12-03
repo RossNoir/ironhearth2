@@ -1,4 +1,5 @@
 // Project Ironhearth · ui/hud.js: Hotbar, HUD frames, openModal / closeModals.
+import { renderShopModal } from './shop.js';
 import * as Atmo from '../atmo.js';
 import * as Sfx from '../sfx.js';
 import { G } from '../core/g.js';
@@ -140,6 +141,7 @@ export function openModal(id) {
   if (id === 'trainerModal') { state.respecArmed = false; renderTrainerModal(); }
   if (id === 'talentModal') renderTalentModal();
   if (id === 'repModal') renderRepModal();
+  if (id === 'shopModal') renderShopModal();
   if (id === 'assetsModal') renderAssetGrid();
   if (id === 'questLogModal') renderQuestLogModal();
   if (id === 'depotModal') renderDepotModal();

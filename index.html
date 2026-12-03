@@ -218,6 +218,15 @@
     </div>
   </div>
 
+  <div id="shopModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-3" onclick="if (event.target === this) closeModals()">
+    <div class="hud-panel rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border-amber-400/50">
+      <div class="flex items-center justify-between px-4 py-2 bg-slate-900/90 border-b border-slate-700/80">
+        <h2 id="shopTitle" class="text-base font-extrabold text-amber-300">🪙 Shop</h2>
+        <button onclick="closeModals()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="shopBody" class="p-2.5 overflow-y-auto space-y-1.5 text-xs text-slate-200"></div>
+    </div>
+  </div>
   <div id="repModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 flex items-center justify-center p-3" onclick="if (event.target === this) closeModals()">
     <div class="hud-panel rounded-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border-emerald-400/50">
       <div class="flex items-center justify-between px-4 py-2 bg-slate-900/90 border-b border-slate-700/80">

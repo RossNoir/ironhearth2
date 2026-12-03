@@ -7,7 +7,7 @@ import { CLASS_DEFS } from '../data/classes.js';
 import { ARMOR_TYPE, WEAPON_POW, sellValue } from '../items/loot.js';
 import { getPlayer } from '../core/helpers.js';
 import { townEdge } from './reputation.js';
-import { buffOn, gearEnch, itemStats } from '../items/professions.js';
+import { blessOn, buffOn, foodOn, gearEnch, itemStats } from '../items/professions.js';
 
 // ==================== INIT, SPAWNING, SAVE & LOAD ====================
 // ==================== PARTY: YOUR MAIN + HIRED ADVENTURERS ====================
@@ -47,7 +47,7 @@ export function createMember(cls, x, y, extra = {}) {
 export const SKILL_UNLOCK = { vanguard: [1, 7, 15, 2, 4, 11], arcanist: [1, 7, 2, 11, 4, 15], mender: [1, 4, 1, 11, 7, 15], ranger: [1, 2, 4, 11, 7, 15], con: [1, 1, 2, 11, 7, 15] };
 export const RANK_LEVELS = [8, 13, 18];   // v0.25 (was 12/16/20)                        // Rank 2/3/4 (each +20% effect)
 export const maxRankAt = lv => 1 + RANK_LEVELS.filter(r => r <= lv).length;
-export const trainCost = lv => Math.max(1, Math.round(1.5 * lv * lv));
+export const trainCost = lv => Math.max(1, Math.round(4 * lv * lv));   // v0.25.1 (was 1.5·lv²)
 export function skillRank(m, i) {
   if (m.id === 'main') return state.known[i] || 0;
   return SKILL_UNLOCK[m.cls][i] <= memberLevel(m) ? maxRankAt(memberLevel(m)) : 0;
@@ -120,8 +120,8 @@ export function getMemberStats(m) {
   let power = (def.basePower + (lv - 1) * def.powerPerLv + bonusPow) * (1 + fx(m, 'powerPct') + partyAura('partyPowPct'));
   if (m.buffs.shout > 0) power *= 1.25 + (m.shoutBonus || 0);
   if (m.buffs.rampage > 0) power *= 1.2;
-  power *= 1 + gearEnch(m, 'pow') + (m.id === 'main' && buffOn('might') ? 0.10 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0);
-  const hpK = 1 + gearEnch(m, 'hp') + (m.id === 'main' && buffOn('fortitude') ? 0.12 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0) + (raceOf(m.look) === 'dwarf' ? 0.05 : 0);
+  power *= 1 + gearEnch(m, 'pow') + (m.id === 'main' && buffOn('might') ? 0.10 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0) + (m.id === 'main' && foodOn('ale') ? 0.06 : 0) + (blessOn('forge') ? 0.08 : 0);   // v0.25.1 food (you) and blessings (party)
+  const hpK = 1 + gearEnch(m, 'hp') + (m.id === 'main' && buffOn('fortitude') ? 0.12 : 0) + (m.id === 'main' && buffOn('crag') ? 0.08 : 0) + (raceOf(m.look) === 'dwarf' ? 0.05 : 0) + (m.id === 'main' && foodOn('stew') ? 0.06 : 0) + (blessOn('hearth') ? 0.10 : 0);
   if (raceOf(m.look) === 'elf') power *= 1.03;
   return { maxHp: Math.round((def.baseHp + (lv - 1) * def.hpPerLv + bonusHp) * (1 + fx(m, 'hpPct') + partyAura('partyHpPct')) * hpK), power };
 }

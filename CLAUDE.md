@@ -437,3 +437,10 @@ Each file starts with a one-line comment saying what it holds. The game is ES mo
 - **Fringe packs** (`scatterFringe`, `FRINGE`): packs of 1–3 local beasts in the outer 20% of each open map, away from roads, towns, NPCs, portals and other camps; level from the nearest camps. Woods +19, Thornmere +18, Reaches +14, Quarry +9.
 - **Abilities over 1–20:** `SKILL_UNLOCK` now unlocks at 1/2/4/7/11/15 per class (was all by 8); `RANK_LEVELS` 8/13/18 (was 12/16/20). Characters keep what they already learned.
 - Note for testing: wayfarers (bot players) on a map will join fights; clear `state.wf[map]` for clean measurements.
+
+## v0.25.1 Economy
+- **Loot** (combat/combat.js `handleEnemyDeath`, items/loot.js `generateLoot`): normal enemies (open world and dungeon trash) drop gear 8% of the time (was 24%) with the `'world'` roll: 72% white, 24% green, 4% blue, no purples. Rare enemies roll `'elite'` (60% green, 35% blue, 5% purple). Dungeon bosses unchanged.
+- **Gold:** `BEAST_KINDS` drop no coin and leave junk 60% of the time; people drop `(2 + 1.2·lv) × 0.6–1.2` coin (was 4 + 2·lv) and junk 30%. Quest gold is paid at 70% through `questGold()` (core/helpers.js), shown the same way in the quest window.
+- **Shops** (ui/shop.js, `shopModal`): every town vendor door now opens a shop (Shop & Sell). Provisions (potions 6+3·lv, field kits 20+6·lv, food 8+2·lv: Hearty Stew +6% health / Strong Ale +6% power, 30 min, you only, `state.food`), a rack of three items at your level (green, 15% blue, for your class; restocks every 20 min of play or on a level-up; price = sell value × 5; `state.shops`), and blessings (60 min, whole party, one at a time, `state.blessing`: Forge +8% power, Hearth +10% health, Aegis −8% damage taken). All prices go through `feeOf` (town standing). `foodOn` / `blessOn` live in items/professions.js beside `buffOn`.
+- **Training** costs `4·lv²` (was 1.5·lv²).
+- No shared cooldown, by design: you can fire every ability at once if that's your style.

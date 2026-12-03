@@ -65,6 +65,9 @@ export const BUFFS = {
   crag:      { name: 'Elixir of the Crag', kind: 'elixir', desc: '+8% Power and +8% Health', mins: 30 },
   gward:     { name: 'Greater Hearth Ward', kind: 'ward', desc: '−15% damage taken', mins: 30 }
 };
+// v0.25.1 shop food (you) and town blessings (whole party); see ui/shop.js
+export const foodOn = id => !!(state.food && state.food.id === id && state.food.until > state.playTime);
+export const blessOn = id => !!(state.blessing && state.blessing.id === id && state.blessing.until > state.playTime);
 export const buffOn = id => { const b = BUFFS[id], cur = b && (b.kind === 'ward' ? state.ward : state.elixir); return !!(cur && cur.id === id && cur.until > state.playTime); };
 export const consumable = (use, rarity = 'uncommon') => ({ uid: 'use_' + Date.now() + '_' + Math.floor(Math.random() * 99999), name: BUFFS[use].name, slot: 'use', use, rarity, level: 1, value: 8, power: 0, hp: 0 });
 export function useConsumable(uid) {
@@ -206,7 +209,7 @@ export function renderProfModal() {
   const P = PROFS[pr.id], cap = profCap(), tier = PROF_TIERS[pr.tier], next = PROF_TIERS[pr.tier + 1], atMine = trainerHere === pr.id;
   const trainBtn = next ? (atMine ? `<button onclick="trainProfTier()" ${state.level < next.lv || state.gold < next.cost ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold ${state.level < next.lv || state.gold < next.cost ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 text-slate-950'}">Train ${next.name} (Lv ${next.lv}, ${next.cost}g)</button>`
     : `<span class="text-[10px] text-slate-400">Next: ${next.name} at Lv ${next.lv} (${next.cost}g) from any ${P.name} trainer</span>`) : '<span class="text-[10px] text-emerald-300">Artisan: fully trained</span>';
-  const buffs = [state.elixir && state.elixir.until > state.playTime ? `${BUFFS[state.elixir.id].name} ${fmtTime(state.elixir.until - state.playTime)}` : '', state.ward && state.ward.until > state.playTime ? `Hearth Ward ${fmtTime(state.ward.until - state.playTime)}` : '', state.kits ? `🩹 Field Kits ×${state.kits}` : ''].filter(Boolean);
+  const buffs = [state.elixir && state.elixir.until > state.playTime ? `${BUFFS[state.elixir.id].name} ${fmtTime(state.elixir.until - state.playTime)}` : '', state.ward && state.ward.until > state.playTime ? `Hearth Ward ${fmtTime(state.ward.until - state.playTime)}` : '', state.food && state.food.until > state.playTime ? `${state.food.id === 'ale' ? 'Strong Ale' : 'Hearty Stew'} ${fmtTime(state.food.until - state.playTime)}` : '', state.blessing && state.blessing.until > state.playTime ? `Blessing (${state.blessing.id}) ${fmtTime(state.blessing.until - state.playTime)}` : '', state.kits ? `🩹 Field Kits ×${state.kits}` : ''].filter(Boolean);
   const pouch = Object.keys(MATS).filter(k => state.mats[k]).map(k => `<span class="chip bg-slate-800 text-slate-200">${MATS[k].icon} ${MATS[k].name} ×${state.mats[k]}</span>`).join('') || '<span class="text-[11px] text-slate-500">No materials yet.</span>';
   const list = RECIPES.filter(r => r.prof === pr.id);
   if (!profView.sel || !list.some(r => r.id === profView.sel)) profView.sel = (list.find(r => recipeKnown(r) && canAfford(r)) || list[0]).id;

@@ -16,7 +16,7 @@ import { fx } from '../party/party.js';
 import { burst, reducedFx } from '../render/fx.js';
 import { petTakeHit } from '../combat/pets.js';
 import { breakStealth } from '../combat/stealth.js';
-import { buffOn } from '../items/professions.js';
+import { blessOn, buffOn } from '../items/professions.js';
 import { dgBlocked } from '../dungeons/dungeons.js';
 import { devOn } from '../core/dev.js';
 
@@ -109,6 +109,7 @@ export function damagePartyMember(m, rawDmg) {
   if (m.buffs.shield > 0) dmg *= Math.max(0.3, 0.65 - (m.barrierBonus || 0));
   if (m.id === 'main' && buffOn('ward')) dmg *= 0.9;
   if (m.id === 'main' && buffOn('gward')) dmg *= 0.85;
+  if (blessOn('aegis')) dmg *= 0.92;   // v0.25.1 a town blessing covers the whole party
   const final = Math.max(1, Math.round(dmg));
   m.hp = Math.max(0, m.hp - final);
   if (m.cls === 'vanguard') m.res = Math.min(m.maxRes, m.res + 10 * (1 + fx(m, 'rageGenPct')));

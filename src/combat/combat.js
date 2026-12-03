@@ -72,6 +72,8 @@ export function healAlly(caster, ally, amount, quiet = false) {
   }
 }
 
+// v0.25.1 animals: no coin, more junk (hides, fangs)
+export const BEAST_KINDS = new Set(['wolf', 'boar', 'briarwolf', 'mireboar', 'cragram', 'ashgoat', 'slaghound', 'stalker', 'vulture', 'rat', 'grimfang', 'crawler', 'whitemane', 'bramble']);
 export function handleEnemyDeath(enemy) {
   Sfx.play('enemy_die');
   burst(enemy.x, enemy.y + 8, '#a8a29e', 14, { speed: 90, life: 0.6, glow: false, angle: -Math.PI / 2, spread: 2.8, drag: 2 });
@@ -97,8 +99,11 @@ export function handleEnemyDeath(enemy) {
   const lvDiff = enemy.level - state.level;
   const scale = lvDiff < 0 ? Math.max(0.2, 1 + lvDiff * 0.2) : Math.min(1.3, 1 + lvDiff * 0.1);
   const xpGot = gainXp(Math.max(5, Math.round(baseXp * scale)), true);
-  const g = earnGold(enemy.tier === 'boss' ? 50 : enemy.tier === 'rare' ? 22 : 4 + enemy.level * 2);
-  spawnText(enemy.x, enemy.y - 38, `+${xpGot} XP${lastRestedBonus ? ` (+${lastRestedBonus} rested)` : ''}  +${g.got}g${g.cut ? ` (−${g.cut} cut)` : ''}`, '#c084fc', 13);
+  // v0.25.1: only people carry coin; beasts leave hides, fangs and the like (junk to sell)
+  const beast = BEAST_KINDS.has(enemy.kind) && enemy.tier !== 'boss';
+  const coin = beast ? 0 : enemy.tier === 'boss' ? 50 : enemy.tier === 'rare' ? 22 : Math.round((2 + enemy.level * 1.2) * (0.6 + Math.random() * 0.6));
+  const g = coin ? earnGold(coin) : { got: 0, cut: 0 };
+  spawnText(enemy.x, enemy.y - 38, `+${xpGot} XP${lastRestedBonus ? ` (+${lastRestedBonus} rested)` : ''}${coin ? `  +${g.got}g${g.cut ? ` (−${g.cut} cut)` : ''}` : ''}`, '#c084fc', 13);
 
   updateQuestProgress('kill', enemy.kind);
   // v0.23.1: killing a faction's people costs standing with them and earns a little with their rivals (shown for bosses only)
@@ -116,12 +121,13 @@ export function handleEnemyDeath(enemy) {
     if (enemy.id === 'boss_varek') { const first = !state.varekDefeated; state.varekDefeated = true; if (first) setTimeout(() => showToast('📖 Inspect the Deepvein Shift Ledger in the Foreman’s Chamber.'), 2600); }
     dgBossLoot(enemy);
   } else if (enemy.tier === 'rare') {
-    const loot = generateLoot(Math.max(state.level, enemy.level), 'uncommon');
+    const loot = generateLoot(Math.max(state.level, enemy.level), 'elite');
     if (lootDrop(loot, enemy.x, enemy.y)) showToast(`⭐ Rare Loot: ${loot.name} (${loot.rarity.toUpperCase()})`);
     saveGame(false);
   } else {
-    if (Math.random() < 0.45) lootDrop(generateJunk(enemy), enemy.x, enemy.y - 14);
-    if (Math.random() < 0.24) lootDrop(generateLoot(enemy.level, 'common'), enemy.x, enemy.y);
+    // v0.25.1: gear about a third as often (24% → 8%), mostly white; beasts nearly always leave something to sell, people less often
+    if (Math.random() < (BEAST_KINDS.has(enemy.kind) ? 0.6 : 0.3)) lootDrop(generateJunk(enemy), enemy.x, enemy.y - 14);
+    if (Math.random() < 0.08) lootDrop(generateLoot(enemy.level, 'world'), enemy.x, enemy.y);
   }
 }
 

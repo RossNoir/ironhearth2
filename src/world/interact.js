@@ -153,7 +153,7 @@ export function checkInteractables() {
     }
   }
   for (const v of VENDORS) if (!activeInteract && state.mapId === v.map && Math.hypot(p.x - v.door.x, p.y - (v.door.y + 16)) < 58) {
-    activeInteract = { type: 'vendor', x: v.door.x, y: v.door.y - 30, text: `[E / A] ${v.name}: Sell Items`, pill: '[E / A] Sell', icon: '🪙' };
+    activeInteract = { type: 'vendor', x: v.door.x, y: v.door.y - 30, text: `[E / A] ${v.name}: Shop & Sell`, pill: '[E / A] Shop', icon: '🪙', name: v.name };
   }
 }
 
@@ -181,7 +181,7 @@ export function triggerInteract() {
   else if (activeInteract.type === 'shackle') { snStartEvent(); state.playerCast = { special: 'shackle', idx: activeInteract.i, timer: 0, duration: 2.0, name: `Breaking ${SN_MINERS[activeInteract.i]}’s shackle` }; Sfx.play('cast_start'); }
   else if (activeInteract.type === 'stash') denStash();
   else if (activeInteract.type === 'pickpocket') pickPocket(activeInteract.e);
-  else if (activeInteract.type === 'vendor') openModal('bagModal');
+  else if (activeInteract.type === 'vendor') { openModal('shopModal'); const t = document.getElementById('shopTitle'); if (t) t.textContent = `🪙 ${activeInteract.name}`; }
   else if (activeInteract.type === 'wayshrine') { G.mapTab = 'world'; openModal('zoneMapModal'); G.mapFromShrine = true; setMapTab('world'); }
   else if (activeInteract.type === 'charter') {
     openLoreModal('🪨 The Open Hearth Charter (YC 24)', `

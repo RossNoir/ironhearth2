@@ -40,7 +40,7 @@ export function initNewGame(cls) {
   state.level = 1; state.xp = 0; state.xpToNext = getXpForLevel(1);
   state.gold = 25; state.dust = 0; state.tokens = 0;
   state.potions = 2; state.potionCd = 0;
-  state.mats = {}; state.prof = profDefaults(null); state.elixir = null; state.ward = null; state.kits = 0;
+  state.mats = {}; state.prof = profDefaults(null); state.elixir = null; state.ward = null; state.kits = 0; state.food = null; state.blessing = null; state.shops = {};
   state.wayshrines = { ironhearth: true, rangers_rest: false, thornmere: false, brasshollow: false, ashwatch: false }; state.visited = {};
   state.varekDefeated = false;
   state.controlledId = 'main'; state.stance = 'ENGAGE'; state.autoAttack = true; state.engagedId = null;
@@ -65,7 +65,7 @@ export function saveGame(showMsg = false) {
     const payload = {
       v: 2, mapId: state.mapId, level: state.level, xp: state.xp, xpToNext: state.xpToNext,
       gold: state.gold, dust: state.dust, tokens: state.tokens,
-      potions: state.potions, mats: state.mats, prof: state.prof, elixir: state.elixir, ward: state.ward, kits: state.kits,
+      potions: state.potions, mats: state.mats, prof: state.prof, elixir: state.elixir, ward: state.ward, kits: state.kits, food: state.food, blessing: state.blessing, shops: state.shops,
       wayshrines: state.wayshrines, varekDefeated: state.varekDefeated,
       aiOptions: state.aiOptions, autoAttack: state.autoAttack, bag: state.bag, quests: state.quests, trackerCollapsed: state.trackerCollapsed, visited: state.visited,
       inns: state.inns, hearth: state.hearth, playTime: state.playTime,
@@ -89,7 +89,7 @@ export function loadGame(data, cls) {
     state.potions = data.potions ?? 2;
     state.mats = data.mats || {};
     if (data.materials && !data.mats) { addMat('hearthbloom', data.materials.herb || 0); addMat('copper', data.materials.ore || 0); addMat('honeycomb', data.materials.honey || 0); }   // pre-0.13 saves
-    state.prof = profDefaults(data.prof); state.elixir = data.elixir || null; state.ward = data.ward || null; state.kits = data.kits || 0;
+    state.prof = profDefaults(data.prof); state.elixir = data.elixir || null; state.ward = data.ward || null; state.kits = data.kits || 0; state.food = data.food || null; state.blessing = data.blessing || null; state.shops = data.shops || {};
     if (data.wayshrines) state.wayshrines = { ironhearth: true, rangers_rest: !!data.wayshrines.rangers_rest, thornmere: !!data.wayshrines.thornmere, brasshollow: !!data.wayshrines.brasshollow, ashwatch: !!data.wayshrines.ashwatch };
     state.varekDefeated = !!data.varekDefeated;
     if (data.aiOptions) state.aiOptions = { ...state.aiOptions, ...data.aiOptions };

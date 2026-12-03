@@ -3,7 +3,7 @@ import * as Sfx from '../sfx.js';
 import { G } from '../core/g.js';
 import { state } from '../core/state.js';
 import { settings } from '../core/settings.js';
-import { showToast } from '../core/helpers.js';
+import { questGold, showToast } from '../core/helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { QUEST_DEFS } from '../data/quests.js';
 import { WORLD_OBJECTS, questXp } from '../data/quest-index.js';
@@ -47,7 +47,7 @@ export function openNpcQuestModal(npcId) {
     }).join('');
     const r = q.rewards, chip = (cls, t) => `<span class="px-2 py-0.5 rounded-full border text-[11px] font-bold ${cls}">${t}</span>`, chips = [];
     chips.push(chip('bg-violet-950/70 border-violet-400/40 text-violet-200', `+${Math.round(questXp(q) * settings.xpRate).toLocaleString()} XP`));
-    if (r.gold) chips.push(chip('bg-amber-950/70 border-amber-400/40 text-amber-200', `${r.gold}g`));
+    if (r.gold) chips.push(chip('bg-amber-950/70 border-amber-400/40 text-amber-200', `${questGold(r.gold)}g`));
     if (r.tokens) chips.push(chip('bg-sky-950/70 border-sky-400/40 text-sky-200', `${r.tokens} Token${r.tokens > 1 ? 's' : ''}`));
     if (r.potions) chips.push(chip('bg-rose-950/70 border-rose-400/40 text-rose-200', `${r.potions} Potion${r.potions > 1 ? 's' : ''}`));
     if (r.mats) chips.push(chip('bg-emerald-950/70 border-emerald-400/40 text-emerald-200', `+${r.mats.herb} Herb · +${r.mats.ore} Copper`));

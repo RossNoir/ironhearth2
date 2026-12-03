@@ -27,7 +27,7 @@ export const GEAR_NAMES = {
 export const RARITY_ORDER = { poor: 0, common: 1, uncommon: 2, rare: 3, epic: 4 };
 export const RARITY_COLOR = { poor: '#9ca3af', common: '#f8fafc', uncommon: '#4ade80', rare: '#38bdf8', epic: '#c084fc' };
 export const SUFFIXES = [{ n: ' of the Bear', hp: 1.25, pw: 0.85 }, { n: ' of the Eagle', hp: 0.8, pw: 1.2 }, { n: ' of the Wolf', hp: 1.05, pw: 1.05 }];
-export const JUNK = { briarwolf: ['Burr-Matted Pelt', 'Thorn-Snagged Fang'], thornling: ['Rotted Wheat-Head', 'Walking Stalk'], warden: ['Meridian Warden Badge', 'Spent Baton Cell'], hollow: ['Hollowforged Rivet', 'Dim Labor Cell'],
+export const JUNK = { ashgoat: ['Ash-Grey Hide', 'Goat Horn'], vulture: ['Cinder-Black Feather', 'Hooked Beak'], crawler: ['Silvered Carapace', 'Crawler Leg'], briarwolf: ['Burr-Matted Pelt', 'Thorn-Snagged Fang'], thornling: ['Rotted Wheat-Head', 'Walking Stalk'], warden: ['Meridian Warden Badge', 'Spent Baton Cell'], hollow: ['Hollowforged Rivet', 'Dim Labor Cell'],
   plaugist: ['Scavenged Scrap', 'Sealed Jar of Growth'], mireboar: ['Mire-Caked Bristle', 'Greened Tusk'], wolf: ['Matted Wolf Pelt', 'Chipped Wolf Fang'], grimfang: ['Fallow-Stained Pelt'], boar: ['Coarse Boar Bristle', 'Cracked Tusk'], bramble: ['Thorny Hide', 'Briar-Snagged Tusk'],
   surveyor: ['Smudged Survey Chart', 'Meridian Grid Badge'], slagborn: ['Cooled Slag Chunk', 'Bent Pick Head'], shaftguard: ['Foreman’s Guard Badge', 'Cooled Slag Chunk'], rat: ['Rat Tail', 'Gnawed Rail Ticket'], saboteur: ['Blasting Cap', 'Fuse Coil'],
   stoker: ['Clinker Lump', 'Scorched Firebox Grate'], celltech: ['Cracked Cell Gauge', 'Meridian Work Order'],
@@ -88,6 +88,8 @@ export function generateLoot(level, minRarity = 'common') {
   let rarity = 'common';
   if (minRarity === 'rare') rarity = roll < 0.35 ? 'epic' : 'rare';
   else if (minRarity === 'uncommon') rarity = roll < 0.15 ? 'epic' : roll < 0.55 ? 'rare' : 'uncommon';
+  else if (minRarity === 'elite') rarity = roll < 0.05 ? 'epic' : roll < 0.40 ? 'rare' : 'uncommon';   // v0.25.1 a rare (named) enemy
+  else if (minRarity === 'world') rarity = roll < 0.04 ? 'rare' : roll < 0.28 ? 'uncommon' : 'common';   // v0.25.1 a normal enemy: no purples
   else rarity = roll < 0.04 ? 'epic' : roll < 0.16 ? 'rare' : roll < 0.45 ? 'uncommon' : 'common';
   const slot = rnd(['weapon', 'armor', 'boots', 'ring']);
   // smart loot: about 60% of class gear rolls for your class, the rest is for others (sell or salvage it)

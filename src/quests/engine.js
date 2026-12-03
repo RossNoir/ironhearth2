@@ -3,7 +3,7 @@ import * as Sfx from '../sfx.js';
 import { giverFaction } from '../factions.js';
 import { G } from '../core/g.js';
 import { state } from '../core/state.js';
-import { getPlayer, showToast, spawnParticles, spawnText } from '../core/helpers.js';
+import { getPlayer, questGold, showToast, spawnParticles, spawnText } from '../core/helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { QUEST_DEFS } from '../data/quests.js';
 import { QUEST_ORDER, WORLD_OBJECTS, questXp } from '../data/quest-index.js';
@@ -108,7 +108,7 @@ export function turnInQuest(qId) {
   state.quests.completed[qId] = (state.quests.completed[qId] || 0) + 1;
   const r = def.rewards;
   let goldNote = '';
-  if (r.gold) { const g = earnGold(r.gold); goldNote = g.cut ? ` (party cut −${g.cut}g)` : ''; }
+  if (r.gold) { const g = earnGold(questGold(r.gold)); goldNote = g.cut ? ` (party cut −${g.cut}g)` : ''; }
   if (r.tokens) state.tokens += r.tokens;
   if (r.potions) state.potions += r.potions;
   if (r.mats) { addMat('hearthbloom', r.mats.herb || 0); addMat('copper', r.mats.ore || 0); }

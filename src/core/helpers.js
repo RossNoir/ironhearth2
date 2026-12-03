@@ -37,7 +37,8 @@ export const NODE_ICON = { ore: '⛏️', herb: '🌿', honey: '🍯', essence: 
 export const getMapEnemies = () => enemiesByMap[state.mapId] || EMPTY_ARR;
 export const getTargetEnemy = () => { const e = enemyById[state.targetEnemyId]; return e && e.map === state.mapId && e.alive ? e : null; };
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-export const MODAL_IDS = ['profModal', 'chestModal', 'depotModal', 'devModal', 'zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal', 'repModal'];
+export const questGold = g => Math.round((g || 0) * 0.7);   // v0.25.1 quest gold is 30% lower than the numbers in the quest files
+export const MODAL_IDS = ['shopModal', 'profModal', 'chestModal', 'depotModal', 'devModal', 'zoneMapModal', 'loreModal', 'questModal', 'questLogModal', 'bagModal', 'partyModal', 'controlsModal', 'assetsModal', 'menuModal', 'innModal', 'optionsModal', 'trainerModal', 'talentModal', 'repModal'];
 G.MODAL_ELS = null;
 export const isAnyModalOpen = () => { if (!G.MODAL_ELS) G.MODAL_ELS = MODAL_IDS.map(id => document.getElementById(id)); for (let i = 0; i < G.MODAL_ELS.length; i++) if (!G.MODAL_ELS[i].classList.contains('hidden')) return true; return false; };
 
