@@ -426,3 +426,7 @@ Each file starts with a one-line comment saying what it holds. The game is ES mo
 - **Loot:** each seal-keeper drops its own named rare when it drops (`D.bossGear`); the Standard rolls the named purple (`AV_PURPLE`); the reserve chest needs the Standard down. Hard unlocks after the first Normal clear like every dungeon.
 - Fixed: the "built for a party of 3" warning named Millward Depot for every dungeon; it names the dungeon now.
 - Saves: the vault adds `state.dungeons.assay_vault`; older saves get it fresh. No restart needed.
+
+## v0.24.1 Music fixes
+- Every song key a map asks for must be in `TRACKS` (src/music.js), or `play()` returns before it can fall back: Shaft Nine and the Assay Vault were silent. Added `dungeon_shaft_nine` (→ Anvil Reaches → Ironhearth), `dungeon_assay_vault` (→ Ashen Quarry), `dungeon_grimfang` (Grimfang's Den's own song, → the Woods) and `inn`.
+- Inns have their own song: `playZoneMusic` plays `inn` inside any inn, falling back to the song of the zone outside (`Music.play(key, ms, fb)` takes a one-off fallback). docs/MUSIC.md lists every file and what plays until it exists.

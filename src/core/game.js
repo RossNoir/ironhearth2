@@ -159,8 +159,8 @@ export function loadGame(data, cls) {
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 export let restedGain = 0;
-export const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'zone_woods', thornmere: 'zone_thornmere', millward: 'dungeon_millward', shaft_nine: 'dungeon_shaft_nine', assay_vault: 'dungeon_assay_vault', anvil_reaches: 'zone_anvil_reaches', ashen_quarry: 'zone_ashen_quarry' };
-export function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); Music.play(ZONE_MUSIC[outerMapId()], 2000); }
+export const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'dungeon_grimfang', thornmere: 'zone_thornmere', millward: 'dungeon_millward', shaft_nine: 'dungeon_shaft_nine', assay_vault: 'dungeon_assay_vault', anvil_reaches: 'zone_anvil_reaches', ashen_quarry: 'zone_ashen_quarry' };
+export function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); const zone = ZONE_MUSIC[outerMapId()]; if (state.mapId === 'inn') Music.play('inn', 2000, zone); else Music.play(zone, 2000); }   // v0.24.1 inns have their own song
 export const defaultSpec = cls => ({ vanguard: 'bulwark', mender: 'dawn', arcanist: 'ember', ranger: 'marksman', con: 'knifework' })[cls] || 'ember';
 export function applyIdentity(meta) {
   const m = state.party[0];

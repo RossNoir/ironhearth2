@@ -11,10 +11,15 @@ export const TRACKS = {
   zone_thornmere_vale: './assets/audio/zone_thornmere_vale.mp3',   // alternate filename for the Thornmere song
   dungeon_millward: './assets/audio/dungeon_millward.mp3',
   zone_anvil_reaches: './assets/audio/zone_anvil_reaches.mp3',
-  zone_ashen_quarry: './assets/audio/zone_ashen_quarry.mp3'
+  zone_ashen_quarry: './assets/audio/zone_ashen_quarry.mp3',
+  // v0.24.1 every place that asks for a song has to be listed here, or it stays silent and never reaches its fallback
+  dungeon_grimfang: './assets/audio/dungeon_grimfang.mp3',
+  dungeon_shaft_nine: './assets/audio/dungeon_shaft_nine.mp3',
+  dungeon_assay_vault: './assets/audio/dungeon_assay_vault.mp3',
+  inn: './assets/audio/inn.mp3'   // every inn shares it; until it exists the inn plays the song of the zone it's in
 };
 // a missing track falls back to another: new zones play a neighbour's song until their own file is added
-const FALLBACK = { zone_ashen_quarry: 'zone_anvil_reaches', dungeon_shaft_nine: 'zone_anvil_reaches', dungeon_assay_vault: 'zone_ashen_quarry', dungeon_millward: 'zone_thornmere', zone_anvil_reaches: 'zone_ironhearth', zone_thornmere: 'zone_thornmere_vale' };
+const FALLBACK = { dungeon_grimfang: 'zone_woods', zone_ashen_quarry: 'zone_anvil_reaches', dungeon_shaft_nine: 'zone_anvil_reaches', dungeon_assay_vault: 'zone_ashen_quarry', dungeon_millward: 'zone_thornmere', zone_anvil_reaches: 'zone_ironhearth', zone_thornmere: 'zone_thornmere_vale' };
 let cur = null, curKey = null, want = null, volume = 0.7, muted = false;
 const fades = new Set();
 
@@ -29,13 +34,14 @@ function fade(el, to, ms, done) {
 }
 const target = () => (muted ? 0 : volume);
 
-export function play(key, ms = 1200) {
+export function play(key, ms = 1200, fb = null) {   // fb: where to fall back to if this file is missing (else FALLBACK)
   want = key;
   if (curKey === key && cur) { if (cur.paused) cur.play().catch(() => {}); fade(cur, target(), ms); return; }
   stop(ms);
   const src = TRACKS[key]; if (!src) return;
   const el = new Audio(src); el.loop = true; el.volume = 0; el.preload = 'auto';
-  if (FALLBACK[key]) el.addEventListener('error', () => { if (cur === el) { cur = null; curKey = null; play(FALLBACK[key], ms); } }, { once: true });
+  const alt = fb || FALLBACK[key];
+  if (alt) el.addEventListener('error', () => { if (cur === el) { cur = null; curKey = null; play(alt, ms); } }, { once: true });
   cur = el; curKey = key;
   el.play().then(() => fade(el, target(), ms)).catch(() => {}); // blocked until a user gesture: unlock() retries
 }
