@@ -71,6 +71,11 @@ export const MAPS = {
     cols: 110, rows: 84, w: 110 * TILE, h: 84 * TILE, dotColor: '#e8c25a',
     get subzones() { return AV_SUBZONES; }
   },
+  sunken_archive: {   // v0.26.1
+    id: 'sunken_archive', name: 'The Sunken Archive', subtitle: 'Dungeon (Lv 20 · Hard 24)', dungeon: true,
+    cols: 100, rows: 78, w: 100 * TILE, h: 78 * TILE, dotColor: '#6aa6aa',
+    get subzones() { return SA_SUBZONES; }
+  },
   inn: {
     id: 'inn', get name() { return curInn().name; }, get subtitle() { return `${MAPS[curInn().map].name} · Common Room`; }, interior: true,
     cols: 26, rows: 16, w: 26 * TILE, h: 16 * TILE, dotColor: '#fbbf24',
@@ -178,7 +183,7 @@ export const NODE_MAT = { 'Hearthbloom': 'hearthbloom', 'Wild Honeycomb': 'honey
 export const NODE_NAME = { hearthbloom: 'Hearthbloom', valebloom: 'Vale Hearthbloom', blightcap: 'Blightcap', cragsage: 'Crag Sage', copper: 'Copper Vein', tin: 'Cinder Tin',
   iron: 'Iron Seam', silver: 'Deepvein Silver', slagsteel: 'Slagsteel Seam', ember: 'Ember Mote', glow: 'Waystone Glow', vale: 'Vale Mote', hearthglass: 'Hearthglass Shard', forgemote: 'Forge Mote' };
 export const NODE_TYPES = ['herb', 'ore', 'essence'];
-export const DEV_SAFE = { assay_vault: { x: 55 * TILE, y: 9 * TILE }, shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: ZSPOT(ZD_AQ, 'wayshrine').x, y: ZSPOT(ZD_AQ, 'wayshrine').y + 60 }, drowned_basin: { x: ZSPOT(ZD_DB, 'wayshrine').x, y: ZSPOT(ZD_DB, 'wayshrine').y + 60 }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
+export const DEV_SAFE = { assay_vault: { x: 55 * TILE, y: 9 * TILE }, sunken_archive: { x: 88 * TILE, y: 9 * TILE }, shaft_nine: { x: 8 * TILE, y: 8 * TILE }, anvil_reaches: { x: ZSPOT(ZD_AR, 'wayshrine').x, y: ZSPOT(ZD_AR, 'wayshrine').y + 60 }, ashen_quarry: { x: ZSPOT(ZD_AQ, 'wayshrine').x, y: ZSPOT(ZD_AQ, 'wayshrine').y + 60 }, drowned_basin: { x: ZSPOT(ZD_DB, 'wayshrine').x, y: ZSPOT(ZD_DB, 'wayshrine').y + 60 }, thornmere: { x: TV_WAYSHRINE.x, y: TV_WAYSHRINE.y + 60 }, slagborn_hollow: { x: 7 * TILE, y: 21 * TILE }, inn: { x: 13 * TILE, y: 13.1 * TILE }, grimfang_den: { x: 7.5 * TILE, y: 6.4 * TILE }, millward: { x: 8 * TILE, y: 24.5 * TILE } };
 
 // ---------------- MILLWARD DEPOT (v0.12 dungeon) · tile coords ----------------
 // Five rooms on one line west→east (bunker, shed, hall, chamber) plus a side bay south of the hall.
@@ -347,6 +352,58 @@ export const avSealsAll = () => AV_FACTIONS.every(avSeal);
 // wall lamps: two on every room's top wall, one every ~9 tiles along the long east-west halls
 AV.lamps = [...Object.values(AV.rooms).flatMap(r => [[r.x1 + 2, r.y1], [r.x2 - 2, r.y1]]),
   ...AV.halls.filter(h => h.x2 - h.x1 > 10).flatMap(h => [[(h.x1 + h.x2) / 2, h.y1]])];
+// ---------------- THE SUNKEN ARCHIVE (v0.26.1 · Lv 20 · party of 3) ----------------
+// Under Old Sallow. Layout C, "Under the Streets": down the hatch stair into the storm culverts, west and south into the
+// knocked-through cellars of Canal Street (a snake of six), east into the bell tower's foundations (the Undertow), south
+// into the shaft where a Deepvein dredge bucket broke through (Salvage-Boss Orla Grist), east into the Accord's Sluice
+// Engine, and north up into the Archive itself (the Clerk-Warden) under the town hall, with its own ladder home.
+// Water runs in channels through everything (SA.channels); the Sluice Engine pulses it until it's stopped.
+// Every walk rect carries its floor (f): culvert, cellar, bell, silt, engine, archive.
+export const SA_W = 100, SA_H = 78;
+const saR = (x1, y1, x2, y2, f) => ({ x1, y1, x2, y2, f });
+export const SA = {
+  rooms: { stair: saR(82, 3, 94, 12, 'culvert'), junction: saR(38, 16, 52, 28, 'culvert'),
+    c0: saR(12, 38, 23, 46, 'cellar'), c1: saR(26, 38, 37, 46, 'cellar'), c2: saR(40, 38, 51, 46, 'cellar'),
+    c3: saR(12, 49, 23, 57, 'cellar'), c4: saR(26, 49, 37, 57, 'cellar'), c5: saR(40, 49, 51, 57, 'cellar'),
+    bell: saR(58, 44, 77, 62, 'bell'), dredge: saR(52, 67, 80, 76, 'silt'), engine: saR(83, 44, 98, 76, 'engine'), archive: saR(78, 28, 98, 37, 'archive') },
+  halls: [saR(86, 11, 90, 20, 'culvert'), saR(51, 19, 90, 24, 'culvert'), saR(44, 27, 48, 39, 'culvert'),
+    saR(36, 40, 41, 44, 'cellar'), saR(22, 40, 27, 44, 'cellar'), saR(15, 45, 19, 50, 'cellar'), saR(22, 51, 27, 55, 'cellar'), saR(36, 51, 41, 55, 'cellar'),
+    saR(50, 51, 59, 55, 'bell'), saR(65, 61, 69, 68, 'silt'), saR(79, 69, 84, 73, 'engine'), saR(88, 36, 92, 45, 'archive')],
+  // water channels: the flood pulses run down these (step 2); everywhere else is a dry pocket
+  channels: [saR(51, 21, 86, 22.4), saR(38, 21, 51, 22.4), saR(45.3, 16, 46.7, 28), saR(45.3, 28, 46.7, 38),
+    ...['c0', 'c1', 'c2', 'c3', 'c4', 'c5'].map(k => null),
+    saR(66.8, 44, 68.2, 62), saR(58, 52.3, 77, 53.7), saR(52, 73, 80, 74.6), saR(58.3, 67, 59.7, 68),
+    saR(89.3, 53, 90.7, 76), saR(83, 60.3, 98, 61.7), saR(83, 68.3, 98, 69.7)],
+  pool: [67.5, 53, 3.4],                 // the pit under the bell: where the channels meet
+  engineAt: [90, 52.6], valves: [[85.2, 56.4], [95, 56.4], [93.6, 74.6]], bellAt: [62.2, 48.4], bucketAt: [59, 71.6],
+  pit: { x1: 56.4, y1: 68.2, x2: 61.6, y2: 71.4 }, lectern: [88, 31.4], ennis: [17.5, 51.2],
+  entry: { x: 88 * TILE, y: 8.5 * TILE }, exit: { x: 88 * TILE, y: 4.6 * TILE }, console: { x: 91.6 * TILE, y: 7 * TILE }, chest: { x: 94 * TILE, y: 35.2 * TILE },
+  ladder: { x: 81.4 * TILE, y: 30.2 * TILE }
+};
+// the six cellars each have a gutter across the middle
+SA.channels = SA.channels.filter(Boolean).concat(['c0', 'c1', 'c2', 'c3', 'c4', 'c5'].map(k => { const r = SA.rooms[k]; return saR(r.x1, r.y1 + 3.6, r.x2, r.y1 + 5); }));
+SA.walk = [...Object.values(SA.rooms), ...SA.halls];
+SA.blocks = [{ x1: SA.engineAt[0] - 2.2, y1: SA.engineAt[1] - 2.2, x2: SA.engineAt[0] + 2.2, y2: SA.engineAt[1] }, SA.pit,
+  { x1: SA.bellAt[0] - 1.3, y1: SA.bellAt[1] - 1, x2: SA.bellAt[0] + 1.3, y2: SA.bellAt[1] }, { x1: SA.lectern[0] - 0.6, y1: SA.lectern[1] - 0.5, x2: SA.lectern[0] + 0.6, y2: SA.lectern[1] + 0.1 }];
+// bars drop on a boss room's ways in while its boss fights; the Archive stays shut until the Sluice Engine is stopped
+SA.doors = [{ boss: 'sa_undertow', x1: 57, y1: 51, x2: 58, y2: 55 }, { boss: 'sa_undertow', x1: 65, y1: 62, x2: 69, y2: 63 },
+  { boss: 'sa_grist', x1: 65, y1: 66, x2: 69, y2: 67 }, { boss: 'sa_grist', x1: 79.6, y1: 69, x2: 80.6, y2: 73 },
+  { boss: 'sa_engine', x1: 82, y1: 69, x2: 83, y2: 73 }, { boss: 'sa_clerk', x1: 88, y1: 37, x2: 92, y2: 38 },
+  { k: 'archive', x1: 88, y1: 41, x2: 92, y2: 42, gate: () => !dgState('sunken_archive').dead.sa_engine }];
+SA.lamps = [...Object.values(SA.rooms).flatMap(r => [[r.x1 + 2, r.y1], [r.x2 - 2, r.y1]]), ...SA.halls.filter(h => h.x2 - h.x1 > 10).flatMap(h => [[h.x1 + 8, h.y1], [h.x2 - 8, h.y1]])];
+const saZ = (id, name, sub, r) => ({ id, name, sub, x1: r.x1 * TILE, y1: (r.y1 - 1) * TILE, x2: r.x2 * TILE, y2: r.y2 * TILE });
+export const SA_SUBZONES = [
+  saZ('sa_archive', 'The Archive', 'The Clerk-Warden · Every name in Sallow', SA.rooms.archive),
+  saZ('sa_engine', 'The Sluice Engine', 'The machine that drowned the town', { x1: 79, y1: 44, x2: 98, y2: 76 }),
+  saZ('sa_breakin', 'The Break-In', 'Salvage-Boss Orla Grist · Deepvein', { x1: 52, y1: 63, x2: 79, y2: 76 }),
+  saZ('sa_bell', 'The Bell Foundations', 'The Undertow', { x1: 50, y1: 44, x2: 77, y2: 62 }),
+  saZ('sa_weir', 'The Weir Cellar', 'Canal Street · Number Nine', SA.rooms.c3),
+  saZ('sa_cellars', 'Canal Street Cellars', 'Knocked through, one into the next', { x1: 12, y1: 37, x2: 51, y2: 57 }),
+  saZ('sa_culverts', 'The Storm Culverts', 'Under Old Sallow', { x1: 38, y1: 3, x2: 94, y2: 39 })
+];
+export const SA_LABELS = [['THE STORM CULVERTS', 70, 19], ['CANAL STREET CELLARS', 31.5, 38], ['No. 9 · THE WEIR CELLAR', 17.5, 49], ['THE BELL FOUNDATIONS', 67.5, 44],
+  ['THE BREAK-IN', 66, 67], ['THE SLUICE ENGINE', 90.5, 44], ['THE ARCHIVE', 88, 28]];
+
 // ---------------- INN INTERIOR (v0.16.1) ----------------
 // Every inn's door opens into this common room (for now they share it); the sign and the barkeep follow state.currentInn.
 export const INN_L = {
@@ -365,7 +422,7 @@ export const curInn = () => INNS[state.currentInn] || INNS[state.hearth && state
 export const innBarkeep = inn => inn.barkeep || inn.keeper;
 export const outerMapId = () => state.mapId === 'inn' ? curInn().map : state.mapId;
 // every walled-in map: what you can stand on, what's solid inside it, and the doors that bar while a boss fights
-export const LAYOUTS = { millward: MD, slagborn_hollow: SH, grimfang_den: GD, inn: INN_L, shaft_nine: SN, assay_vault: AV };
+export const LAYOUTS = { millward: MD, slagborn_hollow: SH, grimfang_den: GD, inn: INN_L, shaft_nine: SN, assay_vault: AV, sunken_archive: SA };
 export const MD_SOLIDS = [{ x: MD.engine.x - 92, y: MD.engine.y - 50, w: 184, h: 46 }, { x: MD.rig.x - 114, y: MD.rig.y - 70, w: 228, h: 70 }]
   .concat(MD.racks.map(([x, y]) => ({ x: x * TILE - 26, y: y * TILE - 30, w: 52, h: 30 })))
   .concat(MD.coils.map(([x, y]) => ({ x: x * TILE - 12, y: y * TILE - 18, w: 24, h: 18 })));
@@ -508,6 +565,12 @@ export const PORTALS = [
   { id: 'aq_to_av', map: 'ashen_quarry', x: AQ_VAULT.x, y: AQ_VAULT.y + 30, r: 30, toMap: 'assay_vault', toX: AV.entry.x, toY: AV.entry.y, label: '[E / A] Go down into the Assay Vault (Lv 18–20 · party of 3)', pill: '[E / A] Assay Vault', icon: '⚖️', dungeon: true,
     locked: () => !state.quests.completed.aq11_vault, lockedLabel: 'Assay House vault: sealed', lockedMsg: '⚖️ Four seals and a Compact sun hold the vault doors shut.' },
   { id: 'av_to_aq', map: 'assay_vault', x: AV.exit.x, y: AV.exit.y + 20, r: 34, toMap: 'ashen_quarry', toX: AQ_VAULT.x, toY: AQ_VAULT.y + 60, label: '[E / A] Climb the stair to the Assay House', pill: '[E / A] Climb Out', icon: '🪜' },
+  // v0.26.1 the Sunken Archive: the hatch in the town-hall steps opens once Hannet has heard what you found (db14_archive)
+  { id: 'db_to_sa', map: 'drowned_basin', x: DB_ARCHIVE.x, y: DB_ARCHIVE.y + 24, r: 30, toMap: 'sunken_archive', toX: SA.entry.x, toY: SA.entry.y, label: '[E / A] Go down the hatch into the Sunken Archive (Lv 20 · party of 3)', pill: '[E / A] Sunken Archive', icon: '📜', dungeon: true,
+    locked: () => !state.quests.completed.db14_archive, lockedLabel: 'Archive hatch: sealed', lockedMsg: '🔒 Four cartel seals and a Hearth Council seal over them all. Hannet will want to know about this first.' },
+  { id: 'sa_to_db', map: 'sunken_archive', x: SA.exit.x, y: SA.exit.y + 20, r: 34, toMap: 'drowned_basin', toX: DB_ARCHIVE.x, toY: DB_ARCHIVE.y + 64, label: '[E / A] Climb the hatch stair to Old Sallow', pill: '[E / A] Climb Out', icon: '🪜' },
+  { id: 'sa_ladder', map: 'sunken_archive', x: SA.ladder.x, y: SA.ladder.y + 20, r: 30, toMap: 'drowned_basin', toX: DB_ARCHIVE.x, toY: DB_ARCHIVE.y + 64, label: '[E / A] Climb the Archive ladder into the town hall', pill: '[E / A] Ladder Up', icon: '🪜',
+    locked: () => !dgState('sunken_archive').dead.sa_clerk, lockedLabel: 'Archive ladder: barred', lockedMsg: '🔒 Barred from below. The Clerk-Warden holds the key.' },
   // v0.22.1 the South Gate and the Vale Road: barred until the Reeve has your word (The Mill-Race Road turned in)
   { id: 'ih_to_tv', map: 'ironhearth', x: ZSPOT(ZD_IH, 'gate_south').x, y: ZSPOT(ZD_IH, 'gate_south').y, r: 36, toMap: 'thornmere', toX: ZSPOT(ZD_TV, 'in_ih').x, toY: ZSPOT(ZD_TV, 'in_ih').y, label: '[E / A] South Gate: the Vale Road to Thornmere Vale (Lv 6–12)', pill: '[E / A] Thornmere Vale', icon: '🌾',
     locked: () => !southGateOpen(), lockedLabel: 'South Gate: barred', lockedMsg: '🚧 The South Gate stays barred until the Reeve of Thornmere sends word. Marshal Thorne will point you the long way round, through the Woods.' },

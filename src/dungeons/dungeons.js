@@ -14,6 +14,7 @@ import { burst, ring, shake } from '../render/fx.js';
 import { earnGold, lootDrop } from '../combat/combat.js';
 import { snCancelEvent } from './shaft-nine.js';
 import { AV_AI, avBossReset } from './assay-vault.js';
+import { SA_AI, saBossReset } from './sunken-archive.js';
 import { buffOn } from '../items/professions.js';
 import { blockedAt, damagePartyMember, moveEntity } from '../world/movement.js';
 import { DUNGEON_DEFS } from './defs.js';
@@ -192,6 +193,7 @@ export function mdBossReset(e) {
   else if (e.script === 'auger') { e.t1 = 5; e.t2 = 9; e.t3 = 12; }
   else if (e.script === 'aurel') { e.t1 = 7; e.t2 = 4; e.t3 = 16; e.ward = 0; e.wardUp = false; e.dormant = !dgState('shaft_nine').dead.sn_auger; }
   else if (AV_AI[e.script]) avBossReset(e);
+  else if (SA_AI[e.script]) saBossReset(e);
   else { e.t1 = 6; e.t3 = 2.5; e.t4 = 18; }
   if (state.telegraphs) state.telegraphs = state.telegraphs.filter(t => t.owner !== e.id);
   if (enemyById[e.id] === e) mdClearAdds(e);

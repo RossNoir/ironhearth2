@@ -4,7 +4,7 @@ import { G } from '../core/g.js';
 import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState, snLiftOpen } from '../dungeons/dungeon-state.js';
-import { AQ_VAULT, AV, AV_FACTIONS, AV_WINGS, avSeal, AR_SHAFT, AR_SMELTERS, GD, HG_TRAIN, IH_SHRINE, INN_L, MAPS, MD, MD_SOLIDS, PORTALS, SH, SN, TV_POOLS, TV_PYLONS, WW_SLIDE, ZSPOT, northGateOpen, slideClear, southGateOpen } from '../world/maps.js';
+import { AQ_VAULT, AR_SHAFT, AR_SMELTERS, AV, AV_FACTIONS, AV_WINGS, avSeal, GD, HG_TRAIN, IH_SHRINE, INN_L, MAPS, MD, MD_SOLIDS, northGateOpen, PORTALS, SA, SH, slideClear, SN, southGateOpen, TV_POOLS, TV_PYLONS, WW_SLIDE, ZSPOT } from '../world/maps.js';
 import { enemiesByMap, getPlayer } from '../core/helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { getNpcQuestStatus } from '../quests/engine.js';
@@ -68,6 +68,16 @@ export function renderMinimap(c, w, h, full) {
     if (!dgState('shaft_nine').chest) { c.fillStyle = '#fbbf24'; c.fillRect(SN.chest.x * sx - 2, SN.chest.y * sy - 2, full ? 6 : 3, full ? 6 : 3); }
     if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
       c.fillText('1 · The Collar →', 40 * TILE * sx, 2 * TILE * sy); c.fillText('← 2 · The Galleries · Hagan', 52 * TILE * sx, 18.6 * TILE * sy); c.fillText('3 · The Ninth Level → Cut · Auger', 50 * TILE * sx, 35.8 * TILE * sy); }
+  }
+  if (state.mapId === 'sunken_archive') {   // v0.26.1
+    const FC = { culvert: '#4a3e36', cellar: '#5a564e', bell: '#5e5a52', silt: '#5e5440', engine: '#3e4446', archive: '#6a4a2c' };
+    const seen = G.saSeen || new Set(), vis = r => SA.walk.some((w, i) => seen.has(i) && r.x1 < w.x2 && r.x2 > w.x1 && r.y1 < w.y2 && r.y2 > w.y1);
+    SA.walk.forEach((r, i) => { if (seen.has(i)) R(r, FC[r.f]); }); SA.channels.forEach(b => { if (vis(b)) R(b, '#2e5a62'); });
+    for (const e of (enemiesByMap.sunken_archive || [])) if (e.alive && e.tier === 'boss' && vis({ x1: e.homeX / TILE - 0.5, y1: e.homeY / TILE - 0.5, x2: e.homeX / TILE + 0.5, y2: e.homeY / TILE + 0.5 })) { c.fillStyle = '#ef4444'; c.font = full ? '900 15px Inter' : '900 9px Inter'; c.textAlign = 'center'; c.fillText('☠', e.homeX * sx, e.homeY * sy + 4); }
+    c.fillStyle = '#59e6ff'; c.fillRect(SA.console.x * sx - 2, SA.console.y * sy - 2, full ? 6 : 3, full ? 6 : 3);
+    if (!dgState('sunken_archive').chest) { c.fillStyle = '#fbbf24'; c.fillRect(SA.chest.x * sx - 2, SA.chest.y * sy - 2, full ? 6 : 3, full ? 6 : 3); }
+    if (full) { c.fillStyle = '#e2e8f0'; c.font = '700 12px Inter'; c.textAlign = 'center';
+      [['↑ Hatch', 88, 2], ['Culverts', 66, 18], ['Cellars', 31.5, 48], ['Bell Foundations', 67.5, 43], ['Break-In', 66, 66], ['Sluice Engine', 90.5, 43], ['Archive', 88, 27]].forEach(([s, x, y]) => c.fillText(s, x * TILE * sx, y * TILE * sy)); }
   }
   if (state.mapId === 'assay_vault') {   // v0.24
     const WC = { deepvein: '#7a3020', meridian: '#24508a', lumen: '#8a80a6', compact: '#a89c78' };

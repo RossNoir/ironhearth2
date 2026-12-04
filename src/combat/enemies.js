@@ -12,6 +12,7 @@ import { blockedAt, damagePartyMember, getTopThreatMember } from '../world/movem
 import { dgBlocked, mdBossReset, partyAlive, tgPush } from '../dungeons/dungeons.js';
 import { BOSS_AI } from '../dungeons/bosses.js';
 import { AV_AI } from '../dungeons/assay-vault.js';
+import { SA_AI } from '../dungeons/sunken-archive.js';
 import { devOn } from '../core/dev.js';
 import { wfById, wfTakeHit } from '../world/wayfarers.js';
 import { hitFlash, onCam, startSwing } from '../render/sprites.js';
@@ -140,7 +141,7 @@ export function updateEnemy(e, dt) {
   const target = getTopThreatMember(e);
   if (!target) { e.inCombat = false; return; }
 
-  if (e.script) { if ((BOSS_AI[e.script] || AV_AI[e.script])(e, dt, target)) return; }   // v0.24 the vault's bosses live in dungeons/assay-vault.js
+  if (e.script) { if ((BOSS_AI[e.script] || AV_AI[e.script] || SA_AI[e.script])(e, dt, target)) return; }   // v0.24 the vault's bosses live in dungeons/assay-vault.js
   else if (e.tier === 'boss') {
     e.aoeTimer -= dt;
     if (e.aoeTimer <= 0) {

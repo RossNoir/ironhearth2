@@ -320,6 +320,6 @@ export function spawnWorldEntities() {
   ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0, questOnly: !!n.questOnly }));
   scatterFringe(); applyWorldRules();   // v0.25
   scatterNodes();
-  spawnDepot(); spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine'); spawnDungeon('assay_vault');
+  spawnDepot(); spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine'); spawnDungeon('assay_vault'); spawnDungeon('sunken_archive');
   settleTrees();
 }

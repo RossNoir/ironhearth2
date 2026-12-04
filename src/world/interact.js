@@ -5,7 +5,7 @@ import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState } from '../dungeons/dungeon-state.js';
 import { CLASS_DEFS, mobXp } from '../data/classes.js';
-import { AQ_STORE_DOOR, AQ_WAYSHRINE, BH_STORE_DOOR, BH_WAYSHRINE, CAMP_BINDS, curInn, DB_CAMPFIRE, DB_STORE_DOOR, DB_WAYSHRINE, GD, IH_CHARTER, IH_STORE_DOOR, IH_WAYSHRINE, INN_L, innBarkeep, INNS, MAPS, PORTALS, SHIFT_LEDGER, SN, TV_STORE_DOOR, TV_WAYSHRINE, WW_WAYSHRINE } from './maps.js';
+import { AQ_STORE_DOOR, AQ_WAYSHRINE, BH_STORE_DOOR, BH_WAYSHRINE, CAMP_BINDS, curInn, DB_CAMPFIRE, DB_STORE_DOOR, DB_WAYSHRINE, GD, IH_CHARTER, IH_STORE_DOOR, IH_WAYSHRINE, INN_L, innBarkeep, INNS, MAPS, PORTALS, SA, SHIFT_LEDGER, SN, TV_STORE_DOOR, TV_WAYSHRINE, WW_WAYSHRINE } from './maps.js';
 import { dist, getMapEnemies, getPlayer, showToast, spawnParticles, spawnText } from '../core/helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { WORLD_OBJECTS, objectUsable, useWorldObject } from '../data/quest-index.js';
@@ -19,6 +19,8 @@ import { canPick, pickPocket } from '../combat/stealth.js';
 import { MATS, MAT_COLOR, PROFS, addMat, nodeAccess, profSkillUp } from '../items/professions.js';
 import { denStash } from '../dungeons/dungeons.js';
 import { DUNGEON_DEFS, curDg, dgOpenChest, openDepotConsole } from '../dungeons/defs.js';
+import { saCloseValve, saValveNear } from '../dungeons/sunken-archive.js';
+const SA_VALVE_XY = i => ({ x: SA.valves[i][0] * TILE, y: SA.valves[i][1] * TILE });
 import { inviteWayfarer, wfList } from './wayfarers.js';
 import { setMapTab } from '../ui/world-map.js';
 import { openModal } from '../ui/hud.js';
@@ -91,6 +93,7 @@ export function checkInteractables() {
   }
 
   // 3b. Millward Depot: the Dungeon Console and the strongbox
+  if (!activeInteract && state.mapId === 'sunken_archive') { const vi = saValveNear(p); if (vi >= 0) activeInteract = { type: 'savalve', i: vi, x: SA_VALVE_XY(vi).x, y: SA_VALVE_XY(vi).y - 24, text: '[E / A] Shut the sluice valve', pill: '[E / A] Shut Valve', icon: '🔧' }; }
   if (!activeInteract && DUNGEON_DEFS[state.mapId]) {
     const D = DUNGEON_DEFS[state.mapId];
     if (dist(p, D.console) < 62) activeInteract = { type: 'console', x: D.console.x, y: D.console.y - 20, text: '[E / A] Dungeon Console (difficulty · reset)', pill: '[E / A] Console', icon: '⚙️' };
@@ -187,6 +190,7 @@ export function triggerInteract() {
   else if (activeInteract.type === 'stash') denStash();
   else if (activeInteract.type === 'pickpocket') pickPocket(activeInteract.e);
   else if (activeInteract.type === 'vendor') { openModal('shopModal'); const t = document.getElementById('shopTitle'); if (t) t.textContent = `🪙 ${activeInteract.name}`; }
+  else if (activeInteract.type === 'savalve') saCloseValve(activeInteract.i);
   else if (activeInteract.type === 'campbind') { state.hearth.bind = activeInteract.bind; Sfx.play('inn'); showToast(`🏠 Hearthstone bound to the ${CAMP_BINDS[activeInteract.bind].name}.`); saveGame(false); }
   else if (activeInteract.type === 'wayshrine') { G.mapTab = 'world'; openModal('zoneMapModal'); G.mapFromShrine = true; setMapTab('world'); }
   else if (activeInteract.type === 'charter') {

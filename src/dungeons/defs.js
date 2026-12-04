@@ -4,7 +4,7 @@ import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState } from './dungeon-state.js';
 import { ALL_CLASSES } from '../data/classes.js';
-import { AQ_HEARTH, AV, AV_FACTIONS, AV_WINGS, BH_HEARTH, DB_CAMPFIRE, DB_HEARTH, GD, HG_INN_DOOR, IH_SHRINE, MD, SH, SN, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
+import { SA, AQ_HEARTH, AV, AV_FACTIONS, AV_WINGS, BH_HEARTH, DB_CAMPFIRE, DB_HEARTH, GD, HG_INN_DOOR, IH_SHRINE, MD, SH, SN, TV_HEARTH, WW_CAMPFIRE } from '../world/maps.js';
 import { RARITY_COLOR, makeItem } from '../items/loot.js';
 import { enemiesByMap, getMapEnemies, getPlayer, showToast, spawnText } from '../core/helpers.js';
 import { hirelings, recalcPartyMaxStats, rnd } from '../party/party.js';
@@ -14,6 +14,7 @@ import { burst, levelBeam, shake } from '../render/fx.js';
 import { earnGold, lootDrop } from '../combat/combat.js';
 import { snCancelEvent } from './shaft-nine.js';
 import { AV_NAMES } from './assay-vault.js';
+import { SA_NAMES, SA_SPRITE } from './sunken-archive.js';
 import { dgFresh, dgStandDown, spawnDungeon } from './dungeons.js';
 import { openModal } from '../ui/hud.js';
 import { refreshBagBadge } from '../ui/bag.js';
@@ -135,6 +136,45 @@ DUNGEON_DEFS.assay_vault = { map: 'assay_vault', name: 'The Assay Vault', layout
     if (kind === 'avstandard') { e.stationary = true; e.leash = 30 * TILE; }
     if (e.tier === 'normal') { e.maxHp = e.hp = Math.round(e.maxHp * 1.25); }   // vault guards are a step up from Shaft Nine's
   } };
+// v0.26.1 the Sunken Archive: Normal 20, Hard 24. Siltborn, eels and moths in the culverts and cellars, Sluice Sentinels on
+// the way, salvage divers in the shaft below the break-in. The bosses and the flood pulses live in dungeons/sunken-archive.js.
+export const SA_PURPLE = {
+  normal: { vanguard: ['Counterweight of Sallow', 'Warhammer'], arcanist: ['Sluice-Key Staff', 'Staff'], mender: ['Bell-Bronze Censer', 'Censer'], ranger: ['Canal Street Longbow', 'Longbow'], con: ['Grapple-and-Gaff', 'Knives'] },
+  hard:   { vanguard: ['The Flood Warning', 'Warhammer'], arcanist: ['Rod of the Drowned Archive', 'Staff'], mender: ['Censer of Every Name', 'Censer'], ranger: ['Undertow Recurve', 'Recurve'], con: ['Ledger-Cutter Stilettos', 'Stilettos'] }
+};
+const SA_SPAWNS = [   // [id, kind, level, x, y]
+  ['cu_e0', 'saeel', 19, 58, 21.7], ['cu_e1', 'saeel', 19, 66, 21.7], ['cu_e2', 'saeel', 19, 75, 21.7], ['cu_s0', 'sasilt', 19, 62, 20.2], ['cu_s1', 'sasilt', 19, 80, 23.3],
+  ['ju_s0', 'sasilt', 19, 41, 18], ['ju_s1', 'sasilt', 19, 49, 26.4], ['ju_m0', 'samoth', 19, 42, 25.5], ['ju_m1', 'samoth', 19, 50, 17.6], ['so_t0', 'sasentinel', 20, 46, 32],
+  ['c2_s0', 'sasilt', 20, 43, 40], ['c2_s1', 'sasilt', 20, 48, 44.6], ['c2_m0', 'samoth', 20, 45, 44.8],
+  ['c1_t0', 'sasentinel', 20, 31.5, 40.2], ['c1_m0', 'samoth', 20, 28, 44.8], ['c1_m1', 'samoth', 20, 35, 44.8],
+  ['c0_s0', 'sasilt', 20, 15, 40.3], ['c0_s1', 'sasilt', 20, 20, 44.6], ['c0_m0', 'samoth', 20, 21, 40],
+  ['c3_m0', 'samoth', 20, 14, 51], ['c3_m1', 'samoth', 20, 21, 55.6], ['c3_m2', 'samoth', 20, 17, 55.8], ['c3_s0', 'sasilt', 20, 20, 51],
+  ['c4_t0', 'sasentinel', 20, 29, 51.3], ['c4_t1', 'sasentinel', 20, 34, 55.6],
+  ['c5_s0', 'sasilt', 20, 43, 51.3], ['c5_s1', 'sasilt', 20, 48, 55.6], ['c5_m0', 'samoth', 20, 46, 55.8],
+  ['bd_d0', 'sadiver', 20, 66, 64.5], ['bd_d1', 'sadiver', 20, 67.8, 65]
+];
+DUNGEON_DEFS.sunken_archive = { map: 'sunken_archive', name: 'The Sunken Archive', layout: SA, prefix: 'sa_', up: 4, final: 'saclerk', tuneBosses: true,
+  spawns: SA_SPAWNS.map(([id, kind, lv, x, y]) => [id, SA_NAMES[kind], kind, SA_SPRITE[kind], lv, x, y]),
+  bossGear: { saundertow: ['Counterweight Signet', 'ring'], sagrist: ['Grist’s Salvage Waders', 'boots'], saengine: ['Sluice-Iron Plate', 'armor'] },
+  bosses: [['saundertow', 'The Undertow', 20, 71.5, 57, 5.1, 'sa_undertow'], ['sagrist', 'Salvage-Boss Orla Grist', 20, 71, 70.5, 5.0, 'sa_grist'],
+    ['saengine', 'The Sluice Engine', 20, 90, 54.4, 4.3, 'sa_engine'], ['saclerk', 'The Clerk-Warden', 20, 88, 34.4, 7.6, 'sa_clerk']],
+  lv: { normal: 'Lv 20', hard: 'Lv 24' }, ilvl: { normal: 21, hard: 25 }, purple: SA_PURPLE, purpleName: 'the Archive’s named purple',
+  drop: { boss: { normal: 0.6, hard: 0.72 }, final: { normal: 0.85, hard: 0.9 }, purple: { normal: 0.14, hard: 0.17 }, pity: 0.04 }, finalGold: [190, 300], finalJunk: ['Sallow Deed-Seal', 52, 82],
+  clearMsg: 'The engine is still. The Archive is yours. Every name in Sallow, and every order that drowned it.', chestName: 'Archive strongbox', chestGold: [80, 130], chestKeys: ['prop_paychest', 'prop_paychest_open'],
+  wipeMsg: 'back at the foot of the hatch stair', chestGate: () => !!dgState('sunken_archive').dead.sa_clerk, chestPenalty: () => !!dgState('sunken_archive').burnt,
+  tune(e, kind) {
+    if (e.tier === 'normal') { e.maxHp = e.hp = Math.round(e.maxHp * 1.45); }   // a step up from the Assay Vault's guards
+    if (e.tier === 'boss') { e.damage = Math.round(e.damage * 1.12); }
+    if (kind === 'sasilt') { e.ai = 'pour'; e.aiText = 'SILT SURGE!'; e.aiCol = '#bef264'; e.specialTimer = 2.5 + Math.random() * 2; e.slowHit = true; }
+    if (kind === 'saspawn') { e.maxHp = e.hp = Math.round(e.maxHp * 0.45); e.slowHit = true; }
+    if (kind === 'saeel') { e.fast = true; e.maxHp = e.hp = Math.round(e.maxHp * 0.75); }
+    if (kind === 'samoth') { e.fast = true; e.maxHp = e.hp = Math.round(e.maxHp * 0.5); e.damage = Math.round(e.damage * 0.75); }
+    if (kind === 'sasentinel') { e.maxHp = e.hp = Math.round(e.maxHp * 1.3); e.special = { name: 'Sluice Slam', every: 9, dur: 2.2 }; e.firstSpecial = 2.5; }
+    if (kind === 'sadiver') { e.special = { name: 'Grapple Hook', every: 9, dur: 2.0 }; e.firstSpecial = 2.5; }
+    if (kind === 'sachain') { e.stationary = true; e.damage = 0; }
+    if (kind === 'saengine') { e.stationary = true; e.leash = 30 * TILE; }
+    if (kind === 'saclerk') { e.leash = 26 * TILE; }
+  } };
 for (const k in DUNGEON_DEFS) { const D = DUNGEON_DEFS[k]; D.entry = D.layout.entry; D.console = D.layout.console; D.chest = D.layout.chest; }
 export const curDg = () => (DUNGEON_DEFS[state.mapId] ? state.mapId : 'millward');
 export const dgPurpleChance = (map, mode) => DUNGEON_DEFS[map].drop.purple[mode] + DUNGEON_DEFS[map].drop.pity * (dgState(map).pity[mode] || 0);
@@ -171,10 +211,11 @@ export function dgBossLoot(e) {
 export const mdBossLoot = dgBossLoot;
 export function dgOpenChest(map = curDg()) {
   const D = DUNGEON_DEFS[map], d = dgState(map), hard = d.mode === 'hard'; if (d.chest) return;
-  d.chest = 1; const g = earnGold(D.chestGold[hard ? 1 : 0]); state.potions += 1; Sfx.play('loot');
+  d.chest = 1; const pen = !!(D.chestPenalty && D.chestPenalty()); const g = earnGold(Math.round(D.chestGold[hard ? 1 : 0] * (pen ? 0.5 : 1))); state.potions += 1; Sfx.play('loot');
   burst(D.chest.x, D.chest.y - 16, '#fbbf24', 18, { speed: 140 });
   let note = `+${g.got}g, +1 potion`;
-  if (Math.random() < 0.6) { const it = dgGear(map, Math.random() < 0.35 ? 'rare' : 'uncommon', hard); if (lootDrop(it, D.chest.x, D.chest.y)) note += ` · ${it.name}`; }
+  if (pen) note += ' · the ledger is ash, and so is half the strongbox';
+  else if (Math.random() < 0.6) { const it = dgGear(map, Math.random() < 0.35 ? 'rare' : 'uncommon', hard); if (lootDrop(it, D.chest.x, D.chest.y)) note += ` · ${it.name}`; }
   showToast(`🧰 ${D.chestName[0].toUpperCase() + D.chestName.slice(1)}: ${note}`); saveGame(false);
 }
 export const mdOpenChest = () => dgOpenChest(curDg());

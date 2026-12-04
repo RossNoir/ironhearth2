@@ -15,6 +15,7 @@ import { autoHit, dealDamage, getHealTarget, healAlly, useSkill } from '../comba
 import { updatePets } from '../combat/pets.js';
 import { snFree, snTick } from '../dungeons/shaft-nine.js';
 import { avTick } from '../dungeons/assay-vault.js';
+import { saTick } from '../dungeons/sunken-archive.js';
 import { tickStealth } from '../combat/stealth.js';
 import { joyInput, keys, pollGamepad } from './input.js';
 import { BUFFS, gearEnch } from '../items/professions.js';
@@ -130,7 +131,7 @@ export function update(dt) {
     }
   }
 
-  tickStealth(); updatePets(dt, inCombat); snTick(dt); avTick(dt); bossSealTick();
+  tickStealth(); updatePets(dt, inCombat); snTick(dt); avTick(dt); saTick(dt); bossSealTick();
   mapEnemies.forEach(e => updateEnemy(e, dt));
   updateWayfarers(dt); tickSwings(dt);
   state.wfCheckT = (state.wfCheckT || 0) - dt; if (state.wfCheckT <= 0) { state.wfCheckT = 1; checkWayfarerParty(); }

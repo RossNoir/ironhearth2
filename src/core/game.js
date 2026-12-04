@@ -48,7 +48,7 @@ export function initNewGame(cls) {
   state.quests = { active: {}, completed: {} };
   state.inns = {}; state.currentInn = null; state.petKind = null; state.stolen = 0; state.stealth = null; state.hearth = { bind: 'ironhearth', cd: 0 }; state.playTime = 0; state.oocTimer = 0;
   state.talents = {}; state.respecs = 0; state.rested = 0; state.objectsUsed = {}; G.talentVer++; state.rep = null;
-  state.depot = mdDefaults(); state.wf = {}; state.dungeons = { slagborn_hollow: mdDefaults(), shaft_nine: mdDefaults(), assay_vault: mdDefaults() }; state.denStash = false;
+  state.depot = mdDefaults(); state.wf = {}; state.dungeons = { slagborn_hollow: mdDefaults(), shaft_nine: mdDefaults(), assay_vault: mdDefaults(), sunken_archive: mdDefaults() }; state.denStash = false;
   state.known = {}; SKILL_UNLOCK[cls].forEach((lv, i) => { if (lv <= 1) state.known[i] = 1; });
   state.party = [createMember(cls, 5.5 * TILE, 18.5 * TILE)];
   // WoW-style starter kit: a worn weapon and chest for your class
@@ -116,9 +116,9 @@ export function loadGame(data, cls) {
     state.talents = data.talents || {}; state.respecs = data.respecs || 0; state.objectsUsed = data.objectsUsed || {}; G.talentVer++;
     state.rep = data.rep && typeof data.rep === 'object' ? { ...data.rep } : null;   // none yet: applyIdentity starts it from the race
     state.depot = mdDefaults(data.depot); spawnDepot();
-    state.dungeons = { slagborn_hollow: mdDefaults((data.dungeons || {}).slagborn_hollow), shaft_nine: mdDefaults((data.dungeons || {}).shaft_nine), assay_vault: mdDefaults((data.dungeons || {}).assay_vault) };
+    state.dungeons = { slagborn_hollow: mdDefaults((data.dungeons || {}).slagborn_hollow), shaft_nine: mdDefaults((data.dungeons || {}).shaft_nine), assay_vault: mdDefaults((data.dungeons || {}).assay_vault), sunken_archive: mdDefaults((data.dungeons || {}).sunken_archive) };
     if (state.varekDefeated) state.dungeons.slagborn_hollow.hardOpen = true;   // cleared it before v0.16: Hard is open
-    spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine'); spawnDungeon('assay_vault'); state.denStash = !!data.denStash;
+    spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine'); spawnDungeon('assay_vault'); spawnDungeon('sunken_archive'); state.denStash = !!data.denStash;
     if (state.xp >= state.xpToNext) state.xp = state.xpToNext - 1;   // XP curve changed in v0.8
     // Rested XP: 10% of a level per real hour logged out in a town/inn (a quarter of that in the wild), up to 1.5 levels
     state.rested = Math.round(data.rested || 0); restedGain = 0;
@@ -159,7 +159,7 @@ export function loadGame(data, cls) {
 
 // ---- characters: the chosen main (name/class/look) layered over the save ----
 export let restedGain = 0;
-export const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'dungeon_grimfang', thornmere: 'zone_thornmere', millward: 'dungeon_millward', shaft_nine: 'dungeon_shaft_nine', assay_vault: 'dungeon_assay_vault', anvil_reaches: 'zone_anvil_reaches', ashen_quarry: 'zone_ashen_quarry', drowned_basin: 'zone_sunken_ruins' };
+export const ZONE_MUSIC = { hearthgate: 'zone_hearthgate', ironhearth: 'zone_ironhearth', whispering_woods: 'zone_woods', slagborn_hollow: 'zone_slagborn', grimfang_den: 'dungeon_grimfang', thornmere: 'zone_thornmere', millward: 'dungeon_millward', shaft_nine: 'dungeon_shaft_nine', assay_vault: 'dungeon_assay_vault', anvil_reaches: 'zone_anvil_reaches', ashen_quarry: 'zone_ashen_quarry', drowned_basin: 'zone_sunken_ruins', sunken_archive: 'dungeon_sunken_archive' };
 export function playZoneMusic() { if (typeof isTitleOpen === 'function' && isTitleOpen()) return; Music.setVolume(settings.musicVol); Music.setMuted(settings.musicMuted); const zone = ZONE_MUSIC[outerMapId()]; if (state.mapId === 'inn') Music.play('inn', 2000, zone); else Music.play(zone, 2000); }   // v0.24.1 inns have their own song
 export const defaultSpec = cls => ({ vanguard: 'bulwark', mender: 'dawn', arcanist: 'ember', ranger: 'marksman', con: 'knifework' })[cls] || 'ember';
 export function applyIdentity(meta) {

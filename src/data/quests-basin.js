@@ -204,3 +204,59 @@ Object.assign(QUEST_DEFS, {
     rewards: { gold: 280, tokens: 2, potions: 1, mats: null, gear: basinGear('armor', 'rare', { vanguard: 'Sallow Watch Hauberk', arcanist: 'Archivist\'s Drowned Robe', mender: 'Weir-Keeper\'s Vestments', ranger: 'Canal-Stalker Leathers', con: 'Hatch-Breaker\'s Coat' }) }
   }
 });
+
+// ---------------- the Sunken Archive (v0.26.1 · Lv 20 · dungeon, party of 3) ----------------
+Object.assign(QUEST_DEFS, {
+  sa1_into: {
+    id: 'sa1_into', title: 'Into the Archive', giverId: 'hannet', type: 'story', repeatable: false, prereq: 'db14_archive', dungeon: true,
+    objectives: [{ id: 'bell', type: 'visit', target: 'sa_bell', label: 'Reach the Bell Foundations under Old Sallow', required: 1 },
+      { id: 'under', type: 'kill', target: 'saundertow', label: 'The Undertow brought down', required: 1 }],
+    dialogue: {
+      offer: 'The hatch is open. Ennis says the Archive sits under the hall, but nobody gets there straight down: the culverts, Canal Street\'s cellars and the bell foundations are all between. And the Sluice Engine still runs: when you hear it thud, get out of the water. Bring two more. Something lives under the bell.',
+      progress: 'Down the hatch in the town-hall steps. West through the culverts, through the cellars, east to the bell foundations. Get out of the channels when the sluice opens.',
+      turnIn: 'Under the bell. Thirty-eight years of silt, and it got up and swung the counterweight at you. ... All right. Keep going. I\'ll keep the hatch.'
+    },
+    rewards: { gold: 220, tokens: 2, potions: 1, mats: null, gear: null }
+  },
+  sa2_weir: {
+    id: 'sa2_weir', title: 'Number Nine, Canal Street', giverId: 'ennis', type: 'story', repeatable: false, prereq: 'db14_archive', dungeon: true,
+    objectives: [{ id: 'box', type: 'inspect', target: 'weirbox', label: 'The Weir cellar searched (Canal Street, south-west)', required: 1 }],
+    dialogue: {
+      offer: 'Number nine, Canal Street. Our cellar. Mother kept the town\'s rolls in a tin box behind the cider barrels, the copy nobody in Ironhearth knew about. If the water hasn\'t had it, it\'s still there. Every family in Sallow is on it.',
+      progress: 'The Weir cellar is the south-west one of the six knocked-through cellars under Canal Street.',
+      turnIn: 'The rolls. Dry. She wrapped them in oilcloth, of course she did. Four hundred and twelve names. Odile will want to read every one of them out at the fire.'
+    },
+    rewards: { gold: 160, tokens: 1, potions: 1, mats: null, gear: null }
+  },
+  sa3_bucket: {
+    id: 'sa3_bucket', title: 'Stop the Bucket', giverId: 'tolly', type: 'story', repeatable: false, prereq: 'db14_archive', dungeon: true,
+    objectives: [{ id: 'grist', type: 'kill', target: 'sagrist', label: 'Salvage-Boss Orla Grist stopped (the Break-In)', required: 1 }],
+    dialogue: {
+      offer: 'Deepvein didn\'t wait for anybody\'s hatch. They dropped the dredge bucket straight through the cellar roofs and sent divers down after it. Orla Grist runs them: she salvaged half the Thorn before she came here. She hooks people and drags them to the shaft. If she gets you, your friends have to break the chain. Fast.',
+      progress: 'The Break-In is south of the bell foundations, where the bucket came through. Break the chain if Grist hooks someone.',
+      turnIn: 'Grist. I worked under her for a season. She used to say the river doesn\'t care who it drowns. Neither do I, about her.'
+    },
+    rewards: { gold: 240, tokens: 2, potions: 1, mats: null, gear: basinGear('boots', 'rare', { vanguard: 'Salvage-Boss Greaves', arcanist: 'Drowned-Street Slippers', mender: 'Shaft-Lip Boots', ranger: 'Diver\'s Weighted Boots', con: 'Grapple-Dancer\'s Shoes' }) }
+  },
+  sa4_engine: {
+    id: 'sa4_engine', title: 'Shut It Down', giverId: 'hannet', type: 'story', repeatable: false, prereq: 'sa1_into', dungeon: true,
+    objectives: [{ id: 'engine', type: 'kill', target: 'saengine', label: 'The Sluice Engine stopped', required: 1 }],
+    dialogue: {
+      offer: 'The machine that drowned Sallow is still running down there, and it\'s what keeps the Archive locked. Ennis says it has three valves. Shut one and the core opens for a moment. Shut all three and it blows them open again and calls its sentinels. Shut it down for good.',
+      progress: 'The Sluice Engine is east of the Break-In. Shut a valve, hit the core while it\'s open, and stay out of its outflow.',
+      turnIn: 'The water\'s gone quiet. Pell says the Thorn ran clear at the camp this morning for the first time in years. Go and finish it.'
+    },
+    rewards: { gold: 260, tokens: 2, potions: 1, mats: null, gear: basinGear('armor', 'rare', { vanguard: 'Sluice-Iron Hauberk', arcanist: 'Engine-Warden\'s Robe', mender: 'Outflow Vestments', ranger: 'Valve-Runner Leathers', con: 'Pressure-Cut Coat' }) }
+  },
+  sa5_names: {
+    id: 'sa5_names', title: 'Every Name', giverId: 'ennis', turnInId: 'hannet', type: 'story', repeatable: false, prereq: 'sa4_engine', dungeon: true,
+    objectives: [{ id: 'clerk', type: 'kill', target: 'saclerk', label: 'The Clerk-Warden destroyed (the Archive)', required: 1 },
+      { id: 'ledger', type: 'inspect', target: 'ledger', label: 'The Accord ledger saved from the fire', required: 1 }],
+    dialogue: {
+      offer: 'The Archive is north of the engine, under the hall. The Accord men left a Hollowforged clerk to keep it, and Ennis says its first order is to burn the ledger if anyone gets in. Don\'t let it. That ledger is every order the Accord ever sent Sallow, signed. Then bring it to Hannet.',
+      progress: 'The Archive lies north of the Sluice Engine. Kill the Clerk-Warden before it burns the ledger, then take the ledger from its lectern. (If it burns, reset the dungeon and try again.)',
+      turnIn: 'Every order, every seal. And the same hand on every page, from clerk to Councillor: Oren Vass. ... Thorne needs to see this. So does the rest of the Hearth Council, whether Vass likes it or not.'
+    },
+    rewards: { gold: 320, tokens: 3, potions: 2, mats: null, gear: basinGear('weapon', 'rare', { vanguard: 'Hammer of the Hearing', arcanist: 'Ledger-Light Staff', mender: 'Censer of Sallow', ranger: 'Weir-Keeper\'s Bow', con: 'Councillor-Cutter Knives' }) }
+  }
+});

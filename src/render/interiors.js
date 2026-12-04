@@ -3,8 +3,9 @@ import * as Zone from '../zone.js';
 import * as Atmo from '../atmo.js';
 import { TILE, canvas, ctx } from '../core/canvas.js';
 import { state } from '../core/state.js';
+import { G } from '../core/g.js';
 import { dgState } from '../dungeons/dungeon-state.js';
-import { AV, AV_FACTIONS, AV_LABELS, AV_WINGS, GD, INN_L, MAPS, MD, SH, SHIFT_LEDGER, SN, avSeal, avSealsAll, curInn, innBarkeep, northGateOpen, southGateOpen } from '../world/maps.js';
+import { SA, SA_LABELS, AV, AV_FACTIONS, AV_LABELS, AV_WINGS, GD, INN_L, MAPS, MD, SH, SHIFT_LEDGER, SN, avSeal, avSealsAll, curInn, innBarkeep, northGateOpen, southGateOpen } from '../world/maps.js';
 import { enemyById } from '../core/helpers.js';
 import { WORLD_OBJECTS } from '../data/quest-index.js';
 import { burst } from './fx.js';
@@ -342,6 +343,62 @@ export function renderVault(map) {
   avDrawBeams();
 }
 
+// ---- v0.26.1 the Sunken Archive: culverts, cellars, the bell foundations, the break-in, the Sluice Engine, the Archive
+const SA_FLOOR = { culvert: ['tile_sa_culvert', '#352b25'], cellar: ['tile_sa_cellar', '#56524a'], bell: ['tile_sa_bellstone', '#5a5650'], silt: ['tile_sa_silt', '#5e5440'],
+  engine: ['tile_sa_grating', '#3e4446'], archive: ['tile_sa_parquet', '#6a4a2c'] };
+export function renderArchive(map) {
+  const T = TILE, d = dgState('sunken_archive'), t = state.time;
+  ctx.fillStyle = '#0a0c0c'; ctx.fillRect(state.camera.x - 40, state.camera.y - 40, canvas.width + 80, canvas.height + 80);
+  drawWalledLayout(SA, 'tile_sa_wall', '#352b25', r => SA_FLOOR[r.f] || SA_FLOOR.culvert);
+  // the pit under the bell, where the channels meet
+  const [px, py, pr] = SA.pool;
+  if (onCam(px * T, py * T, pr * T + 60)) {
+    ctx.fillStyle = '#1e3e46'; ctx.beginPath(); ctx.ellipse(px * T, py * T, pr * T, pr * T * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#3e3b35'; ctx.lineWidth = 6; ctx.stroke();
+  }
+  // channels: water with a kerb either side and a slow shimmer (the flood pulse brightens them, v0.26.1 step 2)
+  const surge = G.saSurge || 0;
+  for (const c of SA.channels) { const x = c.x1 * T, y = c.y1 * T, w = (c.x2 - c.x1) * T, h = (c.y2 - c.y1) * T; if (!onCam(x + w / 2, y + h / 2, Math.max(w, h) / 2 + 40)) continue;
+    drawTiledArea('tile_sa_channel', x, y, w, h, '#2e5a62', 32);
+    ctx.fillStyle = '#3e3b35'; if (w > h) { ctx.fillRect(x, y - 3, w, 3); ctx.fillRect(x, y + h, w, 3); } else { ctx.fillRect(x - 3, y, 3, h); ctx.fillRect(x + w, y, 3, h); }
+    const a = 0.06 + 0.05 * Math.sin(t * 2 + c.x1 * 0.3 + c.y1 * 0.2) + surge * 0.4; ctx.fillStyle = `rgba(160, 220, 220, ${a})`; ctx.fillRect(x, y, w, h); }
+  ctx.textAlign = 'center';
+  // the culverts: drain grates; the cellars: sodden shelves and barrels on the top walls
+  for (const k of ['c0', 'c1', 'c2', 'c3', 'c4', 'c5']) { const r = SA.rooms[k]; if (!onCam((r.x1 + r.x2) / 2 * T, (r.y1 + r.y2) / 2 * T, 400)) continue;
+    drawProp('prop_sa_shelf_wet', (r.x1 + 2.6) * T, (r.y1 + 1.1) * T); drawProp('prop_sa_barrels', (r.x2 - 2.4) * T, (r.y1 + 1) * T);
+    drawProp(k === 'c3' ? 'prop_sa_shelf' : 'prop_sa_barrels', (r.x1 + 2.4) * T, (r.y2 - 0.4) * T); }
+  [[60, 24], [74, 24], [42, 28], [48, 16]].forEach(([x, y]) => { if (onCam(x * T, y * T)) drawProp('prop_sa_grate', x * T, y * T); });
+  // the fallen bell; the bucket over its shaft; the engine and its valves
+  if (onCam(SA.bellAt[0] * T, SA.bellAt[1] * T, 200)) drawProp('prop_sa_bell', SA.bellAt[0] * T, SA.bellAt[1] * T + 8);
+  const p = SA.pit; if (onCam((p.x1 + p.x2) / 2 * T, (p.y1 + p.y2) / 2 * T, 260)) {
+    ctx.fillStyle = '#0a0c0c'; ctx.beginPath(); ctx.ellipse((p.x1 + p.x2) / 2 * T, (p.y1 + p.y2) / 2 * T, (p.x2 - p.x1) / 2 * T, (p.y2 - p.y1) / 2 * T, 0, 0, Math.PI * 2); ctx.fill();
+    drawProp('prop_sa_bucket', SA.bucketAt[0] * T, SA.bucketAt[1] * T); }
+  const [ex, ey] = SA.engineAt;
+  if (onCam(ex * T, ey * T, 360)) { drawProp('prop_sa_engine', ex * T, ey * T + 6);
+    const thud = Math.max(0, Math.sin(t * 1.6)); Atmo.addSmoke && Atmo.addSmoke(ex * T - 66, ey * T - 120); lampGlow(ex * T, (ey - 2) * T, '232, 194, 90', 70 + thud * 20);
+    SA.valves.forEach(([x, y], i) => drawProp((G.saValves || [1, 1, 1])[i] ? 'prop_sa_valve' : 'prop_sa_valve_shut', x * T, y * T + 6)); }
+  // the Archive: shelves along the top wall, the ledger, the ladder home, the chest
+  const ar = SA.rooms.archive;
+  if (onCam((ar.x1 + ar.x2) / 2 * T, (ar.y1 + ar.y2) / 2 * T, 480)) {
+    for (let x = ar.x1 + 4.8; x < ar.x2 - 3; x += 2.4) if (Math.abs(x - 88) > 2.2) drawProp('prop_sa_shelf', x * T, (ar.y1 + 1.1) * T);
+    drawProp('prop_sa_lectern', SA.lectern[0] * T, SA.lectern[1] * T + 6); lampGlow(SA.lectern[0] * T, (SA.lectern[1] - 0.6) * T, '255, 226, 160', 44);
+    drawProp('prop_sa_ladder', SA.ladder.x, SA.ladder.y + 0.6 * T);
+    drawProp(d.chest ? 'prop_paychest_open' : 'prop_paychest', SA.chest.x, SA.chest.y + 8); }
+  // the hatch stair up, and the console
+  if (onCam(SA.exit.x, SA.exit.y, 200)) { drawProp('prop_av_stairs', SA.exit.x, SA.exit.y + 0.9 * T); ctx.fillStyle = '#d8e89a'; ctx.font = '800 9px Inter'; ctx.fillText('▲ OLD SALLOW', SA.exit.x, SA.exit.y - 1.4 * T); }
+  if (onCam(SA.console.x, SA.console.y, 160) && drawProp('prop_console', SA.console.x, SA.console.y + 6)) {
+    lampGlow(SA.console.x, SA.console.y - 26, d.mode === 'hard' ? '244, 63, 94' : '89, 230, 255', 40);
+    ctx.fillStyle = '#a5f3fc'; ctx.font = '800 10px Inter'; ctx.fillText(`DUNGEON CONSOLE · ${d.mode === 'hard' ? 'HARD' : 'NORMAL'}`, SA.console.x, SA.console.y - 64); }
+  // the Archive door: shut while the engine runs
+  const ad = SA.doors.find(x => x.k === 'archive');
+  if (mdDoorShut(ad) && onCam((ad.x1 + ad.x2) / 2 * T, ad.y1 * T, 160)) { drawTiledArea('tile_gate_bars', ad.x1 * T, (ad.y1 - 0.5) * T, (ad.x2 - ad.x1) * T, 1.5 * T, '#24324a', 32);
+    ctx.fillStyle = '#d8e89a'; ctx.font = '800 9px Inter'; ctx.fillText('SLUICE-LOCKED · STOP THE ENGINE', (ad.x1 + ad.x2) / 2 * T, (ad.y1 - 0.8) * T); }
+  SA.lamps.forEach(([x, y]) => { if (!onCam(x * T, y * T)) return; drawProp('prop_sa_lantern', x * T, y * T + 8); lampGlow(x * T, y * T - 30, '216, 232, 154', 40); });
+  ctx.fillStyle = '#e2e8f0'; ctx.font = '800 10px Inter';
+  SA_LABELS.forEach(([s, x, y]) => { if (onCam(x * T, y * T, 300)) ctx.fillText(s, x * T, (y - 0.2) * T + 12); });
+  drawDoorBars({ doors: SA.doors.filter(x => x.boss) }, '106, 166, 170');
+}
+
 export function renderMapTerrain() {
   const map = MAPS[state.mapId];
   ctx.textAlign = 'center';
@@ -354,6 +411,8 @@ export function renderMapTerrain() {
     renderShaft(map);
   } else if (state.mapId === 'assay_vault') {
     renderVault(map);
+  } else if (state.mapId === 'sunken_archive') {
+    renderArchive(map);
   } else if (state.mapId === 'inn') {
     renderInn(map);
   } else if (state.mapId === 'grimfang_den') {

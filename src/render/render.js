@@ -21,6 +21,7 @@ import { devOn, drawDevOverlay, drawDevReadout } from '../core/dev.js';
 import { drawSayBubble, drawWayfarer, wfList } from '../world/wayfarers.js';
 import { ATMO_MAPS, drawHitFx, drawProp, drawSlash, drawSpriteOrFallback, drawTree, onCam, treeKey } from './sprites.js';
 import { innDrawables, renderMapTerrain } from './interiors.js';
+import { saDrawFog, saDrawHud } from '../dungeons/sunken-archive.js';
 import { drawEnemy, drawPartyMember, drawQuestGiver, rrectPath } from './entities.js';
 import { renderMinimap } from './minimap.js';
 import { AssetManager } from '../core/assets.js';
@@ -139,6 +140,7 @@ export function render() {
     else if (o.kind === 'pump') { ctx.fillStyle = '#24324a'; ctx.fillRect(o.x - 14, o.y - 28, 28, 30); ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 11, o.y - 25, 22, 22); ctx.fillStyle = '#5a5e68'; ctx.fillRect(o.x + 10, o.y - 12, 14, 6);
       if (!used) { ctx.fillStyle = `rgba(89, 230, 255, ${0.6 + Math.sin(state.time * 6 + o.x) * 0.3})`; ctx.fillRect(o.x - 5, o.y - 20, 10, 10); if (Math.random() < 0.08) burst(o.x + 24, o.y - 8, '#9fd6ea', 2, { speed: 70, life: 0.4 }); } else { ctx.fillStyle = '#475569'; ctx.fillRect(o.x - 5, o.y - 20, 10, 10); } }
     else if (o.kind === 'house' && !used) { const f = 0.5 + Math.sin(state.time * 3) * 0.3; ctx.fillStyle = `rgba(253, 230, 138, ${f * 0.5})`; ctx.beginPath(); ctx.arc(o.x, o.y - 8, 10, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#6a5a46'; ctx.fillRect(o.x - 8, o.y - 10, 16, 10); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 2, o.y - 7, 4, 3); }
+    else if (o.kind === 'weirbox' && !used) { ctx.fillStyle = '#6a6e70'; ctx.fillRect(o.x - 9, o.y - 12, 18, 12); ctx.fillStyle = '#8a8e90'; ctx.fillRect(o.x - 9, o.y - 12, 18, 3); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 2, o.y - 8, 4, 3); }
     else if (o.kind === 'relay') { ctx.fillStyle = '#24324a'; ctx.fillRect(o.x - 18, o.y - 34, 36, 36); ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 15, o.y - 31, 30, 30); ctx.fillStyle = used ? '#475569' : '#59e6ff'; ctx.fillRect(o.x - 6, o.y - 24, 12, 14); }
     if (usable) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', o.x, o.y - 34 + Math.sin(state.time * 4 + o.x) * 3); }
   }
@@ -199,6 +201,7 @@ export function render() {
     ctx.fillStyle = '#fef3c7'; ctx.textAlign = 'center'; ctx.fillText(activeInteract.pill, px, py + 3); ctx.restore();
   }
 
+  saDrawFog();   // v0.26.1 the Sunken Archive: rooms you haven't reached stay dark
   drawFx(false);
   ctx.globalCompositeOperation = 'lighter';
   state.projectiles.forEach(pr => {
@@ -235,6 +238,7 @@ export function render() {
   ctx.globalAlpha = 1;
   if (devOn('overlay')) drawDevOverlay();
   ctx.restore();
+  saDrawHud();
   if (devOn('overlay')) drawDevReadout();
 
   // Minimap redraws ~8x/sec (and instantly on map change) instead of every frame
