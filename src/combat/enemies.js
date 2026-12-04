@@ -26,6 +26,10 @@ export function stalkerPounce(e, v) {
   spawnText(e.x, e.y - 36, 'POUNCE!', '#e2e8f0', 13); burst(fx0, fy0 + 10, '#cbd5e1', 10, { speed: 90, glow: false, life: 0.5 }); shake(2, 0.15);
   showTip('pounce');
 }
+// v0.26.2 open-world enemies can't cast or lay telegraphs at someone who has walked away, and they give up a chase once nobody is near
+const OW_CHASE_DROP = 16 * TILE, OW_CHASE_T = 4, TG_REACH = 13 * TILE;
+const openFoe = e => !MAPS[e.map].dungeon && !e.script && e.tier !== 'boss';
+const castReach = e => (e.ranged ? e.ranged + 120 : 42 + 90);
 export const RESPAWN_CLEAR = 10 * TILE, RESPAWN_CALM = 6;   // respawns wait for you to leave, then stay calm briefly
 export function updateEnemy(e, dt) {
   if (!e.alive) {
@@ -120,6 +124,16 @@ export function updateEnemy(e, dt) {
     if (state.targetEnemyId === e.id) state.targetEnemyId = null;
     return;
   }
+  if (openFoe(e)) {   // v0.26.2 nobody within 16 tiles for 4s (cliffs and rubble can stop it reaching the leash): it gives up and heads home
+    const near = Math.min(...partyAlive().map(m => dist(e, m)), Infinity);
+    e.farT = near > OW_CHASE_DROP ? (e.farT || 0) + dt : 0;
+    if (e.farT > OW_CHASE_T) {
+      e.farT = 0; e.evading = true; e.inCombat = false; e.cast = null; e.threat = {};
+      spawnText(e.x, e.y - 34, 'EVADE', '#cbd5e1', 14);
+      if (state.targetEnemyId === e.id) state.targetEnemyId = null;
+      return;
+    }
+  }
 
   if (e.cast) {
     e.cast.timer += dt;
@@ -131,7 +145,8 @@ export function updateEnemy(e, dt) {
         spawnText(e.x, e.y - 40, (e.cast.name || 'Blight Volley').toUpperCase() + '!', '#a3e635', 15); ring(e.x, e.y + 8, '#9be22e', 10, vr, 0.5, 5);
       } else {
         const tgt = getTopThreatMember(e);
-        if (tgt) damagePartyMember(tgt, e.damage * 1.75);
+        if (tgt && openFoe(e) && dist(e, tgt) > castReach(e)) spawnText(e.x, e.y - 40, 'OUT OF RANGE', '#94a3b8', 11);   // v0.26.2 you walked out of it
+        else if (tgt) damagePartyMember(tgt, e.damage * 1.75);
       }
       e.cast = null;
     }
@@ -161,13 +176,13 @@ export function updateEnemy(e, dt) {
   } else if (e.kind === 'stoker') {   // teaches red ground: a scoop of burning coal lands where you stand
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) {
-      e.specialTimer = (e.hard ? 6 : 7.5) * (0.85 + Math.random() * 0.3); const v = rnd(partyAlive());
+      e.specialTimer = (e.hard ? 6 : 7.5) * (0.85 + Math.random() * 0.3); const v = rnd(partyAlive().filter(m => dist(e, m) < TG_REACH));
       if (v) { tgPush({ x: v.x, y: v.y + 8, radius: 62, duration: e.hard ? 1.4 : 1.7, damage: e.damage * 1.8, owner: e.id }); spawnText(e.x, e.y - 36, 'COAL TOSS!', '#fdba74', 12); showTip('telegraph'); }
     }
   } else if (e.kind === 'smelter' || e.ai === 'pour') {   // pours a ladle of slag where someone stands: step off the red ground
     e.specialTimer -= dt;
     if (e.specialTimer <= 0) {
-      e.specialTimer = 7 * (0.85 + Math.random() * 0.3); const v = rnd(partyAlive());
+      e.specialTimer = 7 * (0.85 + Math.random() * 0.3); const v = rnd(partyAlive().filter(m => dist(e, m) < TG_REACH));
       if (v) { tgPush({ x: v.x, y: v.y + 8, radius: 64, duration: 1.7, damage: e.damage * 1.9, owner: e.id }); spawnText(e.x, e.y - 36, e.aiText || 'SLAG POUR!', e.aiCol || '#fb923c', 12); showTip('telegraph'); }
     }
   } else if (e.kind === 'stalker' || e.ai === 'pounce') {   // leaps on whoever stands furthest back (usually your healer), then the tank has to pull it off
@@ -179,7 +194,8 @@ export function updateEnemy(e, dt) {
     }
   } else if (e.kind === 'driller' || e.ai === 'gas') {   // v0.18 firedamp: a gas pocket under its target that goes up a few seconds later
     e.gasT -= dt;
-    if (e.gasT <= 0) { e.gasT = (e.hard ? 7.5 : 9) * (0.8 + Math.random() * 0.4); tgPush({ x: target.x, y: target.y + 8, radius: 58, duration: 3.0, damage: e.damage * 1.9, owner: e.id }); spawnText(e.x, e.y - 40, e.aiText || 'FIREDAMP!', '#9be22e', 12); }
+    if (e.gasT <= 0 && dist(e, target) > TG_REACH) e.gasT = 1;   // v0.26.2 nothing to cough at yet
+    else if (e.gasT <= 0) { e.gasT = (e.hard ? 7.5 : 9) * (0.8 + Math.random() * 0.4); tgPush({ x: target.x, y: target.y + 8, radius: 58, duration: 3.0, damage: e.damage * 1.9, owner: e.id }); spawnText(e.x, e.y - 40, e.aiText || 'FIREDAMP!', '#9be22e', 12); }
     if (e.special) {}
   } else if (e.kind === 'celltech' || e.ai === 'mend') {   // mends a hurt ally (bosses too) unless interrupted
     e.specialTimer -= dt;
@@ -215,7 +231,7 @@ export function updateEnemy(e, dt) {
     if (e.specialTimer <= 0) {
       e.specialTimer = (e.hard ? 7 : 8.5) * (0.85 + Math.random() * 0.3); const v = target;
       e.cast = { name: 'Binding Light', timer: 0, duration: e.hard ? 1.6 : 2.0, type: 'special', onDone: en => {
-        if (v.hp <= 0) return; addFx({ type: 'line', a: en, b: v, dur: 0.4, color: '#d8b4fe' }); damagePartyMember(v, en.damage * 1.4);
+        if (v.hp <= 0 || dist(en, v) > TG_REACH) return; addFx({ type: 'line', a: en, b: v, dur: 0.4, color: '#d8b4fe' }); damagePartyMember(v, en.damage * 1.4);
         v.slowT = Math.max(v.slowT || 0, state.time + 4); spawnText(v.x, v.y - 40, 'BOUND · SLOWED', '#d8b4fe', 13);
       } };
       return;

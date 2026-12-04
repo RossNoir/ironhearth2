@@ -9,7 +9,7 @@ export const TRACKS = {
   zone_slagborn: './assets/audio/zone_slagborn.mp3',
   zone_thornmere: './assets/audio/zone_thornmere.mp3',
   zone_thornmere_vale: './assets/audio/zone_thornmere_vale.mp3',   // alternate filename for the Thornmere song
-  dungeon_millward: './assets/audio/dungeon_millward.mp3',
+  dungeon_millward: './assets/audio/dungeon_millward_depot.mp3',
   zone_anvil_reaches: './assets/audio/zone_anvil_reaches.mp3',
   zone_ashen_quarry: './assets/audio/zone_ashen_quarry.mp3',
   zone_sunken_ruins: './assets/audio/zone_sunken_ruins.mp3',   // v0.26 the Drowned Basin
