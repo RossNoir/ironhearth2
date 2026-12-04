@@ -17,10 +17,13 @@ A missing file just stays silent, so tracks can arrive in any order. Songs cross
 | `inn.mp3` | Every inn interior. Until this file exists, the inn plays the song of the zone it's in | Warm tavern: hearth crackle, fiddle or lute, low chatter, a place to rest |
 | `zone_anvil_reaches.mp3` | Anvil Reaches (Lv 12–17). Until this file exists, the Ironhearth song plays | Mountain mining country: a slow work-song over hammer strikes and wind, brass and low drums, a little colder near the snowline |
 | `dungeon_shaft_nine.mp3` | Shaft Nine (dungeon). Until this file exists, the Anvil Reaches song plays | Deep mine under the cartel: dripping water, a lift cable groaning, tense low strings |
-| `zone_ashen_quarry.mp3` | Ashen Quarry | done |
+| `zone_ashen_quarry.mp3` | Ashen Quarry. Until this file exists, the Anvil Reaches song plays | done |
 | `dungeon_assay_vault.mp3` | The Assay Vault (dungeon). Until this file exists, the Ashen Quarry song plays | Cold counting-house under the quarry: a ticking scale, brass, four motifs (one per power) that come together for the Standard |
 
-Later, as the zones are built: `zone_drowned_basin.mp3` (there's a `zone_sunken_ruins.mp3` in the folder already: rename it, or tell Claude to use that name), `zone_halcyon.mp3`.
+| `zone_sunken_ruins.mp3` | Drowned Basin (Lv 18–20). The filename stays `sunken_ruins`: that's what the code looks for. Until this file exists, the Thornmere song plays | Flooded dredging basin: slow water, bells under the surface, a low pump pulse |
+| `dungeon_sunken_archive.mp3` | The Sunken Archive (dungeon). Until this file exists, the Basin song plays | Flooded records hall: the Basin song stripped back, a slow pulse that quickens with the flood timer |
+
+Later, as the zones are built: `zone_halcyon.mp3`. Zones not yet built (Greyspine, Rimewall, Sunscar, Fallowmarch) have no music wired yet.
 
 Idea: one main Ironhearth melody arranged by tech level. Acoustic for the yard, Ironhearth and the woods;
 brass and machinery for Thornmere and the Anvil Reaches; synths for Halcyon.
