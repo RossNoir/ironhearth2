@@ -119,6 +119,47 @@ const FRINGE = {
   ashen_quarry: { packs: 6, kinds: [['Ash Vulture', 'vulture', 'sprite_aq_vulture'], ['Ash Goat', 'ashgoat', 'sprite_cragram']] },
   drowned_basin: { packs: 9, kinds: [['Basin Snapper', 'snapper', 'sprite_db_snapper'], ['Basin Mire Boar', 'mireboar', 'sprite_boar_mire']] }
 };
+// v0.27.1 Spacing: every hostile open-world enemy keeps its distance from the next, so you can pull them one at a time.
+// Aggro is 4.5 tiles, so 10 tiles apart means standing at the edge of one never reaches another. Rares and ranged enemies get 14.
+// Nothing is deleted (quest kill counts stay as they were): a crowded enemy moves to the nearest open, reachable spot that keeps the gap.
+export const SPACING = { normal: 10, wide: 14, maxMove: 45, farMove: 90 };
+const spaceReq = e => (e.tier === 'rare' || e.ranged || e.kind === 'rifleman' || e.kind === 'rifle') ? SPACING.wide : SPACING.normal;
+export function spaceEnemies() {
+  for (const map of OPEN_MAPS) {
+    if (map === 'hearthgate' || MAPS[map].dungeon || !NODE_FIELDS[map]) continue;
+    const F = NODE_FIELDS[map], M = MAPS[map], solids = SOLIDS_BASE[map] || SOLIDS[map] || [], zg = zoneGrid(map), T = TILE;
+    const zs = (x, y) => Zone.solidAt(zg, x, y) || Zone.waterAt(zg, x, y);
+    const solidAt = (x, y, pad = 0) => { const fy = y + 14; if (zg && (zs(x - pad, fy) || zs(x + pad, fy) || zs(x, fy - pad) || zs(x, fy + pad))) return true; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
+    const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / T) * cols + Math.floor(s0.x / T)];
+    seen[q[0]] = 1;
+    while (q.length) { const k = q.pop(), x = k % cols, y = (k - x) / cols;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = ny * cols + nx;
+        if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1 || seen[nk] || solidAt((nx + 0.5) * T, (ny + 0.5) * T)) continue; seen[nk] = 1; q.push(nk); } }
+    const noZones = M.subzones.filter(z => F.no.includes(z.id) || /town|crossing|rest|station|outpost|hollow|fort|camp/i.test(z.id + ' ' + z.name));
+    const inZone = (z, x, y) => x > z.x1 - 3 * T && x < z.x2 + 3 * T && y > z.y1 - 3 * T && y < z.y2 + 3 * T;
+    const pts = [...QUEST_GIVERS.filter(n => n.map === map), ...WORLD_OBJECTS.filter(o => o.map === map), ...PORTALS.filter(p => p.map === map),
+      ...Object.values(INNS).filter(i => i.map === map).map(i => i.door), ...VENDORS.filter(v => v.map === map).map(v => v.door)].filter(Boolean);
+    const foes = state.enemies.filter(e => e.map === map && e.disposition === 'hostile' && e.tier !== 'boss' && e.kind !== 'dummy' && !e.script && !PASSIVE_KINDS.has(e.kind));
+    const placed = foes.filter(e => e.tier === 'rare'), todo = foes.filter(e => e.tier !== 'rare');
+    const gapOk = (e, x, y) => placed.every(o => o === e || Math.hypot(o.homeX - x, o.homeY - y) >= Math.max(spaceReq(e), spaceReq(o)) * T);
+    for (const e of todo) {
+      if (gapOk(e, e.homeX, e.homeY)) { placed.push(e); continue; }
+      const homeZones = noZones.filter(z => inZone(z, e.homeX, e.homeY));
+      const ok = (x, y) => { const tx = x / T, ty = y / T;
+        if (tx < 3 || ty < 3 || tx > cols - 3 || ty > rows - 3 || !seen[Math.floor(ty) * cols + Math.floor(tx)] || solidAt(x, y, 10)) return false;
+        if (noZones.some(z => inZone(z, x, y) && !homeZones.includes(z))) return false;
+        if (pts.some(p => Math.hypot(p.x - x, p.y - y) < 5 * T)) return false;
+        return gapOk(e, x, y); };
+      let spot = null;
+      for (let r = 1; r <= SPACING.farMove && !spot; r += (r < SPACING.maxMove ? 0.5 : 1)) {   // a crowded pocket reaches further before it gives up
+        const steps = Math.max(16, Math.round(r * 6));
+        for (let i = 0; i < steps && !spot; i++) { const a = (i / steps) * Math.PI * 2 + r * 0.7, x = e.homeX + Math.cos(a) * r * T, y = e.homeY + Math.sin(a) * r * T; if (ok(x, y)) spot = [x, y]; }
+      }
+      if (spot) { e.x = e.homeX = spot[0]; e.y = e.homeY = spot[1]; e.spaced = true; } else e.spaceFail = true;
+      placed.push(e);
+    }
+  }
+}
 function scatterFringe() {
   for (const map in FRINGE) {
     const F = NODE_FIELDS[map], R = FRINGE[map], M = MAPS[map], solids = SOLIDS_BASE[map] || SOLIDS[map] || [];
@@ -318,7 +359,7 @@ export function spawnWorldEntities() {
     { map: 'millward', tx: 20.4, ty: 30.6, type: 'ore', name: 'Deepvein Silver' }, { map: 'millward', tx: 114, ty: 36, type: 'ore', name: 'Deepvein Silver' },
     { map: 'millward', tx: 96, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }, { map: 'millward', tx: 109, ty: 15.4, type: 'essence', name: 'Hearthglass Shard' }
   ].forEach((n, i) => state.nodes.push({ id: `node_${i}`, map: n.map, x: n.tx * TILE, y: n.ty * TILE, type: n.type, name: n.name, mat: NODE_MAT[n.name], respawn: 0, questOnly: !!n.questOnly }));
-  scatterFringe(); applyWorldRules();   // v0.25
+  scatterFringe(); applyWorldRules(); spaceEnemies();   // v0.25 / v0.27.1
   scatterNodes();
   spawnDepot(); spawnDungeon('slagborn_hollow'); spawnDungeon('shaft_nine'); spawnDungeon('assay_vault'); spawnDungeon('sunken_archive');
   settleTrees();
