@@ -148,7 +148,7 @@ export function renderWorldCard() {
   if (!z) { el.innerHTML = `<span class="text-slate-400">Tap a region${G.lastInput === 'pad' ? ' (d-pad to move, A to pick)' : ''} to see what's there. Drag to pan, pinch or use +/− to zoom.</span>`; return; }
   const built = z.maps.length > 0, explored = zoneExplored(z), here = z.maps.includes(outerMapId()), q = zoneQuestCount(z);
   const lv = z.lv ? `Lv ${z.lv[0]}–${z.lv[1]}` : z.sub;
-  const beyond = z.lv && z.lv[0] >= 20 && z.lv[1] > 20;
+  const beyond = z.lv && z.lv[1] > 35;
   const status = here ? '<span class="chip bg-sky-900/80 text-sky-200">📍 You are here</span>' : explored ? '<span class="chip bg-emerald-900/80 text-emerald-200">Explored</span>'
     : built ? '<span class="chip bg-amber-900/80 text-amber-200">Not yet visited</span>' : `<span class="chip bg-slate-800 text-slate-300">Coming in a later update${beyond ? ' · beyond the Lv 1–20 slice' : ''}</span>`;
   let travel = '';

@@ -2,8 +2,11 @@
 // ==================== XP CURVE (Slower Authentic Lv 1-6) ====================
 // XP to go from level lv to lv+1. Tuned so 1→10 takes ~1–1.5 h at 1× with quests giving ~60% of it.
 export const XP_TABLE = [0, 500, 780, 1120, 1530, 2000, 2530, 3120, 3780, 4500, 5700, 6500, 7300, 8200, 9100, 10100, 11100, 12200, 13300, 14500];
-export function getXpForLevel(lv) { return XP_TABLE[Math.max(1, Math.min(19, lv))]; }
-export const mobXp = lv => lv <= 10 ? 20 + 5 * (lv - 1) : 65 + 4 * (lv - 10);
+// v0.27.0 the cap is 35: Lv 20 -> 35 keeps climbing about +1,300 XP a level (index = XP to go from that level to the next)
+export const MAX_LEVEL = 35;
+for (let lv = 20; lv < MAX_LEVEL; lv++) XP_TABLE[lv] = XP_TABLE[lv - 1] + 1300;
+export function getXpForLevel(lv) { return XP_TABLE[Math.max(1, Math.min(MAX_LEVEL - 1, lv))]; }
+export const mobXp = lv => lv <= 10 ? 20 + 5 * (lv - 1) : lv <= 20 ? 65 + 4 * (lv - 10) : 105 + 6 * (lv - 20);
 
 // ==================== CLASS DEFINITIONS ====================
 export const CLASS_DEFS = {

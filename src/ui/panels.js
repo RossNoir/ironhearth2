@@ -48,8 +48,8 @@ export function renderTrainerModal() {
     const have = state.known[i] || 0, unlock = SKILL_UNLOCK[p.cls][i], next = trainable().find(t => t.slot === i);
     const nextRankLv = have ? RANK_LEVELS[have - 1] : unlock;
     const status = next
-      ? `<button onclick="learnSkill(${i})" ${state.gold < next.cost ? 'disabled' : ''} class="text-[11px] px-3 py-1.5 rounded-lg font-extrabold shrink-0 ${state.gold < next.cost ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${next.rank === 1 ? 'Learn' : 'Rank ' + ['', '', 'II', 'III', 'IV'][next.rank]} · ${next.cost}g</button>`
-      : have ? `<span class="text-[11px] font-bold text-emerald-300 shrink-0">✓ ${have > 1 ? 'Rank ' + ['', '', 'II', 'III', 'IV'][have] : 'Known'}${nextRankLv ? `<span class="block text-[10px] text-slate-500 font-normal">next rank Lv ${nextRankLv}</span>` : ''}</span>`
+      ? `<button onclick="learnSkill(${i})" ${state.gold < next.cost ? 'disabled' : ''} class="text-[11px] px-3 py-1.5 rounded-lg font-extrabold shrink-0 ${state.gold < next.cost ? 'bg-slate-800 text-slate-500' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${next.rank === 1 ? 'Learn' : 'Rank ' + ['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII'][next.rank]} · ${next.cost}g</button>`
+      : have ? `<span class="text-[11px] font-bold text-emerald-300 shrink-0">✓ ${have > 1 ? 'Rank ' + ['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII'][have] : 'Known'}${nextRankLv ? `<span class="block text-[10px] text-slate-500 font-normal">next rank Lv ${nextRankLv}</span>` : ''}</span>`
       : `<span class="text-[11px] font-bold text-slate-500 shrink-0">🔒 Lv ${unlock}</span>`;
     return `<div class="flex items-center gap-2.5 bg-slate-900/80 border ${next ? 'border-amber-500/50' : 'border-slate-700/70'} rounded-xl px-2.5 py-2">
       <span class="text-xl w-8 text-center">${sk.icon}</span>
@@ -74,7 +74,7 @@ export function learnSkill(i) {
   if (state.gold < t.cost) { showToast(`Not enough gold (${t.cost}g).`); return; }
   state.gold -= t.cost; state.known[i] = t.rank; updateQuestProgress('learn', 'any'); Sfx.play('learn'); levelBeam(getPlayer(), true);
   const sk = CLASS_DEFS[getPlayer().cls].skills[i];
-  showToast(t.rank === 1 ? `📘 Learned ${sk.name}!` : `📘 ${sk.name} is now Rank ${['', '', 'II', 'III', 'IV'][t.rank]}.`);
+  showToast(t.rank === 1 ? `📘 Learned ${sk.name}!` : `📘 ${sk.name} is now Rank ${['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII'][t.rank]}.`);
   spawnParticles(getPlayer().x, getPlayer().y, '#fbbf24', 16);
   buildHotbar(); G.questVersion++; saveGame(false); renderTrainerModal();
 }
@@ -102,24 +102,24 @@ export function learnTalent(id) {
 }
 export function renderTalentModal() {
   const p = getPlayer(), trees = TREES[p.cls], total = talentPointsAt(state.level), free = talentPointsFree();
-  document.getElementById('talentHeader').innerHTML = `<b class="text-violet-300">${free}</b> point${free === 1 ? '' : 's'} to spend · ${spentPoints(state.talents)} spent · ${state.level < 5 ? 'first point at Lv 5' : '1 point per level'} · reset at a trainer`;
+  document.getElementById('talentHeader').innerHTML = `<b class="text-violet-300">${free}</b> point${free === 1 ? '' : 's'} to spend · ${spentPoints(state.talents)} spent · ${state.level < 5 ? 'first point at Lv 5' : state.level < 20 ? '1 point per level' : '1 point per level to 20, then every 2'} · reset at a trainer`;
   document.getElementById('talentTrees').innerHTML = trees.map(tr => {
     const inTree = pointsInTree(p.cls, state.talents, tr.id);
-    const tiers = [0, 1, 2, 3].map(tier => {
+    const tiers = [0, 1, 2, 3, 4].map(tier => {
       const nodes = tr.talents.filter(t => t.tier === tier).map(t => {
         const r = state.talents[t.id] || 0, locked = inTree < TIER_REQ[t.tier], sel = state.talentSel === t.id, maxed = r >= t.ranks;
         const can = !canLearn(p.cls, state.talents, t.id, total);
         return `<button onclick="selectTalent('${t.id}')" class="talent-node ${sel ? 'sel' : ''} ${locked ? 'locked' : ''} ${maxed ? 'maxed' : r ? 'partial' : ''} ${can ? 'can' : ''}" style="--tc:${tr.color}" title="${t.name}">
           <span class="text-lg leading-none">${t.icon}</span><span class="text-[9px] font-mono font-bold">${r}/${t.ranks}</span></button>`;
       }).join('');
-      return `<div class="flex justify-center gap-2">${nodes}</div>${tier < 3 ? `<div class="text-center text-[9px] text-slate-500 leading-none">${TIER_REQ[tier + 1]} pts</div>` : ''}`;
+      return `<div class="flex justify-center gap-2">${nodes}</div>${tier < 4 ? `<div class="text-center text-[9px] text-slate-500 leading-none">${TIER_REQ[tier + 1]} pts</div>` : ''}`;
     }).join('');
     return `<div class="bg-slate-900/80 border rounded-xl p-2 space-y-1.5" style="border-color:${tr.color}55">
       <div class="flex items-center justify-between"><b class="text-sm" style="color:${tr.color}">${tr.name}</b><span class="text-[10px] text-slate-400">${tr.role} · ${inTree} pts</span></div>${tiers}</div>`;
   }).join('');
   const sel = state.talentSel && findTalent(p.cls, state.talentSel);
   const det = document.getElementById('talentDetail');
-  if (!sel) { det.innerHTML = `<div class="text-xs text-slate-400">Select a talent to see what it does. Deeper rows unlock as you put points into that tree; each tree ends in a capstone.</div>`; return; }
+  if (!sel) { det.innerHTML = `<div class="text-xs text-slate-400">Select a talent to see what it does. Deeper rows unlock as you put points into that tree; each tree ends in a capstone, then opens a Mastery row at 16 points.</div>`; return; }
   const r = state.talents[sel.t.id] || 0, why = canLearn(p.cls, state.talents, sel.t.id, total);
   det.innerHTML = `<div class="flex items-start gap-3"><span class="text-2xl">${sel.t.icon}</span>
     <div class="flex-1 min-w-0"><div class="font-extrabold text-sm" style="color:${sel.tree.color}">${sel.t.name} <span class="text-slate-400 font-mono text-xs">${r}/${sel.t.ranks}</span></div>

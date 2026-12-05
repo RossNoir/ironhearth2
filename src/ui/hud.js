@@ -5,7 +5,7 @@ import * as Sfx from '../sfx.js';
 import { G } from '../core/g.js';
 import { state } from '../core/state.js';
 import { dgState } from '../dungeons/dungeon-state.js';
-import { CLASS_DEFS } from '../data/classes.js';
+import { CLASS_DEFS, MAX_LEVEL } from '../data/classes.js';
 import { MAPS } from '../world/maps.js';
 import { MODAL_IDS, getPlayer, getTargetEnemy } from '../core/helpers.js';
 import { SKILL_UNLOCK, memberLevel, skillRank } from '../party/party.js';
@@ -33,7 +33,7 @@ export function buildHotbar() {
     const iconHtml = iconImg ? `<img src="${iconImg.src}" class="w-6 h-6 sm:w-8 sm:h-8 object-contain pixel-art" />` : `<span class="text-base sm:text-xl leading-none">${sk.icon}</span>`;
     const lockHtml = rank ? '' : `<span class="absolute inset-0 rounded-xl flex flex-col items-center justify-center ${ready ? 'bg-amber-950/70' : 'bg-slate-950/80'} text-[9px] font-extrabold ${ready ? 'text-amber-300' : 'text-slate-400'}">${ready ? '📘<span>TRAIN</span>' : `🔒<span>Lv ${unlock}</span>`}</span>`;
     return `<button onclick="useSkill(getPlayer(), ${i})" id="skillBtn_${i}" class="skill-btn w-11 h-11 sm:w-13 sm:h-13 rounded-xl bg-slate-900 border ${rank ? 'border-slate-600/80 hover:border-amber-400' : 'border-slate-800'} flex flex-col items-center justify-center relative" title="${sk.name}: ${sk.desc}${rank ? (rank > 1 ? ` (Rank ${rank})` : '') : ` · learn at a trainer from Lv ${unlock}`}">
-      ${iconHtml}<span class="text-[8px] sm:text-[9px] font-mono text-slate-300 mt-0.5">${gpLabels[i]}</span>${rank > 1 ? `<span class="absolute top-0 right-0.5 text-[8px] font-extrabold text-amber-300">${['', '', 'II', 'III', 'IV'][rank]}</span>` : ''}
+      ${iconHtml}<span class="text-[8px] sm:text-[9px] font-mono text-slate-300 mt-0.5">${gpLabels[i]}</span>${rank > 1 ? `<span class="absolute top-0 right-0.5 text-[8px] font-extrabold text-amber-300">${['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII'][rank]}</span>` : ''}
       <div id="cdOv_${i}" class="cd-overlay" style="height: 0%"></div>
       <span id="cdTxt_${i}" class="absolute inset-0 flex items-center justify-center text-xs font-mono font-extrabold text-amber-300 drop-shadow hidden"></span>${lockHtml}</button>`;
   }).join('');
@@ -122,11 +122,11 @@ export function updateHUD() {
     else { setH('cdOv_' + i, 0); setHidden('cdTxt_' + i, true); }
   });
 
-  const xpPct = state.level >= 20 ? 100 : Math.min(100, (state.xp / state.xpToNext) * 100);
+  const xpPct = state.level >= MAX_LEVEL ? 100 : Math.min(100, (state.xp / state.xpToNext) * 100);
   setW('xpBar', xpPct);
-  const rb = $id('restedBar'), rp = state.level >= 20 ? 0 : Math.min(100 - xpPct, (state.rested / state.xpToNext) * 100), rk = xpPct.toFixed(1) + '|' + rp.toFixed(1);
+  const rb = $id('restedBar'), rp = state.level >= MAX_LEVEL ? 0 : Math.min(100 - xpPct, (state.rested / state.xpToNext) * 100), rk = xpPct.toFixed(1) + '|' + rp.toFixed(1);
   if (rb._k !== rk) { rb._k = rk; rb.style.left = xpPct + '%'; rb.style.width = rp + '%'; }
-  setTxt('xpText', state.level >= 20 ? 'Level 20 (MAX)' : `Level ${state.level} — ${state.xp} / ${state.xpToNext} XP${state.rested > 0 ? ' · 💤 Rested' : ''}`);
+  setTxt('xpText', state.level >= MAX_LEVEL ? `Level ${MAX_LEVEL} (MAX)` : `Level ${state.level} — ${state.xp} / ${state.xpToNext} XP${state.rested > 0 ? ' · 💤 Rested' : ''}`);
 }
 
 export function openModal(id) {

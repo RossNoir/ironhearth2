@@ -519,7 +519,7 @@ export const SOLIDS = {
 };
 export const INNS = {
   // band = local talent level range (hires never exceed its top, nor your level); mix = odds of Green/Seasoned/Veteran/Elite
-  ironhearth:   { id: 'ironhearth',   name: 'The Banked Ember', map: 'ironhearth',       door: IH_INN_DOOR, keeper: 'Innkeep Bramwell', band: [1, 20], mix: [15, 40, 30, 15], blurb: 'The capital draws the best blades in Kaldera.' },
+  ironhearth:   { id: 'ironhearth',   name: 'The Banked Ember', map: 'ironhearth',       door: IH_INN_DOOR, keeper: 'Innkeep Bramwell', band: [1, 35], mix: [15, 40, 30, 15], blurb: 'The capital draws the best blades in Kaldera.' },
   hearthgate:   { id: 'hearthgate', name: 'The Coal-Lamp Canteen', map: 'hearthgate', door: HG_INN_DOOR, keeper: 'Matron Hesk', barkeep: 'Pell, Canteen Cook', band: [1, 4], mix: [55, 40, 5, 0], blurb: 'Rail hands and farm kids looking for their first job.' },
   rangers_rest: { id: 'rangers_rest', name: "Ranger's Rest Lodge", map: 'whispering_woods', door: RR_INN_DOOR, keeper: 'Warden Ilse', barkeep: 'Corin, Lodge Cook', band: [1, 7], mix: [35, 45, 18, 2], blurb: 'Woodsfolk and wardens between patrols.' },
   thornmere:    { id: 'thornmere', name: 'The Millrace Inn', map: 'thornmere', door: TV_INN_DOOR, keeper: 'Widow Fenn', band: [6, 12], mix: [25, 45, 24, 6], blurb: 'Vale militia and caravan guards, hardened by the Grid.' },

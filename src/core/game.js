@@ -11,7 +11,7 @@ import { TILE, canvas } from './canvas.js';
 import { state } from './state.js';
 import { dgState, mdDefaults } from '../dungeons/dungeon-state.js';
 import { settings } from './settings.js';
-import { CLASS_DEFS, getXpForLevel } from '../data/classes.js';
+import { CLASS_DEFS, MAX_LEVEL, getXpForLevel } from '../data/classes.js';
 import { CAMP_BINDS, HG_ARRIVAL, INNS, MAPS, outerMapId } from '../world/maps.js';
 import { makeItem } from '../items/loot.js';
 import { getPlayer, showToast } from './helpers.js';
@@ -122,7 +122,7 @@ export function loadGame(data, cls) {
     if (state.xp >= state.xpToNext) state.xp = state.xpToNext - 1;   // XP curve changed in v0.8
     // Rested XP: 10% of a level per real hour logged out in a town/inn (a quarter of that in the wild), up to 1.5 levels
     state.rested = Math.round(data.rested || 0); restedGain = 0;
-    if (data.savedAt && state.level < 20) {
+    if (data.savedAt && state.level < MAX_LEVEL) {
       const hrs = Math.max(0, (Date.now() - data.savedAt) / 3.6e6), cap = state.xpToNext * 1.5;
       const add = Math.round(Math.min(cap - state.rested, hrs * 0.10 * state.xpToNext * (data.restingAtInn ? 1 : 0.25)));
       if (add > 0) { state.rested += add; restedGain = add; }

@@ -6,7 +6,7 @@ import { TILE } from '../core/canvas.js';
 import { state } from '../core/state.js';
 import { dgState } from '../dungeons/dungeon-state.js';
 import { settings } from '../core/settings.js';
-import { CLASS_DEFS, getXpForLevel, mobXp } from '../data/classes.js';
+import { CLASS_DEFS, MAX_LEVEL, getXpForLevel, mobXp } from '../data/classes.js';
 import { RARITY_COLOR, generateJunk, generateLoot, sellValue, upgradeDelta } from '../items/loot.js';
 import { dist, enemyById, getMapEnemies, getPlayer, getTargetEnemy, showToast, spawnParticles, spawnText, tabTarget } from '../core/helpers.js';
 import { CUT_CAP, SKILL_UNLOCK, fx, getMemberStats, hirelings, levelUpNews, myRace, partyShareRaw, recalcPartyMaxStats, skillRank } from '../party/party.js';
@@ -137,21 +137,21 @@ export let lastRestedBonus = 0;
 export function gainXp(amount, fromKill = false) {
   let got = Math.max(1, Math.round(amount * settings.xpRate));
   lastRestedBonus = 0;
-  if (fromKill && state.rested >= 1 && state.level < 20) { lastRestedBonus = Math.min(Math.floor(state.rested), got); state.rested = Math.max(0, Math.round(state.rested - lastRestedBonus)); got += lastRestedBonus; }
+  if (fromKill && state.rested >= 1 && state.level < MAX_LEVEL) { lastRestedBonus = Math.min(Math.floor(state.rested), got); state.rested = Math.max(0, Math.round(state.rested - lastRestedBonus)); got += lastRestedBonus; }
   // hired adventurers learn alongside you (capped a few levels above you)
   hirelings().forEach(m => {
-    if (m.level >= Math.min(20, state.level)) return;
+    if (m.level >= Math.min(MAX_LEVEL, state.level)) return;
     m.xp += got;
-    while (m.xp >= getXpForLevel(m.level) && m.level < Math.min(20, state.level)) {
+    while (m.xp >= getXpForLevel(m.level) && m.level < Math.min(MAX_LEVEL, state.level)) {
       m.xp -= getXpForLevel(m.level); m.level++;
       const keep = m.hp / Math.max(1, m.maxHp); m.maxHp = getMemberStats(m).maxHp; m.hp = Math.round(m.maxHp * keep);
       spawnText(m.x, m.y - 40, `${m.name} reached Lv ${m.level}!`, '#a5f3fc', 13); levelBeam(m, true);
       G.partyFramesKey = '';
     }
   });
-  if (state.level >= 20) return got;
+  if (state.level >= MAX_LEVEL) return got;
   state.xp += got;
-  while (state.xp >= state.xpToNext && state.level < 20) {
+  while (state.xp >= state.xpToNext && state.level < MAX_LEVEL) {
     state.xp -= state.xpToNext;
     state.level++;
     state.xpToNext = getXpForLevel(state.level);

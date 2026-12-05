@@ -45,7 +45,7 @@ export function createMember(cls, x, y, extra = {}) {
 // Hotbar slot -> level it becomes trainable. Two abilities at Lv 1 so every class can solo; interrupts at Lv 4.
 // v0.25: abilities spread over 1–20 (were all in by Lv 8). Order per class: the core attack first, the interrupt around 4–7, the big cooldown at 15.
 export const SKILL_UNLOCK = { vanguard: [1, 7, 15, 2, 4, 11], arcanist: [1, 7, 2, 11, 4, 15], mender: [1, 4, 1, 11, 7, 15], ranger: [1, 2, 4, 11, 7, 15], con: [1, 1, 2, 11, 7, 15] };
-export const RANK_LEVELS = [8, 13, 18];   // v0.25 (was 12/16/20)                        // Rank 2/3/4 (each +20% effect)
+export const RANK_LEVELS = [8, 13, 18, 24, 28, 32];   // v0.25 (was 12/16/20); v0.27 ranks V-VII at 24/28/32   // Rank 2..7 (each +20% effect)
 export const maxRankAt = lv => 1 + RANK_LEVELS.filter(r => r <= lv).length;
 export const trainCost = lv => Math.max(1, Math.round(4 * lv * lv));   // v0.25.1 (was 1.5·lv²)
 export function skillRank(m, i) {
@@ -68,7 +68,7 @@ export function levelUpNews(lv) {
   CLASS_DEFS[p.cls].skills.forEach((sk, i) => { if (SKILL_UNLOCK[p.cls][i] === lv) bits.push(sk.name); });
   if (RANK_LEVELS.includes(lv)) bits.push('new ranks');
   let msg = bits.length ? `📘 Visit a trainer: ${bits.join(', ')}.` : '';
-  if (lv >= 5) msg += ` ✨ Talent point ready (N).`;
+  if (lv >= 5 && (lv <= 20 || lv % 2 === 0)) msg += ` ✨ Talent point ready (N).`;
   return msg.trim();
 }
 export function talentPointsFree() { return talentPointsAt(state.level) - spentPoints(state.talents); }

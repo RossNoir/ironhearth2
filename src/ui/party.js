@@ -6,7 +6,7 @@ import * as Sfx from '../sfx.js';
 import * as Profile from '../profile.js';
 import { G } from '../core/g.js';
 import { state } from '../core/state.js';
-import { ALL_CLASSES, CLASS_DEFS } from '../data/classes.js';
+import { ALL_CLASSES, CLASS_DEFS, MAX_LEVEL } from '../data/classes.js';
 import { INNS, INN_L, curInn } from '../world/maps.js';
 import { getPlayer, showToast } from '../core/helpers.js';
 import { CUT_CAP, HIRE_EPITHETS, HIRE_NAMES, MAX_PARTY, TIERS, createMember, getMemberStats, memberLevel, partyShare, partyShareRaw, rnd, specName } from '../party/party.js';
@@ -68,7 +68,7 @@ export function rollTier(mix) {
   const keys = ['green', 'seasoned', 'veteran', 'elite'], w = mix || keys.map(k => TIERS[k].weight), tot = w.reduce((a, b) => a + b, 0);
   let r = Math.random() * tot; for (let i = 0; i < 4; i++) { r -= w[i]; if (r <= 0 && w[i] > 0) return keys[i]; } return 'green';
 }
-export const innTop = inn => Math.min(20, (inn && inn.band ? inn.band[1] : 20));
+export const innTop = inn => Math.min(MAX_LEVEL, (inn && inn.band ? inn.band[1] : MAX_LEVEL));
 export function makeCandidate(inn) {
   const tier = rollTier(inn && inn.mix), cls = rnd(ALL_CLASSES);
   return { id: 'h_' + Math.random().toString(36).slice(2, 8), cls, tier, spec: rnd(TREES[cls]).id, name: rnd(HIRE_NAMES) + (tier === 'elite' || Math.random() < 0.25 ? ' ' + rnd(HIRE_EPITHETS) : ''),

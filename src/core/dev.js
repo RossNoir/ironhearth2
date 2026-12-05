@@ -7,7 +7,7 @@ import { TILE, canvas, ctx } from './canvas.js';
 import { state } from './state.js';
 import { dgState } from '../dungeons/dungeon-state.js';
 import { saveSettings, settings } from './settings.js';
-import { CLASS_DEFS, getXpForLevel } from '../data/classes.js';
+import { CLASS_DEFS, MAX_LEVEL, getXpForLevel } from '../data/classes.js';
 import { DEV_SAFE, HG_ARRIVAL, IH_SHRINE, MAPS, PORTALS, SOLIDS, WW_CAMPFIRE, inSub } from '../world/maps.js';
 import { getMapEnemies, getPlayer, getTargetEnemy, showToast } from './helpers.js';
 import { QUEST_DEFS } from '../data/quests.js';
@@ -125,7 +125,7 @@ export function devKillTarget() {
   t.evading = false; dealDamage(getPlayer(), t, t.hp + 99999, 0, false, '#f97316');
 }
 export function devSetLevel(lv) {
-  lv = Math.max(1, Math.min(20, lv | 0)); const p = getPlayer();
+  lv = Math.max(1, Math.min(MAX_LEVEL, lv | 0)); const p = getPlayer();
   state.level = lv; state.xp = 0; state.xpToNext = getXpForLevel(lv);
   state.known = {}; SKILL_UNLOCK[p.cls].forEach((u, i) => { if (u <= lv) state.known[i] = maxRankAt(lv); });
   if (spentPoints(state.talents) > talentPointsAt(lv)) { state.talents = {}; G.talentVer++; }
@@ -173,7 +173,7 @@ export function renderDevModal() {
       <div class="flex flex-wrap gap-1 mb-1.5">${Object.keys(MAPS).map(id => tg(id === mapId, MAPS[id].name, `setDevTpMap('${id}'); renderDevModal()`)).join('')}</div>
       <div class="grid grid-cols-2 gap-1">${MAPS[mapId].subzones.map((z, i) => btn(`📍 ${z.name}`, `devTpSub('${mapId}', ${i})`)).join('')}</div>`) +
     sec(`Character · Lv ${state.level} · ${state.gold}g · ${state.potions} potions`, `<div class="flex items-center gap-1.5 mb-1.5">
-      ${btn('− Lv', `devSetLevel(${state.level - 1})`)}${[1, 6, 10, 12, 15, 20].map(n => btn(String(n), `devSetLevel(${n})`, n === state.level ? 'dev-on' : '')).join('')}${btn('+ Lv', `devSetLevel(${state.level + 1})`)}</div>
+      ${btn('− Lv', `devSetLevel(${state.level - 1})`)}${[1, 10, 15, 20, 25, 30, 35].map(n => btn(String(n), `devSetLevel(${n})`, n === state.level ? 'dev-on' : '')).join('')}${btn('+ Lv', `devSetLevel(${state.level + 1})`)}</div>
       <div class="grid grid-cols-3 gap-1.5">${btn('🪙 +100', 'devGold(100)')}${btn('🪙 +1000', 'devGold(1000)')}${btn('🧪 Potions', 'devPotions()')}
       ${btn('💚 Heal Party', 'devHealAll()')}${btn('🏠 Hearth Ready', 'devHearth()')}${btn('💀 Kill Target', 'devKillTarget()')}
       ${btn('🔄 Reset Enemies', 'devResetEnemies()')}</div>`) +
