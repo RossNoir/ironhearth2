@@ -44,7 +44,7 @@ export function createMember(cls, x, y, extra = {}) {
 // ==================== ABILITIES (trainer) & TALENTS ====================
 // Hotbar slot -> level it becomes trainable. Two abilities at Lv 1 so every class can solo; the interrupt is a Lv 1 skill too (v0.27.2).
 // v0.25: abilities spread over 1–20 (were all in by Lv 8). Order per class: the core attack first, the interrupt around 4–7, the big cooldown at 15.
-export const SKILL_UNLOCK = { vanguard: [1, 7, 15, 2, 1, 11], arcanist: [1, 7, 2, 11, 1, 15], mender: [1, 4, 1, 11, 1, 15], ranger: [1, 2, 4, 11, 1, 15], con: [1, 1, 2, 11, 1, 15] };   // v0.27.2 slot 5 (the interrupt) is known from Lv 1: the rail yard's saboteur needs it
+export const SKILL_UNLOCK = { vanguard: [1, 7, 15, 2, 1, 11], arcanist: [1, 7, 2, 11, 1, 15], mender: [1, 2, 1, 11, 1, 15], ranger: [1, 2, 4, 11, 1, 15], con: [1, 1, 2, 11, 1, 15] };   // v0.27.2 slot 5 (the interrupt) is known from Lv 1: the rail yard's saboteur needs it; Mender's Renew is Lv 2 so Brennick has something to teach (hg3_counter)
 export const RANK_LEVELS = [8, 13, 18, 24, 28, 32];   // v0.25 (was 12/16/20); v0.27 ranks V-VII at 24/28/32   // Rank 2..7 (each +20% effect)
 export const maxRankAt = lv => 1 + RANK_LEVELS.filter(r => r <= lv).length;
 export const trainCost = lv => Math.max(1, Math.round(4 * lv * lv));   // v0.25.1 (was 1.5·lv²)
