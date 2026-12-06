@@ -3,7 +3,7 @@ import * as Sfx from '../sfx.js';
 import { giverFaction } from '../factions.js';
 import { G } from '../core/g.js';
 import { state } from '../core/state.js';
-import { getPlayer, questGold, showToast, spawnParticles, spawnText } from '../core/helpers.js';
+import { getPlayer, isAnyModalOpen, questGold, showToast, spawnParticles, spawnText } from '../core/helpers.js';
 import { QUEST_GIVERS } from '../data/npcs.js';
 import { QUEST_DEFS } from '../data/quests.js';
 import { QUEST_ORDER, WORLD_OBJECTS, questXp } from '../data/quest-index.js';
@@ -43,6 +43,17 @@ export function getNpcQuestStatus(npcId) {
 export function talkLeft(q, npcId) {
   const act = state.quests.active[q.id]; if (!act) return false;
   return q.objectives.every(o => (act.progress[o.id] || 0) >= o.required || (o.type === 'talk' && o.target === npcId));
+}
+// v0.27.4 everything one giver has for you right now, in the order the dialogue defaults to: turn-ins, new quests, bounties, then ones in progress
+export function npcQuestOptions(npcId) {
+  const all = QUEST_ORDER.map(id => QUEST_DEFS[id]).filter(Boolean), out = [], seen = new Set();
+  const add = (q, mode) => { if (!seen.has(q.id)) { seen.add(q.id); out.push({ questId: q.id, mode }); } };
+  for (const q of all) if ((q.turnInId || q.giverId) === npcId && state.quests.active[q.id] && (isQuestObjectivesDone(q.id) || talkLeft(q, npcId))) add(q, 'turnIn');
+  const mine = all.filter(q => q.giverId === npcId);
+  for (const q of mine) if (isQuestAvailable(q.id) && !q.repeatable) add(q, 'offer');
+  for (const q of mine) if (isQuestAvailable(q.id) && q.repeatable) add(q, 'offer');
+  for (const q of mine) if (state.quests.active[q.id]) add(q, 'progress');
+  return out;
 }
 export function _computeNpcQuestStatus(npcId) {
   const all = QUEST_ORDER.map(id => QUEST_DEFS[id]);
@@ -121,7 +132,18 @@ export function turnInQuest(qId) {
   spawnParticles(p.x, p.y, '#facc15', 22);
   spawnText(p.x, p.y - 54, 'QUEST COMPLETE', '#facc15', 16); spawnText(p.x, p.y - 36, `+${xpGot} XP`, '#c084fc', 13);   // v0.18.2: no pill
   addRep(giverFaction(def.giverId), def.repeatable ? 75 : 150);
+  const chatNpc = state.activeQuestModalCtx && state.activeQuestModalCtx.npcId, chatMap = state.mapId;
   renderQuestTracker(); saveGame(false); closeModals();
+  // v0.27.4 a story quest's follow-up from the same giver opens by itself (other quests and bounties don't)
+  if (chatNpc && def.type === 'story' && !def.repeatable) {
+    const nx = npcQuestOptions(chatNpc).find(o => o.mode === 'offer' && QUEST_DEFS[o.questId].type === 'story' && QUEST_DEFS[o.questId].prereq === qId);
+    if (nx) setTimeout(() => {
+      if (state.mapId !== chatMap || isAnyModalOpen()) return;
+      const npc = QUEST_GIVERS.find(n => n.id === chatNpc), pl = getPlayer();
+      if (npc && npc.x != null && pl && Math.hypot(npc.x - pl.x, npc.y - pl.y) > 190) return;
+      openNpcQuestModal(chatNpc, nx.questId);
+    }, 500);
+  }
 }
 
 export function openNpc(npcId) {

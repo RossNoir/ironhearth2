@@ -9,13 +9,23 @@ import { QUEST_DEFS } from '../data/quests.js';
 import { WORLD_OBJECTS, questXp } from '../data/quest-index.js';
 import { npcGreeting } from '../party/reputation.js';
 import { saveGame } from '../core/game.js';
-import { getNpcQuestStatus, isQuestObjectivesDone } from './engine.js';
+import { getNpcQuestStatus, isQuestObjectivesDone, npcQuestOptions } from './engine.js';
 import { AssetManager } from '../core/assets.js';
 import { closeModals, openModal } from '../ui/hud.js';
 
-export function openNpcQuestModal(npcId) {
+// v0.27.4 more than one quest on offer: tabs across the top of the dialogue pick which one you're looking at
+export function pickNpcQuest(npcId, qId) { openNpcQuestModal(npcId, qId); }
+export function cycleNpcQuest(dir) {
+  const c = state.activeQuestModalCtx; if (!c || !c.npcId) return;
+  const opts = npcQuestOptions(c.npcId); if (opts.length < 2) return;
+  const i = Math.max(0, opts.findIndex(o => o.questId === c.questId));
+  openNpcQuestModal(c.npcId, opts[(i + dir + opts.length) % opts.length].questId);
+}
+export function openNpcQuestModal(npcId, pickId) {
   const npc = QUEST_GIVERS.find(n => n.id === npcId); if (!npc) return;
-  const st = getNpcQuestStatus(npcId);
+  let st = getNpcQuestStatus(npcId);
+  const opts = npcQuestOptions(npcId), pick = pickId && opts.find(o => o.questId === pickId);
+  if (pick) st = { ...st, questId: pick.questId, mode: pick.mode };
   state.activeQuestModalCtx = { npcId, questId: st.questId, mode: st.mode };
   // the giver stands on the panel: first frame of their sprite strip only (strips are square frames side by side)
   const img = AssetManager.get(npc.assetKey), por = document.getElementById('qModalPortrait');
@@ -57,6 +67,11 @@ export function openNpcQuestModal(npcId) {
       gearHtml = `<div class="flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700"><span class="text-base leading-none">${ic}</span><div class="min-w-0"><div class="text-[11px] font-extrabold leading-tight rarity-${it.rarity}">${it.name}</div><div class="text-[10px] text-slate-400">${it.rarity[0].toUpperCase() + it.rarity.slice(1)} ${it.slot}${it.power ? ` · +${it.power} Pwr` : ''}${it.hp ? ` · +${it.hp} HP` : ''}</div></div></div>`;
     }
     body.innerHTML += `<div class="pt-2 border-t border-slate-800 space-y-1">${label(q.objectives.length > 1 ? 'Objectives' : 'Objective')}${objHtml}</div>`;
+    if (opts.length > 1) {
+      const tab = o => { const d = QUEST_DEFS[o.questId], on = o.questId === q.id, mk = o.mode === 'turnIn' ? '?' : o.mode === 'offer' ? '!' : '…', mc = o.mode === 'turnIn' ? 'text-yellow-300' : o.mode === 'offer' ? (d.repeatable ? 'text-sky-300' : 'text-amber-300') : 'text-slate-400';
+        return `<button onclick="pickNpcQuest('${npcId}','${o.questId}')" class="min-h-[32px] max-w-[46%] px-2 rounded-lg border text-[10px] font-bold leading-tight truncate ${on ? 'bg-slate-700 border-amber-400 text-slate-50' : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-400'}"><span class="${mc} font-extrabold">${mk}</span> ${d.title}</button>`; };
+      body.innerHTML = `<div class="flex flex-wrap gap-1 pb-2" role="tablist">${opts.map(tab).join('')}</div>` + body.innerHTML;
+    }
     rail.innerHTML = `${label('Rewards')}${gearHtml}<div class="flex flex-wrap gap-1">${chips.join('')}</div>`;
     footer.innerHTML = st.mode === 'offer' ? btn('closeModals()', 'Decline') + btn(`acceptQuest('${q.id}')`, 'Accept' + key('E / A'), 'go', 'flex-[1.7]')
       : st.mode === 'turnIn' ? btn(`turnInQuest('${q.id}')`, 'Claim Rewards' + key('E / A'), 'win')

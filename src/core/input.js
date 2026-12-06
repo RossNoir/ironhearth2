@@ -1,4 +1,5 @@
 // Project Ironhearth · core/input.js: Keyboard, touch joystick and gamepad input, and menu focus for pads.
+import { cycleNpcQuest } from '../quests/quest-ui.js';
 import { G } from './g.js';
 import { canvas } from './canvas.js';
 import { state } from './state.js';
@@ -44,6 +45,7 @@ window.addEventListener('keydown', e => {
   }
   if (!document.getElementById('questModal').classList.contains('hidden')) {
     if (e.code === 'KeyE' || e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); handleQuestModalConfirm(); }
+    else if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') { e.preventDefault(); cycleNpcQuest(e.code === 'ArrowLeft' ? -1 : 1); }   // v0.27.4
     return;
   }
   if (!document.getElementById('loreModal').classList.contains('hidden')) {
@@ -170,6 +172,7 @@ export function pollGamepad() {
   if (!document.getElementById('questModal').classList.contains('hidden')) {
     if (jp(0)) handleQuestModalConfirm();
     if (jp(1)) closeModals();
+    if (jp(14)) cycleNpcQuest(-1); if (jp(15)) cycleNpcQuest(1);   // v0.27.4 d-pad left/right switches quest tab
     for (let i = 0; i < gp.buttons.length; i++) gpPrevButtons[i] = !!gp.buttons[i]?.pressed;
     return { x: 0, y: 0 };
   }
