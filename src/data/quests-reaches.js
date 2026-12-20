@@ -101,7 +101,7 @@ Object.assign(QUEST_DEFS, {
     dialogue: {
       offer: 'Books are ash. Nobody can prove who owes. So tonight, anyone who wants to walk out, walks. Knock on the bunkhouse doors and the pit cage, tell them Brasshollow will have them, and keep the Guard looking at you.',
       progress: 'Bunkhouses line the north side of Station Nine street; the pit cage is under the headframe at the east end.',
-      turnIn: 'Forty-one of them on the Ore Road by moonrise. Hild will feed them. I’m staying. Somebody has to tell the next shift.'
+      turnIn: 'Forty-one of them on the Ore Road by moonrise. Hild will feed them. I’m staying. Somebody has to tell the next shift. Go on down to Hild and tell her they’re coming; she’ll have the next job.'
     },
     rewards: { gold: 90, tokens: 1, potions: 1, mats: null, gear: reachGear('armor', 'uncommon', { vanguard: 'Night-Shift Cuirass', arcanist: 'Lamp-Black Robe', mender: 'Bunkhouse Jerkin' }) }
   },
@@ -116,11 +116,11 @@ Object.assign(QUEST_DEFS, {
     rewards: { gold: 70, tokens: 0, potions: 0, mats: null, gear: null }
   },
   ar_crane: {
-    id: 'ar_crane', title: 'Tallymaster Crane', giverId: 'mott', type: 'story', repeatable: false, prereq: 'ar5_escape', dungeon: true,
+    id: 'ar_crane', title: 'Tallymaster Crane', giverId: 'mott', type: 'story', repeatable: false, prereq: 'ar5_escape', dungeon: true, optional: true,
     objectives: [{ id: 'crane', type: 'kill', target: 'crane', label: 'Tallymaster Crane defeated (Debt Office steps)', required: 1 }],
     dialogue: {
       offer: 'Crane runs the office. He wrote "acceptable yield loss" in the Shaft Nine ledger. He stands on the office steps every evening and reads the day’s debts aloud. Bring your crew. His Foreclosure will put a fighter on the ground.',
-      progress: 'Tallymaster Crane holds the street in front of the Debt Office. Interrupt his Foreclosure.',
+      progress: 'Crane has stepped out onto the Debt Office steps in Station Nine, as he does every evening. Bring a crew and interrupt his Foreclosure.',
       turnIn: 'He kept a little book in his coat. Every name he ever "wrote down". Hild should have it.'
     },
     rewards: { gold: 110, tokens: 1, potions: 1, mats: null, gear: reachGear('ring', 'rare', 'Tallymaster’s Signet') }
@@ -139,7 +139,7 @@ Object.assign(QUEST_DEFS, {
     rewards: { gold: 80, tokens: 0, potions: 1, mats: null, gear: null }
   },
   ar7_stacks: {
-    id: 'ar7_stacks', title: 'Choke the Stacks', giverId: 'brin', type: 'story', repeatable: false, prereq: 'ar6_terraces',
+    id: 'ar7_stacks', title: 'Choke the Stacks', giverId: 'brin', type: 'story', repeatable: false, prereq: 'ar6_terraces', thenSee: 'hild',
     objectives: [
       { id: 'stack', type: 'inspect', target: 'stack', label: 'Smelter dampers jammed', required: 3 },
       { id: 'smelter', type: 'kill', target: 'smelter', label: 'Smelters stilled', required: 4 }
@@ -147,7 +147,7 @@ Object.assign(QUEST_DEFS, {
     dialogue: {
       offer: 'Every stack has a damper lever at its foot. Jam three shut and the furnaces choke for a week. The silver stops moving. Deepvein will have to come and look, and then we’ll know who comes.',
       progress: 'The damper levers are at the foot of the smelter stacks across the Slag Terraces.',
-      turnIn: 'Three stacks dark! Look at the smoke: just the one now. ...Aunt Hild will say I shouldn’t have cheered.'
+      turnIn: 'Three stacks dark! Look at the smoke: just the one now. ...Aunt Hild will say I shouldn’t have cheered. Go and tell her yourself. She’ll have the next job.'
     },
     rewards: { gold: 90, tokens: 1, potions: 0, mats: null, gear: reachGear('weapon', 'rare', { vanguard: 'Damper-Bar Maul', arcanist: 'Stack-Iron Rod', mender: 'Smoke-Choke Censer' }) }
   },
@@ -185,7 +185,7 @@ Object.assign(QUEST_DEFS, {
     rewards: { gold: 90, tokens: 1, potions: 1, mats: null, gear: null }
   },
   ar_king: {
-    id: 'ar_king', title: 'The Scrapheap King', giverId: 'slagg', type: 'story', repeatable: false, prereq: 'ar11_cores', dungeon: true,
+    id: 'ar_king', title: 'The Scrapheap King', giverId: 'slagg', type: 'story', repeatable: false, prereq: 'ar11_cores', dungeon: true, optional: true,
     objectives: [{ id: 'king', type: 'kill', target: 'scrapking', label: 'The Scrapheap King laid to rest', required: 1 }],
     dialogue: {
       offer: 'ONE OF US BUILT HIMSELF FROM THE OTHERS. HE WEARS A DOZEN OF MY BROTHERS AND HEARS ALL OF THEM SCREAMING. AT THE FAR END OF THE FIELD. PUT HIM DOWN. BRING FRIENDS. HIS SCRAP STORM HITS EVERYONE NEAR.',

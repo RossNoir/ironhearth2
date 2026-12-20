@@ -124,6 +124,9 @@ const FRINGE = {
 // Nothing is deleted (quest kill counts stay as they were): a crowded enemy moves to the nearest open, reachable spot that keeps the gap.
 export const SPACING = { normal: 10, wide: 14, maxMove: 45, farMove: 90 };
 const spaceReq = e => (e.tier === 'rare' || e.ranged || e.kind === 'rifleman' || e.kind === 'rifle') ? SPACING.wide : SPACING.normal;
+// v0.27.5 Anvil Reaches: roads stay quiet (aggro is 4.5 tiles, so 5 clear means walking the Ore Road pulls nothing), Station Nine gets
+// wider gaps, and nothing stands within 7 tiles of a quest object, NPC or portal, so errands between enemies don't wake them.
+export const REACHES_RULES = { roadClear: 5, stationGap: 14, objClear: 7 };
 export function spaceEnemies() {
   for (const map of OPEN_MAPS) {
     if (map === 'hearthgate' || MAPS[map].dungeon || !NODE_FIELDS[map]) continue;
@@ -141,15 +144,22 @@ export function spaceEnemies() {
       ...Object.values(INNS).filter(i => i.map === map).map(i => i.door), ...VENDORS.filter(v => v.map === map).map(v => v.door)].filter(Boolean);
     const foes = state.enemies.filter(e => e.map === map && e.disposition === 'hostile' && e.tier !== 'boss' && e.kind !== 'dummy' && !e.script && !PASSIVE_KINDS.has(e.kind));
     const placed = foes.filter(e => e.tier === 'rare'), todo = foes.filter(e => e.tier !== 'rare');
-    const gapOk = (e, x, y) => placed.every(o => o === e || Math.hypot(o.homeX - x, o.homeY - y) >= Math.max(spaceReq(e), spaceReq(o)) * T);
+    const R = map === 'anvil_reaches' ? REACHES_RULES : null, stz = R && M.subzones.find(z => z.id === 'ar_station');
+    const inSt = (x, y) => !!stz && x > stz.x1 && x < stz.x2 && y > stz.y1 && y < stz.y2;
+    const roadNear = (x, y) => { if (!R || !zg) return false; const n = R.roadClear;
+      for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) if (dx * dx + dy * dy <= n * n && Zone.roadAt(zg, x + dx * T, y + dy * T)) return true;
+      return false; };
+    const tooClose = (x, y) => !!R && pts.some(p => Math.hypot(p.x - x, p.y - y) < R.objClear * T);
+    const gapOk = (e, x, y) => placed.every(o => o === e || Math.hypot(o.homeX - x, o.homeY - y) >= Math.max(spaceReq(e), spaceReq(o), (R && (inSt(x, y) || inSt(o.homeX, o.homeY))) ? R.stationGap : 0) * T);
+    const fine = (e, x, y) => gapOk(e, x, y) && !roadNear(x, y) && !tooClose(x, y);
     for (const e of todo) {
-      if (gapOk(e, e.homeX, e.homeY)) { placed.push(e); continue; }
+      if (fine(e, e.homeX, e.homeY)) { placed.push(e); continue; }
       const homeZones = noZones.filter(z => inZone(z, e.homeX, e.homeY));
       const ok = (x, y) => { const tx = x / T, ty = y / T;
         if (tx < 3 || ty < 3 || tx > cols - 3 || ty > rows - 3 || !seen[Math.floor(ty) * cols + Math.floor(tx)] || solidAt(x, y, 10)) return false;
         if (noZones.some(z => inZone(z, x, y) && !homeZones.includes(z))) return false;
         if (pts.some(p => Math.hypot(p.x - x, p.y - y) < 5 * T)) return false;
-        return gapOk(e, x, y); };
+        return fine(e, x, y); };
       let spot = null;
       for (let r = 1; r <= SPACING.farMove && !spot; r += (r < SPACING.maxMove ? 0.5 : 1)) {   // a crowded pocket reaches further before it gives up
         const steps = Math.max(16, Math.round(r * 6));
@@ -293,9 +303,12 @@ export function spawnWorldEntities() {
   ZD_AR.enemies.stalk.forEach(([x, y, lv], i) => A(`ar_stalk_${i}`, 'Greyspine Stalker', 'stalker', 'sprite_stalker', lv, x, y, 'normal', 'hostile'));
   ZD_AR.enemies.sentry.forEach(([x, y, lv], i) => A(`ar_sentry_${i}`, 'Shaft Nine Sentry', 'foreguard', 'sprite_sentry', lv, x, y, 'normal', 'hostile', PICK));
   // named rares: double health like Thornmere's, so they're worth bringing your crew for
-  [A('rare_crane', 'Tallymaster Crane', 'crane', 'sprite_crane', 15, ...ZD_AR.rares.crane, 'rare', 'hostile', { castName: 'Foreclosure' }),
+  [A('rare_crane', 'Tallymaster Crane', 'crane', 'sprite_crane', 15, ...ZD_AR.rares.crane, 'rare', 'hostile', { castName: 'Foreclosure', questGate: 'ar_crane', alive: false, respawnTimer: 0.1 }),
    A('rare_scrapking', 'The Scrapheap King', 'scrapking', 'sprite_scrapking', 16, ...ZD_AR.rares.scrapking, 'rare', 'hostile', { castName: 'Scrap Storm', castType: 'volley' }),
    A('rare_whitemane', 'Old Whitemane', 'whitemane', 'sprite_whitemane', 17, ...ZD_AR.rares.whitemane, 'rare', 'hostile', { castName: 'Avalanche Roar', castType: 'volley', pounce: true })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+  // v0.27.5 Crane is a quest event (he only steps out while "Tallymaster Crane" is active) sized for a crew of 3-4, not a world boss:
+  // about a third of his old health (it also grows with party size) and a lighter hand
+  { const c = state.enemies.find(x => x.id === 'rare_crane'); if (c) { c.maxHp = c.hp = Math.round(c.maxHp * 0.3); c.damage = Math.round(c.damage * 0.8); } }
 
   // ---- ASHEN QUARRY (v0.20 · Lv 15-18) ----
   // a notch above the Reaches (AQ_TOUGH). New tricks reuse old ones by `ai`: 'pour' (red ground under someone), 'gas' (a

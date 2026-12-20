@@ -135,14 +135,22 @@ export function turnInQuest(qId) {
   const chatNpc = state.activeQuestModalCtx && state.activeQuestModalCtx.npcId, chatMap = state.mapId;
   renderQuestTracker(); saveGame(false); closeModals();
   // v0.27.4 a story quest's follow-up from the same giver opens by itself (other quests and bounties don't)
+  let popped = false;
   if (chatNpc && def.type === 'story' && !def.repeatable) {
-    const nx = npcQuestOptions(chatNpc).find(o => o.mode === 'offer' && QUEST_DEFS[o.questId].type === 'story' && QUEST_DEFS[o.questId].prereq === qId);
+    const nx = npcQuestOptions(chatNpc).find(o => o.mode === 'offer' && QUEST_DEFS[o.questId].type === 'story' && !QUEST_DEFS[o.questId].optional && QUEST_DEFS[o.questId].prereq === qId);
+    popped = !!nx;
     if (nx) setTimeout(() => {
       if (state.mapId !== chatMap || isAnyModalOpen()) return;
       const npc = QUEST_GIVERS.find(n => n.id === chatNpc), pl = getPlayer();
       if (npc && npc.x != null && pl && Math.hypot(npc.x - pl.x, npc.y - pl.y) > 190) return;
       openNpcQuestModal(chatNpc, nx.questId);
     }, 500);
+  }
+  // v0.27.5 when the story carries on with someone else (Mott and Brin end their legs; Hild holds the main thread), say who
+  if (def.type === 'story' && !def.repeatable && !popped) {
+    const nxt = Object.values(QUEST_DEFS).find(q => q.type === 'story' && !q.repeatable && !q.optional && q.prereq === qId && q.giverId !== chatNpc && isQuestAvailable(q.id));
+    const tid = def.thenSee || (nxt && nxt.giverId), npc = tid && QUEST_GIVERS.find(n => n.id === tid);
+    if (npc && npc.id !== chatNpc) setTimeout(() => showToast(`➡ The story continues with ${npc.name}`), 900);
   }
 }
 

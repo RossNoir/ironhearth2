@@ -17,6 +17,7 @@ import { devOn } from '../core/dev.js';
 import { wfById, wfTakeHit } from '../world/wayfarers.js';
 import { hitFlash, onCam, startSwing } from '../render/sprites.js';
 import { showTip } from '../ui/tips.js';
+import { QUEST_DEFS } from '../data/quests.js';
 
 export function stalkerPounce(e, v) {
   const a = Math.atan2(v.y - e.y, v.x - e.x), fx0 = e.x, fy0 = e.y;
@@ -31,7 +32,10 @@ const OW_CHASE_DROP = 16 * TILE, OW_CHASE_T = 4, TG_REACH = 13 * TILE;
 const openFoe = e => !MAPS[e.map].dungeon && !e.script && e.tier !== 'boss';
 const castReach = e => (e.ranged ? e.ranged + 120 : 42 + 90);
 export const RESPAWN_CLEAR = 10 * TILE, RESPAWN_CALM = 6;   // respawns wait for you to leave, then stay calm briefly
+// v0.27.5 a quest-gated enemy only exists while its quest is active and unfinished (Tallymaster Crane); otherwise it is simply not there
+const gateOpen = e => { const a = state.quests.active[e.questGate], d = QUEST_DEFS[e.questGate]; return !!(a && d && d.objectives.some(o => (a.progress[o.id] || 0) < o.required)); };
 export function updateEnemy(e, dt) {
+  if (e.questGate && !gateOpen(e)) { e.alive = false; e.inCombat = false; e.threat = {}; e.cast = null; e.respawnTimer = 0.1; return; }
   if (!e.alive) {
     e.respawnTimer -= dt;
     if (e.respawnTimer <= 0) {
