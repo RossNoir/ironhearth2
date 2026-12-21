@@ -132,10 +132,12 @@ const FRINGE = {
 // Aggro is 4.5 tiles, so 10 tiles apart means standing at the edge of one never reaches another. Rares and ranged enemies get 14.
 // Nothing is deleted (quest kill counts stay as they were): a crowded enemy moves to the nearest open, reachable spot that keeps the gap.
 export const SPACING = { normal: 10, wide: 14, maxMove: 45, farMove: 90 };
-const spaceReq = e => (e.tier === 'rare' || e.ranged || e.kind === 'rifleman' || e.kind === 'rifle') ? SPACING.wide : SPACING.normal;
+const spaceReq = e => (e.tier === 'rare' || e.ranged || e.kind === 'rifleman' || e.kind === 'rifle') ? SPACING.wide : (e.map === 'drowned_basin' && e.homeY < 45 * TILE) ? 12 : SPACING.normal;   // v0.27.10 the Basin's Thorn Mouth: 12 apart
 // v0.27.5 Anvil Reaches: roads stay quiet (aggro is 4.5 tiles, so 5 clear means walking the Ore Road pulls nothing), Station Nine gets
 // wider gaps, and nothing stands within 7 tiles of a quest object, NPC or portal, so errands between enemies don't wake them.
 export const REACHES_RULES = { roadClear: 5, stationGap: 14, objClear: 7 };
+export const BASIN_RULES = { roadClear: 6, stationGap: 0, objClear: 5, townZone: 'db_sallow', townClear: 3 };   // Old Sallow is a street grid, so its own lanes only get 3   // v0.27.10 nobody within 6 tiles of a road or boardwalk, anywhere in the Basin
+const MAP_RULES = { anvil_reaches: REACHES_RULES, drowned_basin: BASIN_RULES };
 export function spaceEnemies() {
   for (const map of OPEN_MAPS) {
     if (map === 'hearthgate' || MAPS[map].dungeon || !NODE_FIELDS[map]) continue;
@@ -149,15 +151,16 @@ export function spaceEnemies() {
       ...Object.values(INNS).filter(i => i.map === map).map(i => i.door), ...VENDORS.filter(v => v.map === map).map(v => v.door)].filter(Boolean);
     const foes = state.enemies.filter(e => e.map === map && e.disposition === 'hostile' && e.tier !== 'boss' && e.kind !== 'dummy' && !e.script && !PASSIVE_KINDS.has(e.kind));
     const placed = foes.filter(e => e.tier === 'rare'), todo = foes.filter(e => e.tier !== 'rare');
-    const R = map === 'anvil_reaches' ? REACHES_RULES : null, stz = R && M.subzones.find(z => z.id === 'ar_station');
+    const R = MAP_RULES[map] || null, stz = map === 'anvil_reaches' && M.subzones.find(z => z.id === 'ar_station');
     const inSt = (x, y) => !!stz && x > stz.x1 && x < stz.x2 && y > stz.y1 && y < stz.y2;
     // v0.27.6 the same tests as before, answered from lookups instead of scans (this pass was most of the Start Game freeze):
     // a per-tile "road within roadClear" mask, the quest points and placed enemies binned into coarse cells, and spaceReq remembered per enemy
     const ck = (cx, cy) => cx * 4099 + cy;
     const roadMask = R && zg ? new Uint8Array(cols * rows) : null;
-    if (roadMask) { const n = R.roadClear;
-      for (let ry = 0; ry < rows; ry++) for (let rx = 0; rx < cols; rx++) if (Zone.roadAt(zg, (rx + 0.5) * T, (ry + 0.5) * T))
-        for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) { const tx = rx + dx, ty = ry + dy; if (dx * dx + dy * dy <= n * n && tx >= 0 && ty >= 0 && tx < cols && ty < rows) roadMask[ty * cols + tx] = 1; } }
+    if (roadMask) { const townZ = R.townZone && M.subzones.find(z => z.id === R.townZone);
+      for (let ry = 0; ry < rows; ry++) for (let rx = 0; rx < cols; rx++) if (Zone.roadAt(zg, (rx + 0.5) * T, (ry + 0.5) * T)) {
+        const n = townZ && rx * T > townZ.x1 && rx * T < townZ.x2 && ry * T > townZ.y1 && ry * T < townZ.y2 ? R.townClear : R.roadClear;
+        for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) { const tx = rx + dx, ty = ry + dy; if (dx * dx + dy * dy <= n * n && tx >= 0 && ty >= 0 && tx < cols && ty < rows) roadMask[ty * cols + tx] = 1; } } }
     const roadNear = (x, y) => { if (!roadMask) return false; const tx = Math.floor(x / T), ty = Math.floor(y / T); return tx >= 0 && ty >= 0 && tx < cols && ty < rows && roadMask[ty * cols + tx] === 1; };
     const PB = 7 * T, pbin = new Map();
     for (const p of pts) { const k = ck(Math.floor(p.x / PB), Math.floor(p.y / PB)); (pbin.get(k) || pbin.set(k, []).get(k)).push(p); }

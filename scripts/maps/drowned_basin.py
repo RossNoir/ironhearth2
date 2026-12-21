@@ -219,6 +219,11 @@ def camp(key, cx, cy, n, lvs, r=4.5, wet=None):
 for c in [(130, 26), (150, 22), (160, 34), (120, 38)]: camp('snapper', *c, 3, [18], wet=False)
 for c in [(50, 12), (57, 27), (66, 40), (82, 50)]: camp('eel', *c, 3, [18], r=3.5, wet=True)
 for c in [(20, 24), (30, 38), (14, 46), (36, 21)]: camp('reaver', *c, 3, [18], wet=False)
+# v0.27.10 the Thorn Mouth was crowded: thin each camp (after placing, so every later camp keeps its exact position).
+# Snapper quest needs 8 kills and the reaver quest 6, so those two keep enough to finish with room to spare.
+E['snapper'] = [e for i, e in enumerate(E['snapper']) if i % 6 != 5]
+E['eel'] = [e for i, e in enumerate(E['eel']) if i % 3 != 2]
+E['reaver'] = [e for i, e in enumerate(E['reaver']) if i % 4 != 3]
 # the Braids (Lv 18-19)
 for c in [(34, 79), (25, 71), (40, 92)]: camp('dredge', *c, 4, [18, 19, 19], wet=None)
 for c in [(91, 79), (84, 64), (94, 93)]: camp('pump', *c, 3, [19], wet=None)
@@ -226,8 +231,30 @@ for c in [(146, 65), (156, 57), (151, 82)]: camp('tide', *c, 3, [19], wet=None)
 for c in [(146, 74), (157, 64)]: camp('rifle', *c, 2, [19], wet=False)
 for c in [(118, 71), (125, 79), (111, 68)]: camp('bog', *c, 3, [19], wet=None)
 # Old Sallow (Lv 19-20)
-for c in [(28, 103), (48, 114), (72, 103), (114, 114), (128, 125), (60, 125)]: camp('silt', *c, 3, [19, 20], r=5)
-for c in [(124, 103), (138, 114), (108, 125), (146, 103), (80, 125)]: camp('sentinel', *c, 2, [20], r=4)
+# v0.27.10 the streets are narrow, so the old paired camps could not honour 6 tiles of road clearance and 10-14 tiles between mobs.
+# Pick single spots instead: open ground, 4+ tiles from every street (the town's own clearance; the rest of the Basin keeps 6), 10 apart.
+ROADCH = set(k for k, v in LEG.items() if v.get('road')) if 'LEG' in globals() else set('rkbL')
+road_pts = [(x, y) for y in range(ROWS) for x in range(COLS) if z.g[y][x] in ROADCH]
+def road_dist(x, y):
+    return min((math.hypot(x - rx, y - ry) for rx, ry in road_pts if abs(rx - x) < 8 and abs(ry - y) < 8), default=99)
+def open_ground(x, y):
+    return all(walk(x + dx, y + dy) and z.g[int(y + dy)][int(x + dx)] not in WET for dx in (-0.8, 0, 0.8) for dy in (-0.8, 0, 0.8))
+SALLOW = [(14, 98, 144, 130)]   # west of the Old Town Hall's no-spawn block
+sal_cands = [(x + 0.5, y + 0.5) for x0, y0, x1, y1 in SALLOW for y in range(y0, y1) for x in range(x0, x1)
+             if open_ground(x + 0.5, y + 0.5) and road_dist(x + 0.5, y + 0.5) > 4.2 and clear(x + 0.5, y + 0.5) and math.hypot(x - 86.2, y - 117.4) > 14 and all(math.hypot(x - r[0], y - r[1]) > 14.5 for r in E.get('rifle', []) + [[137, 93]])]   # the riflemen end up near (137, 93) after the road pass
+picked = []
+def sallow(key, anchors, per, lv, gap, want):
+    out = E.setdefault(key, [])
+    for cx, cy in anchors:
+        near = sorted(sal_cands, key=lambda c: math.hypot(c[0] - cx, c[1] - cy)); got = 0
+        for c in near:
+            if got >= per or len(out) >= want: break
+            if all(math.hypot(c[0] - o[0], c[1] - o[1]) >= max(gap, og) for o, og in picked):
+                picked.append((c, gap)); out.append([round(c[0], 1), round(c[1], 1), lv[len(out) % len(lv)]]); got += 1
+# siltborn first (they carry the 8-kill quest), then sentinels (6-kill quest); both melee, so 10 tiles apart
+sallow('silt', [(28, 103), (48, 114), (72, 103), (114, 114), (128, 125), (60, 125), (22, 124), (95, 125), (36, 112), (86, 104), (120, 100), (140, 124)], 1, [19, 20], 10.6, 12)
+sallow('sentinel', [(124, 103), (138, 114), (110, 123), (146, 103), (80, 125), (100, 100), (60, 108), (30, 120)], 1, [20], 10.6, 8)
+print('old sallow:', len(E['silt']), 'siltborn,', len(E['sentinel']), 'sentinels')
 for k, v in E.items(): z.put('enemies', k, v)
 z.put('rares', 'snapjaw', [152, 30]); z.put('rares', 'kettering', [36.4, 87.4]); z.put('rares', 'bellringer', [86.2, 117.4])
 
