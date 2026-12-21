@@ -95,6 +95,14 @@ export function dodgeMove(m, v, dt) {
 G.mdAddSeq = 0; G.mdSoloWarnAt = -99;
 // Spawns a dungeon from its definition (DUNGEON_DEFS): trash, then bosses; Hard adds levels, health and damage. Anything
 // killed since the last reset stays dead.
+// v0.27.8 elites: a few of a dungeon's trash are pack leaders (D.elite says which): several times the health (D.eliteHp, and like bosses more again as your party grows), a harder hit and a
+// quicker signature move. Same posts as before, so the enemy spacing is untouched. Hard mode toughens them a little more.
+export function makeElite(e, hard, k = 4.5) {
+  e.elite = true;
+  e.maxHp = e.hp = Math.round(e.maxHp * k * (hard ? 1.1 : 1)); e.damage = Math.round(e.damage * 1.3); e.eliteMul = 1.15;
+  if (e.special) e.special = { ...e.special, every: Math.max(5, Math.round(e.special.every * 0.7)) };
+  e.firstSpecial = e.firstSpecial || 3;
+}
 export function spawnDungeon(map) {
   const D = DUNGEON_DEFS[map], d = dgState(map), hard = d.mode === 'hard', up = hard ? D.up : 0;
   state.enemies = state.enemies.filter(e => e.map !== map);
@@ -102,7 +110,9 @@ export function spawnDungeon(map) {
     const e = makeEnemy(D.prefix + id, map, name, kind, sprite, lv + up, x, y, 'normal', 'hostile');
     if (D.tune) D.tune(e, kind);
     if (hard) { e.maxHp = e.hp = Math.round(e.maxHp * 1.15); e.damage = Math.round(e.damage * 1.12); }
-    e.hard = hard; e.respawnTimer = Infinity; state.enemies.push(e);
+    e.hard = hard; e.respawnTimer = Infinity;
+    if (D.elite && D.elite(id, kind)) makeElite(e, hard, D.eliteHp);
+    state.enemies.push(e);
   });
   D.bosses.forEach(([kind, name, lv, x, y, hpk, id, script]) => {
     const e = makeEnemy(id || D.prefix + kind, map, name, kind, 'sprite_' + kind, lv + up, x, y, 'boss', 'hostile');

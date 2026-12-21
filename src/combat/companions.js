@@ -77,7 +77,7 @@ export function updateCompanionAI(m, idx, dt) {
     if (state.aiOptions.autoInterrupt && canKick(m, target) && m.cooldowns[4] <= 0 && dist(m, target) <= 250) useSkill(m, 4, target);
     else if (dist(m, target) <= def.range) {
       if (m.hp / m.maxHp < 0.5 && m.cooldowns[3] <= 0) useSkill(m, 3);
-      else if (m.cooldowns[5] <= 0 && target.tier !== 'normal') useSkill(m, 5, target);
+      else if (m.cooldowns[5] <= 0 && (target.tier !== 'normal' || target.elite)) useSkill(m, 5, target);
       else if (m.cooldowns[2] <= 0) useSkill(m, 2, target);
       else if (m.cooldowns[0] <= 0) useSkill(m, 0, target, true);
     }
@@ -89,17 +89,17 @@ export function updateCompanionAI(m, idx, dt) {
     else if (d <= 74 && m.cooldowns[1] <= 0) useSkill(m, 1, target);
     else if (d <= 250) {
       const pack = getMapEnemies().filter(e => e.alive && e.inCombat && !e.evading && dist(e, target) < 115).length;
-      if (m.cooldowns[5] <= 0 && (target.tier !== 'normal' || pack >= 3)) useSkill(m, 5, target);
+      if (m.cooldowns[5] <= 0 && ((target.tier !== 'normal' || target.elite) || pack >= 3)) useSkill(m, 5, target);
       else if (m.cooldowns[0] <= 0) useSkill(m, 0, target);
     }
   } else if (m.cls === 'con' && target) {
     const d = dist(m, target), top = getTopThreatMember(target);
     const pack = getMapEnemies().filter(e => e.alive && e.inCombat && !e.evading && dist(e, m) < 95).length;
-    if (top === m && m.cooldowns[3] <= 0 && (target.tier !== 'normal' || m.hp / m.maxHp < 0.7)) useSkill(m, 3);
+    if (top === m && m.cooldowns[3] <= 0 && ((target.tier !== 'normal' || target.elite) || m.hp / m.maxHp < 0.7)) useSkill(m, 3);
     else if (state.aiOptions.autoInterrupt && canKick(m, target) && m.cooldowns[4] <= 0 && d <= 80) useSkill(m, 4, target);
     else if (d <= 74) {
       if (m.cooldowns[2] <= 0 && top !== m && m._ambushed !== target.id) { if (useSkill(m, 2, target)) m._ambushed = target.id; }   // a hired Con opens with Ambush once per foe
-      else if (m.cooldowns[5] <= 0 && (pack >= 2 || target.tier !== 'normal')) useSkill(m, 5);
+      else if (m.cooldowns[5] <= 0 && (pack >= 2 || (target.tier !== 'normal' || target.elite))) useSkill(m, 5);
       else if (m.cooldowns[0] <= 0) useSkill(m, 0, target);
     }
   }

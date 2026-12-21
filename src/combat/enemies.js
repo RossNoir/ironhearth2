@@ -49,7 +49,7 @@ export function updateEnemy(e, dt) {
     return;
   }
   if (e.calm > 0) e.calm -= dt;
-  if (e.tier !== 'normal') {
+  if (e.tier !== 'normal' || e.elite) {   // bosses, rares and elites grow with the size of your party
     if (e.inCombat && !e._scaled) { const k = 1 + 0.5 * Math.max(0, state.party.filter(m => m.hp > 0).length - 1); e._scaled = k; e.maxHp = Math.round(e.maxHp * k); e.hp = Math.round(e.hp * k); }
     else if (!e.inCombat && e._scaled) { e.maxHp = Math.round(e.maxHp / e._scaled); e.hp = Math.min(e.maxHp, Math.round(e.hp / e._scaled)); e._scaled = 0; }
   }
@@ -145,12 +145,12 @@ export function updateEnemy(e, dt) {
       if (e.cast.onDone) { e.cast.onDone(e); if (e.tier === 'boss') { const l = state.tgLog || (state.tgLog = {}); l.landed = (l.landed || 0) + 1; } }
       else if (e.cast.type === 'volley') {
         const vr = e.tier === 'boss' ? 340 : 260;
-        state.party.forEach(m => { if (m.hp > 0 && dist(e, m) < vr) damagePartyMember(m, e.damage * (e.tier === 'boss' ? 1.45 : 1.2) * (e.abilMul || 1)); });
+        state.party.forEach(m => { if (m.hp > 0 && dist(e, m) < vr) damagePartyMember(m, e.damage * (e.tier === 'boss' ? 1.45 : 1.2) * (e.abilMul || 1) * (e.eliteMul || 1)); });
         spawnText(e.x, e.y - 40, (e.cast.name || 'Blight Volley').toUpperCase() + '!', '#a3e635', 15); ring(e.x, e.y + 8, '#9be22e', 10, vr, 0.5, 5);
       } else {
         const tgt = getTopThreatMember(e);
         if (tgt && openFoe(e) && dist(e, tgt) > castReach(e)) spawnText(e.x, e.y - 40, 'OUT OF RANGE', '#94a3b8', 11);   // v0.26.2 you walked out of it
-        else if (tgt) damagePartyMember(tgt, e.damage * 1.75);
+        else if (tgt) damagePartyMember(tgt, e.damage * 1.75 * (e.eliteMul || 1));
       }
       e.cast = null;
     }

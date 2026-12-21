@@ -80,9 +80,9 @@ export function updateHUD() {
   const tgt = getTargetEnemy();
   setHidden('targetFrameWrap', !tgt);
   if (tgt) {
-    setCls('targetFrame', 'hud-panel rounded-xl px-2 py-1.5 ' + (tgt.tier === 'boss' ? 'elite-gold' : tgt.tier === 'rare' ? 'elite-silver' : ''));
-    setTxt('targetName', (tgt.tier === 'boss' ? '👑 ' : tgt.tier === 'rare' ? '⭐ ' : '') + tgt.name);
-    setTxt('targetLevel', `Lv ${tgt.level}`);
+    setCls('targetFrame', 'hud-panel rounded-xl px-2 py-1.5 ' + (tgt.tier === 'boss' ? 'elite-gold' : tgt.tier === 'rare' ? 'elite-silver' : tgt.elite ? 'elite-bronze' : ''));
+    setTxt('targetName', (tgt.tier === 'boss' ? '👑 ' : tgt.tier === 'rare' ? '⭐ ' : tgt.elite ? '🔱 ' : '') + tgt.name);
+    setTxt('targetLevel', tgt.elite ? `Lv ${tgt.level} Elite` : `Lv ${tgt.level}`);
     const cc = conColor(tgt.level), tn = $id('targetName'); if (tn._cc !== cc) { tn._cc = cc; tn.style.color = cc; $id('targetLevel').style.color = cc; }
     const topT = getTopThreatMember(tgt);
     setTxt('targetThreat', tgt.inCombat && topT ? `→ ${topT.name.split(' ')[0]}` : (tgt.disposition === 'neutral' ? 'NEUTRAL' : 'HOSTILE'));

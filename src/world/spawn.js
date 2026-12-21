@@ -232,6 +232,11 @@ function scatterFringe() {
   }
 }
 
+// v0.27.8 the optional open-world rares (Reaches, Quarry, Basin) were sized like raid bosses: a level-appropriate crew of four took
+// 2.5-4 minutes to grind one down. About 40% of the health and a lighter hand lands them at 1-1.5 minutes (Crane has his own sizing).
+const RARE_EASE = { hp: 0.4, dmg: 0.85 };
+function easeRare(e) { if (e.id === 'rare_crane') return; e.maxHp = e.hp = Math.round(e.maxHp * RARE_EASE.hp); e.damage = Math.round(e.damage * RARE_EASE.dmg); }
+
 export function makeEnemy(id, map, name, kind, spriteKey, level, tx, ty, tier, disposition) {
   const hpMult = tier === 'boss' ? 8.0 : tier === 'rare' ? 3.5 : 1;
   const dmgMult = tier === 'boss' ? 1.9 : tier === 'rare' ? 1.4 : 1;
@@ -324,7 +329,7 @@ export function spawnWorldEntities() {
   // named rares: double health like Thornmere's, so they're worth bringing your crew for
   [A('rare_crane', 'Tallymaster Crane', 'crane', 'sprite_crane', 15, ...ZD_AR.rares.crane, 'rare', 'hostile', { castName: 'Foreclosure', questGate: 'ar_crane', alive: false, respawnTimer: 0.1 }),
    A('rare_scrapking', 'The Scrapheap King', 'scrapking', 'sprite_scrapking', 16, ...ZD_AR.rares.scrapking, 'rare', 'hostile', { castName: 'Scrap Storm', castType: 'volley' }),
-   A('rare_whitemane', 'Old Whitemane', 'whitemane', 'sprite_whitemane', 17, ...ZD_AR.rares.whitemane, 'rare', 'hostile', { castName: 'Avalanche Roar', castType: 'volley', pounce: true })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+   A('rare_whitemane', 'Old Whitemane', 'whitemane', 'sprite_whitemane', 17, ...ZD_AR.rares.whitemane, 'rare', 'hostile', { castName: 'Avalanche Roar', castType: 'volley', pounce: true })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; easeRare(e); });
   // v0.27.5 Crane is a quest event (he only steps out while "Tallymaster Crane" is active) sized for a crew of 3-4, not a world boss:
   // about a third of his old health (it also grows with party size) and a lighter hand
   { const c = state.enemies.find(x => x.id === 'rare_crane'); if (c) { c.maxHp = c.hp = Math.round(c.maxHp * 0.3); c.damage = Math.round(c.damage * 0.8); } }
@@ -353,7 +358,7 @@ export function spawnWorldEntities() {
   QE.eater.forEach(([x, y, lv], i) => { const e = Q(`aq_eater_${i}`, 'Plaugist Cell-Eater', 'celleater', 'sprite_aq_celleater', lv, x, y, 'normal', 'hostile', { ai: 'pounce' }); e.maxHp = e.hp = Math.round(e.maxHp * 1.2); });
   [Q('rare_ninefold', 'Old Ninefold', 'ninefold', 'sprite_aq_ninefold', 17, ...ZD_AQ.rares.ninefold, 'rare', 'hostile', { castName: 'Bucket Sweep', castType: 'volley' }),
    Q('rare_corvane', 'Surveyor-Captain Corvane', 'corvane', 'sprite_aq_corvane_s', 17, ...ZD_AQ.rares.corvane, 'rare', 'hostile', { castName: 'Lamp Barrage', castType: 'volley', ranged: 190 }),
-   Q('rare_motherash', 'Mother Ash', 'motherash', 'sprite_aq_motherash', 18, ...ZD_AQ.rares.motherash, 'rare', 'hostile', { castName: 'Fallow Bloom', castType: 'volley' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+   Q('rare_motherash', 'Mother Ash', 'motherash', 'sprite_aq_motherash', 18, ...ZD_AQ.rares.motherash, 'rare', 'hostile', { castName: 'Fallow Bloom', castType: 'volley' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; easeRare(e); });
 
   // ---- DROWNED BASIN (v0.26 · Lv 18-20) ----
   // a notch above the Quarry (DB_TOUGH). Thorn Mouth: snappers, eels, reavers. The Braids: a cartel on each channel and the
@@ -378,7 +383,7 @@ export function spawnWorldEntities() {
   BE.sentinel.forEach(([x, y, lv], i) => hp(B(`db_sent_${i}`, 'Sluice Sentinel', 'sentinel', 'sprite_db_sentinel', lv, x, y, 'normal', 'hostile', { special: { name: 'Sluice Slam', every: 9, dur: 2.2 } }), 1.25));
   [B('rare_snapjaw', 'Old Snapjaw', 'snapjaw', 'sprite_db_snapjaw', 18, ...ZD_DB.rares.snapjaw, 'rare', 'hostile', { castName: 'Shell Spin', castType: 'volley' }),
    B('rare_kettering', 'Dredge-Master Kettering', 'kettering', 'sprite_db_kettering', 19, ...ZD_DB.rares.kettering, 'rare', 'hostile', { castName: 'Grapple Drag', pounce: true }),
-   B('rare_bellringer', 'The Bell-Ringer', 'bellringer', 'sprite_db_bellringer', 20, ...ZD_DB.rares.bellringer, 'rare', 'hostile', { castName: 'Flood Toll', castType: 'volley' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; });
+   B('rare_bellringer', 'The Bell-Ringer', 'bellringer', 'sprite_db_bellringer', 20, ...ZD_DB.rares.bellringer, 'rare', 'hostile', { castName: 'Flood Toll', castType: 'volley' })].forEach(e => { e.maxHp = e.hp = e.maxHp * 2; easeRare(e); });
 
   // ---- SLAGBORN HOLLOW: spawned by the dungeon system (spawnDungeon) ----
 

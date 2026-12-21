@@ -175,6 +175,19 @@ DUNGEON_DEFS.sunken_archive = { map: 'sunken_archive', name: 'The Sunken Archive
     if (kind === 'saengine') { e.stationary = true; e.leash = 30 * TILE; }
     if (kind === 'saclerk') { e.leash = 26 * TILE; }
   } };
+// v0.27.8 the elite posts (spawn ids): pack leaders and the heavy hitters, roughly one trash mob in five
+const ELITE_POSTS = {
+  millward: ['shed_w1', 'hall_w1', 'ch_w1'],
+  slagborn_hollow: ['guard_2', 'guard_4', 'guard_6'],
+  shaft_nine: ['w1', 'pay', 'w3', 'w4', 'w6', 'r5'],
+  sunken_archive: ['so_t0', 'c1_t0', 'c4_t0', 'c4_t1', 'bd_d0']
+};
+for (const k in ELITE_POSTS) DUNGEON_DEFS[k].elite = id => ELITE_POSTS[k].includes(id);
+// health multiplier per dungeon: a crew's damage grows faster with level than trash health does, so the later dungeons need more
+// of it for an elite to hold a crew of four for ~10 seconds (the early ones ~10 s too, since their crews hit softer)
+const ELITE_HP = { millward: 3.5, slagborn_hollow: 3.5, shaft_nine: 8, assay_vault: 7, sunken_archive: 8 };
+for (const k in ELITE_HP) DUNGEON_DEFS[k].eliteHp = ELITE_HP[k];
+DUNGEON_DEFS.assay_vault.elite = id => /_(c0|d1)$/.test(id);   // each wing's mid-wing and last fighters
 for (const k in DUNGEON_DEFS) { const D = DUNGEON_DEFS[k]; D.entry = D.layout.entry; D.console = D.layout.console; D.chest = D.layout.chest; }
 export const curDg = () => (DUNGEON_DEFS[state.mapId] ? state.mapId : 'millward');
 export const dgPurpleChance = (map, mode) => DUNGEON_DEFS[map].drop.purple[mode] + DUNGEON_DEFS[map].drop.pity * (dgState(map).pity[mode] || 0);

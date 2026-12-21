@@ -454,7 +454,7 @@ export const AR_SOLIDS = zoneSolids(ZD_AR, AR_BUILDINGS)   // cliffs, palisade a
 export const northGateOpen = () => !!state.quests.completed.tv9_nine;
 // v0.22 remap: Ironhearth's South Gate (Vale Road to Thornmere) opens once you have reached the Reeve (The Mill-Race Road turned in)
 export const southGateOpen = () => !!state.quests.completed.tv1_slide;
-export const AR_TOUGH = { hp: 3.2, dmg: 1.45, rareHp: 1.75 };   // Anvil Reaches enemies vs the base formula (rares: on top of their usual double health)
+export const AR_TOUGH = { hp: 3.2, dmg: 1.30, rareHp: 1.75 };   // Anvil Reaches enemies vs the base formula (rares: on top of their usual double health)
 
 // ---------------- ASHEN QUARRY (v0.22.5: from src/zones/ashen_quarry.json) ----------------
 // Shared ground east of Thornmere where the three cartels and the Halcyon Compact race for the last deposits. A terraced open
@@ -477,14 +477,14 @@ export const AQ_LAKE = (([x, y, rx, ry]) => ({ x: x * TILE, y: y * TILE, rx: rx 
 export const AQ_POOLS = ZD_AQ.lists.pools;   // little sludge pools (walkable, just grim)
 export const AQ_LAMPS = ZPTS(ZD_AQ.lamps);
 export const AQ_SOLIDS = zoneSolids(ZD_AQ, AQ_BUILDINGS);   // wall bands, palisade, cliffs and the lake are solid in the grid
-export const AQ_TOUGH = { hp: 3.9, dmg: 1.7, rareHp: 1.6 };   // a notch above the Reaches
+export const AQ_TOUGH = { hp: 3.9, dmg: 1.45, rareHp: 1.6 };   // a notch above the Reaches
 
 // ---------------- DROWNED BASIN (v0.26: from src/zones/drowned_basin.json) ----------------
 // Where the River Thorn dies, south of Thornmere and below the Ashen Quarry's south rim. Three thirds, north to south:
 // the Thorn Mouth (Reedwatch Camp, the flooded-out's encampment, with its campfire), the Braids (three channels round Lowmark,
 // the Open Hearth stilt outpost, and a cartel dredge on each channel) and Old Sallow, the town the Tariff Accord drowned in
 // YC 28, with the Sunken Archive under its town hall. Water is wadeable except the deep middles of the channels.
-export const DB_TOUGH = { hp: 4.0, dmg: 1.75, rareHp: 1.6 };   // a notch above the Quarry: a fresh Lv 18 should find it hard going
+export const DB_TOUGH = { hp: 4.0, dmg: 1.50, rareHp: 1.6 };   // a notch above the Quarry: a fresh Lv 18 should find it hard going
 export const DB_CAMP = ZRECT(ZD_DB.lists.camp);
 export const DB_LOWMARK = ZRECT(ZD_DB.lists.lowmark);
 export const DB_TOWN = ZRECT(ZD_DB.lists.town);

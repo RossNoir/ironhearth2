@@ -95,13 +95,13 @@ export function handleEnemyDeath(enemy) {
   }
 
   // Level-difference XP scaling (grey mobs give little), then the Options XP rate
-  let baseXp = mobXp(enemy.level) * (enemy.tier === 'boss' ? 6 : enemy.tier === 'rare' ? 3 : 1) * (enemy.xpK || 1);   // v0.25 open-world kills: xpK
+  let baseXp = mobXp(enemy.level) * (enemy.tier === 'boss' ? 6 : enemy.tier === 'rare' ? 3 : enemy.elite ? 2 : 1) * (enemy.xpK || 1);   // v0.25 open-world kills: xpK
   const lvDiff = enemy.level - state.level;
   const scale = lvDiff < 0 ? Math.max(0.2, 1 + lvDiff * 0.2) : Math.min(1.3, 1 + lvDiff * 0.1);
   const xpGot = gainXp(Math.max(5, Math.round(baseXp * scale)), true);
   // v0.25.1: only people carry coin; beasts leave hides, fangs and the like (junk to sell)
   const beast = BEAST_KINDS.has(enemy.kind) && enemy.tier !== 'boss';
-  const coin = beast ? 0 : enemy.tier === 'boss' ? 50 : enemy.tier === 'rare' ? 22 : Math.round((2 + enemy.level * 1.2) * (0.6 + Math.random() * 0.6));
+  const coin = beast ? 0 : enemy.tier === 'boss' ? 50 : enemy.tier === 'rare' ? 22 : Math.round((2 + enemy.level * 1.2) * (0.6 + Math.random() * 0.6) * (enemy.elite ? 1.8 : 1));
   const g = coin ? earnGold(coin) : { got: 0, cut: 0 };
   spawnText(enemy.x, enemy.y - 38, `+${xpGot} XP${lastRestedBonus ? ` (+${lastRestedBonus} rested)` : ''}${coin ? `  +${g.got}g${g.cut ? ` (−${g.cut} cut)` : ''}` : ''}`, '#c084fc', 13);
 
@@ -129,7 +129,7 @@ export function handleEnemyDeath(enemy) {
   } else {
     // v0.25.1: gear about a third as often (24% → 8%), mostly white; beasts nearly always leave something to sell, people less often
     if (Math.random() < (BEAST_KINDS.has(enemy.kind) ? 0.6 : 0.3)) lootDrop(generateJunk(enemy), enemy.x, enemy.y - 14);
-    if (Math.random() < 0.08) lootDrop(generateLoot(enemy.level, 'world'), enemy.x, enemy.y);
+    if (Math.random() < (enemy.elite ? 0.25 : 0.08)) lootDrop(generateLoot(enemy.level, 'world'), enemy.x, enemy.y);   // v0.27.8 elites: 25%
   }
 }
 

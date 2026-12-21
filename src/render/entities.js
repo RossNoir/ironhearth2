@@ -118,14 +118,15 @@ export function drawEnemy(e) {
   if (e.kind === 'auger' || e.kind === 'avstandard') { drawAuger(e); return; }   // v0.24 the Standard is a machine too
   if (e.dormant) ctx.globalAlpha = 0.75;
   const isTarget = e.id === state.targetEnemyId;
-  const radius = e.tier === 'boss' ? 28 : e.tier === 'rare' ? 21 : 15;
-  const drawSize = e.tier === 'boss' ? 72 : e.tier === 'rare' ? 56 : 48;
+  const radius = e.tier === 'boss' ? 28 : e.tier === 'rare' ? 21 : e.elite ? 18 : 15;
+  const drawSize = e.tier === 'boss' ? 72 : e.tier === 'rare' ? 56 : e.elite ? 54 : 48;
   const dispColor = e.disposition === 'neutral' && !e.inCombat ? '#facc15' : '#ef4444';
 
   if (isTarget) {
     ctx.strokeStyle = dispColor; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(e.x, e.y + radius * 0.65, radius + 8, radius * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
   }
+  if (e.elite && e.alive) { ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(e.x, e.y + radius * 0.65, radius + 5, radius * 0.42, 0, 0, Math.PI * 2); ctx.stroke(); }   // v0.27.8 elite ring
   const [elx, ely] = lunge(e);
   const body = () => drawSpriteOrFallback(e.spriteKey, e.x + elx, e.y - 2 + ely, drawSize, drawSize, e.facing, e.animPhase, () => {
     ctx.fillStyle = e.tier === 'boss' ? '#991b1b' : e.tier === 'rare' ? '#6b21a8' : e.kind === 'wolf' ? '#64748b' : e.kind === 'boar' ? '#78350f' : e.kind === 'surveyor' ? '#1d4ed8' : '#b91c1c';
@@ -146,6 +147,7 @@ export function enemyBars(e, radius) {
   const bw = radius * 2.4, dispColor = e.disposition === 'neutral' && !e.inCombat ? '#facc15' : '#ef4444';
   ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw, 6);
   ctx.fillStyle = dispColor; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw * Math.max(0, e.hp / e.maxHp), 6);
+  if (e.elite) { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.strokeRect(e.x - bw / 2 - 1, e.y - radius - 15, bw + 2, 8); }
   if (e.ward > 0) { const w = Math.min(1, e.ward / (e.maxHp * 0.2)); ctx.fillStyle = 'rgba(224, 242, 254, 0.9)'; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw * w, 3); }
   if (e.cast) {
     ctx.fillStyle = '#facc15'; ctx.font = '800 11px Inter'; ctx.textAlign = 'center';
