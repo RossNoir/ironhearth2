@@ -25,7 +25,7 @@ LEG = {
     'd': {'tile': 'tile_path', 'color': '#6b5638', 'tint': 'rgba(60, 50, 40, 0.25)'},                 # trodden town ground
     'r': {'tile': 'tile_haulroad', 'color': '#6a6255', 'road': 1, 'edge': 'rgba(20, 16, 10, 0.26)'},
     'p': {'tile': 'tile_bh_flag', 'color': '#55555e', 'road': 1, 'edge': 'rgba(20, 16, 10, 0.22)'},
-    'c': {'tile': 'tile_cliff', 'color': '#4a443c', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.34)'},
+    'c': {'tile': 'tile_cliff', 'color': '#4a443c', 'solid': 1, 'shade': 0.55, 'edge': 'rgba(0, 0, 0, 0.34)'},
     'P': {'tile': 'tile_aq_palisade', 'color': '#6a4a2c', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.3)'},
     'w': {'tile': 'tile_water', 'color': '#3b6fa0', 'solid': 1, 'water': 1, 'edge': 'rgba(210, 236, 250, 0.35)'},
     'W': {'tile': 'tile_water', 'color': '#9cc4e4', 'solid': 1, 'water': 1, 'tint': 'rgba(236, 246, 255, 0.5)'},   # falls over a cliff

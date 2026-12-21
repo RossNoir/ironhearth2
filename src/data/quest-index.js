@@ -107,7 +107,7 @@ export function objectUsable(o) {
   const act = state.quests.active[o.quest]; if (!act) return false;
   if (o.kind === 'chain' && !((act.progress.tools || 0) && (act.progress.rope || 0))) return false;   // v0.18: cutters and rope first
   if (o.kind === 'accord' && !dgState('assay_vault').dead.av_standard) return false;
-  if (o.kind === 'ledger' && (!dgState('sunken_archive').dead.sa_clerk || dgState('sunken_archive').burnt)) return false;   // v0.26.1 the Clerk-Warden first, and only if it didn't burn   // v0.24: the Standard sits on it
+  if (o.kind === 'ledger' && o.map === 'sunken_archive' && (!dgState('sunken_archive').dead.sa_clerk || dgState('sunken_archive').burnt)) return false;   // v0.26.1 the Clerk-Warden first, and only if it didn't burn   // v0.24: the Standard sits on it
   const obj = QUEST_DEFS[o.quest].objectives.find(x => x.type === 'inspect' && x.target === o.kind);
   return obj && (act.progress[obj.id] || 0) < obj.required;
 }

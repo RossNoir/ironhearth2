@@ -14,7 +14,7 @@ LEG = {
     'R': {'tile': 'tile_rail', 'color': '#6b7389'},
     'd': {'tile': 'tile_gravel', 'color': '#5a5048', 'tint': 'rgba(120, 90, 50, 0.16)'},
     'W': {'tile': 'tile_citywall', 'color': '#4a5166', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.3)'},
-    'T': {'tile': 'tile_rock', 'color': '#3a3530', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.35)'},
+    'T': {'tile': 'tile_rock', 'color': '#3a3530', 'solid': 1, 'shade': 0.4, 'edge': 'rgba(0, 0, 0, 0.35)'},
 }
 z = Zone('hearthgate', 64, 36, 'g', LEG)
 z.rect(0, 0, 64, 1, 'W'); z.rect(0, 35, 64, 36, 'W'); z.rect(0, 0, 1, 36, 'W'); z.rect(63, 0, 64, 36, 'W')

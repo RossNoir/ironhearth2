@@ -1,5 +1,7 @@
 """Drowned Basin (v0.26) · Lv 18–20 · 180 × 135 tiles · run: python3 scripts/maps/drowned_basin.py
 
+v0.27.9: blocked ground (Q, D, Z, W) carries a `shade` so it casts a soft shadow on open ground (see src/zone.js).
+
 Layout A ("The Long Drain") with a drowned town for its last third, as agreed with Ross (Dec 3 2026).
 The River Thorn comes in from the north (from Thornmere's flooded causeway) and dies in the basin.
 - Upper third, the Thorn Mouth (Lv 18): Reedwatch Camp on a dry rise between the two ways in (Thornmere's causeway,
@@ -21,18 +23,18 @@ LEG = {
     'm': {'tile': 'tile_db_marsh', 'color': '#5a6a3a'},
     'f': {'tile': 'tile_db_mud', 'color': '#6e604a'},
     'e': {'tile': 'tile_db_reeds', 'color': '#56492f'},
-    'Q': {'tile': 'tile_db_reedwall', 'color': '#3e4a26', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.28)'},
+    'Q': {'tile': 'tile_db_reedwall', 'color': '#3e4a26', 'solid': 1, 'shade': 0.60, 'edge': 'rgba(0, 0, 0, 0.28)'},
     'w': {'tile': 'tile_db_shallows', 'color': '#4a6064', 'solid': 1, 'water': 1, 'edge': 'rgba(190, 214, 220, 0.28)'},
-    'D': {'tile': 'tile_db_deep', 'color': '#2a4048', 'solid': 1, 'edge': 'rgba(190, 214, 220, 0.22)'},
+    'D': {'tile': 'tile_db_deep', 'color': '#2a4048', 'solid': 1, 'shade': 0.40, 'edge': 'rgba(190, 214, 220, 0.22)'},
     'r': {'tile': 'tile_path', 'color': '#7a6040', 'road': 1, 'edge': 'rgba(20, 16, 10, 0.26)'},
     'k': {'tile': 'tile_db_boardwalk', 'color': '#6e665a', 'road': 1, 'edge': 'rgba(0, 0, 0, 0.25)'},
     'b': {'tile': 'tile_bridge', 'color': '#7a5a3a', 'road': 1},
     'C': {'tile': 'tile_db_camp', 'color': '#76684e'},
     'L': {'tile': 'tile_db_yard', 'color': '#7a6a52', 'road': 1},
     's': {'tile': 'tile_db_cobble', 'color': '#a09a86'},
-    'q': {'tile': 'tile_db_floodcobble', 'color': '#5e7472', 'solid': 1, 'water': 1, 'edge': 'rgba(190, 214, 220, 0.2)'},
-    'Z': {'tile': 'tile_db_ruin', 'color': '#7e7868', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.3)'},
-    'W': {'tile': 'tile_db_sluice', 'color': '#6a6e70', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.35)'},
+    'q': {'tile': 'tile_db_floodcobble', 'color': '#5e7472', 'tint': 'rgba(50, 110, 135, 0.24)', 'solid': 1, 'water': 1, 'edge': 'rgba(190, 214, 220, 0.2)'},
+    'Z': {'tile': 'tile_db_ruin', 'color': '#7e7868', 'solid': 1, 'shade': 0.62, 'edge': 'rgba(0, 0, 0, 0.3)'},
+    'W': {'tile': 'tile_db_sluice', 'color': '#6a6e70', 'solid': 1, 'shade': 0.62, 'edge': 'rgba(0, 0, 0, 0.35)'},
     'B': {'tile': 'tile_blight', 'color': '#4a5a30'},
 }
 COLS, ROWS = 180, 135

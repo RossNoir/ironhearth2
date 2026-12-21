@@ -19,11 +19,11 @@ LEG = {
     'v': {'tile': 'tile_aq_bench', 'color': '#8f897d', 'tint': 'rgba(20, 18, 14, 0.18)'},       # lower bench, deeper in shadow
     'f': {'tile': 'tile_aq_floor', 'color': '#4a4844'},                                          # the Ash Pit floor
     'S': {'tile': 'tile_aq_floor', 'color': '#3e5a26', 'solid': 1, 'tint': 'rgba(62, 90, 38, 0.86)', 'edge': 'rgba(74, 106, 42, 0.95)'},   # Fallow sludge
-    'X': {'tile': 'tile_aq_wall', 'color': '#7a756a', 'solid': 1, 'edge': 'rgba(20, 16, 12, 0.4)'},   # bench walls
+    'X': {'tile': 'tile_aq_wall', 'color': '#7a756a', 'solid': 1, 'shade': 0.45, 'edge': 'rgba(20, 16, 12, 0.4)'},   # bench walls
     'C': {'tile': 'tile_aq_bench', 'color': '#b3b0aa', 'tint': 'rgba(232, 236, 242, 0.14)'},    # the Halcyon camp ground
     'F': {'tile': 'tile_aq_fort', 'color': '#7a6a52'},
     'P': {'tile': 'tile_aq_palisade', 'color': '#6a4a2c', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.3)'},
-    'c': {'tile': 'tile_cliff', 'color': '#4a443c', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.34)'},
+    'c': {'tile': 'tile_cliff', 'color': '#4a443c', 'solid': 1, 'shade': 0.55, 'edge': 'rgba(0, 0, 0, 0.34)'},
     'r': {'tile': 'tile_haulroad', 'color': '#6a6255', 'road': 1, 'edge': 'rgba(20, 16, 10, 0.26)'},   # the Rim Road
     'h': {'tile': 'tile_haulroad', 'color': '#77705f', 'road': 1, 'tint': 'rgba(163, 157, 144, 0.28)'},   # Deepvein haul roads + ramps
 }

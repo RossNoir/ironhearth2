@@ -9,7 +9,7 @@ import { addFx, burst, ring, shake } from '../render/fx.js';
 import { dealDamage } from './combat.js';
 import { breakStealth } from './stealth.js';
 import { blockedAt, damagePartyMember, getTopThreatMember } from '../world/movement.js';
-import { dgBlocked, mdBossReset, partyAlive, tgPush } from '../dungeons/dungeons.js';
+import { dgBlocked, dgLineClear, mdBossReset, partyAlive, tgPush } from '../dungeons/dungeons.js';
 import { BOSS_AI } from '../dungeons/bosses.js';
 import { AV_AI } from '../dungeons/assay-vault.js';
 import { SA_AI } from '../dungeons/sunken-archive.js';
@@ -74,6 +74,8 @@ export function updateEnemy(e, dt) {
     if (d < 14) {
       e.x = e.homeX; e.y = e.homeY; e.evading = false; e.hp = e.maxHp;
       e.inCombat = false; e.threat = {};
+    } else if (LAYOUTS[e.map] && !dgLineClear(e.map, e.x, e.y, e.homeX, e.homeY)) {   // v0.27.9 walls in the way: reset on the spot instead of walking through them
+      e.x = e.homeX; e.y = e.homeY; e.evading = false; e.hp = e.maxHp; e.inCombat = false; e.threat = {};
     } else {
       e.x += (dx / d) * 220 * dt; e.y += (dy / d) * 220 * dt;
       e.hp = Math.min(e.maxHp, e.hp + e.maxHp * 0.6 * dt);
@@ -110,7 +112,7 @@ export function updateEnemy(e, dt) {
       const aggroR = e.tier === 'boss' ? 200 : 144;
       for (const m of state.party) {
         const hid = m.id === 'main' && state.stealth, r = hid ? (e.tier === 'boss' ? 52 : 38) : aggroR;
-        if (m.hp > 0 && dist(e, m) < r) { e.inCombat = true; e.threat[m.id] = 10; if (hid) { breakStealth('caught'); spawnText(e.x, e.y - 34, '!', '#f87171', 18); } break; }
+        if (m.hp > 0 && dist(e, m) < r && (!LAYOUTS[e.map] || dgLineClear(e.map, e.x, e.y, m.x, m.y))) { e.inCombat = true; e.threat[m.id] = 10; if (hid) { breakStealth('caught'); spawnText(e.x, e.y - 34, '!', '#f87171', 18); } break; }
       }
     }
     e.patrolTimer -= dt;
@@ -257,11 +259,13 @@ export function updateEnemy(e, dt) {
       const x0 = e.x, y0 = e.y, ok = (x, y) => !dgBlocked(e.map, x, y);   // v0.16.1: boss doors bar enemies too, so a boss can't follow someone out of its room
       if (ok(e.x + dx, e.y)) e.x += dx; if (ok(e.x, e.y + dy)) e.y += dy;
       if (Math.abs(e.x - x0) + Math.abs(e.y - y0) < 0.05) {
+        e._stuckT = (e._stuckT || 0) + dt;   // v0.27.9 pinned against a wall with no way to you for 3s: it gives up and resets
+        if (e._stuckT > 3 && !e.script) { e._stuckT = 0; e.evading = true; e.inCombat = false; e.cast = null; e.threat = {}; spawnText(e.x, e.y - 34, 'EVADE', '#cbd5e1', 14); if (state.targetEnemyId === e.id) state.targetEnemyId = null; return; }
         e._side = e._side || (Math.random() < 0.5 ? 1 : -1);
         let sx = -dy * e._side, sy = dx * e._side;
         if (!ok(e.x + sx, e.y + sy)) { e._side = -e._side; sx = -sx; sy = -sy; }
         if (ok(e.x + sx, e.y + sy)) { e.x += sx; e.y += sy; }
-      } else if (Math.random() < 0.01) e._side = 0;
+      } else { e._stuckT = 0; if (Math.random() < 0.01) e._side = 0; }
     }
     else if ((e.map === 'anvil_reaches' || e.map === 'ashen_quarry') && e.map === state.mapId) { if (!blockedAt(e.x + dx, e.y)) e.x += dx; if (!blockedAt(e.x, e.y + dy)) e.y += dy; }
     else { e.x += dx; e.y += dy; }

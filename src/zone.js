@@ -121,6 +121,26 @@ function buildChunk(z, cx, cy, getImg) {
     if (other(-1, 0)) { const a = tr(tx, ty, 1), b = tr(tx, ty + 1, 1); if (T - a - b > 0) g.fillRect(px, py + a, 3, T - a - b); }
     if (other(1, 0)) { const a = tr(tx + 1, ty, 1), b = tr(tx + 1, ty + 1, 1); if (T - a - b > 0) g.fillRect(px + T - 3, py + a, 3, T - a - b); }
   }
+  // v0.27.9 cliff shading: ground marked `shade` (an alpha) is blocked ground (reed walls, ruins, sluice, deep water). It casts a soft
+  // shadow onto open ground beside it (longer below and to the right of it, as if lit from the top left) and darkens its own rim, so what
+  // you can't cross reads at a glance
+  const ground = e => !(e.solid && !e.water);
+  const shadeSide = (px, py, side, w, a) => {   // a gradient w px deep along one side of a tile, darkest at the edge
+    let x0 = px, y0 = py, x1 = px, y1 = py, rw = T, rh = T;
+    if (side === 'n') { y1 = py + w; rh = w; } else if (side === 's') { y0 = py + T; y1 = py + T - w; rh = w; y0 = py + T; }
+    else if (side === 'w') { x1 = px + w; rw = w; } else { x0 = px + T; x1 = px + T - w; rw = w; }
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, `rgba(10,14,12,${a})`); gr.addColorStop(1, 'rgba(10,14,12,0)');
+    g.fillStyle = gr; g.fillRect(side === 'e' ? px + T - w : px, side === 's' ? py + T - w : py, rw, rh);
+  };
+  for (let ty = y0; ty < Math.min(y0 + CH, z.rows); ty++) for (let tx = x0; tx < Math.min(x0 + CH, z.cols); tx++) {
+    const e = z.L[z.cells[ty * z.cols + tx]], px = (tx - x0) * T, py = (ty - y0) * T;
+    for (const [dx, dy, side, strong] of [[0, -1, 'n', 1], [-1, 0, 'w', 1], [0, 1, 's', 0], [1, 0, 'e', 0]]) {
+      const nx = tx + dx, ny = ty + dy; if (nx < 0 || ny < 0 || nx >= z.cols || ny >= z.rows) continue;
+      const ne = z.L[z.cells[ny * z.cols + nx]];
+      if (ground(e) && ne.shade && !ne.water) shadeSide(px, py, side, strong ? 20 : 11, ne.shade * (strong ? 1 : 0.7));   // shadow on the open ground
+      else if (e.shade && !ne.shade) shadeSide(px, py, side, 10, e.shade * 0.85);   // dark rim on the blocked ground
+    }
+  }
   // ...and carries on round the curve, on the same side of it as before
   for (const [cx, cy, rx, ry, a0, a1, acw, ci] of arcs) {
     const lone = ci.a.edge && !ci.b.edge, maj = ci.b.edge && !ci.a.edge; if (!lone && !maj) continue;

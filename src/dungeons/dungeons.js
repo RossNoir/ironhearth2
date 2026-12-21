@@ -189,6 +189,12 @@ export function dgBlocked(map, x, y) {
   return false;
 }
 export const mdBlocked = (x, y) => dgBlocked('millward', x, y);
+// v0.27.9 is there open floor all the way between two points? (enemies only aggro, and only walk home, along clear floor)
+export function dgLineClear(map, x1, y1, x2, y2) {
+  const d = Math.hypot(x2 - x1, y2 - y1), n = Math.ceil(d / 12);
+  for (let i = 1; i < n; i++) { const t = i / n; if (!dgWalkable(map, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)) return false; }
+  return true;
+}
 export function mdClearAdds(boss) {
   const before = state.enemies.length;
   state.enemies = state.enemies.filter(e => !(e.add && (!boss || e.boss === boss.id)));

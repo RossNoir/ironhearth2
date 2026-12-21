@@ -19,7 +19,7 @@ LEG = {
     'r': {'tile': 'tile_path', 'color': '#7a6040', 'road': 1, 'edge': 'rgba(20, 16, 10, 0.26)'},
     'w': {'tile': 'tile_water', 'color': '#3b6fa0', 'solid': 1, 'water': 1, 'edge': 'rgba(210, 236, 250, 0.35)'},
     'b': {'tile': 'tile_bridge', 'color': '#7a5a3a', 'road': 1},
-    'c': {'tile': 'tile_cliff', 'color': '#6b5a48', 'solid': 1, 'edge': 'rgba(0, 0, 0, 0.32)'},
+    'c': {'tile': 'tile_cliff', 'color': '#6b5a48', 'solid': 1, 'shade': 0.5, 'edge': 'rgba(0, 0, 0, 0.32)'},
 }
 z = Zone('whispering_woods', 180, 135, 'g', LEG)
 R = random.Random(22)
