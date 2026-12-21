@@ -40,6 +40,19 @@ export const NODE_FIELDS = {
       ar_slag: [[['cragsage', 1]], [['slagsteel', 3], ['silver', 2]], [['forgemote', 1]]], ar_scrap: [[['cragsage', 1]], [['slagsteel', 1], ['silver', 1]], [['forgemote', 1], ['hearthglass', 1]]],
       ar_foothills: [[['cragsage', 1]], [['silver', 1], ['slagsteel', 1]], [['forgemote', 1]]], ar_shaft: [[['cragsage', 1]], [['silver', 1], ['slagsteel', 1]], [['forgemote', 1]]] } }
 };
+// v0.27.6 which tiles the player can walk to from the map's start: the same flood fill scatterNodes, scatterFringe and spaceEnemies each used to run
+// for themselves (the map and its solids don't change between them), now done once per map
+const FLOOD = {}, FLOOD_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+function floodSeen(map, M, F, solidAt) {
+  if (FLOOD[map]) return FLOOD[map];
+  const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / TILE) * cols + Math.floor(s0.x / TILE)];
+  seen[q[0]] = 1;
+  while (q.length) { const k = q.pop(), x = k % cols, y = (k - x) / cols;
+    for (const [dx, dy] of FLOOD_DIRS) { const nx = x + dx, ny = y + dy, nk = ny * cols + nx;
+      if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1 || seen[nk] || solidAt((nx + 0.5) * TILE, (ny + 0.5) * TILE)) continue; seen[nk] = 1; q.push(nk); } }
+  return FLOOD[map] = seen;
+}
+
 export function scatterNodes() {
   const fixedPts = [IH_WAYSHRINE, WW_WAYSHRINE, TV_WAYSHRINE, WW_CAMPFIRE, TV_HEARTH, BH_WAYSHRINE, BH_HEARTH, AQ_WAYSHRINE, AQ_HEARTH, AQ_VAULT, DB_WAYSHRINE, DB_HEARTH, DB_CAMPFIRE, DB_ARCHIVE];
   for (const map in NODE_FIELDS) {
@@ -51,11 +64,7 @@ export function scatterNodes() {
     const solidAt = (x, y, pad = 0) => { const fy = y + 14; if (zg && (zs(x - pad, fy) || zs(x + pad, fy) || zs(x, fy - pad) || zs(x, fy + pad))) return true; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
     const nearRoad = (x, y) => zg && [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].some(([dx, dy]) => Zone.roadAt(zg, x + dx * TILE, y + dy * TILE));
     // reachable tiles: flood from the hub over everything that isn't solid
-    const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / TILE) * cols + Math.floor(s0.x / TILE)];
-    seen[q[0]] = 1;
-    while (q.length) { const k = q.pop(), x = k % cols, y = (k - x) / cols;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = ny * cols + nx;
-        if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1 || seen[nk] || solidAt((nx + 0.5) * TILE, (ny + 0.5) * TILE)) continue; seen[nk] = 1; q.push(nk); } }
+    const cols = M.cols, rows = M.rows, seen = floodSeen(map, M, F, solidAt);
     const inR = (tx, ty, r, mg = 0) => tx >= r.x1 - mg && tx <= r.x2 + mg && ty >= r.y1 - mg && ty <= r.y2 + mg;
     const noZones = M.subzones.filter(z => F.no.includes(z.id)), roads = F.roads(), avoid = F.avoid();
     const pts = [...QUEST_GIVERS.filter(n => n.map === map), ...WORLD_OBJECTS.filter(o => o.map === map), ...PORTALS.filter(p => p.map === map),
@@ -133,11 +142,7 @@ export function spaceEnemies() {
     const F = NODE_FIELDS[map], M = MAPS[map], solids = SOLIDS_BASE[map] || SOLIDS[map] || [], zg = zoneGrid(map), T = TILE;
     const zs = (x, y) => Zone.solidAt(zg, x, y) || Zone.waterAt(zg, x, y);
     const solidAt = (x, y, pad = 0) => { const fy = y + 14; if (zg && (zs(x - pad, fy) || zs(x + pad, fy) || zs(x, fy - pad) || zs(x, fy + pad))) return true; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
-    const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / T) * cols + Math.floor(s0.x / T)];
-    seen[q[0]] = 1;
-    while (q.length) { const k = q.pop(), x = k % cols, y = (k - x) / cols;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = ny * cols + nx;
-        if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1 || seen[nk] || solidAt((nx + 0.5) * T, (ny + 0.5) * T)) continue; seen[nk] = 1; q.push(nk); } }
+    const cols = M.cols, rows = M.rows, seen = floodSeen(map, M, F, solidAt);
     const noZones = M.subzones.filter(z => F.no.includes(z.id) || /town|crossing|rest|station|outpost|hollow|fort|camp/i.test(z.id + ' ' + z.name));
     const inZone = (z, x, y) => x > z.x1 - 3 * T && x < z.x2 + 3 * T && y > z.y1 - 3 * T && y < z.y2 + 3 * T;
     const pts = [...QUEST_GIVERS.filter(n => n.map === map), ...WORLD_OBJECTS.filter(o => o.map === map), ...PORTALS.filter(p => p.map === map),
@@ -146,19 +151,37 @@ export function spaceEnemies() {
     const placed = foes.filter(e => e.tier === 'rare'), todo = foes.filter(e => e.tier !== 'rare');
     const R = map === 'anvil_reaches' ? REACHES_RULES : null, stz = R && M.subzones.find(z => z.id === 'ar_station');
     const inSt = (x, y) => !!stz && x > stz.x1 && x < stz.x2 && y > stz.y1 && y < stz.y2;
-    const roadNear = (x, y) => { if (!R || !zg) return false; const n = R.roadClear;
-      for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) if (dx * dx + dy * dy <= n * n && Zone.roadAt(zg, x + dx * T, y + dy * T)) return true;
+    // v0.27.6 the same tests as before, answered from lookups instead of scans (this pass was most of the Start Game freeze):
+    // a per-tile "road within roadClear" mask, the quest points and placed enemies binned into coarse cells, and spaceReq remembered per enemy
+    const ck = (cx, cy) => cx * 4099 + cy;
+    const roadMask = R && zg ? new Uint8Array(cols * rows) : null;
+    if (roadMask) { const n = R.roadClear;
+      for (let ry = 0; ry < rows; ry++) for (let rx = 0; rx < cols; rx++) if (Zone.roadAt(zg, (rx + 0.5) * T, (ry + 0.5) * T))
+        for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) { const tx = rx + dx, ty = ry + dy; if (dx * dx + dy * dy <= n * n && tx >= 0 && ty >= 0 && tx < cols && ty < rows) roadMask[ty * cols + tx] = 1; } }
+    const roadNear = (x, y) => { if (!roadMask) return false; const tx = Math.floor(x / T), ty = Math.floor(y / T); return tx >= 0 && ty >= 0 && tx < cols && ty < rows && roadMask[ty * cols + tx] === 1; };
+    const PB = 7 * T, pbin = new Map();
+    for (const p of pts) { const k = ck(Math.floor(p.x / PB), Math.floor(p.y / PB)); (pbin.get(k) || pbin.set(k, []).get(k)).push(p); }
+    const nearPt = (x, y, r) => { const cx = Math.floor(x / PB), cy = Math.floor(y / PB);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = pbin.get(ck(cx + i, cy + j)); if (l) for (const p of l) if (Math.hypot(p.x - x, p.y - y) < r) return true; }
       return false; };
-    const tooClose = (x, y) => !!R && pts.some(p => Math.hypot(p.x - x, p.y - y) < R.objClear * T);
-    const gapOk = (e, x, y) => placed.every(o => o === e || Math.hypot(o.homeX - x, o.homeY - y) >= Math.max(spaceReq(e), spaceReq(o), (R && (inSt(x, y) || inSt(o.homeX, o.homeY))) ? R.stationGap : 0) * T);
+    const tooClose = (x, y) => !!R && nearPt(x, y, R.objClear * T);
+    const reqs = new Map(), reqOf = e => { let r = reqs.get(e); if (r === undefined) reqs.set(e, r = spaceReq(e)); return r; };
+    const GC = 14 * T, pgrid = new Map();   // nobody needs more than 14 tiles of room, so only the 3 x 3 cells around a spot can matter
+    const addPlaced = e => { placed.push(e); const k = ck(Math.floor(e.homeX / GC), Math.floor(e.homeY / GC)); (pgrid.get(k) || pgrid.set(k, []).get(k)).push(e); };
+    placed.splice(0).forEach(addPlaced);
+    const gapOk = (e, x, y) => { const cx = Math.floor(x / GC), cy = Math.floor(y / GC), here = inSt(x, y), mine = reqOf(e);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = pgrid.get(ck(cx + i, cy + j)); if (!l) continue;
+        for (const o of l) { if (o === e) continue;
+          if (Math.hypot(o.homeX - x, o.homeY - y) < Math.max(mine, reqOf(o), (R && (here || inSt(o.homeX, o.homeY))) ? R.stationGap : 0) * T) return false; } }
+      return true; };
     const fine = (e, x, y) => gapOk(e, x, y) && !roadNear(x, y) && !tooClose(x, y);
     for (const e of todo) {
-      if (fine(e, e.homeX, e.homeY)) { placed.push(e); continue; }
+      if (fine(e, e.homeX, e.homeY)) { addPlaced(e); continue; }
       const homeZones = noZones.filter(z => inZone(z, e.homeX, e.homeY));
       const ok = (x, y) => { const tx = x / T, ty = y / T;
         if (tx < 3 || ty < 3 || tx > cols - 3 || ty > rows - 3 || !seen[Math.floor(ty) * cols + Math.floor(tx)] || solidAt(x, y, 10)) return false;
         if (noZones.some(z => inZone(z, x, y) && !homeZones.includes(z))) return false;
-        if (pts.some(p => Math.hypot(p.x - x, p.y - y) < 5 * T)) return false;
+        if (nearPt(x, y, 5 * T)) return false;
         return fine(e, x, y); };
       let spot = null;
       for (let r = 1; r <= SPACING.farMove && !spot; r += (r < SPACING.maxMove ? 0.5 : 1)) {   // a crowded pocket reaches further before it gives up
@@ -166,7 +189,7 @@ export function spaceEnemies() {
         for (let i = 0; i < steps && !spot; i++) { const a = (i / steps) * Math.PI * 2 + r * 0.7, x = e.homeX + Math.cos(a) * r * T, y = e.homeY + Math.sin(a) * r * T; if (ok(x, y)) spot = [x, y]; }
       }
       if (spot) { e.x = e.homeX = spot[0]; e.y = e.homeY = spot[1]; e.spaced = true; } else e.spaceFail = true;
-      placed.push(e);
+      addPlaced(e);
     }
   }
 }
@@ -178,11 +201,7 @@ function scatterFringe() {
     const zg = zoneGrid(map), zs = (x, y) => Zone.solidAt(zg, x, y) || Zone.waterAt(zg, x, y);
     const solidAt = (x, y, pad = 0) => { const fy = y + 14; if (zg && (zs(x - pad, fy) || zs(x + pad, fy) || zs(x, fy - pad) || zs(x, fy + pad))) return true; return solids.some(r => x > r.x - 9 - pad && x < r.x + r.w + 9 + pad && fy > r.y - pad && fy < r.y + r.h + pad); };
     const nearRoad = (x, y) => zg && [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].some(([dx, dy]) => Zone.roadAt(zg, x + dx * TILE, y + dy * TILE));
-    const cols = M.cols, rows = M.rows, seen = new Uint8Array(cols * rows), s0 = F.start(), q = [Math.floor(s0.y / TILE) * cols + Math.floor(s0.x / TILE)];
-    seen[q[0]] = 1;
-    while (q.length) { const k = q.pop(), x = k % cols, y = (k - x) / cols;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, nk = ny * cols + nx;
-        if (nx < 1 || ny < 1 || nx >= cols - 1 || ny >= rows - 1 || seen[nk] || solidAt((nx + 0.5) * TILE, (ny + 0.5) * TILE)) continue; seen[nk] = 1; q.push(nk); } }
+    const cols = M.cols, rows = M.rows, seen = floodSeen(map, M, F, solidAt);
     const noZones = M.subzones.filter(z => F.no.includes(z.id) || /town|crossing|rest|station|outpost|hollow|fort|camp/i.test(z.id + ' ' + z.name));
     const pts = [...QUEST_GIVERS.filter(n => n.map === map), ...WORLD_OBJECTS.filter(o => o.map === map), ...PORTALS.filter(p => p.map === map),
       ...Object.values(INNS).filter(i => i.map === map).map(i => i.door), ...VENDORS.filter(v => v.map === map).map(v => v.door)].filter(Boolean);

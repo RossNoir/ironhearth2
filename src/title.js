@@ -201,7 +201,17 @@ function paintFaces() {
 }
 
 // ---------------- actions ----------------
-function start(meta) { hideTitle(); opts.onStart(meta); }
+// v0.27.6 building the world takes a moment (most of a second on a handheld), so cover the title with a message first and let it paint before the work starts
+let starting = false;
+function start(meta) {
+  if (starting) return; starting = true;
+  const v = document.createElement('div');
+  v.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(11,16,32,.94);display:flex;align-items:center;justify-content:center;color:#e8d9b0;font:600 18px/1.2 system-ui,sans-serif;letter-spacing:.08em';
+  v.innerHTML = '<span style="animation:enterPulse 1.2s ease-in-out infinite alternate">Entering Kaldera…</span>';
+  if (!document.getElementById('enterPulseCss')) { const st = document.createElement('style'); st.id = 'enterPulseCss'; st.textContent = '@keyframes enterPulse{from{opacity:.55}to{opacity:1}}'; document.head.appendChild(st); }
+  document.body.appendChild(v);
+  setTimeout(() => { try { hideTitle(); opts.onStart(meta); } finally { v.remove(); starting = false; } }, 80);
+}
 function onClick(e) {
   const t = e.target.closest('[data-act]'); if (!t) return;
   const act = t.dataset.act, v = t.dataset.v;
