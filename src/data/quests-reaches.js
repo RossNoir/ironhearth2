@@ -169,7 +169,7 @@ Object.assign(QUEST_DEFS, {
     ],
     dialogue: {
       offer: 'East of Station Nine, Deepvein dumps the old Firstforged when the cartel swaps them for Hollowforged. Most are dead iron. Some still walk, and remember nothing but anger. Brin swears one of them talks. If it saw Shaft Nine sealed, I need to hear it.',
-      progress: 'Follow Station Nine street east to the Scrapfield. The husks are slow and hit hard. The one who talks waits by the road at the Scrapfield’s west edge.',
+      progress: 'Follow Station Nine street east to the Scrapfield, or take the east road up from the Emberrun bridge. The husks are slow and hit hard. The one who talks waits by the road at the Scrapfield’s west edge.',
       turnIn: 'YOU HAVE THE TORIN LOOK. TALL AS A DOOR AND TWICE AS STUBBORN. ...NO. YOU ARE NOT A TORIN. BUT SHE SENT YOU. I AM SLAGG. I HELD THE DOOR OF SHAFT NINE.'
     },
     rewards: { gold: 80, tokens: 0, potions: 1, mats: null, gear: null }

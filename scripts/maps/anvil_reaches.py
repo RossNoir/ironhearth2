@@ -2,7 +2,8 @@
 
 You climb. The Ore Road switchbacks up from Ironhearth's North Gate (south edge) through the Lower Slopes (crag rams,
 ore convoys, Lv 12–13). Brasshollow, the free miners' town, sits just off the road on the lower slopes under Anvil Rock.
-A cliff band shuts the slopes off from the terraces above: the only way up is the road, and the road runs through
+A cliff band shuts the slopes off from the terraces above: the way up is the road through
+Station Nine, or (v0.27.7) one of two side climbs, Brasshollow's north road and the east road from the Emberrun bridge. The road runs through
 Station Nine, the Deepvein company town, behind a palisade (Lv 13–15). From the station the terrace road runs west to the
 smelters of the Slag Terraces (Lv 14–16) and Brin's lookout; the scrap road runs east over the Emberrun to the
 Firstforged graveyard (Lv 15–16) and Slagg. Above a second cliff band (three climbs) lie the scree and snow of the
@@ -57,6 +58,10 @@ for x1, x2, ch in [(21, 28, 's'), (91, 100, 's'), (145, 153, 's')]:          # t
 LOWER_W = [(6, 86), (24, 84), (40, 85), (56, 81), (70, 79), (80.5, 72.4)]
 LOWER_E = [(113.4, 72.4), (122, 74), (134, 78), (150, 82), (164, 82), (176, 84)]
 z.path(LOWER_W, 3.0, 'c'); z.path(LOWER_E, 3.0, 'c')
+for x1, x2 in [(48, 55), (146, 153)]:          # v0.27.7: two climbs through the lower band, so the terraces and the scrapfield have their own way up
+    for y in range(74, 90):
+        for x in range(x1, x2):
+            if z.g[y][x] == 'c': z.g[y][x] = 's'
 
 # ---- Station Nine: gravel yard behind a palisade, gates on all four sides
 ST = (80, 50, 114, 72)
@@ -85,6 +90,8 @@ ROADS = [
     ([(80, 62), (114, 62)], 3.0),                                                          # the station street
     ([(114, 62), (124, 61.4), (136, 62.4), (146, 64), (154, 69)], 2.6),                  # scrap road to Slagg
     ([(110, 100.6), (118, 99), (126, 98), (136, 98)], 2.0),                               # ram track over the Emberrun
+    ([(60, 97), (56, 91), (52, 85), (52, 77), (55, 69), (58, 61)], 2.6),                   # v0.27.7 Brasshollow's north road up to the terraces
+    ([(136, 98), (142, 93), (147, 87), (150, 80), (151, 74), (154, 69)], 2.6),              # v0.27.7 the east road up to the Scrapfield
 ]
 for pts, wd in ROADS: z.path(pts, wd, 'r', only='onsLSyd')
 for pts, wd in ROADS: z.path(pts, wd, 'b', only='w')
