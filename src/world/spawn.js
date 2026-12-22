@@ -159,8 +159,8 @@ export function spaceEnemies() {
     const roadMask = R && zg ? new Uint8Array(cols * rows) : null;
     if (roadMask) { const townZ = R.townZone && M.subzones.find(z => z.id === R.townZone);
       for (let ry = 0; ry < rows; ry++) for (let rx = 0; rx < cols; rx++) if (Zone.roadAt(zg, (rx + 0.5) * T, (ry + 0.5) * T)) {
-        const n = townZ && rx * T > townZ.x1 && rx * T < townZ.x2 && ry * T > townZ.y1 && ry * T < townZ.y2 ? R.townClear : R.roadClear;
-        for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) { const tx = rx + dx, ty = ry + dy; if (dx * dx + dy * dy <= n * n && tx >= 0 && ty >= 0 && tx < cols && ty < rows) roadMask[ty * cols + tx] = 1; } } }
+        const n = R.roadClear, inTown = (tx, ty) => townZ && tx * T >= townZ.x1 && tx * T < townZ.x2 && ty * T >= townZ.y1 && ty * T < townZ.y2;   // by where the mob stands, not where the road is
+        for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) { const tx = rx + dx, ty = ry + dy; if (dx * dx + dy * dy <= n * n && tx >= 0 && ty >= 0 && tx < cols && ty < rows && (!inTown(tx, ty) || dx * dx + dy * dy <= R.townClear * R.townClear)) roadMask[ty * cols + tx] = 1; } } }
     const roadNear = (x, y) => { if (!roadMask) return false; const tx = Math.floor(x / T), ty = Math.floor(y / T); return tx >= 0 && ty >= 0 && tx < cols && ty < rows && roadMask[ty * cols + tx] === 1; };
     const PB = 7 * T, pbin = new Map();
     for (const p of pts) { const k = ck(Math.floor(p.x / PB), Math.floor(p.y / PB)); (pbin.get(k) || pbin.set(k, []).get(k)).push(p); }
@@ -172,10 +172,11 @@ export function spaceEnemies() {
     const GC = 14 * T, pgrid = new Map();   // nobody needs more than 14 tiles of room, so only the 3 x 3 cells around a spot can matter
     const addPlaced = e => { placed.push(e); const k = ck(Math.floor(e.homeX / GC), Math.floor(e.homeY / GC)); (pgrid.get(k) || pgrid.set(k, []).get(k)).push(e); };
     placed.splice(0).forEach(addPlaced);
-    const gapOk = (e, x, y) => { const cx = Math.floor(x / GC), cy = Math.floor(y / GC), here = inSt(x, y), mine = reqOf(e);
+    const north = y => map === 'drowned_basin' && y < 45 * T ? 12 : 0;   // the Thorn Mouth's wider gap goes by where a mob ends up
+    const gapOk = (e, x, y) => { const cx = Math.floor(x / GC), cy = Math.floor(y / GC), here = inSt(x, y), mine = Math.max(reqOf(e), north(y));
       for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const l = pgrid.get(ck(cx + i, cy + j)); if (!l) continue;
         for (const o of l) { if (o === e) continue;
-          if (Math.hypot(o.homeX - x, o.homeY - y) < Math.max(mine, reqOf(o), (R && (here || inSt(o.homeX, o.homeY))) ? R.stationGap : 0) * T) return false; } }
+          if (Math.hypot(o.homeX - x, o.homeY - y) < Math.max(mine, reqOf(o), north(o.homeY), (R && (here || inSt(o.homeX, o.homeY))) ? R.stationGap : 0) * T) return false; } }
       return true; };
     const fine = (e, x, y) => gapOk(e, x, y) && !roadNear(x, y) && !tooClose(x, y);
     for (const e of todo) {

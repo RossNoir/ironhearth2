@@ -13,7 +13,7 @@ import { snLiftOpen } from '../dungeons/dungeon-state.js';
 import { DB_ARCHIVE, DB_BUILDINGS, DB_CAMPFIRE, DB_HEARTH, DB_LAMPS, DB_WAYSHRINE, AQ_BUILDINGS, AQ_HEARTH, AQ_LAKE, AQ_LAMPS, AQ_POOLS, AQ_VAULT, AQ_WAYSHRINE, AR_BUILDINGS, AR_HEADFRAME, AR_LAMPS, AR_POOLS, AR_SCRAPS, AR_SHAFT, AR_SMELTERS, BH_HEARTH, BH_WAYSHRINE, HG_BUILDINGS, HG_LAMPS, HG_TRAIN, IH_BUILDINGS, IH_CHARTER, IH_LAMPS, IH_SHRINE, IH_WAYSHRINE, TV_BUILDINGS, TV_CAMPFIRE, TV_HEARTH, TV_LAMPS, TV_MILITIA, TV_POOLS, TV_PYLONS, TV_WAYSHRINE, WW_BUILDINGS, WW_CAMPFIRE, WW_DEN_MOUTH, WW_SLIDE, WW_WAYSHRINE, WW_WAYSTONES, ZSPOT, slideClear } from '../world/maps.js';
 import { WORLD_OBJECTS, waystoneDark } from '../data/quest-index.js';
 import { ZONE_RENDER } from '../world/movement.js';
-import { drawBuilding, drawProp, onCam } from './sprites.js';
+import { drawBuilding, drawProp, later, onCam, withProp } from './sprites.js';
 import { drawZoneGate } from './interiors.js';
 import { drawWayshrineObj } from './entities.js';
 import { AssetManager } from '../core/assets.js';
@@ -41,7 +41,7 @@ ZONE_RENDER.thornmere = () => {
   // Brask's militia yard: rail fence, open on the west
   if (onCam((TV_MILITIA.x1 + TV_MILITIA.x2) / 2 * TILE, (TV_MILITIA.y1 + TV_MILITIA.y2) / 2 * TILE, 260)) {
     const fx1 = TV_MILITIA.x1 * TILE, fy1 = TV_MILITIA.y1 * TILE, fx2 = TV_MILITIA.x2 * TILE, fy2 = TV_MILITIA.y2 * TILE, gap1 = (TV_MILITIA.y1 + 2.6) * TILE, gap2 = (TV_MILITIA.y1 + 5.4) * TILE;
-    const rail = (x1, y1, x2, y2) => { ctx.fillStyle = '#5a3820'; if (y1 === y2) { ctx.fillRect(x1, y1 - 16, x2 - x1, 3); ctx.fillRect(x1, y1 - 8, x2 - x1, 3); for (let x = x1; x <= x2; x += 32) ctx.fillRect(x - 2, y1 - 20, 5, 20); }
+    const rail = (x1, y1, x2, y2) => { ctx.fillStyle = '#5a3820'; if (y1 === y2) later(y1, () => { ctx.fillStyle = '#5a3820'; ctx.fillRect(x1, y1 - 16, x2 - x1, 3); ctx.fillRect(x1, y1 - 8, x2 - x1, 3); for (let x = x1; x <= x2; x += 32) ctx.fillRect(x - 2, y1 - 20, 5, 20); });
       else { ctx.fillRect(x1 - 2, y1 - 20, 5, y2 - y1 + 20); for (let y = y1; y <= y2; y += 32) { ctx.fillStyle = '#7d5232'; ctx.fillRect(x1 - 4, y - 4, 9, 4); ctx.fillStyle = '#5a3820'; } } };
     rail(fx1, fy1, fx2, fy1); rail(fx1, fy2, fx2, fy2); rail(fx2, fy1, fx2, fy2); rail(fx1, fy1, fx1, gap1); rail(fx1, gap2, fx1, fy2);
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('CROSSING MILITIA YARD', (fx1 + fx2) / 2, fy1 - 26);
@@ -59,13 +59,13 @@ ZONE_RENDER.thornmere = () => {
     const a = TV_PYLONS[i], b = TV_PYLONS[i + 1];
     if (b && (onCam(a.x, a.y - 60, 300) || onCam(b.x, b.y - 60, 300))) {
       const ax = a.x, ay = a.y - 74, bx = b.x, by = b.y - 74, mx = (ax + bx) / 2, my = Math.max(ay, by) + 26;
-      ctx.strokeStyle = 'rgba(23, 17, 31, 0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke();
+      later(Math.max(a.y, b.y) + 4.2, () => { ctx.strokeStyle = 'rgba(23, 17, 31, 0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.quadraticCurveTo(mx, my, bx, by); ctx.stroke();
       const k = ((state.time * 0.6 + i * 0.3) % 1), qx = (1 - k) * (1 - k) * ax + 2 * (1 - k) * k * mx + k * k * bx, qy = (1 - k) * (1 - k) * ay + 2 * (1 - k) * k * my + k * k * by;
-      ctx.fillStyle = '#59e6ff'; ctx.fillRect(qx - 2, qy - 2, 4, 4);
+      ctx.fillStyle = '#59e6ff'; ctx.fillRect(qx - 2, qy - 2, 4, 4); });
     }
     if (onCam(a.x, a.y - 40, 60)) {
       drawProp('prop_pylon', a.x, a.y + 4);
-      ctx.fillStyle = `rgba(89, 230, 255, ${0.12 + Math.sin(state.time * 3 + i) * 0.05})`; ctx.beginPath(); ctx.arc(a.x, a.y - 84, 16, 0, Math.PI * 2); ctx.fill();
+      withProp(() => { ctx.fillStyle = `rgba(89, 230, 255, ${0.12 + Math.sin(state.time * 3 + i) * 0.05})`; ctx.beginPath(); ctx.arc(a.x, a.y - 84, 16, 0, Math.PI * 2); ctx.fill(); });
     }
   }
 };
@@ -87,8 +87,8 @@ ZONE_RENDER.anvil_reaches = () => {
     const across = k === 'st_gate_s' || k === 'st_gate_n', half = across ? 2.9 * TILE : 2.1 * TILE;
     [-1, 1].forEach(sd => {
       const px = across ? g.x + sd * half : g.x, py = across ? g.y : g.y + sd * half;
-      ctx.fillStyle = '#3b2418'; ctx.fillRect(px - 6, py - 34, 12, 40); ctx.fillStyle = '#7d5232'; ctx.fillRect(px - 8, py - 38, 16, 6);
-      ctx.fillStyle = '#ffb03b'; ctx.fillRect(px - 3, py - 28, 6, 8); Atmo.addLight(px, py - 24, 70, '255, 176, 59', 0.7);
+      later(py + 6, () => { ctx.fillStyle = '#3b2418'; ctx.fillRect(px - 6, py - 34, 12, 40); ctx.fillStyle = '#7d5232'; ctx.fillRect(px - 8, py - 38, 16, 6);
+      ctx.fillStyle = '#ffb03b'; ctx.fillRect(px - 3, py - 28, 6, 8); }); Atmo.addLight(px, py - 24, 70, '255, 176, 59', 0.7);
     });
   });
   renderZoneCommon(ZD_AR, AR_BUILDINGS, AR_LAMPS, 0);
@@ -121,7 +121,7 @@ ZONE_RENDER.anvil_reaches = () => {
     if (!onCam(p.x, p.y - 50, 90)) return;
     const jam = state.objectsUsed['stack_' + i];
     drawProp('prop_smelter', p.x, p.y + 2);
-    if (!jam) { const k = (state.time * 14 + i * 9) % 50; ctx.fillStyle = `rgba(90, 85, 82, ${0.45 - k / 120})`; ctx.beginPath(); ctx.arc(p.x + Math.sin(state.time + i) * 6, p.y - 116 - k, 10 + k * 0.35, 0, Math.PI * 2); ctx.fill(); }
+    if (!jam) withProp(() => { const k = (state.time * 14 + i * 9) % 50; ctx.fillStyle = `rgba(90, 85, 82, ${0.45 - k / 120})`; ctx.beginPath(); ctx.arc(p.x + Math.sin(state.time + i) * 6, p.y - 116 - k, 10 + k * 0.35, 0, Math.PI * 2); ctx.fill(); });
   });
 };
 
@@ -142,7 +142,7 @@ ZONE_RENDER.ashen_quarry = () => {
   renderZoneCommon(ZD_AQ, AQ_BUILDINGS, AQ_LAMPS, 0);
   // Halcyon lamp-towers burn day and night
   ZD_AQ.props.forEach(([k, x, y]) => { if (k !== 'prop_aq_lamptower' || !onCam(x * TILE, y * TILE - 100, 80)) return;
-    Atmo.addLight(x * TILE, y * TILE - 104, 130, '207, 232, 255', 0.6, true); ctx.fillStyle = 'rgba(207, 232, 255, 0.16)'; ctx.beginPath(); ctx.arc(x * TILE, y * TILE - 104, 54, 0, Math.PI * 2); ctx.fill(); });
+    Atmo.addLight(x * TILE, y * TILE - 104, 130, '207, 232, 255', 0.6, true); later(y * TILE + 0.2, () => { ctx.fillStyle = 'rgba(207, 232, 255, 0.16)'; ctx.beginPath(); ctx.arc(x * TILE, y * TILE - 104, 54, 0, Math.PI * 2); ctx.fill(); }); });
   // Ashwatch hearth and wayshrine
   if (onCam(AQ_HEARTH.x, AQ_HEARTH.y, 260)) {
     const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
@@ -162,7 +162,7 @@ ZONE_RENDER.drowned_basin = () => {
   // the dredges never stop: smoke from the stacks, a work-lamp on the gantry
   DB_DREDGES.forEach(([k, x, y], i) => { const px = x * TILE, py = y * TILE; if (!onCam(px, py - 80, 160)) return;
     Atmo.addLight(px + 20, py - 96, 110, '255, 214, 150', 0.55, true);
-    const t = (state.time * 16 + i * 13) % 56; ctx.fillStyle = `rgba(70, 70, 72, ${0.42 - t / 140})`; ctx.beginPath(); ctx.arc(px - 34 + Math.sin(state.time + i) * 5, py - 120 - t, 9 + t * 0.35, 0, Math.PI * 2); ctx.fill(); });
+    const t = (state.time * 16 + i * 13) % 56; later(py + 0.2, () => { ctx.fillStyle = `rgba(70, 70, 72, ${0.42 - t / 140})`; ctx.beginPath(); ctx.arc(px - 34 + Math.sin(state.time + i) * 5, py - 120 - t, 9 + t * 0.35, 0, Math.PI * 2); ctx.fill(); }); });
   // Reedwatch: the campfire (your Hearthstone can be bound here)
   if (onCam(DB_CAMPFIRE.x, DB_CAMPFIRE.y, 240)) {
     const fl = 0.8 + Math.sin(state.time * 9) * 0.2;
@@ -194,7 +194,7 @@ export function renderZoneCommon(zd, blds, lamps, thick) {
   blds.forEach(drawBuilding);
   lamps.forEach(l => {
     if (!onCam(l.x, l.y)) return;
-    if (drawProp('prop_lamp', l.x, l.y + 4)) { ctx.fillStyle = `rgba(255, 190, 90, ${0.10 + Math.sin(state.time * 2 + l.x) * 0.02})`; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); }
+    if (drawProp('prop_lamp', l.x, l.y + 4)) withProp(() => { ctx.fillStyle = `rgba(255, 190, 90, ${0.10 + Math.sin(state.time * 2 + l.x) * 0.02})`; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); });
   });
   ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
   (zd.labels_world || []).forEach(([t, x, y]) => ctx.fillText(t, x * TILE, y * TILE));
@@ -260,7 +260,7 @@ ZONE_RENDER.hearthgate = () => {
   ctx.strokeStyle = '#7d5232'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dx + dw * 0.45, dy); ctx.lineTo(dx, dy); ctx.lineTo(dx, dy + dh); ctx.lineTo(dx + dw, dy + dh); ctx.lineTo(dx + dw, dy); ctx.lineTo(dx + dw * 0.62, dy); ctx.stroke();
   ctx.fillStyle = '#5a3822'; for (let x = dx; x <= dx + dw; x += 48) { if (x > dx + dw * 0.45 && x < dx + dw * 0.62) continue; ctx.fillRect(x - 3, dy - 6, 6, 12); ctx.fillRect(x - 3, dy + dh - 6, 6, 12); }
   const tr = AssetManager.get('prop_train');
-  if (tr) ctx.drawImage(tr, HG_TRAIN.x, HG_TRAIN.y, HG_TRAIN.w, HG_TRAIN.h); else { ctx.fillStyle = '#2f3a52'; ctx.fillRect(HG_TRAIN.x, HG_TRAIN.y + 10, HG_TRAIN.w, HG_TRAIN.h - 10); }
+  if (tr) later(HG_TRAIN.y + HG_TRAIN.h, () => ctx.drawImage(tr, HG_TRAIN.x, HG_TRAIN.y, HG_TRAIN.w, HG_TRAIN.h)); else { ctx.fillStyle = '#2f3a52'; ctx.fillRect(HG_TRAIN.x, HG_TRAIN.y + 10, HG_TRAIN.w, HG_TRAIN.h - 10); }
   const steam = (state.time * 18) % 40;
-  ctx.fillStyle = 'rgba(226, 232, 240, 0.25)'; ctx.beginPath(); ctx.arc(HG_TRAIN.x + 33, HG_TRAIN.y - 6 - steam, 14 + steam * 0.4, 0, Math.PI * 2); ctx.fill();
+  later(HG_TRAIN.y + HG_TRAIN.h + 0.2, () => { ctx.fillStyle = 'rgba(226, 232, 240, 0.25)'; ctx.beginPath(); ctx.arc(HG_TRAIN.x + 33, HG_TRAIN.y - 6 - steam, 14 + steam * 0.4, 0, Math.PI * 2); ctx.fill(); });
 };

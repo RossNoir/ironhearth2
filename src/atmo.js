@@ -416,11 +416,11 @@ export function apply(ctx) {
     ctx.globalCompositeOperation = 'soft-light'; ctx.globalAlpha = dm.soft * d * (0.45 + 0.55 * F.sunny); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     if (F.full && dm.beams && F.sunny > 0.02) {   // light shafts slanting through the canopy, leaning with the sun (not under cloud)
-      const img = beam(dm.sun), ang = Math.atan(F.sun.skew * 0.45);
+      const img = beam(dm.sun), ang = -Math.max(-0.7, Math.min(0.7, Math.atan(F.sun.skew / (1 + F.sun.sy)))), run = Math.tan(-ang) * H;   // v0.27.11 down the same line the shadows fall
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < 7; i++) {
         const span = W + 500, bx = mod(rnd(i + 800) * 2600 - camX * 0.85, span) - 250, bw = 60 + rnd(i + 810) * 90, br = Math.sin(t * 0.25 + i * 1.9) * 0.5 + 0.5;
-        ctx.save(); ctx.translate(bx, -30); ctx.rotate(ang); ctx.globalAlpha = (0.1 + 0.12 * br) * d * dm.beams * F.sunny; ctx.drawImage(img, -bw / 2, 0, bw, H * 1.25); ctx.restore();
+        ctx.save(); ctx.translate(bx - run / 2, -30); ctx.rotate(ang); ctx.globalAlpha = (0.1 + 0.12 * br) * d * dm.beams * F.sunny; ctx.drawImage(img, -bw / 2, 0, bw, H * 1.45); ctx.restore();
       }
       ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
     }

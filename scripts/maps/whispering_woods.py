@@ -64,7 +64,7 @@ for b in [['prop_lodge', 112.5, 64.4, "RANGER'S REST LODGE · INN", '#fde68a'], 
 P = [
     ['prop_ww_hollowtree', 82, 59.6, 1], ['prop_ww_stones', 150, 40.6, 1], ['prop_ww_ruintower', 62, 30.6, 1], ['prop_ww_lookout', 170, 100.6, 1],
     ['prop_ih_waterwheel', 111.2, 20.6, 1], ['prop_timber', 101, 22.6, 1], ['prop_timber', 109, 25, 1],
-    ['prop_mine_rubble', 23.4, 106.4, 0], ['prop_minelamp', 30.4, 106.8, 0], ['prop_orecart_empty', 34.6, 111.4, 1],
+    ['prop_minerubble', 23.4, 106.4, 0], ['prop_minelamp', 30.4, 106.8, 0], ['prop_orecart_empty', 34.6, 111.4, 1],
     ['prop_tv_crates', 49, 101.4, 1], ['prop_coalpile', 62, 114, 1],
     ['prop_tv_rack', 110.4, 70.6, 1], ['prop_tv_dummy', 125.2, 72.4, 1],
 ]

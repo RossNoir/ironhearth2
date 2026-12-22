@@ -13,7 +13,7 @@ import { ZONE_RENDER, zoneGrid } from '../world/movement.js';
 import { mdDoorShut } from '../dungeons/dungeons.js';
 import { DUNGEON_DEFS } from '../dungeons/defs.js';
 import { avDrawBeams } from '../dungeons/assay-vault.js';
-import { drawProp, drawSpriteOrFallback, drawTiledArea, onCam } from './sprites.js';
+import { drawProp, drawSpriteOrFallback, drawTiledArea, onCam, overProp, withProp } from './sprites.js';
 import { AssetManager } from '../core/assets.js';
 
 // ---- v0.16 walled maps share one look: wall faces above every room and hall, floor over them, a soft top shadow
@@ -31,6 +31,10 @@ export function drawDoorBars(L, tint) {
   }
 }
 export function lampGlow(x, y, col, r = 46) {
+  if (overProp(x, y)) { withProp(() => glowAt(x, y, col, r)); return; }   // v0.27.11 a lamp's glow goes over the lamp
+  glowAt(x, y, col, r);
+}
+function glowAt(x, y, col, r) {
   ctx.globalCompositeOperation = 'lighter';
   const g = ctx.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, `rgba(${col}, 0.32)`); g.addColorStop(1, `rgba(${col}, 0)`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
@@ -208,15 +212,15 @@ export function renderMillward(map) {
   MD.piles.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE)) drawProp('prop_coalpile', x * TILE, y * TILE); });
   drawProp('prop_chute', MD.chute.x, MD.chute.y + 20);
   if (drawProp('prop_console', MD.console.x, MD.console.y + 6)) {
-    const g = 0.5 + Math.sin(state.time * 3) * 0.2; ctx.fillStyle = state.depot.mode === 'hard' ? `rgba(244, 63, 94, ${0.16 * g})` : `rgba(89, 230, 255, ${0.16 * g})`;
-    ctx.beginPath(); ctx.arc(MD.console.x, MD.console.y - 26, 34, 0, Math.PI * 2); ctx.fill();
+    withProp(() => { const g = 0.5 + Math.sin(state.time * 3) * 0.2; ctx.fillStyle = state.depot.mode === 'hard' ? `rgba(244, 63, 94, ${0.16 * g})` : `rgba(89, 230, 255, ${0.16 * g})`;
+    ctx.beginPath(); ctx.arc(MD.console.x, MD.console.y - 26, 34, 0, Math.PI * 2); ctx.fill(); });
     ctx.fillStyle = '#a5f3fc'; ctx.font = '800 10px Inter'; ctx.fillText(`DUNGEON CONSOLE · ${state.depot.mode === 'hard' ? 'HARD' : 'NORMAL'}`, MD.console.x, MD.console.y - 64);
   }
   // shed: parked engine
   drawProp('prop_engine', MD.engine.x, MD.engine.y);
   // hall: racks (emptied once you pull their cell) and the centre coil
   MD.racks.forEach(([x, y], i) => drawProp(state.objectsUsed['cellrack_' + i] ? 'prop_cellrack_spent' : 'prop_cellrack', x * TILE, y * TILE));
-  MD.coils.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE - 40)) { drawProp('prop_coil', x * TILE, y * TILE); ctx.fillStyle = `rgba(89, 230, 255, ${0.12 + Math.sin(state.time * 5 + x) * 0.05})`; ctx.beginPath(); ctx.arc(x * TILE, y * TILE - 76, 18, 0, Math.PI * 2); ctx.fill(); } });
+  MD.coils.forEach(([x, y]) => { if (onCam(x * TILE, y * TILE - 40)) { drawProp('prop_coil', x * TILE, y * TILE); withProp(() => { ctx.fillStyle = `rgba(89, 230, 255, ${0.12 + Math.sin(state.time * 5 + x) * 0.05})`; ctx.beginPath(); ctx.arc(x * TILE, y * TILE - 76, 18, 0, Math.PI * 2); ctx.fill(); }); } });
   // bay: cages + strongbox
   const freed = !!state.quests.completed.tvd_crew;
   WORLD_OBJECTS.forEach(o => { if (o.kind === 'cage' && onCam(o.x, o.y)) drawProp(freed || state.objectsUsed[o.id] ? 'prop_cage_open' : 'prop_cage', o.x, o.y + 8); });
@@ -225,8 +229,9 @@ export function renderMillward(map) {
   if (onCam(MD.rig.x, MD.rig.y - 60, 300)) {
     drawProp('prop_rig', MD.rig.x, MD.rig.y);
     const pr = enemyById.md_prest, k = pr && pr.alive ? 1 + (1 - pr.hp / pr.maxHp) * 1.5 : 0.4;
+    withProp(() => {
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255, 176, 59, ${0.10 + Math.sin(state.time * 3 * k) * 0.05})`;
-    ctx.beginPath(); ctx.arc(MD.rig.x, MD.rig.y - 96, 46 + k * 6, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    ctx.beginPath(); ctx.arc(MD.rig.x, MD.rig.y - 96, 46 + k * 6, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; });
   }
   // hanging lamps
   ctx.globalCompositeOperation = 'lighter';

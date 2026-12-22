@@ -19,7 +19,7 @@ import { zoneGrid } from '../world/movement.js';
 import { drawTelegraph } from '../dungeons/dungeons.js';
 import { devOn, drawDevOverlay, drawDevReadout } from '../core/dev.js';
 import { drawSayBubble, drawWayfarer, wfList } from '../world/wayfarers.js';
-import { ATMO_MAPS, drawHitFx, drawProp, drawSlash, drawSpriteOrFallback, drawTree, onCam, treeKey } from './sprites.js';
+import { ATMO_MAPS, depthKey, drawHitFx, drawProp, drawSlash, drawSpriteOrFallback, drawTree, onCam, treeKey } from './sprites.js';
 import { innDrawables, renderMapTerrain } from './interiors.js';
 import { saDrawFog, saDrawHud } from '../dungeons/sunken-archive.js';
 import { drawEnemy, drawPartyMember, drawQuestGiver, rrectPath } from './entities.js';
@@ -70,6 +70,12 @@ export function drawMapEdgeFade(camX, camY) {
   if (camY < 0) { voidAt(camX, camY, W, -camY); side(0, 0, 0, F, camX, 0, W, F); }
   if (camY + H > map.h) { voidAt(camX, map.h, W, camY + H - map.h); side(0, map.h, 0, map.h - F, camX, map.h - F, W, F); }
 }
+// a quest object standing on a prop (a jammed smelter stack, a drum's glow) draws just after that prop, never under it
+function objKey(o, list) {
+  let k = depthKey(o.y + 4);
+  for (const d of list) if (d.w && d.y > k && d.y - k < 70 && o.x > d.x && o.x < d.x + d.w && o.y > d.top - 8 && o.y < d.top + d.h + 4) k = d.y + 0.1;
+  return k;
+}
 export function render() {
   placeToast();
   ctx.imageSmoothingEnabled = false;
@@ -81,9 +87,10 @@ export function render() {
   const camX = Math.round(state.camera.x + (Math.random() - 0.5) * sh * 2), camY = Math.round(state.camera.y + (Math.random() - 0.5) * sh * 2);
   ctx.translate(-camX, -camY);
   atmoFrame(camX, camY);
-  if (Atmo.frameOn()) { atmoQ = []; ctx.fillText = qFill; ctx.strokeText = qStroke; }
+  atmoQ = []; ctx.fillText = qFill; ctx.strokeText = qStroke;   // v0.27.11 always queued: labels and bars must sit above sorted props with the atmosphere off, too
 
-  G.atmoTerrain = true; renderMapTerrain(); G.atmoTerrain = false;
+  const upright = []; if (state.mapId !== 'inn') G.depthQ = upright;   // the inn already sorts its own furniture
+  G.atmoTerrain = true; renderMapTerrain(); G.atmoTerrain = false; G.depthQ = null;
   drawMapEdgeFade(camX, camY);
 
   // Telegraphs (above the night grade when it is on)
@@ -111,13 +118,14 @@ export function render() {
   for (const o of WORLD_OBJECTS) {
     if (o.map !== state.mapId || o.kind === 'waystone' || !onCam(o.x, o.y)) continue;
     const usable = objectUsable(o), used = state.objectsUsed[o.id];
-    if (o.kind === 'stake') { if (used) continue; ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x - 2, o.y - 22, 4, 26); ctx.fillStyle = '#59e6ff'; ctx.fillRect(o.x - 4, o.y - 28, 8, 7); ctx.fillStyle = '#1fa6d4'; ctx.fillRect(o.x + 2, o.y - 20, 8, 5); }
+    const draw = () => {
+    if (o.kind === 'stake') { if (used) return; ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x - 2, o.y - 22, 4, 26); ctx.fillStyle = '#59e6ff'; ctx.fillRect(o.x - 4, o.y - 28, 8, 7); ctx.fillStyle = '#1fa6d4'; ctx.fillRect(o.x + 2, o.y - 20, 8, 5); }
     else if (o.kind === 'crate') { ctx.fillStyle = used ? '#3b2a1a' : '#7d5232'; ctx.fillRect(o.x - 13, o.y - 16, 26, 20); ctx.fillStyle = '#4a3020'; ctx.fillRect(o.x - 13, o.y - 8, 26, 3); ctx.fillStyle = '#a3e635'; if (!used) ctx.fillRect(o.x - 3, o.y - 14, 6, 4); }
     else if (o.kind === 'scrip') { ctx.fillStyle = used ? '#27272a' : '#52525b'; ctx.fillRect(o.x - 12, o.y - 14, 24, 17); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 12, o.y - 9, 24, 3); ctx.fillRect(o.x - 2, o.y - 12, 4, 6); }
     else if (o.kind === 'spring') { ctx.fillStyle = 'rgba(163, 230, 53, 0.55)'; ctx.beginPath(); ctx.ellipse(o.x, o.y, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); }
-    else if (o.kind === 'rubble') { if (used || slideClear()) continue; ctx.fillStyle = '#7d766a'; ctx.beginPath(); ctx.ellipse(o.x, o.y - 6, 22, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#9c9486'; ctx.beginPath(); ctx.ellipse(o.x - 5, o.y - 12, 10, 6, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (o.kind === 'rubble') { if (used || slideClear()) return; ctx.fillStyle = '#7d766a'; ctx.beginPath(); ctx.ellipse(o.x, o.y - 6, 22, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#9c9486'; ctx.beginPath(); ctx.ellipse(o.x - 5, o.y - 12, 10, 6, 0, 0, Math.PI * 2); ctx.fill(); }
     else if (o.kind === 'meter') { if (!drawProp('prop_meterbox', o.x, o.y + 4)) { ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 10, o.y - 30, 20, 16); } if (used) { ctx.fillStyle = '#17111f'; ctx.fillRect(o.x - 8, o.y - 34, 16, 4); } }
-    else if (o.kind === 'crop') { if (used) continue; ctx.fillStyle = '#7d7a5a'; ctx.fillRect(o.x - 2, o.y - 24, 4, 26); ctx.fillStyle = '#9be22e'; ctx.fillRect(o.x - 5, o.y - 30, 10, 8); }
+    else if (o.kind === 'crop') { if (used) return; ctx.fillStyle = '#7d7a5a'; ctx.fillRect(o.x - 2, o.y - 24, 4, 26); ctx.fillStyle = '#9be22e'; ctx.fillRect(o.x - 5, o.y - 30, 10, 8); }
     else if (o.kind === 'manifest' || o.kind === 'cellcrate') {
       ctx.fillStyle = used ? '#3b2a1a' : '#7d5232'; ctx.fillRect(o.x - 16, o.y - 22, 32, 26); ctx.fillStyle = '#4a3020'; ctx.fillRect(o.x - 16, o.y - 12, 32, 3);
       ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 6, o.y - 20, 12, 7); ctx.fillStyle = '#59e6ff'; ctx.fillRect(o.x - 3, o.y - 18, 6, 2);
@@ -134,8 +142,8 @@ export function render() {
     else if (o.kind === 'core') { if (!used) { const f = 0.55 + Math.sin(state.time * 3 + o.x) * 0.3; ctx.fillStyle = `rgba(255, 176, 59, ${f})`; ctx.beginPath(); ctx.arc(o.x, o.y - 8, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffe08a'; ctx.fillRect(o.x - 2, o.y - 10, 4, 4); } }
     else if (o.kind === 'lift') drawProp('prop_lift', o.x, o.y + 6);
     else if (o.kind === 'chain' && !used) { ctx.strokeStyle = '#8d929e'; ctx.lineWidth = 3; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(o.x - 12 + k * 8, o.y - 8, 5, 3, 0.6, 0, Math.PI * 2); ctx.stroke(); } ctx.fillStyle = '#8a2a22'; ctx.fillRect(o.x + 16, o.y - 14, 8, 10); }
-    else if (o.kind === 'punt') { if (used) continue; drawProp('prop_db_boat', o.x, o.y + 6); ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x + 18, o.y - 10, 3, 14); }
-    else if (o.kind === 'hstake') { if (used) continue; ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 2, o.y - 24, 4, 28); ctx.fillStyle = '#e8ecf2'; ctx.fillRect(o.x - 5, o.y - 30, 10, 7); ctx.fillStyle = '#3a5a9a'; ctx.fillRect(o.x - 5, o.y - 26, 10, 3); }
+    else if (o.kind === 'punt') { if (used) return; drawProp('prop_db_boat', o.x, o.y + 6); ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x + 18, o.y - 10, 3, 14); }
+    else if (o.kind === 'hstake') { if (used) return; ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 2, o.y - 24, 4, 28); ctx.fillStyle = '#e8ecf2'; ctx.fillRect(o.x - 5, o.y - 30, 10, 7); ctx.fillStyle = '#3a5a9a'; ctx.fillRect(o.x - 5, o.y - 26, 10, 3); }
     else if (o.kind === 'dredgelog') { ctx.fillStyle = '#3a3428'; ctx.fillRect(o.x - 10, o.y - 18, 4, 20); ctx.fillRect(o.x + 6, o.y - 18, 4, 20); ctx.fillStyle = used ? '#4a4438' : '#6a4a2c'; ctx.fillRect(o.x - 12, o.y - 22, 24, 6); ctx.fillStyle = used ? '#9a8e72' : '#efe3b8'; ctx.fillRect(o.x - 8, o.y - 26, 16, 5); }
     else if (o.kind === 'pump') { ctx.fillStyle = '#24324a'; ctx.fillRect(o.x - 14, o.y - 28, 28, 30); ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 11, o.y - 25, 22, 22); ctx.fillStyle = '#5a5e68'; ctx.fillRect(o.x + 10, o.y - 12, 14, 6);
       if (!used) { ctx.fillStyle = `rgba(89, 230, 255, ${0.6 + Math.sin(state.time * 6 + o.x) * 0.3})`; ctx.fillRect(o.x - 5, o.y - 20, 10, 10); if (Math.random() < 0.08) burst(o.x + 24, o.y - 8, '#9fd6ea', 2, { speed: 70, life: 0.4 }); } else { ctx.fillStyle = '#475569'; ctx.fillRect(o.x - 5, o.y - 20, 10, 10); } }
@@ -143,6 +151,8 @@ export function render() {
     else if (o.kind === 'weirbox' && !used) { ctx.fillStyle = '#6a6e70'; ctx.fillRect(o.x - 9, o.y - 12, 18, 12); ctx.fillStyle = '#8a8e90'; ctx.fillRect(o.x - 9, o.y - 12, 18, 3); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 2, o.y - 8, 4, 3); }
     else if (o.kind === 'relay') { ctx.fillStyle = '#24324a'; ctx.fillRect(o.x - 18, o.y - 34, 36, 36); ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 15, o.y - 31, 30, 30); ctx.fillStyle = used ? '#475569' : '#59e6ff'; ctx.fillRect(o.x - 6, o.y - 24, 12, 14); }
     if (usable) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', o.x, o.y - 34 + Math.sin(state.time * 4 + o.x) * 3); }
+    };
+    if (o.kind === 'spring') draw(); else upright.push({ y: objKey(o, upright), t: 5, o: draw });
   }
 
   // Portals
@@ -187,6 +197,7 @@ export function render() {
     for (const m of state.party) if (m.hp > 0) Atmo.addLight(m.x, m.y - 6, m.id === state.controlledId ? 130 : 80, '190, 200, 230', m.id === state.controlledId ? 1 : 0.5);
     for (const pr of state.projectiles) if (pr.kind === 'fire') Atmo.addLight(pr.x, pr.y, 90, '255, 150, 70', 0.8);
   }
+  for (const d of upright) drawList.push(d);
   drawList.sort((a, b) => a.y - b.y);
   for (const d of drawList) { if (d.t === 5) d.o(); else if (d.t === 6) drawPet(d.o); else if (d.t === 0) drawQuestGiver(d.o); else if (d.t === 1) drawEnemy(d.o); else if (d.t === 3) drawTree(d.o); else if (d.t === 4) drawWayfarer(d.o); else { drawPartyMember(d.o); const o = d.o; atmoUi(() => drawSayBubble(o)); } }
   state.party.forEach(drawSlash); wfList().forEach(drawSlash); drawHitFx();   // effects on top: canopies never hide a swing

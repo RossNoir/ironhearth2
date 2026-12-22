@@ -112,13 +112,32 @@ export const ATMO_MAPS = new Set(['ironhearth', 'hearthgate', 'whispering_woods'
 G.atmoTerrain = false;   // true only while renderMapTerrain runs: props drawn then cast inline shadows
 export const treeKey = t => (t.pine ? (t.snow && t.big ? 'prop_pine_snow' : t.big ? 'prop_pine_l' : 'prop_pine_s') : t.big ? 'prop_tree_l' : 'prop_tree_s');
 
+// v0.27.11 depth: while the terrain pass runs, G.depthQ collects everything that stands up (props, buildings, posts) so render() can
+// sort it with the characters. Shadows and lights still go down at once. The keys below lie flat or are walked through, so they stay ground.
+export const FLAT = new Set(['prop_inn_rug', 'prop_cavemouth', 'prop_liftplat', 'prop_chute', 'prop_bones', 'prop_av_seep', 'prop_av_stairs', 'prop_sa_grate', 'prop_db_archive', 'prop_db_campfire',
+  'prop_av_sealdoor', 'prop_av_sealdoor_open', 'prop_tv_herbbed', 'prop_tv_herbbed_b', 'prop_ropecoil', 'prop_db_breach', 'prop_sa_ladder']);
+G.depthQ = null;
+let lastProp = null;   // the queued prop that glows and lamps drawn right after it belong to
+export const depthKey = bottom => bottom - 16;   // an actor's y is 14 above its feet
+export function later(bottom, fn) { if (G.depthQ) G.depthQ.push({ y: depthKey(bottom), t: 5, o: fn }); else fn(); }
+export function withProp(fn) { if (G.depthQ && lastProp) (lastProp.after || (lastProp.after = [])).push(fn); else fn(); }
+export const overProp = (x, y) => !!(G.depthQ && lastProp && x >= lastProp.x && x <= lastProp.x + lastProp.w && y >= lastProp.top - 12 && y <= lastProp.top + lastProp.h);
+// anything tall fades while you or a party member stand behind it
+const hides = (x, top, w, h, key) => h > 44 && state.party.some(m => m.hp > 0 && m.y < key && m.y + 4 > top && m.x > x + 2 && m.x < x + w - 2);
+function queueImg(img, x, top, w, h) {
+  const d = { y: depthKey(top + h), t: 5, x, top, w, h, after: null };
+  d.o = () => { ctx.globalAlpha = hides(x, top, w, h, d.y) ? 0.45 : 1; ctx.drawImage(img, x, top, w, h); ctx.globalAlpha = 1; if (d.after) for (const f of d.after) f(); };
+  G.depthQ.push(d); lastProp = d; return d;
+}
+
 export function drawProp(key, cx, bottomY, scale = 2) {
   const img = AssetManager.get(key); if (!img) return false;
   const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
   if (G.atmoTerrain && !NO_SHADE.has(key) && Atmo.shadeOn() && onCam(cx, bottomY, w + h)) Atmo.dropShadow(ctx, img, Math.round(cx - w / 2), Math.round(bottomY) - 2, w, h);
   const L = PROP_LIGHT[key]; if (L) Atmo.addLight(cx, bottomY - h * L[0], L[1] * scale / 2, L[2], L[3], L[4]);
   if (key === 'prop_smelter' || key === 'prop_tv_forge') Atmo.addSparks(cx, bottomY - h * 0.45);
-  ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true;
+  if (G.depthQ && !FLAT.has(key)) { lastProp = null; if (onCam(cx, bottomY - h / 2, Math.max(w, h) / 2 + 20)) queueImg(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true; }
+  lastProp = null; ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true;
 }
 
 export const T2 = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];
@@ -130,7 +149,8 @@ export function drawBuilding(b) {
   if (b.key === 'prop_forge') Atmo.addSparks(b.x + b.w * 0.5, b.y + b.h * 0.72);
   const BL = BLD_LIGHT[b.key];
   if (BL && (BL[3] >= 1 || ((b.x * 7 + b.y * 13) % 100) / 100 < BL[3])) Atmo.addLight(b.x + b.w / 2, b.y + b.h * 0.75, BL[0], BL[1], BL[2], BL[4]);
-  if (img) ctx.drawImage(img, b.x, b.y, b.w, b.h);
+  if (img && G.depthQ) queueImg(img, b.x, b.y, b.w, b.h);
+  else if (img) ctx.drawImage(img, b.x, b.y, b.w, b.h);
   else { ctx.fillStyle = '#3b2a20'; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2; ctx.strokeRect(b.x, b.y, b.w, b.h); }
   if (b.label) {
     ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';

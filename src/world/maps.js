@@ -135,9 +135,29 @@ export const BSIZE = { prop_canteen: [128, 84], prop_shed_0: [96, 72], prop_shed
 export const BSCALE = 1.2;   // v0.13.1: buildings drawn 20% bigger than their 2x art, grown around their centre (doors and bottoms stay put)
 export const mkB = (key, tx, by, extra = {}) => { const [w0, h0] = BSIZE[key], w = Math.round(w0 * BSCALE), h = Math.round(h0 * BSCALE), cx = tx * TILE + w0 / 2; return { key, x: Math.round(cx - w / 2), y: by * TILE - h, w, h, ...extra }; };
 export const zBuildings = zd => zd.buildings.map(([k, tx, by, label, color]) => mkB(k, tx, by, label ? { label, color } : {})).sort((a, b) => (a.y + a.h) - (b.y + b.h));
+// v0.27.11 where each prop meets the ground: [left, right, depth] in pixels from its base centre (or a list of those). 0 = walk through it.
+const PROP_BASE = {
+  prop_boulder: [-18, 18, 14], prop_aq_deadtree: [-9, 9, 12], prop_aq_deadtree_b: [-9, 9, 12], prop_db_willow: [-13, 13, 12], prop_db_willow_b: [-13, 13, 12],
+  prop_db_drowned: [-52, 52, 40], prop_db_drowned_b: [-52, 52, 40], prop_db_drowned_c: [-52, 52, 40], prop_db_boat: [-26, 28, 12], prop_db_fishrack: [-28, 28, 10],
+  prop_db_dredge_deepvein: [-80, 80, 40], prop_db_dredge_halcyon: [-80, 80, 40], prop_db_dredge_meridian: [-80, 80, 40], prop_db_townhall: [-114, 114, 60], prop_db_belltower: [-34, 34, 26],
+  prop_db_stilt: [-34, 32, 24], prop_db_stilt_b: [-34, 32, 24], prop_db_tent: [-32, 32, 20], prop_db_tent_flag: [-32, 32, 20], prop_db_caravan: [-36, 36, 20],
+  prop_aq_tent: [-32, 32, 20], prop_aq_tent_flag: [-32, 32, 20], prop_aq_htent: [-36, 36, 20], prop_aq_shed: [-34, 34, 24], prop_aq_drillrig: [-24, 24, 16], prop_aq_cablecar: [-56, 10, 18], prop_aq_tower: [-24, 24, 16],
+  prop_aq_cellheap: [-30, 30, 14], prop_aq_cairns: [-32, 32, 12], prop_aq_tripod: [-14, 14, 10], prop_aq_lamptower: [-20, 20, 12],
+  prop_ar_anvilrock: [-62, 62, 34], prop_slagheap: [-36, 36, 16], prop_smelter: [-28, 28, 20], prop_coalpile: [-24, 24, 14], prop_orecart: [-16, 18, 12], prop_orecart_empty: [-16, 18, 12],
+  prop_ww_hollowtree: [-46, 46, 20], prop_ww_stones: [-56, 56, 12], prop_ww_ruintower: [-30, 36, 20], prop_ww_lookout: [-26, 26, 16], prop_minerubble: [-28, 18, 14],
+  prop_tv_dummy: [-6, 6, 8], prop_tv_wagon: [-40, 36, 16], prop_tv_wagon_b: [-40, 36, 16], prop_tv_windmill: [-26, 26, 22], prop_tv_stones: [-28, 28, 14], prop_tv_forge: [-28, 28, 16], prop_tv_crates: [-22, 22, 14],
+  prop_tv_rack: [-22, 22, 10], prop_tv_lamprack: [-20, 20, 10], prop_hay: [-16, 16, 12], prop_thorns: [-16, 22, 10], prop_drums: [-20, 20, 12], prop_anvil: [-10, 10, 10], prop_halcrate: [-21, 21, 14],
+  prop_ih_banner: [-4, 4, 6], prop_ih_waterwheel: [-32, 32, 18], prop_inn_barrel: [-12, 12, 10], prop_minelamp: [-4, 4, 6], prop_noticepost: [-6, 6, 8], prop_signalbox: [-18, 18, 14],
+  prop_timber: [[-32, -20, 8], [20, 32, 8]],   // an archway: only the posts block, so you can walk through
+  prop_db_reeds: 0, prop_db_reeds_b: 0, prop_tv_herbbed: 0, prop_tv_herbbed_b: 0, prop_glowshroom: 0, prop_ropecoil: 0, prop_db_breach: 0, prop_ih_pilings: 0, prop_chute: 0,
+};
+function propSolids([key, tx, ty, flag]) {
+  const b = PROP_BASE[key] !== undefined ? PROP_BASE[key] : flag ? [-18, 18, 12] : 0; if (!b) return [];
+  return (Array.isArray(b[0]) ? b : [b]).map(([l, r, d]) => ({ x: tx * TILE + l, y: ty * TILE - 2 - d, w: r - l, h: d }));
+}
 export function zoneSolids(zd, blds) {
   return blds.map(b => ({ x: b.x + 2, y: b.y + 10, w: b.w - 4, h: b.h - 10 }))
-    .concat((zd.props || []).filter(p => p[3]).map(([, x, y]) => ({ x: x * TILE - 18, y: y * TILE - 14, w: 36, h: 12 })));
+    .concat(...(zd.props || []).map(propSolids));
 }
 export const IH_BUILDINGS = zBuildings(ZD_IH);
 export const IH_INN_DOOR   = ZSPOT(ZD_IH, 'inn_door');
