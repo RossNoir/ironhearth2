@@ -123,7 +123,7 @@ export function later(bottom, fn) { if (G.depthQ) G.depthQ.push({ y: depthKey(bo
 export function withProp(fn) { if (G.depthQ && lastProp) (lastProp.after || (lastProp.after = [])).push(fn); else fn(); }
 export const overProp = (x, y) => !!(G.depthQ && lastProp && x >= lastProp.x && x <= lastProp.x + lastProp.w && y >= lastProp.top - 12 && y <= lastProp.top + lastProp.h);
 // anything tall fades while you or a party member stand behind it
-const hides = (x, top, w, h, key) => h > 44 && state.party.some(m => m.hp > 0 && m.y < key && m.y + 4 > top && m.x > x + 2 && m.x < x + w - 2);
+export const hides = (x, top, w, h, key) => h > 44 && state.party.some(m => m.hp > 0 && m.y < key && m.y + 4 > top && m.x > x + 2 && m.x < x + w - 2);
 function queueImg(img, x, top, w, h) {
   const d = { y: depthKey(top + h), t: 5, x, top, w, h, after: null };
   d.o = () => { ctx.globalAlpha = hides(x, top, w, h, d.y) ? 0.45 : 1; ctx.drawImage(img, x, top, w, h); ctx.globalAlpha = 1; if (d.after) for (const f of d.after) f(); };
@@ -138,6 +138,17 @@ export function drawProp(key, cx, bottomY, scale = 2) {
   if (key === 'prop_smelter' || key === 'prop_tv_forge') Atmo.addSparks(cx, bottomY - h * 0.45);
   if (G.depthQ && !FLAT.has(key)) { lastProp = null; if (onCam(cx, bottomY - h / 2, Math.max(w, h) / 2 + 20)) queueImg(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true; }
   lastProp = null; ctx.drawImage(img, Math.round(cx - w / 2), Math.round(bottomY - h), w, h); return true;
+}
+
+// v0.27.12 one frame of a horizontal strip, standing on bottomY
+export function drawFrame(key, frame, count, cx, bottomY, scale = 2) {
+  const img = AssetManager.get(key); if (!img) return false;
+  const fw = Math.floor(img.naturalWidth / count), h = img.naturalHeight;
+  ctx.drawImage(img, (frame % count) * fw, 0, fw, h, Math.round(cx - fw * scale / 2), Math.round(bottomY - h * scale), fw * scale, h * scale); return true;
+}
+export function drawFlame(x, bottomY, small) {   // sorts with the characters, like any other upright thing
+  if (!onCam(x, bottomY)) return;
+  later(bottomY + 8, () => { if (!drawFrame(small ? 'prop_flame_s' : 'prop_flame', Math.floor(state.time * 8 + x), 4, x, bottomY)) { ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', x, bottomY); } });
 }
 
 export const T2 = r => [r.x1 * TILE, r.y1 * TILE, (r.x2 - r.x1) * TILE, (r.y2 - r.y1) * TILE];

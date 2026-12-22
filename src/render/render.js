@@ -19,7 +19,7 @@ import { zoneGrid } from '../world/movement.js';
 import { drawTelegraph } from '../dungeons/dungeons.js';
 import { devOn, drawDevOverlay, drawDevReadout } from '../core/dev.js';
 import { drawSayBubble, drawWayfarer, wfList } from '../world/wayfarers.js';
-import { ATMO_MAPS, depthKey, drawHitFx, drawProp, drawSlash, drawSpriteOrFallback, drawTree, onCam, treeKey } from './sprites.js';
+import { ATMO_MAPS, depthKey, drawFrame, drawHitFx, drawProp, drawSlash, drawSpriteOrFallback, drawTree, hides, onCam, treeKey } from './sprites.js';
 import { innDrawables, renderMapTerrain } from './interiors.js';
 import { saDrawFog, saDrawHud } from '../dungeons/sunken-archive.js';
 import { drawEnemy, drawPartyMember, drawQuestGiver, rrectPath } from './entities.js';
@@ -70,6 +70,17 @@ export function drawMapEdgeFade(camX, camY) {
   if (camY < 0) { voidAt(camX, camY, W, -camY); side(0, 0, 0, F, camX, 0, W, F); }
   if (camY + H > map.h) { voidAt(camX, map.h, W, camY + H - map.h); side(0, map.h, 0, map.h - F, camX, map.h - F, W, F); }
 }
+const ESSENCE_GLOW = { ember: '255, 140, 60', glow: '255, 220, 110', vale: '90, 220, 190', hearthglass: '255, 190, 100', forgemote: '255, 110, 50' };
+// v0.27.12 quest objects with their own art: [sprite, gone once used]. The rest have a '_used' twin that stays behind.
+const OBJ_ART = {
+  stake: ['stake', 1], hstake: ['hstake', 1], rubble: ['rubble', 1], crop: ['crop', 1], house: ['weirhouse', 1], weirbox: ['weirbox', 1],
+  crate: ['crate'], scrip: ['scrip'], manifest: ['manifest'], cellcrate: ['cellcrate'], sluice: ['sluice'], relay: ['relay'], contract: ['contract'],
+  stack: ['lever'], core: ['core'], chain: ['chain'], dredgelog: ['dredgelog'], pump: ['pump'],
+};
+function groundShadow(key, x, bottom) {
+  const img = Atmo.shadeOn() && AssetManager.get(key); if (!img) return;
+  const w = img.naturalWidth * 2, h = img.naturalHeight * 2; Atmo.dropShadow(ctx, img, Math.round(x - w / 2), Math.round(bottom) - 2, w, h);
+}
 // a quest object standing on a prop (a jammed smelter stack, a drum's glow) draws just after that prop, never under it
 function objKey(o, list) {
   let k = depthKey(o.y + 4);
@@ -104,13 +115,16 @@ export function render() {
     if (n.type === 'essence') {
       const fy = n.y - 6 + Math.sin(state.time * 2 + n.x) * 4;
       if (!low) Atmo.addLight(n.x, fy, 60, MAT_COLOR.essence, 0.7);
-      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(${MAT_COLOR.essence}, ${glow * 0.5})`; ctx.beginPath(); ctx.arc(n.x, fy, 16, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = n.mat === 'ember' ? `rgba(255, 176, 59, ${glow})` : n.mat === 'hearthglass' ? `rgba(255, 224, 138, ${glow})` : n.mat === 'forgemote' ? `rgba(255, 122, 42, ${glow})` : `rgba(125, 211, 252, ${glow})`;
-      ctx.beginPath(); ctx.arc(n.x, fy, 6, 0, Math.PI * 2); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(10, 12, 16, 0.28)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 14, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+      const hc = ESSENCE_GLOW[n.mat] || MAT_COLOR.essence, hg = ctx.createRadialGradient(n.x, fy - 8, 3, n.x, fy - 8, 26);
+      hg.addColorStop(0, `rgba(${hc}, ${glow * 0.42})`); hg.addColorStop(1, `rgba(${hc}, 0)`); ctx.fillStyle = hg; ctx.fillRect(n.x - 26, fy - 34, 52, 52);
+      upright.push({ y: depthKey(n.y + 14), t: 5, o: () => { ctx.globalAlpha = low ? 0.5 : 1; drawFrame('prop_node_' + n.mat, Math.floor(state.time * 6 + n.x), 4, n.x, fy + 12); ctx.globalAlpha = 1; } });
       if (!reducedFx() && Math.random() < 0.08) burst(n.x, fy, '#fde68a', 1, { speed: 20, life: 0.6, vy: -20, size: 2 });
     } else {
-      ctx.fillStyle = `rgba(${MAT_COLOR[m.prof]}, ${glow})`; ctx.beginPath(); ctx.arc(n.x, n.y, 13, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = low ? 0.5 : 1; ctx.font = '14px Inter'; ctx.textAlign = 'center'; ctx.fillText(m.icon, n.x, n.y + 5); ctx.globalAlpha = 1;
+      // v0.27.12 a real sprite on a soft pool of light; dimmed and unlit when it's above your skill
+      if (!low) { Atmo.addLight(n.x, n.y - 6, 54, MAT_COLOR[m.prof], 0.5); ctx.fillStyle = `rgba(${MAT_COLOR[m.prof]}, ${glow * 0.38})`; ctx.beginPath(); ctx.ellipse(n.x, n.y + 6, 28, 13, 0, 0, Math.PI * 2); ctx.fill(); }
+      groundShadow('prop_node_' + n.mat, n.x, n.y + 10);
+      upright.push({ y: depthKey(n.y + 10), t: 5, o: () => { ctx.globalAlpha = low ? 0.5 : 1; if (!drawProp('prop_node_' + n.mat, n.x, n.y + 10)) { ctx.font = '14px Inter'; ctx.textAlign = 'center'; ctx.fillText(m.icon, n.x, n.y + 5); } ctx.globalAlpha = 1; } });
     }
   }
 
@@ -118,38 +132,28 @@ export function render() {
   for (const o of WORLD_OBJECTS) {
     if (o.map !== state.mapId || o.kind === 'waystone' || !onCam(o.x, o.y)) continue;
     const usable = objectUsable(o), used = state.objectsUsed[o.id];
+    const art = OBJ_ART[o.kind], gone = art && (o.kind === 'rubble' ? used || slideClear() : used && art[1]), key = art && !gone ? 'prop_qo_' + art[0] + (used ? '_used' : '') : null;
+    if (key) groundShadow(key, o.x, o.y + 4);
     const draw = () => {
-    if (o.kind === 'stake') { if (used) return; ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x - 2, o.y - 22, 4, 26); ctx.fillStyle = '#59e6ff'; ctx.fillRect(o.x - 4, o.y - 28, 8, 7); ctx.fillStyle = '#1fa6d4'; ctx.fillRect(o.x + 2, o.y - 20, 8, 5); }
-    else if (o.kind === 'crate') { ctx.fillStyle = used ? '#3b2a1a' : '#7d5232'; ctx.fillRect(o.x - 13, o.y - 16, 26, 20); ctx.fillStyle = '#4a3020'; ctx.fillRect(o.x - 13, o.y - 8, 26, 3); ctx.fillStyle = '#a3e635'; if (!used) ctx.fillRect(o.x - 3, o.y - 14, 6, 4); }
-    else if (o.kind === 'scrip') { ctx.fillStyle = used ? '#27272a' : '#52525b'; ctx.fillRect(o.x - 12, o.y - 14, 24, 17); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 12, o.y - 9, 24, 3); ctx.fillRect(o.x - 2, o.y - 12, 4, 6); }
-    else if (o.kind === 'spring') { ctx.fillStyle = 'rgba(163, 230, 53, 0.55)'; ctx.beginPath(); ctx.ellipse(o.x, o.y, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); }
-    else if (o.kind === 'rubble') { if (used || slideClear()) return; ctx.fillStyle = '#7d766a'; ctx.beginPath(); ctx.ellipse(o.x, o.y - 6, 22, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#9c9486'; ctx.beginPath(); ctx.ellipse(o.x - 5, o.y - 12, 10, 6, 0, 0, Math.PI * 2); ctx.fill(); }
-    else if (o.kind === 'meter') { if (!drawProp('prop_meterbox', o.x, o.y + 4)) { ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 10, o.y - 30, 20, 16); } if (used) { ctx.fillStyle = '#17111f'; ctx.fillRect(o.x - 8, o.y - 34, 16, 4); } }
-    else if (o.kind === 'crop') { if (used) return; ctx.fillStyle = '#7d7a5a'; ctx.fillRect(o.x - 2, o.y - 24, 4, 26); ctx.fillStyle = '#9be22e'; ctx.fillRect(o.x - 5, o.y - 30, 10, 8); }
-    else if (o.kind === 'manifest' || o.kind === 'cellcrate') {
-      ctx.fillStyle = used ? '#3b2a1a' : '#7d5232'; ctx.fillRect(o.x - 16, o.y - 22, 32, 26); ctx.fillStyle = '#4a3020'; ctx.fillRect(o.x - 16, o.y - 12, 32, 3);
-      ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 6, o.y - 20, 12, 7); ctx.fillStyle = '#59e6ff'; ctx.fillRect(o.x - 3, o.y - 18, 6, 2);
-      if (!used) { ctx.fillStyle = '#efe3b8'; ctx.fillRect(o.x + 6, o.y - 8, 8, 9); }
+    if (art) {
+      if (gone) return;
+      const img = AssetManager.get(key), w = img ? img.naturalWidth * 2 : 0, h = img ? img.naturalHeight * 2 : 24;
+      if (!used && (o.kind === 'core' || o.kind === 'house')) { ctx.fillStyle = `rgba(255, 190, 90, ${0.16 + Math.sin(state.time * 3 + o.x) * 0.08})`; ctx.beginPath(); ctx.arc(o.x, o.y - 16, 26, 0, Math.PI * 2); ctx.fill(); }
+      if (img && hides(o.x - w / 2, o.y + 4 - h, w, h, depthKey(o.y + 4))) ctx.globalAlpha = 0.45;
+      drawProp(key, o.x, o.y + 4); ctx.globalAlpha = 1;
+      if (o.kind === 'pump' && !used && Math.random() < 0.08) burst(o.x + 28, o.y, '#9fd6ea', 2, { speed: 70, life: 0.4 });
+      if (usable) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', o.x, o.y - h - 2 + Math.sin(state.time * 4 + o.x) * 3); }
+      return;
     }
-    else if (o.kind === 'sluice') { ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x - 14, o.y - 22, 28, 6); ctx.fillRect(o.x - 14, o.y - 22, 5, 26); ctx.fillRect(o.x + 9, o.y - 22, 5, 26); ctx.fillStyle = used ? 'rgba(155, 226, 46, 0.8)' : '#2a5a78'; ctx.fillRect(o.x - 9, o.y - 16, 18, 20); }
+    if (o.kind === 'spring') { ctx.fillStyle = 'rgba(163, 230, 53, 0.55)'; ctx.beginPath(); ctx.ellipse(o.x, o.y, 22, 10, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (o.kind === 'meter') { if (!drawProp('prop_meterbox', o.x, o.y + 4)) { ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 10, o.y - 30, 20, 16); } if (used) { ctx.fillStyle = '#17111f'; ctx.fillRect(o.x - 8, o.y - 34, 16, 4); } }
     else if (o.kind === 'drum') { if (used) { ctx.fillStyle = 'rgba(159, 214, 234, 0.6)'; ctx.fillRect(o.x - 12, o.y - 22, 24, 4); } }
     else if (o.kind === 'cart') { drawProp(used ? 'prop_orecart_empty' : 'prop_orecart', o.x, o.y + 4); if (used) { ctx.fillStyle = '#9a9384'; ctx.fillRect(o.x + 16, o.y - 2, 10, 5); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x + 22, o.y - 4, 4, 3); } }
     else if (o.kind === 'notice') drawProp('prop_noticepost', o.x, o.y + 4);
     else if (o.kind === 'desk') { drawProp('prop_tallydesk', o.x, o.y + 4); if (used) { const f = 0.6 + Math.sin(state.time * 9 + o.x) * 0.3; ctx.fillStyle = `rgba(255, 122, 42, ${f})`; ctx.fillRect(o.x - 12, o.y - 26, 10, 8); ctx.fillStyle = 'rgba(255, 192, 74, 0.8)'; ctx.fillRect(o.x - 9, o.y - 30, 4, 5); } }
-    else if (o.kind === 'contract') { ctx.fillStyle = used ? '#27272a' : '#3a3940'; ctx.fillRect(o.x - 12, o.y - 16, 24, 18); ctx.fillStyle = '#8a2a22'; ctx.fillRect(o.x - 12, o.y - 10, 24, 3); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 3, o.y - 13, 6, 6); }
     else if (o.kind === 'bunk' && used) { const f = (state.time * 0.8 + o.x) % 1; ctx.globalAlpha = 1 - f; drawSpriteOrFallback('npc_debtminer', o.x - 10 + f * 30, o.y + 8 + f * 30, 48, 48, 1, state.time * 3, () => {}); ctx.globalAlpha = 1; }
-    else if (o.kind === 'stack') { ctx.fillStyle = '#3a3940'; ctx.fillRect(o.x - 3, o.y - 26, 6, 26); ctx.fillStyle = used ? '#6a6e78' : '#c9a24a'; ctx.save(); ctx.translate(o.x, o.y - 24); ctx.rotate(used ? 1.2 : -0.5); ctx.fillRect(-2, -16, 4, 16); ctx.restore(); }
-    else if (o.kind === 'core') { if (!used) { const f = 0.55 + Math.sin(state.time * 3 + o.x) * 0.3; ctx.fillStyle = `rgba(255, 176, 59, ${f})`; ctx.beginPath(); ctx.arc(o.x, o.y - 8, 7, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffe08a'; ctx.fillRect(o.x - 2, o.y - 10, 4, 4); } }
     else if (o.kind === 'lift') drawProp('prop_lift', o.x, o.y + 6);
-    else if (o.kind === 'chain' && !used) { ctx.strokeStyle = '#8d929e'; ctx.lineWidth = 3; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(o.x - 12 + k * 8, o.y - 8, 5, 3, 0.6, 0, Math.PI * 2); ctx.stroke(); } ctx.fillStyle = '#8a2a22'; ctx.fillRect(o.x + 16, o.y - 14, 8, 10); }
     else if (o.kind === 'punt') { if (used) return; drawProp('prop_db_boat', o.x, o.y + 6); ctx.fillStyle = '#5a3822'; ctx.fillRect(o.x + 18, o.y - 10, 3, 14); }
-    else if (o.kind === 'hstake') { if (used) return; ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 2, o.y - 24, 4, 28); ctx.fillStyle = '#e8ecf2'; ctx.fillRect(o.x - 5, o.y - 30, 10, 7); ctx.fillStyle = '#3a5a9a'; ctx.fillRect(o.x - 5, o.y - 26, 10, 3); }
-    else if (o.kind === 'dredgelog') { ctx.fillStyle = '#3a3428'; ctx.fillRect(o.x - 10, o.y - 18, 4, 20); ctx.fillRect(o.x + 6, o.y - 18, 4, 20); ctx.fillStyle = used ? '#4a4438' : '#6a4a2c'; ctx.fillRect(o.x - 12, o.y - 22, 24, 6); ctx.fillStyle = used ? '#9a8e72' : '#efe3b8'; ctx.fillRect(o.x - 8, o.y - 26, 16, 5); }
-    else if (o.kind === 'pump') { ctx.fillStyle = '#24324a'; ctx.fillRect(o.x - 14, o.y - 28, 28, 30); ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 11, o.y - 25, 22, 22); ctx.fillStyle = '#5a5e68'; ctx.fillRect(o.x + 10, o.y - 12, 14, 6);
-      if (!used) { ctx.fillStyle = `rgba(89, 230, 255, ${0.6 + Math.sin(state.time * 6 + o.x) * 0.3})`; ctx.fillRect(o.x - 5, o.y - 20, 10, 10); if (Math.random() < 0.08) burst(o.x + 24, o.y - 8, '#9fd6ea', 2, { speed: 70, life: 0.4 }); } else { ctx.fillStyle = '#475569'; ctx.fillRect(o.x - 5, o.y - 20, 10, 10); } }
-    else if (o.kind === 'house' && !used) { const f = 0.5 + Math.sin(state.time * 3) * 0.3; ctx.fillStyle = `rgba(253, 230, 138, ${f * 0.5})`; ctx.beginPath(); ctx.arc(o.x, o.y - 8, 10, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#6a5a46'; ctx.fillRect(o.x - 8, o.y - 10, 16, 10); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 2, o.y - 7, 4, 3); }
-    else if (o.kind === 'weirbox' && !used) { ctx.fillStyle = '#6a6e70'; ctx.fillRect(o.x - 9, o.y - 12, 18, 12); ctx.fillStyle = '#8a8e90'; ctx.fillRect(o.x - 9, o.y - 12, 18, 3); ctx.fillStyle = '#c9a24a'; ctx.fillRect(o.x - 2, o.y - 8, 4, 3); }
-    else if (o.kind === 'relay') { ctx.fillStyle = '#24324a'; ctx.fillRect(o.x - 18, o.y - 34, 36, 36); ctx.fillStyle = '#3a4a63'; ctx.fillRect(o.x - 15, o.y - 31, 30, 30); ctx.fillStyle = used ? '#475569' : '#59e6ff'; ctx.fillRect(o.x - 6, o.y - 24, 12, 14); }
     if (usable) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', o.x, o.y - 34 + Math.sin(state.time * 4 + o.x) * 3); }
     };
     if (o.kind === 'spring') draw(); else upright.push({ y: objKey(o, upright), t: 5, o: draw });

@@ -13,7 +13,7 @@ import { snLiftOpen } from '../dungeons/dungeon-state.js';
 import { DB_ARCHIVE, DB_BUILDINGS, DB_CAMPFIRE, DB_HEARTH, DB_LAMPS, DB_WAYSHRINE, AQ_BUILDINGS, AQ_HEARTH, AQ_LAKE, AQ_LAMPS, AQ_POOLS, AQ_VAULT, AQ_WAYSHRINE, AR_BUILDINGS, AR_HEADFRAME, AR_LAMPS, AR_POOLS, AR_SCRAPS, AR_SHAFT, AR_SMELTERS, BH_HEARTH, BH_WAYSHRINE, HG_BUILDINGS, HG_LAMPS, HG_TRAIN, IH_BUILDINGS, IH_CHARTER, IH_LAMPS, IH_SHRINE, IH_WAYSHRINE, TV_BUILDINGS, TV_CAMPFIRE, TV_HEARTH, TV_LAMPS, TV_MILITIA, TV_POOLS, TV_PYLONS, TV_WAYSHRINE, WW_BUILDINGS, WW_CAMPFIRE, WW_DEN_MOUTH, WW_SLIDE, WW_WAYSHRINE, WW_WAYSTONES, ZSPOT, slideClear } from '../world/maps.js';
 import { WORLD_OBJECTS, waystoneDark } from '../data/quest-index.js';
 import { ZONE_RENDER } from '../world/movement.js';
-import { drawBuilding, drawProp, later, onCam, withProp } from './sprites.js';
+import { drawBuilding, drawFlame, drawProp, later, onCam, withProp } from './sprites.js';
 import { drawZoneGate } from './interiors.js';
 import { drawWayshrineObj } from './entities.js';
 import { AssetManager } from '../core/assets.js';
@@ -35,7 +35,7 @@ ZONE_RENDER.thornmere = () => {
   Atmo.addLight(TV_HEARTH.x, TV_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(TV_HEARTH.x, TV_HEARTH.y - 14);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(TV_HEARTH.x, TV_HEARTH.y, TV_HEARTH.r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = '#4a5166'; ctx.fillRect(TV_HEARTH.x - 12, TV_HEARTH.y - 2, 24, 12); ctx.fillStyle = '#6b7389'; ctx.fillRect(TV_HEARTH.x - 14, TV_HEARTH.y - 4, 28, 4);
-  ctx.font = '20px Inter'; ctx.fillText('🔥', TV_HEARTH.x, TV_HEARTH.y);
+  drawFlame(TV_HEARTH.x, TV_HEARTH.y); ctx.textAlign = 'center';
   ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('CROSSING HEARTH', TV_HEARTH.x, TV_HEARTH.y + 26);
   drawWayshrineObj(TV_WAYSHRINE.x, TV_WAYSHRINE.y, state.wayshrines.thornmere);
   // Brask's militia yard: rail fence, open on the west
@@ -50,7 +50,7 @@ ZONE_RENDER.thornmere = () => {
     const f2 = 0.8 + Math.sin(state.time * 9 + 1) * 0.2; Atmo.addLight(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 150, '255, 140, 60', 1, true); Atmo.addSmoke(TV_CAMPFIRE.x, TV_CAMPFIRE.y - 10);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.18 * f2})`; ctx.beginPath(); ctx.arc(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 34, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#6b6658'; for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; ctx.fillRect(TV_CAMPFIRE.x + Math.cos(an) * 12 - 3, TV_CAMPFIRE.y + Math.sin(an) * 6 - 2, 6, 4); }
-    ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', TV_CAMPFIRE.x, TV_CAMPFIRE.y + 4);
+    ctx.textAlign = 'center'; drawFlame(TV_CAMPFIRE.x, TV_CAMPFIRE.y + 5, true);
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('TAMAR CARAVAN CAMP', TV_CAMPFIRE.x + 1.4 * TILE, TV_CAMPFIRE.y - 3.4 * TILE);
   }
   { const ty = ZSPOT(ZD_TV, 'tobin'); if (onCam(ty.x, ty.y, 200)) { ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center'; ctx.fillText("TOBIN'S STONE YARD", ty.x, ty.y - 5.4 * TILE); } }
@@ -98,7 +98,7 @@ ZONE_RENDER.anvil_reaches = () => {
     Atmo.addLight(BH_HEARTH.x, BH_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(BH_HEARTH.x, BH_HEARTH.y - 14);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(BH_HEARTH.x, BH_HEARTH.y, BH_HEARTH.r, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#3a3940'; ctx.fillRect(BH_HEARTH.x - 14, BH_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#c9a24a'; ctx.fillRect(BH_HEARTH.x - 16, BH_HEARTH.y - 4, 32, 4);
-    ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', BH_HEARTH.x, BH_HEARTH.y);
+    ctx.textAlign = 'center'; drawFlame(BH_HEARTH.x, BH_HEARTH.y);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('BRASSHOLLOW HEARTH', BH_HEARTH.x, BH_HEARTH.y + 26);
     drawWayshrineObj(BH_WAYSHRINE.x, BH_WAYSHRINE.y, state.wayshrines.brasshollow);
     const av = ZSPOT(ZD_AR, 'anvil'); drawProp('prop_anvil', av.x, av.y);
@@ -149,7 +149,7 @@ ZONE_RENDER.ashen_quarry = () => {
     Atmo.addLight(AQ_HEARTH.x, AQ_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(AQ_HEARTH.x, AQ_HEARTH.y - 14);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(AQ_HEARTH.x, AQ_HEARTH.y, AQ_HEARTH.r, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#4a443c'; ctx.fillRect(AQ_HEARTH.x - 14, AQ_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(AQ_HEARTH.x - 16, AQ_HEARTH.y - 4, 32, 4);
-    ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', AQ_HEARTH.x, AQ_HEARTH.y);
+    ctx.textAlign = 'center'; drawFlame(AQ_HEARTH.x, AQ_HEARTH.y);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('ASHWATCH HEARTH', AQ_HEARTH.x, AQ_HEARTH.y + 26);
     drawWayshrineObj(AQ_WAYSHRINE.x, AQ_WAYSHRINE.y, state.wayshrines.ashwatch);
   }
@@ -169,6 +169,7 @@ ZONE_RENDER.drowned_basin = () => {
     Atmo.addLight(DB_CAMPFIRE.x, DB_CAMPFIRE.y, 170, '255, 150, 70', 1, true); Atmo.addSmoke(DB_CAMPFIRE.x, DB_CAMPFIRE.y - 12);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.2 * fl})`; ctx.beginPath(); ctx.arc(DB_CAMPFIRE.x, DB_CAMPFIRE.y, DB_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
     drawProp('prop_db_campfire', DB_CAMPFIRE.x, DB_CAMPFIRE.y + 10);
+    drawFlame(DB_CAMPFIRE.x, DB_CAMPFIRE.y + 2);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('REEDWATCH CAMPFIRE', DB_CAMPFIRE.x, DB_CAMPFIRE.y + 30);
   }
   // Lowmark: the hearth on the decking and the wayshrine
@@ -177,7 +178,7 @@ ZONE_RENDER.drowned_basin = () => {
     Atmo.addLight(DB_HEARTH.x, DB_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(DB_HEARTH.x, DB_HEARTH.y - 14);
     ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(DB_HEARTH.x, DB_HEARTH.y, DB_HEARTH.r, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#4a4a44'; ctx.fillRect(DB_HEARTH.x - 14, DB_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(DB_HEARTH.x - 16, DB_HEARTH.y - 4, 32, 4);
-    ctx.font = '20px Inter'; ctx.textAlign = 'center'; ctx.fillText('🔥', DB_HEARTH.x, DB_HEARTH.y);
+    ctx.textAlign = 'center'; drawFlame(DB_HEARTH.x, DB_HEARTH.y);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('LOWMARK HEARTH', DB_HEARTH.x, DB_HEARTH.y + 26);
     drawWayshrineObj(DB_WAYSHRINE.x, DB_WAYSHRINE.y, state.wayshrines.lowmark);
   }
@@ -219,7 +220,7 @@ ZONE_RENDER.whispering_woods = () => {
   ctx.fillStyle = 'rgba(251, 191, 36, 0.07)'; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 175, 0, Math.PI * 2); ctx.fill();
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2; Atmo.addLight(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(WW_CAMPFIRE.x, WW_CAMPFIRE.y - 10);
   ctx.fillStyle = `rgba(249, 115, 22, ${0.25 * fl})`; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, WW_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
-  ctx.textAlign = 'center'; ctx.font = '22px Inter'; ctx.fillText('🔥', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 7);
+  ctx.textAlign = 'center'; drawProp('prop_db_campfire', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 12); drawFlame(WW_CAMPFIRE.x, WW_CAMPFIRE.y + 4);
   ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText("RANGER'S REST CAMPFIRE", WW_CAMPFIRE.x, WW_CAMPFIRE.y + 26);
   drawWayshrineObj(WW_WAYSHRINE.x, WW_WAYSHRINE.y, state.wayshrines.rangers_rest);
   // Grimfang's Den: a mossy outcrop with the cave mouth at its foot
