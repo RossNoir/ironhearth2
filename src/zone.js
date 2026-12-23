@@ -66,9 +66,15 @@ function cornerInfo(z, qx, qy) {   // tile-corner point (qx, qy): which of its f
   return null;
 }
 function drawTile(g, e, img, tx, ty, px, py, T) {
-  if (img) { const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv;
-    g.drawImage(img, nv > 1 ? (hash(tx, ty) % nv) * fw : 0, 0, fw, img.naturalHeight, px, py, T, T); }
-  else { g.fillStyle = e.color || '#2a3a2a'; g.fillRect(px, py, T, T); }
+  if (img) {
+    if (img.naturalWidth === img.naturalHeight && img.naturalWidth >= 128) {
+      const cell = img.naturalWidth / 4;
+      g.drawImage(img, (tx & 3) * cell, (ty & 3) * cell, cell, cell, px, py, T, T);
+    } else {
+      const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv;
+      g.drawImage(img, nv > 1 ? (hash(tx, ty) % nv) * fw : 0, 0, fw, img.naturalHeight, px, py, T, T);
+    }
+  } else { g.fillStyle = e.color || '#2a3a2a'; g.fillRect(px, py, T, T); }
   if (e.tint) { g.fillStyle = e.tint; g.fillRect(px, py, T, T); }
 }
 
@@ -80,11 +86,8 @@ function buildChunk(z, cx, cy, getImg) {
   for (let ty = y0; ty < Math.min(y0 + CH, z.rows); ty++) for (let tx = x0; tx < Math.min(x0 + CH, z.cols); tx++) {
     const e = z.L[z.cells[ty * z.cols + tx]], px = (tx - x0) * T, py = (ty - y0) * T;
     const img = e.tile ? getImg(e.tile) : null;
-    if (img) {
-      const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv;
-      g.drawImage(img, nv > 1 ? (hash(tx, ty) % nv) * fw : 0, 0, fw, img.naturalHeight, px, py, T, T);
-    } else { if (e.tile) missing = true; g.fillStyle = e.color || '#2a3a2a'; g.fillRect(px, py, T, T); }
-    if (e.tint) { g.fillStyle = e.tint; g.fillRect(px, py, T, T); }
+    if (!img && e.tile) missing = true;
+    drawTile(g, e, img, tx, ty, px, py, T);
   }
   // round the odd corners off: paint the majority ground into the corner, outside a quarter circle
   const memo = new Map(), radii = new Map();
@@ -109,17 +112,23 @@ function buildChunk(z, cx, cy, getImg) {
       arcs.push([cx, cy, rx, ry, a0, a1, acw, ci]);
     }
   }
-  // edges: a soft dark lip where a road, water or cliff meets something else, so stair-stepped shapes read as one shape
+  // edges: a soft tapered gradient lip where a road, water or cliff meets something else, so transitions feel painterly
+  const edgeGrad = (x0, y0, x1, y1, col) => {
+    const gr = g.createLinearGradient(x0, y0, x1, y1);
+    gr.addColorStop(0, col);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    return gr;
+  };
+  const EW = 5;
   for (let ty = y0; ty < Math.min(y0 + CH, z.rows); ty++) for (let tx = x0; tx < Math.min(x0 + CH, z.cols); tx++) {
     const ci = z.cells[ty * z.cols + tx], e = z.L[ci]; if (!e.edge) continue;
     const px = (tx - x0) * T, py = (ty - y0) * T;
     const other = (dx, dy) => { const nx = tx + dx, ny = ty + dy; if (nx < 0 || ny < 0 || nx >= z.cols || ny >= z.rows) return false; return z.cells[ny * z.cols + nx] !== ci && !z.L[z.cells[ny * z.cols + nx]].edge; };
-    g.fillStyle = e.edge;
     const tr = (qx, qy, i) => { const r = radius(qx, qy); return r ? r[i] : 0; };   // a lip stops where its corner was rounded off
-    if (other(0, -1)) { const a = tr(tx, ty, 0), b = tr(tx + 1, ty, 0); if (T - a - b > 0) g.fillRect(px + a, py, T - a - b, 3); }
-    if (other(0, 1)) { const a = tr(tx, ty + 1, 0), b = tr(tx + 1, ty + 1, 0); if (T - a - b > 0) g.fillRect(px + a, py + T - 3, T - a - b, 3); }
-    if (other(-1, 0)) { const a = tr(tx, ty, 1), b = tr(tx, ty + 1, 1); if (T - a - b > 0) g.fillRect(px, py + a, 3, T - a - b); }
-    if (other(1, 0)) { const a = tr(tx + 1, ty, 1), b = tr(tx + 1, ty + 1, 1); if (T - a - b > 0) g.fillRect(px + T - 3, py + a, 3, T - a - b); }
+    if (other(0, -1)) { const a = tr(tx, ty, 0), b = tr(tx + 1, ty, 0); if (T - a - b > 0) { g.fillStyle = edgeGrad(px, py, px, py + EW, e.edge); g.fillRect(px + a, py, T - a - b, EW); } }
+    if (other(0, 1)) { const a = tr(tx, ty + 1, 0), b = tr(tx + 1, ty + 1, 0); if (T - a - b > 0) { g.fillStyle = edgeGrad(px, py + T, px, py + T - EW, e.edge); g.fillRect(px + a, py + T - EW, T - a - b, EW); } }
+    if (other(-1, 0)) { const a = tr(tx, ty, 1), b = tr(tx, ty + 1, 1); if (T - a - b > 0) { g.fillStyle = edgeGrad(px, py, px + EW, py, e.edge); g.fillRect(px, py + a, EW, T - a - b); } }
+    if (other(1, 0)) { const a = tr(tx + 1, ty, 1), b = tr(tx + 1, ty + 1, 1); if (T - a - b > 0) { g.fillStyle = edgeGrad(px + T, py, px + T - EW, py, e.edge); g.fillRect(px + T - EW, py + a, EW, T - a - b); } }
   }
   // v0.27.9 cliff shading: ground marked `shade` (an alpha) is blocked ground (reed walls, ruins, sluice, deep water). It casts a soft
   // shadow onto open ground beside it (longer below and to the right of it, as if lit from the top left) and darkens its own rim, so what

@@ -28,11 +28,19 @@ export function drawTiledArea(assetKey, x, y, w, h, fallbackColor, tileSize = 32
   const endX = Math.min(x + w, state.camera.x + canvas.width + tileSize);
   const endY = Math.min(y + h, state.camera.y + canvas.height + tileSize);
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv, fh = img.naturalHeight;
-  if (nv === 1) { for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) ctx.drawImage(img, tx, ty, tileSize, tileSize); }
-  else for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) {
-    const v = (((tx / tileSize) * 73856093) ^ ((ty / tileSize) * 19349663)) >>> 0;
-    ctx.drawImage(img, (v % nv) * fw, 0, fw, fh, tx, ty, tileSize, tileSize);
+  if (img.naturalWidth === img.naturalHeight && img.naturalWidth >= 128) {
+    const cell = img.naturalWidth / 4;
+    for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) {
+      const gx = (Math.floor(tx / tileSize) & 3), gy = (Math.floor(ty / tileSize) & 3);
+      ctx.drawImage(img, gx * cell, gy * cell, cell, cell, tx, ty, tileSize, tileSize);
+    }
+  } else {
+    const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv, fh = img.naturalHeight;
+    if (nv === 1) { for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) ctx.drawImage(img, tx, ty, tileSize, tileSize); }
+    else for (let tx = startX; tx < endX; tx += tileSize) for (let ty = startY; ty < endY; ty += tileSize) {
+      const v = (((tx / tileSize) * 73856093) ^ ((ty / tileSize) * 19349663)) >>> 0;
+      ctx.drawImage(img, (v % nv) * fw, 0, fw, fh, tx, ty, tileSize, tileSize);
+    }
   }
   ctx.restore(); return true;
 }
