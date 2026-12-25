@@ -144,7 +144,7 @@ function render() {
         ${fixing ? '<div class="t-note t-fixnote">Choose a race for this character. You can do this once; their quests, gear and level stay as they are.</div>' : ''}
         ${races}
         ${fixing ? '' : `<div class="t-classes">${cls}</div>`}
-        ${sw('skin', rd.skins, draft.look.skin, rd.skinLabel)}${sw('hair', rd.hairs, draft.look.hair, rd.hairLabel)}${acc}
+        ${sw('skin', rd.skins, draft.look.skin, rd.skinLabel)}${acc}
         ${fixing ? '' : `<button class="t-tut${draft.tutorial ? ' on' : ''}" data-nav data-act="tut">${draft.tutorial ? '☑' : '☐'} Start in Hearthgate (tutorial)<span>${draft.tutorial ? '10–15 min walkthrough of the basics' : 'Skip: start in Ironhearth (for alts)'}</span></button>`}
         <div class="t-actions">${nBtn(fixing ? 'roster' : 'back', 'Back', '', 't-sec')}${fixing ? nBtn('saverace', 'Save Race', 'data-default', 't-primary t-go') : nBtn('create', 'Begin Adventure', 'data-default', 't-primary t-go')}</div>
       </div></div>`;

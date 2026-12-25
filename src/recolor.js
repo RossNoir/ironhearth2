@@ -52,6 +52,77 @@ function buildMap(classId, look) {
   return map;
 }
 
+// v0.28 hi-res (48×48+) HSL-band recoloring: remaps skin/scales/finish and secondary outfit color cleanly on shaded 16-bit sprites
+const RACE_BASE_SKIN = {
+  human: '#d9a374', dwarf: '#d9a374', elf: '#f0d6c4', hajat: '#7fa85a', firstforged: '#c9a24a'
+};
+// Hue bands (degrees) for each class's secondary cloth/cloak/trim color
+const ACCENT_BAND = {
+  vanguard: [198, 255, 0.16, 0.72],
+  arcanist: [230, 305, 0.14, 0.72],
+  mender:   [145, 200, 0.16, 0.68],
+  ranger:   [75,  155, 0.15, 0.60],
+  con:      [255, 340, 0.13, 0.68]
+};
+function recolorHiRes(d, w, h, classId, look) {
+  const race = look.race || 'human';
+  const baseHex = RACE_BASE_SKIN[race] || RACE_BASE_SKIN.human;
+  const doSkin = !!(look.skin && look.skin.toLowerCase() !== baseHex);
+  const doAcc = look.accent != null;
+  if (!doSkin && !doAcc) return;
+  const [tH, tS, tL] = doSkin ? toHsl(rgb(look.skin)) : [0, 0, 0];
+  const [, bS, bL] = doSkin ? toHsl(rgb(baseHex)) : [0, 0, 1];
+  const band = doAcc ? ACCENT_BAND[classId] : null;
+  const accH = doAcc ? (((look.accent % 360) + 360) % 360) / 360 : 0;
+
+  for (let y = 0; y < h; y++) {
+    const fy = y / h;
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (d[i + 3] === 0) continue;
+      const [hh, s, l] = toHsl([d[i], d[i + 1], d[i + 2]]);
+      if (l < 0.15 || (l > 0.91 && s < 0.16)) continue;   // preserve dark outlines & specular white
+      const deg = hh * 360;
+
+      // 1. Secondary outfit color (cloak / robe / tunic / scarf)
+      let hitAcc = false;
+      if (band && deg >= band[0] && deg <= band[1] && s >= band[2] && l <= band[3]) {
+        // For Hajat Ranger (green scales + green cloak), limit cloak remap to lower body / darker cloak shadow so scales stay intact
+        if (!(race === 'hajat' && classId === 'ranger' && (fy < 0.34 || l > 0.44))) {
+          const ns = Math.min(0.80, Math.max(s * 1.05, 0.34));
+          const [nr, ng, nb] = fromHsl(accH, ns, l);
+          d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
+          hitAcc = true;
+        }
+      }
+      if (hitAcc || !doSkin) continue;
+
+      // 2. Skin / Scales / Metal Finish
+      let isSkin = false;
+      if (race === 'hajat') {
+        isSkin = deg >= 72 && deg <= 178 && s >= 0.18 && l >= 0.22 && l <= 0.82;
+      } else if (race === 'firstforged') {
+        isSkin = deg >= 20 && deg <= 56 && s >= 0.16 && l >= 0.22 && l <= 0.82;
+      } else {
+        // Human / Dwarf / Tech Elf flesh: warm peach/tan in head/face or lighter hand pixels (spares dark brown leather/wood)
+        isSkin = deg >= 10 && deg <= 44 && s >= 0.15 && s <= 0.78 && (
+          (fy < 0.44 && l >= 0.40 && l <= 0.90) ||
+          (fy >= 0.44 && l >= 0.56 && l <= 0.88 && s <= 0.62)
+        );
+      }
+      if (isSkin) {
+        const lRatio = Math.max(0.45, Math.min(1.45, tL / Math.max(0.25, bL)));
+        const nl = Math.max(0.18, Math.min(0.92, l * lRatio));
+        const ns = race === 'firstforged'
+          ? Math.max(0.03, Math.min(0.85, tS * (0.65 + 0.35 * (s / Math.max(0.15, bS)))))
+          : Math.max(0.08, Math.min(0.82, tS * 0.7 + s * 0.3));
+        const [nr, ng, nb] = fromHsl(tH, ns, nl);
+        d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
+      }
+    }
+  }
+}
+
 const cache = new WeakMap();
 /** Returns the original image when the look is default, else a recoloured canvas (same frame layout). */
 export function lookSprite(img, classId, look) {
@@ -63,11 +134,16 @@ export function lookSprite(img, classId, look) {
   out = document.createElement('canvas'); out.width = w; out.height = h;
   const c = out.getContext('2d'); c.drawImage(img, 0, 0);
   try {
-    const map = buildMap(classId, look), data = c.getImageData(0, 0, w, h), d = data.data;
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] === 0) continue;
-      const to = map.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
-      if (to) { d[i] = to[0]; d[i + 1] = to[1]; d[i + 2] = to[2]; }
+    const data = c.getImageData(0, 0, w, h), d = data.data;
+    if (h >= 40) {
+      recolorHiRes(d, w, h, classId, look);
+    } else {
+      const map = buildMap(classId, look);
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] === 0) continue;
+        const to = map.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);
+        if (to) { d[i] = to[0]; d[i + 1] = to[1]; d[i + 2] = to[2]; }
+      }
     }
     c.putImageData(data, 0, 0);
   } catch (_) { /* tainted canvas (file://) -> fall back to the plain sprite */ per.set(k, img); return img; }
