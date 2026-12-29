@@ -133,29 +133,64 @@ def split_n_connected(im, n, attach_props=False):
 
 
 def strip_outer_outline(frame, dark_thresh=105):
-    """Remove 1px dark exterior silhouette outline while preserving thin 1-2px staves, shafts, and bowstrings."""
+    """Remove 1px dark exterior silhouette outline ONLY where it borders a thick (>=3px) interior core,
+    preserving thin 1-2px staffs, bows, bowstrings, and weapon tips intact and connected."""
     out = frame.copy()
     w, h = out.size
     px = out.load()
+
     def is_op(x, y):
         return 0 <= x < w and 0 <= y < h and px[x, y][3] > 0
+
+    # Precompute which pixels are strictly interior (all 4 cardinal neighbors opaque)
+    interior = [[is_op(x, y) and is_op(x - 1, y) and is_op(x + 1, y) and is_op(x, y - 1) and is_op(x, y + 1)
+                 for x in range(w)] for y in range(h)]
+
     to_remove = []
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
-            if a == 0:
+            if a == 0 or interior[y][x]:
                 continue
-            L, R, U, D = is_op(x - 1, y), is_op(x + 1, y), is_op(x, y - 1), is_op(x, y + 1)
-            if L and R and U and D:
-                continue  # interior pixel
-            # Preserve thin 1px strokes (staves, shafts, bowstrings) where opposite sides are both transparent
-            if (not L and not R) or (not U and not D):
+            # Only strip if this exterior dark pixel touches at least one strictly-interior pixel
+            touches_core = any(0 <= nx < w and 0 <= ny < h and interior[ny][nx]
+                               for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))
+            if not touches_core:
                 continue
             lum = 0.299 * r + 0.587 * g + 0.114 * b
             if lum < dark_thresh:
                 to_remove.append((x, y))
     for x, y in to_remove:
         px[x, y] = (0, 0, 0, 0)
+    return out
+
+
+def remove_specks(frame, max_px=4):
+    """Remove isolated 8-connected components of <= max_px pixels (run before adding cast sparkles)."""
+    out = frame.copy()
+    w, h = out.size
+    px = out.load()
+    vis = [[False] * w for _ in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if not vis[y][x] and px[x, y][3] > 0:
+                comp = []
+                q = deque([(x, y)])
+                vis[y][x] = True
+                while q:
+                    cx, cy = q.popleft()
+                    comp.append((cx, cy))
+                    for dx in (-1, 0, 1):
+                        for dy in (-1, 0, 1):
+                            if dx == 0 and dy == 0:
+                                continue
+                            nx, ny = cx + dx, cy + dy
+                            if 0 <= nx < w and 0 <= ny < h and not vis[ny][nx] and px[nx, ny][3] > 0:
+                                vis[ny][nx] = True
+                                q.append((nx, ny))
+                if len(comp) <= max_px:
+                    for cx, cy in comp:
+                        px[cx, cy] = (0, 0, 0, 0)
     return out
 
 
