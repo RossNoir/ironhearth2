@@ -1,6 +1,7 @@
 // Project Ironhearth · ui/party.js: Portraits, the party window, inns and hiring.
 import { RACE_IDS, raceLook, heroKey } from '../races.js';
 import { ACCENTS, lookSprite } from '../recolor.js';
+import { drawFace } from '../render/sprites.js';
 import { TREES, treeOf } from '../talents.js';
 import * as Sfx from '../sfx.js';
 import * as Profile from '../profile.js';
@@ -26,8 +27,8 @@ export function paintPortraits(root) {
     const cls = cv.dataset.pcls, look = JSON.parse(cv.dataset.plook || 'null'), base = AssetManager.get(heroKey(cls, look)) || AssetManager.get('sprite_' + cls);
     const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.clearRect(0, 0, cv.width, cv.height);
     if (!base) { c.fillStyle = CLASS_DEFS[cls].color; c.fillRect(cv.width * 0.3, cv.height * 0.2, cv.width * 0.4, cv.height * 0.6); return; }
-    const img = look ? lookSprite(base, cls, look) : base, fh = img.naturalHeight || img.height, fw = fh;
-    c.drawImage(img, 0, 0, fw, fh, 0, 0, cv.width, cv.height);
+    const img = look ? lookSprite(base, cls, look) : base;
+    drawFace(c, img, cv.width, cv.height);
   });
 }
 

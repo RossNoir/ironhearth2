@@ -20,7 +20,7 @@ import { moveEntity } from '../world/movement.js';
 import { FORMATION } from '../combat/companions.js';
 import { partyAlive } from './dungeons.js';
 import { DUNGEON_DEFS } from './defs.js';
-import { drawSpriteOrFallback, lunge, startSwing } from '../render/sprites.js';
+import { drawSpriteOrFallback, headLift, lunge, startSwing } from '../render/sprites.js';
 import { refreshBagBadge } from '../ui/bag.js';
 
 // ---------------- v0.18 SHAFT NINE: the rescue, the lifts, the Paymaster's strongbox ----------------
@@ -121,6 +121,6 @@ export function snDrawables(list) {
   G.snMiners.forEach(m => list.push({ y: m.y, t: 5, o: () => {
     const [lx, ly] = lunge(m); if (m.leaving && m.leaveT < 1) ctx.globalAlpha = Math.max(0, m.leaveT);
     drawSpriteOrFallback(m.sprite, m.x + lx, m.y - 4 + ly + Math.sin(m.animPhase) * 1.5, 48, 48, m.facing, m.animPhase, () => {});
-    ctx.fillStyle = '#bbf7d0'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center'; ctx.fillText(m.name, m.x, m.y - 28); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#bbf7d0'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center'; ctx.fillText(m.name, m.x, m.y - 28 - headLift(m.sprite)); ctx.globalAlpha = 1;
   } }));
 }

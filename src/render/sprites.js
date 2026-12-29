@@ -83,6 +83,41 @@ export function drawHitFx() {
 // v0.23.4 hero sheets (scripts/art/gen_heroes.py): 10 frames: 0-1 idle, 2-5 walk, 6-7 attack (wind-up, strike), 8-9 cast
 export const HERO_FRAMES = 10;
 export const isHeroSheet = img => !!img && (img.naturalWidth || img.width) >= (img.naturalHeight || img.height) * (HERO_FRAMES - 0.5);
+// Hi-res characters: 64px frames (bosses up to 96) are drawn at their own size, one art pixel to one game pixel, standing where the
+// old 48px art stood. The dark outline and a little extra brightness are added here, once per sheet, so the art itself has neither.
+const HI_MIN = 64, HI_MAX = 96, OUTLINE = [20, 14, 26], BRIGHT = 1.15;
+const hiCache = new WeakMap();
+export function hiSheet(img) {   // { img, fw, fh, n, top } with a 1px border round every frame, or null for the older art
+  const iw = img && (img.naturalWidth || img.width), ih = img && (img.naturalHeight || img.height);
+  if (!ih || ih < HI_MIN || ih > HI_MAX) return null;
+  let h = hiCache.get(img); if (h) return h;
+  const n = Math.max(1, Math.round(iw / ih)), sw = Math.floor(iw / n), fw = sw + 2, fh = ih + 2, W = fw * n;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = fh;
+  const g = cv.getContext('2d'); for (let i = 0; i < n; i++) g.drawImage(img, i * sw, 0, sw, ih, i * fw + 1, 1, sw, ih);
+  let top = 4;
+  try {
+    const data = g.getImageData(0, 0, W, fh), d = data.data, solid = new Uint8Array(W * fh);
+    for (let i = 0; i < solid.length; i++) if (d[i * 4 + 3] > 0) { solid[i] = 1; for (let k = 0; k < 3; k++) d[i * 4 + k] = Math.min(255, d[i * 4 + k] * BRIGHT); }
+    for (let y = 0; y < fh; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, c = x % fw; if (solid[i]) continue;
+      if ((c > 0 && solid[i - 1]) || (c < fw - 1 && solid[i + 1]) || (y > 0 && solid[i - W]) || (y < fh - 1 && solid[i + W])) { d[i * 4] = OUTLINE[0]; d[i * 4 + 1] = OUTLINE[1]; d[i * 4 + 2] = OUTLINE[2]; d[i * 4 + 3] = 255; }
+    }
+    g.putImageData(data, 0, 0);
+    find: for (let y = 0; y < fh; y++) for (let x = 0; x < fw; x++) if (solid[y * W + x]) { top = y - 1; break find; }
+  } catch (_) { /* tainted canvas (file://): plain art, no outline */ }
+  h = { img: cv, fw, fh, n, top }; hiCache.set(img, h); return h;
+}
+// how far a character's head rises above where the old art's did (names, bars and markers move up by this)
+export function headLift(asset, size = 48) {
+  const h = hiSheet(typeof asset === 'string' ? AssetManager.get(asset) : asset);
+  return h ? Math.max(0, h.fh - 2 - h.top - (size - 3)) : 0;
+}
+// head-and-shoulders portrait for menus (the older art shows the whole figure)
+export function drawFace(c, img, w, h) {
+  const s = hiSheet(img);
+  if (s) { c.drawImage(s.img, Math.round((s.fw - 40) / 2), Math.max(0, s.top - 2), 40, 40, 0, 0, w, h); return; }
+  const fh = img.naturalHeight || img.height; c.drawImage(img, 0, 0, fh, fh, 0, 0, w, h);
+}
 export function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animPhase, fallbackFn, attacking = false, frame = null) {
   const img = typeof assetKey === 'string' ? AssetManager.get(assetKey) : assetKey;
   if (!img) { fallbackFn(); return; }
@@ -93,7 +128,9 @@ export function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animP
     : attacking && frames >= 3 ? 2 : frames >= 2 ? (Math.floor(animPhase) % 2) : 0;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   if (facing < 0) ctx.scale(-1, 1);
-  ctx.drawImage(img, frameIdx * frameW, 0, frameW, ih, -drawW / 2, -drawH / 2, drawW, drawH);
+  const hi = hiSheet(img);
+  if (hi) ctx.drawImage(hi.img, frameIdx * hi.fw, 0, hi.fw, hi.fh, -hi.fw / 2, drawH / 2 - hi.fh + 1, hi.fw, hi.fh);
+  else ctx.drawImage(img, frameIdx * frameW, 0, frameW, ih, -drawW / 2, -drawH / 2, drawW, drawH);
   ctx.restore();
 }
 
