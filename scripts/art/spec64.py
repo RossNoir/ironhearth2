@@ -133,23 +133,23 @@ def split_n_connected(im, n, attach_props=False):
 
 
 def strip_outer_outline(frame, dark_thresh=105):
-    """Remove 1px dark exterior silhouette outline so the game's runtime outline doesn't double up."""
+    """Remove 1px dark exterior silhouette outline while preserving thin 1-2px staves, shafts, and bowstrings."""
     out = frame.copy()
     w, h = out.size
     px = out.load()
+    def is_op(x, y):
+        return 0 <= x < w and 0 <= y < h and px[x, y][3] > 0
     to_remove = []
     for y in range(h):
         for x in range(w):
             r, g, b, a = px[x, y]
             if a == 0:
                 continue
-            # Check if on exterior silhouette (4-neighbor is transparent or edge)
-            on_edge = False
-            for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if nx < 0 or ny < 0 or nx >= w or ny >= h or px[nx, ny][3] == 0:
-                    on_edge = True
-                    break
-            if not on_edge:
+            L, R, U, D = is_op(x - 1, y), is_op(x + 1, y), is_op(x, y - 1), is_op(x, y + 1)
+            if L and R and U and D:
+                continue  # interior pixel
+            # Preserve thin 1px strokes (staves, shafts, bowstrings) where opposite sides are both transparent
+            if (not L and not R) or (not U and not D):
                 continue
             lum = 0.299 * r + 0.587 * g + 0.114 * b
             if lum < dark_thresh:
