@@ -66,9 +66,11 @@ function cornerInfo(z, qx, qy) {   // tile-corner point (qx, qy): which of its f
   return null;
 }
 function drawTile(g, e, img, tx, ty, px, py, T) {
-  if (img) { const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv;
-    g.drawImage(img, nv > 1 ? (hash(tx, ty) % nv) * fw : 0, 0, fw, img.naturalHeight, px, py, T, T); }
-  else { g.fillStyle = e.color || '#2a3a2a'; g.fillRect(px, py, T, T); }
+  if (img) {
+    const w = img.naturalWidth, h = img.naturalHeight;
+    if (w === h && w >= 64) { const m = w >> 4; g.drawImage(img, (tx % m) * 16, (ty % m) * 16, 16, 16, px, py, T, T); }   // 16-bit ground: one 64x64 picture covering 4x4 tiles
+    else { const nv = w >= h * 1.8 ? Math.round(w / h) : 1, fw = w / nv; g.drawImage(img, nv > 1 ? (hash(tx, ty) % nv) * fw : 0, 0, fw, h, px, py, T, T); }
+  } else { g.fillStyle = e.color || '#2a3a2a'; g.fillRect(px, py, T, T); }
   if (e.tint) { g.fillStyle = e.tint; g.fillRect(px, py, T, T); }
 }
 
@@ -80,11 +82,8 @@ function buildChunk(z, cx, cy, getImg) {
   for (let ty = y0; ty < Math.min(y0 + CH, z.rows); ty++) for (let tx = x0; tx < Math.min(x0 + CH, z.cols); tx++) {
     const e = z.L[z.cells[ty * z.cols + tx]], px = (tx - x0) * T, py = (ty - y0) * T;
     const img = e.tile ? getImg(e.tile) : null;
-    if (img) {
-      const nv = img.naturalWidth >= img.naturalHeight * 1.8 ? Math.round(img.naturalWidth / img.naturalHeight) : 1, fw = img.naturalWidth / nv;
-      g.drawImage(img, nv > 1 ? (hash(tx, ty) % nv) * fw : 0, 0, fw, img.naturalHeight, px, py, T, T);
-    } else { if (e.tile) missing = true; g.fillStyle = e.color || '#2a3a2a'; g.fillRect(px, py, T, T); }
-    if (e.tint) { g.fillStyle = e.tint; g.fillRect(px, py, T, T); }
+    if (e.tile && !img) missing = true;
+    drawTile(g, e, img, tx, ty, px, py, T);
   }
   // round the odd corners off: paint the majority ground into the corner, outside a quarter circle
   const memo = new Map(), radii = new Map();

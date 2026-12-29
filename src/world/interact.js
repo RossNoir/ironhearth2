@@ -1,4 +1,5 @@
 // Project Ironhearth · world/interact.js: Vendors, gathering, the interact prompt and stance.
+import { headLift } from '../render/sprites.js';
 import * as Sfx from '../sfx.js';
 import { G } from '../core/g.js';
 import { TILE } from '../core/canvas.js';
@@ -54,7 +55,7 @@ export function checkInteractables() {
     if (dist(p, npc) < 72) {
       const st = getNpcQuestStatus(npc.id);
       const verb = st.mode === 'turnIn' ? 'Turn In' : st.mode === 'talk' ? 'Talk' : npc.kind === 'board' ? 'Inspect' : npc.kind === 'trainer' ? 'Train' : npc.prof && st.mode !== 'offer' ? PROFS[npc.prof].name : 'Talk';
-      activeInteract = { type: 'npc', npc, x: npc.x, y: npc.y, text: `[E / A] ${verb}: ${npc.name}`, pill: `[E / A] ${verb}`, icon: st.mode === 'turnIn' ? '🏆' : '💬' };
+      activeInteract = { type: 'npc', npc, x: npc.x, y: npc.y - headLift(npc.assetKey), text: `[E / A] ${verb}: ${npc.name}`, pill: `[E / A] ${verb}`, icon: st.mode === 'turnIn' ? '🏆' : '💬' };
       break;
     }
   }
@@ -67,7 +68,7 @@ export function checkInteractables() {
 
   // 1b. Wayfarers: walk up and invite them
   for (const w of wfList()) {   // the closer of a wayfarer and an NPC wins the prompt
-    if (dist(p, w) < 60 && (!activeInteract || (activeInteract.type === 'npc' && dist(p, w) < dist(p, activeInteract.npc) - 8))) { activeInteract = { type: 'wayfarer', w, x: w.x, y: w.y, text: `[E / A] Invite: ${w.name} (Lv ${w.level} ${CLASS_DEFS[w.cls].name})`, pill: '[E / A] Invite', icon: '🤝' }; break; }
+    if (dist(p, w) < 60 && (!activeInteract || (activeInteract.type === 'npc' && dist(p, w) < dist(p, activeInteract.npc) - 8))) { activeInteract = { type: 'wayfarer', w, x: w.x, y: w.y - (w._lift || 0), text: `[E / A] Invite: ${w.name} (Lv ${w.level} ${CLASS_DEFS[w.cls].name})`, pill: '[E / A] Invite', icon: '🤝' }; break; }
   }
 
   // 2. Deepvein Shift Ledger (in Slagborn Hollow after Varek defeated)
@@ -148,7 +149,7 @@ export function checkInteractables() {
   if (!activeInteract && state.mapId === 'inn') {
     const inn = curInn();
     if (Math.hypot(p.x - INN_L.keeper.x * TILE, p.y - (INN_L.bar.y + 0.6) * TILE) < 84)
-      activeInteract = { type: 'keeper', x: INN_L.keeper.x * TILE, y: INN_L.keeper.y * TILE - 46, text: `[E / A] Talk to ${innBarkeep(inn)} (Hire Adventurers)`, pill: '[E / A] Hire', icon: '🍺' };
+      activeInteract = { type: 'keeper', x: INN_L.keeper.x * TILE, y: INN_L.keeper.y * TILE - 46 - headLift('npc_barkeep'), text: `[E / A] Talk to ${innBarkeep(inn)} (Hire Adventurers)`, pill: '[E / A] Hire', icon: '🍺' };
     else if (Math.hypot(p.x - INN_L.exit.x, p.y - INN_L.exit.y) < 46)
       activeInteract = { type: 'innexit', x: INN_L.exit.x, y: INN_L.exit.y - 24, text: `[E / A] Step outside to ${MAPS[inn.map].name}`, pill: '[E / A] Leave', icon: '🚪' };
   }

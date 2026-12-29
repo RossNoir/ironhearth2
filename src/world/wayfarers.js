@@ -237,7 +237,7 @@ export function checkWayfarerParty() {
 export function drawSayBubble(o) {
   if (!o.say || o.say.until < state.time) return;
   ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
-  const tw = ctx.measureText(o.say.text).width + 12, bx = o.x - tw / 2, by = o.y - 66;
+  const tw = ctx.measureText(o.say.text).width + 12, bx = o.x - tw / 2, by = o.y - 66 - (o._lift || 0);
   ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.fillRect(bx, by, tw, 17); ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 1; ctx.strokeRect(bx + 0.5, by + 0.5, tw - 1, 16);
   ctx.fillStyle = 'rgba(15, 23, 42, 0.92)'; ctx.beginPath(); ctx.moveTo(o.x - 4, by + 17); ctx.lineTo(o.x + 4, by + 17); ctx.lineTo(o.x, by + 22); ctx.fill();
   ctx.fillStyle = '#e2e8f0'; ctx.fillText(o.say.text, o.x, by + 12);
@@ -250,6 +250,6 @@ export function drawWayfarer(w) {
   } else drawPartyMember(w);
   ctx.fillStyle = '#5eead4'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center';
   ctx.fillText(`Wayfarer · Lv ${w.level}`, w.x, w.y + 28);
-  if (w.mode === 'fight' && w.hp < 0.999) { ctx.fillStyle = 'rgba(2, 6, 23, 0.8)'; ctx.fillRect(w.x - 15, w.y - 44, 30, 4); ctx.fillStyle = '#2dd4bf'; ctx.fillRect(w.x - 15, w.y - 44, 30 * w.hp, 4); }
+  if (w.mode === 'fight' && w.hp < 0.999) { ctx.fillStyle = 'rgba(2, 6, 23, 0.8)'; ctx.fillRect(w.x - 15, w.y - 44 - (w._lift || 0), 30, 4); ctx.fillStyle = '#2dd4bf'; ctx.fillRect(w.x - 15, w.y - 44 - (w._lift || 0), 30 * w.hp, 4); }
   drawSayBubble(w);
 }

@@ -52,6 +52,17 @@ function buildMap(classId, look) {
   return map;
 }
 
+// 16-bit sheets (src/data/art16.json) name their own colours: { skin, hair, cloth }, each main colour first, then its shades.
+// Skin and hair shades keep their brightness relative to the main colour; cloth only changes hue.
+function buildMap16(art, look) {
+  const map = new Map();
+  const shades = (list, to) => { if (!list || !list.length || !to) return; const a = rgb(list[0]), b = rgb(to);
+    list.forEach(hex => { const c = rgb(hex); map.set(key(c), b.map((v, i) => Math.max(0, Math.min(255, Math.round(v * c[i] / Math.max(1, a[i])))))); }); };
+  shades(art.skin, look.skin); shades(art.hair, look.hair);
+  if (look.accent != null) (art.cloth || []).forEach(hex => { const c = rgb(hex), [, s, l] = toHsl(c); map.set(key(c), fromHsl(look.accent / 360, Math.max(s, 0.35), l)); });
+  return map;
+}
+
 const cache = new WeakMap();
 /** Returns the original image when the look is default, else a recoloured canvas (same frame layout). */
 export function lookSprite(img, classId, look) {
@@ -60,10 +71,10 @@ export function lookSprite(img, classId, look) {
   const k = classId + '|' + (look.race || 'human') + '|' + look.skin + '|' + look.hair + '|' + look.accent;
   let out = per.get(k); if (out) return out;
   const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-  out = document.createElement('canvas'); out.width = w; out.height = h;
+  out = document.createElement('canvas'); out.width = w; out.height = h; if (img.art16) out.art16 = img.art16;
   const c = out.getContext('2d'); c.drawImage(img, 0, 0);
   try {
-    const map = buildMap(classId, look), data = c.getImageData(0, 0, w, h), d = data.data;
+    const map = img.art16 ? buildMap16(img.art16, look) : buildMap(classId, look), data = c.getImageData(0, 0, w, h), d = data.data;
     for (let i = 0; i < d.length; i += 4) {
       if (d[i + 3] === 0) continue;
       const to = map.get((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]);

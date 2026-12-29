@@ -8,7 +8,7 @@ import { CLASS_DEFS } from '../data/classes.js';
 import { getNpcQuestStatus } from '../quests/engine.js';
 import { burst } from './fx.js';
 import { wading } from '../world/movement.js';
-import { drawProp, drawSpriteOrFallback, isHeroSheet, lunge, swingP } from './sprites.js';
+import { drawProp, drawSpriteOrFallback, headLift, isHeroSheet, lunge, swingP } from './sprites.js';
 import { drawAuger } from './interiors.js';
 import { atmoUi } from './render.js';
 import { AssetManager } from '../core/assets.js';
@@ -44,7 +44,7 @@ export function drawQuestGiver(npc) {
 
   const st = getNpcQuestStatus(npc.id);
   if (st.marker) {
-    const my = npc.y - 36 + bob * 1.5;
+    const my = npc.y - 36 - headLift(npc.assetKey) + bob * 1.5;
     ctx.save(); ctx.font = '900 22px Inter, sans-serif'; ctx.textAlign = 'center';
     ctx.strokeStyle = '#020617'; ctx.lineWidth = 5; ctx.strokeText(st.marker, npc.x, my);
     ctx.fillStyle = st.color; ctx.fillText(st.marker, npc.x, my); ctx.restore();
@@ -83,21 +83,21 @@ export function drawPartyMember(m) {
   trackStride(m);
   const img = m.look ? lookSprite(AssetManager.get(heroKey(m.cls, m.look)) || AssetManager.get(`sprite_${m.cls}`), m.cls, m.look) : AssetManager.get(`sprite_${m.cls}`);
   const hero = isHeroSheet(img);   // the new sheets carry their own bounce; older 2-frame art still gets the code bob
-  const def = CLASS_DEFS[m.cls], isPlayer = m.id === state.controlledId, bob = hero ? 0 : Math.sin(m.animPhase * 1.5) * 2, wet = wading(m);
+  const def = CLASS_DEFS[m.cls], isPlayer = m.id === state.controlledId, bob = hero ? 0 : Math.sin(m.animPhase * 1.5) * 2, wet = wading(m), lift = m._lift = headLift(img);
   ctx.strokeStyle = isPlayer ? '#ffffff' : def.color; ctx.lineWidth = isPlayer ? 2.5 : 1.5;
   ctx.beginPath(); ctx.ellipse(m.x, wet ? m.y + 6 : m.y + 14, 16, wet ? 5 : 8, 0, 0, Math.PI * 2); ctx.stroke();   // wading: the ring sits on the water
   if (m.buffs.aegis > 0 || m.buffs.shield > 0) {
     const col = m.buffs.aegis > 0 ? '96, 165, 250' : '192, 132, 252', pulse = 0.5 + Math.sin(state.time * 5) * 0.15;
     ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = `rgba(${col}, ${0.12 * pulse + 0.05})`; ctx.beginPath(); ctx.arc(m.x, m.y - 4, 27, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = `rgba(${col}, ${0.55 + pulse * 0.3})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, m.y - 4, 27, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'; ctx.beginPath(); ctx.arc(m.x - 9, m.y - 15, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = `rgba(${col}, ${0.12 * pulse + 0.05})`; const by = m.y - 4 - lift / 2, br = 27 + lift * 0.5; ctx.beginPath(); ctx.arc(m.x, by, br, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(${col}, ${0.55 + pulse * 0.3})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(m.x, by, br, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'; ctx.beginPath(); ctx.arc(m.x - 9, by - br * 0.42, 4, 0, Math.PI * 2); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
   }
   const [lx, ly] = lunge(m), hid = (m.id === 'main' && state.stealth) || m.smokeT > 0;
   if (hid) {
     const pl = 0.5 + Math.sin(state.time * 4) * 0.2;
-    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(196, 181, 253, ${0.35 * pl})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y - 4, 18, 26, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(196, 181, 253, ${0.35 * pl})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y - 4 - lift / 2, 18 + lift * 0.25, 26 + lift / 2, 0, 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 0.38;
   }
   const body = () => drawSpriteOrFallback(img || `sprite_${m.cls}`, m.x + lx, m.y - 4 + bob + ly, 48, 48, m.facing, m.animPhase, () => {
@@ -109,9 +109,9 @@ export function drawPartyMember(m) {
   ctx.globalAlpha = 1;
   if (m.hold) { ctx.fillStyle = '#c4b5fd'; ctx.font = '700 9px Inter'; ctx.textAlign = 'center'; ctx.fillText('⏸ holding', m.x, m.y + 30); }
 
-  if (m.hp <= 0) { ctx.globalAlpha = 0.7; ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('💀', m.x, m.y - 30); ctx.globalAlpha = 1; }
+  if (m.hp <= 0) { ctx.globalAlpha = 0.7; ctx.font = '16px Inter'; ctx.textAlign = 'center'; ctx.fillText('💀', m.x, m.y - 30 - lift - (lift ? 12 : 0)); ctx.globalAlpha = 1; }
   ctx.fillStyle = isPlayer ? '#ffffff' : '#cbd5e1'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center';
-  ctx.fillText(m.name, m.x, m.y - 28);
+  ctx.fillText(m.name, m.x, m.y - 28 - lift);
 }
 
 export function drawEnemy(e) {
@@ -127,7 +127,7 @@ export function drawEnemy(e) {
     ctx.beginPath(); ctx.ellipse(e.x, e.y + radius * 0.65, radius + 8, radius * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
   }
   if (e.elite && e.alive) { ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(e.x, e.y + radius * 0.65, radius + 5, radius * 0.42, 0, 0, Math.PI * 2); ctx.stroke(); }   // v0.27.8 elite ring
-  const [elx, ely] = lunge(e);
+  const [elx, ely] = lunge(e), lift = headLift(e.spriteKey, drawSize);
   const body = () => drawSpriteOrFallback(e.spriteKey, e.x + elx, e.y - 2 + ely, drawSize, drawSize, e.facing, e.animPhase, () => {
     ctx.fillStyle = e.tier === 'boss' ? '#991b1b' : e.tier === 'rare' ? '#6b21a8' : e.kind === 'wolf' ? '#64748b' : e.kind === 'boar' ? '#78350f' : e.kind === 'surveyor' ? '#1d4ed8' : '#b91c1c';
     ctx.fillRect(e.x - radius, e.y - radius, radius * 2, radius * 1.8);
@@ -136,24 +136,24 @@ export function drawEnemy(e) {
   if (e.alive && wading(e)) inWater(e.x + elx, e.y - 2 + drawSize * 0.5 - drawSize * 0.3, radius, body); else body();
   if (e.slowTimer > 0 || e.burnTimer > 0) {
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 + Math.sin(state.time * 6) * 0.06;
-    ctx.fillStyle = e.slowTimer > 0 ? '#7dd3fc' : '#f97316'; ctx.beginPath(); ctx.ellipse(e.x, e.y - 2, drawSize * 0.36, drawSize * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = e.slowTimer > 0 ? '#7dd3fc' : '#f97316'; ctx.beginPath(); ctx.ellipse(e.x, e.y - 2 - lift / 2, drawSize * 0.36 + lift * 0.25, drawSize * 0.42 + lift / 2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (e.burnTimer > 0 && Math.random() < 0.3) burst(e.x + (Math.random() - 0.5) * 20, e.y - 10, '#fb923c', 1, { angle: -Math.PI / 2, spread: 0.6, speed: 40, life: 0.4 });
   }
-  atmoUi(() => enemyBars(e, radius));
+  atmoUi(() => enemyBars(e, radius, lift));
   if (e.dormant) ctx.globalAlpha = 1;
 }
-export function enemyBars(e, radius) {
-  const bw = radius * 2.4, dispColor = e.disposition === 'neutral' && !e.inCombat ? '#facc15' : '#ef4444';
-  ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw, 6);
-  ctx.fillStyle = dispColor; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw * Math.max(0, e.hp / e.maxHp), 6);
-  if (e.elite) { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.strokeRect(e.x - bw / 2 - 1, e.y - radius - 15, bw + 2, 8); }
-  if (e.ward > 0) { const w = Math.min(1, e.ward / (e.maxHp * 0.2)); ctx.fillStyle = 'rgba(224, 242, 254, 0.9)'; ctx.fillRect(e.x - bw / 2, e.y - radius - 14, bw * w, 3); }
+export function enemyBars(e, radius, lift = 0) {
+  const top = e.y - radius - lift, bw = radius * 2.4, dispColor = e.disposition === 'neutral' && !e.inCombat ? '#facc15' : '#ef4444';
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(e.x - bw / 2, top - 14, bw, 6);
+  ctx.fillStyle = dispColor; ctx.fillRect(e.x - bw / 2, top - 14, bw * Math.max(0, e.hp / e.maxHp), 6);
+  if (e.elite) { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.strokeRect(e.x - bw / 2 - 1, top - 15, bw + 2, 8); }
+  if (e.ward > 0) { const w = Math.min(1, e.ward / (e.maxHp * 0.2)); ctx.fillStyle = 'rgba(224, 242, 254, 0.9)'; ctx.fillRect(e.x - bw / 2, top - 14, bw * w, 3); }
   if (e.cast) {
     ctx.fillStyle = '#facc15'; ctx.font = '800 11px Inter'; ctx.textAlign = 'center';
-    ctx.fillText(`⚡ ${e.cast.name}`, e.x, e.y - radius - 20);
+    ctx.fillText(`⚡ ${e.cast.name}`, e.x, top - 20);
   }
-  if (e.dormant) { ctx.globalAlpha = 1; ctx.fillStyle = '#e2e8f0'; ctx.font = 'italic 700 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('watching', e.x, e.y - radius - 22); }
+  if (e.dormant) { ctx.globalAlpha = 1; ctx.fillStyle = '#e2e8f0'; ctx.font = 'italic 700 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('watching', e.x, top - 22); }
 }
 
 // Rounded-rect path that works on old Android WebViews (ctx.roundRect needs Chrome 99+)

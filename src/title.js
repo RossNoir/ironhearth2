@@ -2,6 +2,7 @@
 // Works with touch, mouse, keyboard and gamepad (D-pad/stick to move focus, A = select, B = back).
 import * as Profile from './profile.js';
 import { SKIN_TONES, HAIR_COLORS, ACCENTS, lookSprite } from './recolor.js';
+import { drawFace, sheet16 } from './render/sprites.js';
 import { RACE_IDS, RACE_DEFS, raceOf, heroKey } from './races.js';
 import * as Music from './music.js';
 
@@ -188,15 +189,15 @@ function drawPreview(frame) {
   const fh = img.naturalHeight || img.height, fw = fh, n = Math.round((img.naturalWidth || img.width) / fw);
   // v0.23.4: a 10-frame hero sheet walks in place (frames 2-5); older 2-frame art alternates slowly as before
   const fi = n >= 10 ? 2 + (frame % 4) : (Math.floor(frame / 2) % 2);
-  c.drawImage(img, fi * fw, 0, fw, fh, 0, 0, 144, 144);
+  if (sheet16(img)) c.drawImage(img, fi * fw, 0, fw, fh, 72 - fw * 2, 136 - fh * 4, fw * 4, fh * 4);   // 16-bit art: exact 4x, feet on the shadow
+  else c.drawImage(img, fi * fw, 0, fw, fh, 0, 0, 144, 144);
 }
 function paintFaces() {
   root.querySelectorAll('canvas.t-face').forEach(cv => {
     const meta = Profile.getChar(cv.dataset.cid); if (!meta) return;
     const img = spriteFor(meta.classId, meta.look), c = cv.getContext('2d'); c.imageSmoothingEnabled = false;
     if (!img) return;
-    const fh = img.naturalHeight || img.height, fw = fh;
-    c.drawImage(img, 0, 0, fw, fh, 0, 0, 48, 48);
+    drawFace(c, img, 48, 48);
   });
 }
 
