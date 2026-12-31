@@ -2,7 +2,8 @@
 // Works with touch, mouse, keyboard and gamepad (D-pad/stick to move focus, A = select, B = back).
 import * as Profile from './profile.js';
 import { SKIN_TONES, HAIR_COLORS, ACCENTS, lookSprite } from './recolor.js';
-import { drawFace, hiSheet } from './render/sprites.js';
+import { art16Of } from './core/assets.js';
+import { drawFace, hiSheet, sheet16 } from './render/sprites.js';
 import { RACE_IDS, RACE_DEFS, raceOf, heroKey } from './races.js';
 import * as Music from './music.js';
 
@@ -136,6 +137,7 @@ function render() {
     }).join('');
     const sw = (act, arr, cur, label) => `<div class="t-row"><span class="t-lbl">${label}</span>${arr.map(v => `<button class="t-sw${cur === v ? ' sel' : ''}" data-nav data-act="${act}" data-v="${v}" style="background:${v}" aria-label="${v}"></button>`).join('')}</div>`;
     const acc = `<div class="t-row"><span class="t-lbl">Outfit</span>${ACCENTS.map(a => `<button class="t-sw t-acc${draft.look.accent === a.hue ? ' sel' : ''}" data-nav data-act="accent" data-v="${a.hue}" style="background:${a.hue == null ? 'linear-gradient(135deg,#d98e1e,#4a3a96,#2f8f5a)' : `hsl(${a.hue},60%,50%)`}" title="${a.name}" aria-label="${a.name}"></button>`).join('')}</div>`;
+    const a16 = art16Of(heroKey(draft.classId, draft.look)), hairOn = !!(a16 && a16.hair);   // hair colour: only 16-bit sheets know which pixels are hair
     body = `<div class="t-panel t-create">
       <div class="t-cl">
         <canvas id="tPreview" width="144" height="144"></canvas>
@@ -145,7 +147,7 @@ function render() {
         ${fixing ? '<div class="t-note t-fixnote">Choose a race for this character. You can do this once; their quests, gear and level stay as they are.</div>' : ''}
         ${races}
         ${fixing ? '' : `<div class="t-classes">${cls}</div>`}
-        ${sw('skin', rd.skins, draft.look.skin, rd.skinLabel)}${acc}
+        ${sw('skin', rd.skins, draft.look.skin, rd.skinLabel)}${hairOn ? sw('hair', rd.hairs, draft.look.hair, rd.hairLabel) : ''}${acc}
         ${fixing ? '' : `<button class="t-tut${draft.tutorial ? ' on' : ''}" data-nav data-act="tut">${draft.tutorial ? '☑' : '☐'} Start in Hearthgate (tutorial)<span>${draft.tutorial ? '10–15 min walkthrough of the basics' : 'Skip: start in Ironhearth (for alts)'}</span></button>`}
         <div class="t-actions">${nBtn(fixing ? 'roster' : 'back', 'Back', '', 't-sec')}${fixing ? nBtn('saverace', 'Save Race', 'data-default', 't-primary t-go') : nBtn('create', 'Begin Adventure', 'data-default', 't-primary t-go')}</div>
       </div></div>`;
@@ -190,7 +192,8 @@ function drawPreview(frame) {
   // v0.23.4: a 10-frame hero sheet walks in place (frames 2-5); older 2-frame art alternates slowly as before
   const fi = n >= 10 ? 2 + (frame % 4) : (Math.floor(frame / 2) % 2);
   const hi = hiSheet(img);
-  if (hi) c.drawImage(hi.img, fi * hi.fw, 0, hi.fw, hi.fh, 72 - hi.fw, 136 - hi.fh * 2, hi.fw * 2, hi.fh * 2);   // exact 2x, feet on the shadow
+  if (sheet16(img)) c.drawImage(img, fi * fw, 0, fw, fh, 72 - fw * 2, 136 - fh * 4, fw * 4, fh * 4);   // 16-bit art: exact 4x
+  else if (hi) c.drawImage(hi.img, fi * hi.fw, 0, hi.fw, hi.fh, 72 - hi.fw, 136 - hi.fh * 2, hi.fw * 2, hi.fh * 2);   // exact 2x, feet on the shadow
   else c.drawImage(img, fi * fw, 0, fw, fh, 0, 0, 144, 144);
 }
 function paintFaces() {

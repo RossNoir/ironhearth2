@@ -1,4 +1,5 @@
 // Project Ironhearth · core/assets.js: ASSET_MANIFEST and AssetManager: loading art, custom uploads, the Art & Icons tab.
+import ART16 from '../data/art16.json';
 import { RACE_IDS, RACE_DEFS } from '../races.js';
 import { showToast } from './helpers.js';
 import { buildHotbar } from '../ui/hud.js';
@@ -492,6 +493,10 @@ RACE_IDS.filter(r => r !== 'human').forEach(r => ['vanguard', 'arcanist', 'mende
   key: `sprite_${c}_${r}`, category: 'sprites', label: `${RACE_DEFS[r].name} ${c[0].toUpperCase() + c.slice(1)}`,
   path: `./assets/sprites/${c === 'con' ? 'con_thief' : c}_${r}.png`, sizeHint: ['ranger', 'con'].includes(c) ? '72×24 (idle, walk, attack)' : '48×24' })));
 
+// 16-bit sheets by path under public/assets, with the colours the character creator may change (scripts/art/pixel16.py register)
+const mark16 = (img, item) => { const a = ART16[item.path.replace('./assets/', '')]; if (a) img.art16 = a; };
+// the 16-bit entry for an asset key (known before the picture has loaded), or null
+export const art16Of = key => { const m = ASSET_MANIFEST.find(a => a.key === key); return (m && ART16[m.path.replace('./assets/', '')]) || null; };
 export const AssetManager = {
   images: {}, status: {}, customData: {}, activeTab: 'tiles', pendingUploadKey: null, clearArmed: false,
   init() {
@@ -515,7 +520,7 @@ export const AssetManager = {
     }
     this.status[key] = 'fallback';
     const img = new Image();
-    img.onload = () => { if (img.naturalWidth > 0) { this.images[key] = img; this.status[key] = 'file'; if (item.category === 'icons') buildHotbar(); if (this.onLoad) this.onLoad(item.category); } };
+    img.onload = () => { if (img.naturalWidth > 0) { mark16(img, item); this.images[key] = img; this.status[key] = 'file'; if (item.category === 'icons') buildHotbar(); if (this.onLoad) this.onLoad(item.category); } };
     img.onerror = () => { delete this.images[key]; this.status[key] = 'fallback'; };
     img.src = item.path;
   },

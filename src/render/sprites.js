@@ -83,13 +83,29 @@ export function drawHitFx() {
 // v0.23.4 hero sheets (scripts/art/gen_heroes.py): 10 frames: 0-1 idle, 2-5 walk, 6-7 attack (wind-up, strike), 8-9 cast
 export const HERO_FRAMES = 10;
 export const isHeroSheet = img => !!img && (img.naturalWidth || img.width) >= (img.naturalHeight || img.height) * (HERO_FRAMES - 0.5);
+// 16-bit art (docs/art/STYLE16.md): sheets listed in src/data/art16.json have 32px frames (rares 40, bosses 48), carry their own outline,
+// and are drawn at exactly 2x with the feet where the old art's were. AssetManager marks them (img.art16); everything else is older art.
+const infoCache = new WeakMap();
+export function sheet16(img) {   // { fw, fh, n, top } in art pixels, or null for the older art. top = empty rows above the head in frame 0
+  if (!img || !img.art16) return null;
+  let s = infoCache.get(img); if (s) return s;
+  const iw = img.naturalWidth || img.width, fh = img.naturalHeight || img.height, n = Math.max(1, Math.round(iw / fh)), fw = Math.floor(iw / n);
+  let top = 4;
+  try {
+    const cv = document.createElement('canvas'); cv.width = fw; cv.height = fh;
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0, fw, fh, 0, 0, fw, fh);
+    const d = g.getImageData(0, 0, fw, fh).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) { top = Math.floor((i >> 2) / fw); break; }
+  } catch (_) { /* tainted canvas (file://) */ }
+  s = { fw, fh, n, top }; infoCache.set(img, s); return s;
+}
 // Hi-res characters: 64px frames (bosses up to 96) are drawn at their own size, one art pixel to one game pixel, standing where the
 // old 48px art stood. The dark outline and a little extra brightness are added here, once per sheet, so the art itself has neither.
 const HI_MIN = 64, HI_MAX = 96, OUTLINE = [20, 14, 26], BRIGHT = 1.15;
 const hiCache = new WeakMap();
 export function hiSheet(img) {   // { img, fw, fh, n, top } with a 1px border round every frame, or null for the older art
   const iw = img && (img.naturalWidth || img.width), ih = img && (img.naturalHeight || img.height);
-  if (!ih || ih < HI_MIN || ih > HI_MAX) return null;
+  if (!ih || ih < HI_MIN || ih > HI_MAX || img.art16) return null;
   let h = hiCache.get(img); if (h) return h;
   const n = Math.max(1, Math.round(iw / ih)), sw = Math.floor(iw / n), fw = sw + 2, fh = ih + 2, W = fw * n;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = fh;
@@ -109,12 +125,14 @@ export function hiSheet(img) {   // { img, fw, fh, n, top } with a 1px border ro
 }
 // how far a character's head rises above where the old art's did (names, bars and markers move up by this)
 export function headLift(asset, size = 48) {
-  const h = hiSheet(typeof asset === 'string' ? AssetManager.get(asset) : asset);
+  const img = typeof asset === 'string' ? AssetManager.get(asset) : asset, s = sheet16(img), h = s ? null : hiSheet(img);
+  if (s) return Math.max(0, (s.fh - s.top) * 2 - (size - 3));
   return h ? Math.max(0, h.fh - 2 - h.top - (size - 3)) : 0;
 }
 // head-and-shoulders portrait for menus (the older art shows the whole figure)
 export function drawFace(c, img, w, h) {
-  const s = hiSheet(img);
+  const a = sheet16(img), s = a ? null : hiSheet(img);
+  if (a) { c.drawImage(img, Math.round((a.fw - 20) / 2), Math.max(0, a.top - 1), 20, 20, 0, 0, w, h); return; }
   if (s) { c.drawImage(s.img, Math.round((s.fw - 40) / 2), Math.max(0, s.top - 2), 40, 40, 0, 0, w, h); return; }
   const fh = img.naturalHeight || img.height; c.drawImage(img, 0, 0, fh, fh, 0, 0, w, h);
 }
@@ -128,8 +146,9 @@ export function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animP
     : attacking && frames >= 3 ? 2 : frames >= 2 ? (Math.floor(animPhase) % 2) : 0;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   if (facing < 0) ctx.scale(-1, 1);
-  const hi = hiSheet(img);
-  if (hi) ctx.drawImage(hi.img, frameIdx * hi.fw, 0, hi.fw, hi.fh, -hi.fw / 2, drawH / 2 - hi.fh + 1, hi.fw, hi.fh);
+  const s = sheet16(img), hi = s ? null : hiSheet(img);
+  if (s) ctx.drawImage(img, frameIdx * s.fw, 0, s.fw, s.fh, -s.fw, Math.round(drawH / 2) - s.fh * 2, s.fw * 2, s.fh * 2);
+  else if (hi) ctx.drawImage(hi.img, frameIdx * hi.fw, 0, hi.fw, hi.fh, -hi.fw / 2, drawH / 2 - hi.fh + 1, hi.fw, hi.fh);
   else ctx.drawImage(img, frameIdx * frameW, 0, frameW, ih, -drawW / 2, -drawH / 2, drawW, drawH);
   ctx.restore();
 }

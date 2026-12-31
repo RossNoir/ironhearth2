@@ -47,6 +47,7 @@ Each file starts with a one-line comment saying what it holds. The game is ES mo
 
 ## Art pipeline
 - Pixel art is authored at 1x and drawn at an exact 2x (tiles 16px -> 32, characters 24px -> 48). Keep that ratio.
+- **This branch takes two kinds of new art, side by side.** 64px sheets (`spec64.py`) draw 1:1 through `hiSheet()`, which adds their outline. 16-bit art follows `docs/art/STYLE16.md`: 32px frames (rares 40, bosses 48), at most 16 colours, own outline, made and tested with `scripts/art/pixel16.py` (convert, check, preview, register). `src/data/art16.json` lists them with their recolourable skin/hair/cloth colours; `AssetManager` marks those images `img.art16`, `sheet16()` in render/sprites.js draws them at exactly 2x with the feet where the old art's were, `headLift()` moves names, bars and prompts up, `buildMap16` in recolor.js recolours them. Unlisted sheets draw as 64px art or old art, by height. The creator shows hair colours only for listed sheets (`art16Of`). A square tile PNG of 64px or more covers 4x4 tiles. Do not run gen_heroes / gen_gatewall / gen_races / gen_classes: they overwrite the new hero sheets.
 - `python3 scripts/art/gen_gatewall.py` regenerates Gatewall art into public/assets (tiles/sprites/npcs/props). Drop-in PNGs override via Bag > Assets.
 - Tile PNGs may be variant strips (64x16 = 4 variants); sprites are 2-frame sheets (48x24). Buildings/props use `drawProp()`.
 - World style rule: tech tier by zone. Small towns = timber/slate/brass/hand-lit; big cities = more futuristic. Gatewall is tier 1.

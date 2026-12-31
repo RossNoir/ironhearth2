@@ -67,7 +67,7 @@ function cornerInfo(z, qx, qy) {   // tile-corner point (qx, qy): which of its f
 }
 function drawTile(g, e, img, tx, ty, px, py, T) {
   if (img) {
-    if (img.naturalWidth === img.naturalHeight && img.naturalWidth >= 128) {
+    if (img.naturalWidth === img.naturalHeight && img.naturalWidth >= 64) {   // one picture covering 4x4 tiles: 128px, or 64px for 16-bit art
       const cell = img.naturalWidth / 4;
       g.drawImage(img, (tx & 3) * cell, (ty & 3) * cell, cell, cell, px, py, T, T);
     } else {
