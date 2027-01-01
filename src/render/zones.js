@@ -33,7 +33,7 @@ ZONE_RENDER.thornmere = () => {
   // the Crossing hearth (heals like Ranger's Rest campfire)
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
   Atmo.addLight(TV_HEARTH.x, TV_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(TV_HEARTH.x, TV_HEARTH.y - 14);
-  ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(TV_HEARTH.x, TV_HEARTH.y, TV_HEARTH.r, 0, Math.PI * 2); ctx.fill();
+  Atmo.groundGlow(ctx, TV_HEARTH.x, TV_HEARTH.y + 6, TV_HEARTH.r * 1.35, '255, 132, 48', 0.62, true, state.time);
   ctx.fillStyle = '#4a5166'; ctx.fillRect(TV_HEARTH.x - 12, TV_HEARTH.y - 2, 24, 12); ctx.fillStyle = '#6b7389'; ctx.fillRect(TV_HEARTH.x - 14, TV_HEARTH.y - 4, 28, 4);
   drawFlame(TV_HEARTH.x, TV_HEARTH.y); ctx.textAlign = 'center';
   ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('CROSSING HEARTH', TV_HEARTH.x, TV_HEARTH.y + 26);
@@ -48,7 +48,7 @@ ZONE_RENDER.thornmere = () => {
   }
   if (onCam(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 120)) {
     const f2 = 0.8 + Math.sin(state.time * 9 + 1) * 0.2; Atmo.addLight(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 150, '255, 140, 60', 1, true); Atmo.addSmoke(TV_CAMPFIRE.x, TV_CAMPFIRE.y - 10);
-    ctx.fillStyle = `rgba(249, 115, 22, ${0.18 * f2})`; ctx.beginPath(); ctx.arc(TV_CAMPFIRE.x, TV_CAMPFIRE.y, 34, 0, Math.PI * 2); ctx.fill();
+    Atmo.groundGlow(ctx, TV_CAMPFIRE.x, TV_CAMPFIRE.y + 6, 34 * 1.35, '255, 132, 48', 0.62, true, state.time);
     ctx.fillStyle = '#6b6658'; for (let i = 0; i < 7; i++) { const an = i / 7 * Math.PI * 2; ctx.fillRect(TV_CAMPFIRE.x + Math.cos(an) * 12 - 3, TV_CAMPFIRE.y + Math.sin(an) * 6 - 2, 6, 4); }
     ctx.textAlign = 'center'; drawFlame(TV_CAMPFIRE.x, TV_CAMPFIRE.y + 5, true);
     ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.fillText('TAMAR CARAVAN CAMP', TV_CAMPFIRE.x + 1.4 * TILE, TV_CAMPFIRE.y - 3.4 * TILE);
@@ -96,7 +96,7 @@ ZONE_RENDER.anvil_reaches = () => {
   if (onCam(BH_HEARTH.x, BH_HEARTH.y, 260)) {
     const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
     Atmo.addLight(BH_HEARTH.x, BH_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(BH_HEARTH.x, BH_HEARTH.y - 14);
-    ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(BH_HEARTH.x, BH_HEARTH.y, BH_HEARTH.r, 0, Math.PI * 2); ctx.fill();
+    Atmo.groundGlow(ctx, BH_HEARTH.x, BH_HEARTH.y + 6, BH_HEARTH.r * 1.35, '255, 132, 48', 0.62, true, state.time);
     ctx.fillStyle = '#3a3940'; ctx.fillRect(BH_HEARTH.x - 14, BH_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#c9a24a'; ctx.fillRect(BH_HEARTH.x - 16, BH_HEARTH.y - 4, 32, 4);
     ctx.textAlign = 'center'; drawFlame(BH_HEARTH.x, BH_HEARTH.y);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('BRASSHOLLOW HEARTH', BH_HEARTH.x, BH_HEARTH.y + 26);
@@ -147,7 +147,7 @@ ZONE_RENDER.ashen_quarry = () => {
   if (onCam(AQ_HEARTH.x, AQ_HEARTH.y, 260)) {
     const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
     Atmo.addLight(AQ_HEARTH.x, AQ_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(AQ_HEARTH.x, AQ_HEARTH.y - 14);
-    ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(AQ_HEARTH.x, AQ_HEARTH.y, AQ_HEARTH.r, 0, Math.PI * 2); ctx.fill();
+    Atmo.groundGlow(ctx, AQ_HEARTH.x, AQ_HEARTH.y + 6, AQ_HEARTH.r * 1.35, '255, 132, 48', 0.62, true, state.time);
     ctx.fillStyle = '#4a443c'; ctx.fillRect(AQ_HEARTH.x - 14, AQ_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(AQ_HEARTH.x - 16, AQ_HEARTH.y - 4, 32, 4);
     ctx.textAlign = 'center'; drawFlame(AQ_HEARTH.x, AQ_HEARTH.y);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('ASHWATCH HEARTH', AQ_HEARTH.x, AQ_HEARTH.y + 26);
@@ -167,7 +167,7 @@ ZONE_RENDER.drowned_basin = () => {
   if (onCam(DB_CAMPFIRE.x, DB_CAMPFIRE.y, 240)) {
     const fl = 0.8 + Math.sin(state.time * 9) * 0.2;
     Atmo.addLight(DB_CAMPFIRE.x, DB_CAMPFIRE.y, 170, '255, 150, 70', 1, true); Atmo.addSmoke(DB_CAMPFIRE.x, DB_CAMPFIRE.y - 12);
-    ctx.fillStyle = `rgba(249, 115, 22, ${0.2 * fl})`; ctx.beginPath(); ctx.arc(DB_CAMPFIRE.x, DB_CAMPFIRE.y, DB_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
+    Atmo.groundGlow(ctx, DB_CAMPFIRE.x, DB_CAMPFIRE.y + 6, DB_CAMPFIRE.r * 1.35, '255, 132, 48', 0.62, true, state.time);
     drawProp('prop_db_campfire', DB_CAMPFIRE.x, DB_CAMPFIRE.y + 10);
     drawFlame(DB_CAMPFIRE.x, DB_CAMPFIRE.y + 2);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.textAlign = 'center'; ctx.fillText('REEDWATCH CAMPFIRE', DB_CAMPFIRE.x, DB_CAMPFIRE.y + 30);
@@ -176,7 +176,7 @@ ZONE_RENDER.drowned_basin = () => {
   if (onCam(DB_HEARTH.x, DB_HEARTH.y, 260)) {
     const fl = 0.8 + Math.sin(state.time * 8) * 0.2;
     Atmo.addLight(DB_HEARTH.x, DB_HEARTH.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(DB_HEARTH.x, DB_HEARTH.y - 14);
-    ctx.fillStyle = `rgba(249, 115, 22, ${0.22 * fl})`; ctx.beginPath(); ctx.arc(DB_HEARTH.x, DB_HEARTH.y, DB_HEARTH.r, 0, Math.PI * 2); ctx.fill();
+    Atmo.groundGlow(ctx, DB_HEARTH.x, DB_HEARTH.y + 6, DB_HEARTH.r * 1.35, '255, 132, 48', 0.62, true, state.time);
     ctx.fillStyle = '#4a4a44'; ctx.fillRect(DB_HEARTH.x - 14, DB_HEARTH.y - 2, 28, 12); ctx.fillStyle = '#d9622a'; ctx.fillRect(DB_HEARTH.x - 16, DB_HEARTH.y - 4, 32, 4);
     ctx.textAlign = 'center'; drawFlame(DB_HEARTH.x, DB_HEARTH.y);
     ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText('LOWMARK HEARTH', DB_HEARTH.x, DB_HEARTH.y + 26);
@@ -195,7 +195,7 @@ export function renderZoneCommon(zd, blds, lamps, thick) {
   blds.forEach(drawBuilding);
   lamps.forEach(l => {
     if (!onCam(l.x, l.y)) return;
-    if (drawProp('prop_lamp', l.x, l.y + 4)) withProp(() => { ctx.fillStyle = `rgba(255, 190, 90, ${0.10 + Math.sin(state.time * 2 + l.x) * 0.02})`; ctx.beginPath(); ctx.arc(l.x, l.y - 26, 40, 0, Math.PI * 2); ctx.fill(); });
+    if (drawProp('prop_lamp', l.x, l.y + 4)) withProp(() => { Atmo.groundGlow(ctx, l.x, l.y - 24, 46, '255, 190, 90', 0.3 + Math.sin(state.time * 2 + l.x) * 0.05); });
   });
   ctx.fillStyle = '#fde68a'; ctx.font = '800 10px Inter'; ctx.textAlign = 'center';
   (zd.labels_world || []).forEach(([t, x, y]) => ctx.fillText(t, x * TILE, y * TILE));
@@ -204,7 +204,7 @@ ZONE_RENDER.ironhearth = () => {
   renderZoneCommon(ZD_IH, IH_BUILDINGS, IH_LAMPS, 2);
   // Healing Shrine
   const pulse = 0.7 + Math.sin(state.time * 3) * 0.25;
-  ctx.fillStyle = `rgba(52, 211, 153, ${0.18 * pulse})`; ctx.beginPath(); ctx.arc(IH_SHRINE.x, IH_SHRINE.y, IH_SHRINE.r, 0, Math.PI * 2); ctx.fill();
+  Atmo.groundGlow(ctx, IH_SHRINE.x, IH_SHRINE.y + 6, IH_SHRINE.r * 1.35, '52, 211, 153', 0.5 * pulse);
   ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = '#6ee7b7'; ctx.font = '700 11px Inter'; ctx.textAlign = 'center';
   if (drawProp('prop_healshrine', IH_SHRINE.x, IH_SHRINE.y + 22)) ctx.fillText('HEALING SHRINE', IH_SHRINE.x, IH_SHRINE.y + 40);
@@ -217,9 +217,8 @@ ZONE_RENDER.ironhearth = () => {
 ZONE_RENDER.whispering_woods = () => {
   renderZoneCommon(ZD_WW, WW_BUILDINGS, [], 0);
   // Ranger's Rest
-  ctx.fillStyle = 'rgba(251, 191, 36, 0.07)'; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 175, 0, Math.PI * 2); ctx.fill();
   const fl = 0.8 + Math.sin(state.time * 8) * 0.2; Atmo.addLight(WW_CAMPFIRE.x, WW_CAMPFIRE.y, 190, '255, 150, 70', 1, true); Atmo.addSmoke(WW_CAMPFIRE.x, WW_CAMPFIRE.y - 10);
-  ctx.fillStyle = `rgba(249, 115, 22, ${0.25 * fl})`; ctx.beginPath(); ctx.arc(WW_CAMPFIRE.x, WW_CAMPFIRE.y, WW_CAMPFIRE.r, 0, Math.PI * 2); ctx.fill();
+  Atmo.groundGlow(ctx, WW_CAMPFIRE.x, WW_CAMPFIRE.y + 6, WW_CAMPFIRE.r * 1.35, '255, 132, 48', 0.62, true, state.time);
   ctx.textAlign = 'center'; drawProp('prop_db_campfire', WW_CAMPFIRE.x, WW_CAMPFIRE.y + 12); drawFlame(WW_CAMPFIRE.x, WW_CAMPFIRE.y + 4);
   ctx.fillStyle = '#fde68a'; ctx.font = '700 10px Inter'; ctx.fillText("RANGER'S REST CAMPFIRE", WW_CAMPFIRE.x, WW_CAMPFIRE.y + 26);
   drawWayshrineObj(WW_WAYSHRINE.x, WW_WAYSHRINE.y, state.wayshrines.rangers_rest);
@@ -240,7 +239,7 @@ ZONE_RENDER.whispering_woods = () => {
       if (state.quests.active.q_waystones) { ctx.font = '900 14px Inter'; ctx.textAlign = 'center'; ctx.fillStyle = '#fde047'; ctx.fillText('✦', ws.x, ws.y - 32 + Math.sin(state.time * 4 + ws.x) * 3); }
       return;
     }
-    Atmo.addLight(ws.x, ws.y - 10, 70, '251, 191, 36', 0.6); ctx.fillStyle = 'rgba(251, 191, 36, 0.18)'; ctx.beginPath(); ctx.arc(ws.x, ws.y, 22, 0, Math.PI * 2); ctx.fill();
+    Atmo.addLight(ws.x, ws.y - 10, 70, '251, 191, 36', 0.6); Atmo.groundGlow(ctx, ws.x, ws.y + 2, 38, '251, 191, 36', 0.5, true, state.time);
     if (!drawProp('prop_waystone', ws.x, ws.y + 8)) { ctx.fillStyle = '#64748b'; ctx.fillRect(ws.x - 5, ws.y - 12, 10, 16); ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(ws.x, ws.y - 12, 4, 0, Math.PI * 2); ctx.fill(); }
   });
   if (onCam(WW_SLIDE.x, WW_SLIDE.y, 200)) {

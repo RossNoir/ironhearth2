@@ -25,7 +25,10 @@ Read this before making or changing any art on this branch. The target is a Supe
 ## Frames (one row, left to right)
 
 - **Heroes, 10 frames:** 0-1 idle (breathing), 2-5 walk, 6 wind-up, 7 strike, 8 cast raise, 9 cast glow. Ranger: 6 is the bow draw, 7 the sword cut.
-- **NPCs, pets and enemies:** the same number of frames as the sheet being replaced (usually 2: idle and step).
+- **Enemies that move, 6 frames:** 0-1 idle, 2-5 walk, the same as the heroes' first six. For four legs, diagonal pairs move together (near front with far hind).
+- **NPCs, 2 frames:** idle only. They never walk, so frame 1 is just the upper body 1px lower.
+- **Ranger pets, 2 frames:** standing and mid-stride. The hawk: wings up and wings down.
+- `scripts/art/woods16.py` builds all of the Whispering Woods creatures this way. Copy its approach for the next zone.
 
 ### Walking (this went wrong before)
 
@@ -64,16 +67,18 @@ Save over the existing file name. New names need an entry in `src/core/assets.js
 
 ## Do not
 
-- Run `gen_heroes.py`, `gen_gatewall.py`, `gen_races.py` or `gen_classes.py`: they write the old art over the new sheets.
+- Run `gen_heroes.py`, `gen_gatewall.py`, `gen_enemies.py`, `gen_races.py` or `gen_classes.py`: they write the old art over the new sheets.
 - Change game code, sheet names or frame order to fit a drawing.
 - Do a whole batch before one character has been approved.
 - Copy art from `graphical-update2` as it is. It is 64px art: use it for design ideas, or run `convert --frames 10 --exact` on a hero sheet.
 
-## Order of work
+## Where things stand
 
-1. Human heroes: **fix the walk** (all five fail the walk check today), close the gap in the Arcanist's staff, make the Vanguard's sword read against the legs.
-2. Whispering Woods enemies and NPCs, and the three Ranger pets.
-3. Whispering Woods ground.
-4. Stop and play it. Then the other races, then the next zone.
+Done: the five human heroes; all Whispering Woods creatures (wolf, Fallow-Touched Wolf, boar, Bramble Boar, Slagborn, Surveyor, Grimfang); Tessa, Ilse, Hollis; grass, dirt road, water and cliff. Do not redo these.
+
+Next, one at a time, each approved before the following one:
+
+1. Hound (`sprites/pet_hound.png`), then lynx (`pet_lynx.png`), then hawk (`pet_hawk.png`).
+2. Woods trees: `props/tree_small.png` (22x26) and `props/tree_large.png` (28x32), same sizes, drawn about 2.5x. Layered leaf clumps and a visible trunk, not a round ball. They are props, so they are not registered.
 
 Before saying a batch is done: `python3 scripts/art/pixel16.py check`, `npm run build`, `npm run compat`, `npm test`.

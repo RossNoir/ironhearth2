@@ -8,16 +8,14 @@ import { CLASS_DEFS } from '../data/classes.js';
 import { getNpcQuestStatus } from '../quests/engine.js';
 import { burst } from './fx.js';
 import { wading } from '../world/movement.js';
-import { drawProp, drawSpriteOrFallback, headLift, isHeroSheet, lunge, swingP } from './sprites.js';
+import { drawProp, drawSpriteOrFallback, headLift, sheet16, isHeroSheet, lunge, swingP } from './sprites.js';
 import { drawAuger } from './interiors.js';
 import { atmoUi } from './render.js';
 import { AssetManager } from '../core/assets.js';
 
 export function drawWayshrineObj(x, y, unlocked) {
   Atmo.addLight(x, y - 6, unlocked ? 110 : 60, '150, 190, 255', unlocked ? 1 : 0.4);
-  ctx.fillStyle = unlocked ? 'rgba(56, 189, 248, 0.22)' : 'rgba(100, 116, 139, 0.18)';
-  ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = unlocked ? '#38bdf8' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+  Atmo.groundGlow(ctx, x, y + 8, unlocked ? 46 : 30, unlocked ? '70, 180, 255' : '120, 140, 165', unlocked ? 0.62 + Math.sin(state.time * 1.8) * 0.12 : 0.22);
   ctx.textAlign = 'center';
   if (!drawProp('prop_wayshrine', x, y + 18)) { ctx.font = '18px Inter'; ctx.fillText('🏮', x, y + 6); }
   ctx.fillStyle = unlocked ? '#7dd3fc' : '#94a3b8'; ctx.font = '700 9px Inter';
@@ -114,6 +112,14 @@ export function drawPartyMember(m) {
   ctx.fillText(m.name, m.x, m.y - 28 - lift);
 }
 
+// 16-bit creatures have 6 frames: 0-1 idle, 2-5 walk. Older 2-frame art gets null and alternates as before.
+function creatureFrame(e) {
+  const s = sheet16(AssetManager.get(e.spriteKey)); if (!s || s.n !== 6) return null;
+  trackStride(e);
+  if (swingP(e) >= 0) return 2;   // legs stretched in the lunge
+  if (state.time - (e._movedT == null ? -9 : e._movedT) < 0.12) return 2 + (Math.floor(e._stride / (STRIDE * 0.7)) % 4);
+  return Math.floor(e.animPhase * 0.6) % 2;
+}
 export function drawEnemy(e) {
   if (e.kind === 'auger' || e.kind === 'avstandard') { drawAuger(e); return; }   // v0.24 the Standard is a machine too
   if (e.dormant) ctx.globalAlpha = 0.75;
@@ -132,7 +138,7 @@ export function drawEnemy(e) {
     ctx.fillStyle = e.tier === 'boss' ? '#991b1b' : e.tier === 'rare' ? '#6b21a8' : e.kind === 'wolf' ? '#64748b' : e.kind === 'boar' ? '#78350f' : e.kind === 'surveyor' ? '#1d4ed8' : '#b91c1c';
     ctx.fillRect(e.x - radius, e.y - radius, radius * 2, radius * 1.8);
     if (e.tier !== 'normal') { ctx.strokeStyle = e.tier === 'boss' ? '#f59e0b' : '#cbd5e1'; ctx.lineWidth = 2.5; ctx.strokeRect(e.x - radius, e.y - radius, radius * 2, radius * 1.8); }
-  });
+  }, false, creatureFrame(e));
   if (e.alive && wading(e)) inWater(e.x + elx, e.y - 2 + drawSize * 0.5 - drawSize * 0.3, radius, body); else body();
   if (e.slowTimer > 0 || e.burnTimer > 0) {
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 + Math.sin(state.time * 6) * 0.06;

@@ -191,6 +191,14 @@ function glow(c) {
   gr.addColorStop(0, `rgba(${c}, 0.85)`); gr.addColorStop(0.5, `rgba(${c}, 0.35)`); gr.addColorStop(1, `rgba(${c}, 0)`);
   x.fillStyle = gr; x.fillRect(0, 0, 64, 64); glows.set(c, g); return g;
 }
+// a soft pool of light on the ground round a fire or a shrine, day or night; fire = true makes it flicker
+export function groundGlow(ctx, x, y, r, c, a = 0.6, fire = false, t = 0) {
+  if (fire) { const q = Math.sin(t * 9 + x * 0.7) * 0.5 + Math.sin(t * 13.7 + y) * 0.5; a *= 0.88 + q * 0.12; r *= 0.97 + q * 0.03; }
+  const ga = ctx.globalAlpha, op = ctx.globalCompositeOperation, sm = ctx.imageSmoothingEnabled;
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ga * a; ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(glow(c), x - r, y - r * 0.68, r * 2, r * 1.36);
+  ctx.globalCompositeOperation = op; ctx.globalAlpha = ga; ctx.imageSmoothingEnabled = sm;
+}
 let beamC = null, heatImg = null;
 function heat() {   // a tile of wavy light and dark ripples for the heat shimmer
   if (heatImg) return heatImg;

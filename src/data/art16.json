@@ -1,4 +1,7 @@
 {
+ "npcs/hollis.png": {},
+ "npcs/ilse.png": {},
+ "npcs/tessa.png": {},
  "sprites/arcanist.png": {
   "skin": [
    "#f9cb98",
@@ -16,6 +19,7 @@
   ],
   "robe": true
  },
+ "sprites/boar.png": {},
  "sprites/con_thief.png": {
   "skin": [
    "#f9cb98",
@@ -32,6 +36,7 @@
    "#503362"
   ]
  },
+ "sprites/grimfang.png": {},
  "sprites/mender.png": {
   "skin": [
    "#f9cb98",
@@ -65,6 +70,8 @@
    "#3a4735"
   ]
  },
+ "sprites/slagborn.png": {},
+ "sprites/surveyor.png": {},
  "sprites/vanguard.png": {
   "skin": [
    "#f9cb98",
@@ -79,5 +86,8 @@
    "#4f5380",
    "#2e3052"
   ]
- }
-}
+ },
+ "sprites/variants/boar_ash.png": {},
+ "sprites/variants/wolf_fallow.png": {},
+ "sprites/wolf.png": {}
+}

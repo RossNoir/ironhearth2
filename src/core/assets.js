@@ -41,6 +41,7 @@ export const ASSET_MANIFEST = [
   { key: 'sprite_boar_ash', category: 'sprites', label: 'Bramble Boar (recolour)', path: './assets/sprites/variants/boar_ash.png', sizeHint: '48×24' },
   { key: 'sprite_rat',   category: 'sprites', label: 'Yard Rat',            path: './assets/sprites/rat.png',   sizeHint: '48×24' },
   { key: 'sprite_dummy', category: 'sprites', label: 'Training Dummy',      path: './assets/sprites/dummy.png', sizeHint: '48×24' },
+  { key: 'sprite_wolf_fallow', category: 'sprites', label: 'Fallow-Touched Wolf', path: './assets/sprites/variants/wolf_fallow.png', sizeHint: '192×32' },
   { key: 'sprite_wolf_briar', category: 'sprites', label: 'Briar Wolf',         path: './assets/sprites/variants/wolf_briar.png', sizeHint: '48×24' },
   { key: 'sprite_boar_mire',  category: 'sprites', label: 'Seep-Mire Boar',     path: './assets/sprites/variants/boar_mire.png',  sizeHint: '48×24' },
   { key: 'sprite_thornling',  category: 'sprites', label: 'Thornling',          path: './assets/sprites/thornling.png', sizeHint: '48×24' },

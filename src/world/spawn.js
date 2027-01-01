@@ -274,7 +274,7 @@ export function spawnWorldEntities() {
   WWE.surveyor.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_surv_${i}`, 'whispering_woods', 'Meridian Surveyor', 'surveyor', 'sprite_surveyor', lv, tx, ty, 'normal', 'hostile')));
   WWE.scout.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_scout_${i}`, 'whispering_woods', 'Slagborn Scout', 'slagborn', 'sprite_slagborn', lv, tx, ty, 'normal', 'neutral')));
   WWE.enforcer.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_enf_${i}`, 'whispering_woods', 'Slagborn Enforcer', 'slagborn', 'sprite_slagborn', lv, tx, ty, 'normal', 'hostile')));
-  WWE.tainted.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_taint_${i}`, 'whispering_woods', 'Fallow-Touched Wolf', 'wolf', 'sprite_wolf', lv, tx, ty, 'normal', 'hostile')));
+  WWE.tainted.forEach(([tx, ty, lv], i) => state.enemies.push(makeEnemy(`ww_taint_${i}`, 'whispering_woods', 'Fallow-Touched Wolf', 'wolf', 'sprite_wolf_fallow', lv, tx, ty, 'normal', 'hostile')));
 
   // Hearthgate Rail Yard (starting zone)
   ZD_HG.rats.at.forEach(([tx, ty], i) => {
@@ -293,7 +293,7 @@ export function spawnWorldEntities() {
 
   // Grimfang's Den (v0.16: a cave off the north-west Woods; Lv 4-5, Grimfang in the lair at the bottom)
   [[4, 20.4, 4], [7.6, 23.4, 4], [3.6, 24, 4], [20, 16, 4], [18, 4, 5], [27.6, 4.2, 5], [36, 31, 5], [46, 34.4, 5]].forEach(([tx, ty, lv], i) => {
-    state.enemies.push(makeEnemy(`gd_wolf_${i}`, 'grimfang_den', 'Fallow-Touched Wolf', 'wolf', 'sprite_wolf', lv, tx, ty, 'normal', 'hostile'));
+    state.enemies.push(makeEnemy(`gd_wolf_${i}`, 'grimfang_den', 'Fallow-Touched Wolf', 'wolf', 'sprite_wolf_fallow', lv, tx, ty, 'normal', 'hostile'));
   });
   state.enemies.push(makeEnemy('rare_grimfang', 'grimfang_den', 'Grimfang the Stalker', 'grimfang', 'sprite_grimfang', 5, 51, 28.6, 'rare', 'hostile'));
 

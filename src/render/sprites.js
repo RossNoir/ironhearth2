@@ -108,7 +108,7 @@ export function drawSpriteOrFallback(assetKey, x, y, drawW, drawH, facing, animP
   const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
   const frames = iw >= ih * 1.8 ? Math.max(2, Math.round(iw / ih)) : 1;
   const frameW = Math.floor(iw / frames);
-  const frameIdx = frames >= HERO_FRAMES ? (frame != null ? frame : attacking ? 7 : Math.floor(animPhase) % 2)
+  const frameIdx = frame != null && frame < frames ? frame : frames >= HERO_FRAMES ? (frame != null ? frame : attacking ? 7 : Math.floor(animPhase) % 2)
     : attacking && frames >= 3 ? 2 : frames >= 2 ? (Math.floor(animPhase) % 2) : 0;
   ctx.save(); ctx.translate(Math.round(x), Math.round(y));
   if (facing < 0) ctx.scale(-1, 1);

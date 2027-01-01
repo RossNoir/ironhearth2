@@ -5,6 +5,8 @@
       python3 scripts/art/pixel16.py convert drawing.png out.png --height 27
       python3 scripts/art/pixel16.py convert strip.png out.png --frames 10 --height 27
       python3 scripts/art/pixel16.py convert old64sheet.png out.png --frames 10 --exact
+  ground    big seamless ground picture -> 64x64 tile picture covering 4x4 tiles
+      python3 scripts/art/pixel16.py ground grass_big.png public/assets/tiles/grass.png --tint 0.9,1,0.9
   check     test finished sheets against the style guide (no file given = every registered sheet)
       python3 scripts/art/pixel16.py check public/assets/sprites/vanguard.png
   preview   enlarged picture + moving GIF, to look at before calling anything done
@@ -123,6 +125,12 @@ def convert(a, frames, size, height, colours, exact, sat, con, light):
     return Image.fromarray(out)
 
 
+def ground(im, colours, tint, flat):
+    """big seamless ground picture -> 64x64 (4x4 tiles). flat < 1 calms the contrast; tint multiplies r,g,b"""
+    im = im.convert('RGB').resize((64, 64), Image.BOX); a = np.array(im).astype(float); m = a.mean((0, 1)); a = ((m + (a - m) * flat) * tint).clip(0, 255)
+    px = a.reshape(-1, 3); pal = np.rint(palette(px, colours)); return Image.fromarray(pal[nearest(lab(px), lab(pal))].reshape(64, 64, 3).astype(np.uint8))
+
+
 def edge_of(m):
     e = np.zeros_like(m); e[1:] |= m[:-1]; e[:-1] |= m[1:]; e[:, 1:] |= m[:, :-1]; e[:, :-1] |= m[:, 1:]
     return e & ~m
@@ -159,12 +167,12 @@ def check(path, reg):
         if i < 8 and low < H - 3: warn.append(f'frame {i} floats {H - 1 - low}px above the ground')
     if edge and bare / edge > .06: bad.append(f'{bare / edge:.0%} of the outside edge has no dark outline')
     if lone / m.sum() > .16: bad.append(f'{lone / m.sum():.0%} of pixels are single specks (smear); aim for solid shapes')
-    if hero:
+    if hero or n == 6:
         same = lambda i, j: (F[i] == F[j]).all()
         if same(0, 1): bad.append('idle frames 0 and 1 are the same picture')
         if same(3, 5): bad.append('walk frames 3 and 5 are the same picture: the other leg should be passing')
         if same(2, 4): bad.append('walk frames 2 and 4 are the same picture: the other leg should lead')
-        elif not reg.get('robe'):
+        elif hero and not reg.get('robe'):
             def lead(f):    # light (near) leg in front = above 0, dark (far) leg in front = below 0
                 b = f[H - 7:H - 1]; k = (b[..., 3] > 0) & (b[..., :3].astype(int).sum(2) > 130); xs = np.where(k)[1]
                 if len(xs) < 6: return 0
@@ -189,6 +197,7 @@ def main():
     c.add_argument('--size', type=int, default=32, choices=SIZES); c.add_argument('--height', type=int, default=27, help='how tall the figure is in frame 0, without outline')
     c.add_argument('--colours', type=int, default=15); c.add_argument('--exact', action='store_true', help='sheet already lined up on a grid (64px sheets): keep every position')
     c.add_argument('--sat', type=float, default=1.25); c.add_argument('--contrast', type=float, default=1.18); c.add_argument('--light', type=float, default=0)
+    t = sp.add_parser('ground'); t.add_argument('src'); t.add_argument('out'); t.add_argument('--colours', type=int, default=12); t.add_argument('--tint', default='1,1,1'); t.add_argument('--flat', type=float, default=.85)
     k = sp.add_parser('check'); k.add_argument('files', nargs='*')
     v = sp.add_parser('preview'); v.add_argument('src'); v.add_argument('out')
     p = sp.add_parser('colours'); p.add_argument('src')
@@ -197,6 +206,8 @@ def main():
     o = ap.parse_args(); reg = load_reg()
     if o.cmd == 'convert':
         convert(np.array(Image.open(o.src).convert('RGBA')), o.frames, o.size, o.height, o.colours, o.exact, o.sat, o.contrast, o.light).save(o.out); print('wrote', o.out)
+    elif o.cmd == 'ground':
+        ground(Image.open(o.src), o.colours, [float(x) for x in o.tint.split(',')], o.flat).save(o.out); print('wrote', o.out)
     elif o.cmd == 'colours':
         a = np.array(Image.open(o.src).convert('RGBA'))
         for col, k in Counter(map(tuple, a[a[..., 3] > 0][:, :3].tolist())).most_common(): print('%02x%02x%02x' % col, k)
