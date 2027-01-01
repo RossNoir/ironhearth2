@@ -27,7 +27,7 @@ Read this before making or changing any art on this branch. The target is a Supe
 - **Heroes, 10 frames:** 0-1 idle (breathing), 2-5 walk, 6 wind-up, 7 strike, 8 cast raise, 9 cast glow. Ranger: 6 is the bow draw, 7 the sword cut.
 - **Enemies that move, 6 frames:** 0-1 idle, 2-5 walk, the same as the heroes' first six. For four legs, diagonal pairs move together (near front with far hind).
 - **NPCs, 2 frames:** idle only. They never walk, so frame 1 is just the upper body 1px lower.
-- **Ranger pets, 2 frames:** standing and mid-stride. The hawk: wings up and wings down.
+- **Ranger pets:** hound and lynx use the same 6 frames as enemies. The hawk has 2: wings up and wings down.
 - `scripts/art/woods16.py` builds all of the Whispering Woods creatures this way. Copy its approach for the next zone.
 
 ### Walking (this went wrong before)
@@ -74,11 +74,8 @@ Save over the existing file name. New names need an entry in `src/core/assets.js
 
 ## Where things stand
 
-Done: the five human heroes; all Whispering Woods creatures (wolf, Fallow-Touched Wolf, boar, Bramble Boar, Slagborn, Surveyor, Grimfang); Tessa, Ilse, Hollis; grass, dirt road, water and cliff. Do not redo these.
+Done: the five human heroes; all Whispering Woods creatures (wolf, Fallow-Touched Wolf, boar, Bramble Boar, Slagborn, Surveyor, Grimfang); Tessa, Ilse, Hollis; the Ranger's hound, lynx and hawk; grass, dirt road, water and cliff. Do not redo these.
 
-Next, one at a time, each approved before the following one:
-
-1. Hound (`sprites/pet_hound.png`), then lynx (`pet_lynx.png`), then hawk (`pet_hawk.png`).
-2. Woods trees: `props/tree_small.png` (22x26) and `props/tree_large.png` (28x32), same sizes, drawn about 2.5x. Layered leaf clumps and a visible trunk, not a round ball. They are props, so they are not registered.
+Next: the Woods trees, `props/tree_small.png` (22x26) and `props/tree_large.png` (28x32), same sizes, drawn about 2.5x. Layered leaf clumps and a visible trunk, not a round ball. They are props, so they are not registered. Small tree first, then stop for approval.
 
 Before saying a batch is done: `python3 scripts/art/pixel16.py check`, `npm run build`, `npm run compat`, `npm test`.

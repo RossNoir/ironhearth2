@@ -11,7 +11,8 @@ import { kickCast } from './stealth.js';
 import { moveEntity, wading } from '../world/movement.js';
 import { canKick } from './companions.js';
 import { devOn } from '../core/dev.js';
-import { drawSpriteOrFallback, lunge, startSwing } from '../render/sprites.js';
+import { creatureFrame } from '../render/entities.js';
+import { drawSpriteOrFallback, headLift, lunge, startSwing } from '../render/sprites.js';
 import { inWater } from '../render/entities.js';
 import { renderTrainerModal } from '../ui/panels.js';
 
@@ -93,17 +94,17 @@ export function petTakeHit(pt, raw) {
   if (pt.hp <= 0) { pt.reviveT = 4; pt.sicId = null; spawnText(pt.x, pt.y - 34, `${def.name} is down`, '#94a3b8', 12); burst(pt.x, pt.y, '#94a3b8', 10, { speed: 80, glow: false, life: 0.6 }); }
 }
 export function drawPet(pt) {
-  const def = PET_DEFS[pt.kind], down = pt.hp <= 0, fly = def.fly && !down;
+  const def = PET_DEFS[pt.kind], down = pt.hp <= 0, fly = def.fly && !down, key = 'sprite_pet_' + pt.kind, lift = headLift(key, 42);
   const hover = fly ? 22 + Math.sin(state.time * 3 + pt.animPhase) * 4 : 0, [lx, ly] = lunge(pt);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.28)'; ctx.beginPath(); ctx.ellipse(pt.x, pt.y + 14, fly ? 10 : 15, fly ? 4 : 6, 0, 0, Math.PI * 2); ctx.fill();
   if (down) ctx.globalAlpha = 0.45;
-  const body = () => drawSpriteOrFallback('sprite_pet_' + pt.kind, pt.x + lx, pt.y - hover + ly, 42, 42, pt.facing, fly ? state.time * 6 : pt.animPhase, () => {
+  const body = () => drawSpriteOrFallback(key, pt.x + lx, pt.y - hover + ly, 42, 42, pt.facing, fly ? state.time * 6 : pt.animPhase, () => {
     ctx.fillStyle = '#7a5232'; ctx.fillRect(pt.x - 10, pt.y - 6 - hover, 20, 12);
-  });
+  }, false, creatureFrame(pt, key));
   if (!fly && !down && wading(pt)) inWater(pt.x + lx, pt.y + 8, 13, body); else body();
   ctx.globalAlpha = 1;
-  if (down) { ctx.font = '12px Inter'; ctx.textAlign = 'center'; ctx.fillText('💤', pt.x, pt.y - 20); return; }
-  if (pt.hp < pt.maxHp) { const y = pt.y - hover - 24; ctx.fillStyle = 'rgba(2, 6, 23, 0.8)'; ctx.fillRect(pt.x - 13, y, 26, 4); ctx.fillStyle = '#84cc16'; ctx.fillRect(pt.x - 13, y, 26 * pt.hp / pt.maxHp, 4); }
+  if (down) { ctx.font = '12px Inter'; ctx.textAlign = 'center'; ctx.fillText('💤', pt.x, pt.y - 20 - lift); return; }
+  if (pt.hp < pt.maxHp) { const y = pt.y - hover - 24 - lift; ctx.fillStyle = 'rgba(2, 6, 23, 0.8)'; ctx.fillRect(pt.x - 13, y, 26, 4); ctx.fillStyle = '#84cc16'; ctx.fillRect(pt.x - 13, y, 26 * pt.hp / pt.maxHp, 4); }
 }
 export function choosePet(kind) {
   if (!PET_DEFS[kind] || getPlayer().cls !== 'ranger') return;

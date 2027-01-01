@@ -53,6 +53,9 @@
    "#275b5b"
   ]
  },
+ "sprites/pet_hawk.png": {},
+ "sprites/pet_hound.png": {},
+ "sprites/pet_lynx.png": {},
  "sprites/ranger.png": {
   "skin": [
    "#f9cb98",
@@ -90,4 +93,4 @@
  "sprites/variants/boar_ash.png": {},
  "sprites/variants/wolf_fallow.png": {},
  "sprites/wolf.png": {}
-}
+}

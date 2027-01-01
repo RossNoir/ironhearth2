@@ -113,8 +113,8 @@ export function drawPartyMember(m) {
 }
 
 // 16-bit creatures have 6 frames: 0-1 idle, 2-5 walk. Older 2-frame art gets null and alternates as before.
-function creatureFrame(e) {
-  const s = sheet16(AssetManager.get(e.spriteKey)); if (!s || s.n !== 6) return null;
+export function creatureFrame(e, key = e.spriteKey) {   // enemies and the Ranger's pets
+  const s = sheet16(AssetManager.get(key)); if (!s || s.n !== 6) return null;
   trackStride(e);
   if (swingP(e) >= 0) return 2;   // legs stretched in the lunge
   if (state.time - (e._movedT == null ? -9 : e._movedT) < 0.12) return 2 + (Math.floor(e._stride / (STRIDE * 0.7)) % 4);
